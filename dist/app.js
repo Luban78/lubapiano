@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.3. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.4. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -582,9 +582,9 @@ function vykresliSeznamLekci() {
     if (priprava && filtrLekci !== "all") return;
     if (!priprava && !dostupne.length) return;
     pocetViditelnych += 1;
-    const kapitolaElement = document.createElement("section");
-    kapitolaElement.className = "academy-chapter";
     const rozbalena = otevrenaKapitola === kapitola.id;
+    const kapitolaElement = document.createElement("section");
+    kapitolaElement.className = rozbalena ? "academy-chapter is-open" : "academy-chapter";
     const nadpis = document.createElement("button");
     nadpis.type = "button";
     nadpis.className = "academy-chapter-toggle";

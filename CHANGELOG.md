@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.4 – žádné ořezané lekce na šířku 🎓
+
+- Otevřená kapitola v Akademii teď zabere celou šířku seznamu. Čtyři houslové lekce se zobrazí v přirozeně velkých kartách vedle sebe, bez zmenšování či ořezání. Zbytek kapitol se podle potřeby posouvá v seznamu.
+- Opraveno sevření otevřené kapitoly do krátké řádky mřížky; hotové lekce zůstávají aktivní a kliknutím se lze vrátit k jejich procvičení. Přidán regresní test všech čtyř dokončených lekcí.
+- Úvodní obrazovka a detail lekce již nevyplňují volné místo zbytečně vysokými kartami. Scroll povolujeme tam, kde na menším displeji nelze čitelný obsah zobrazit najednou.
+- Výukový postup, volný trénink, MIDI, zvuk i soustředěné hraní zůstávají beze změny.
+
 ## 0.1.8.3 – kompaktní rozložení na šířku 📱↔️
 
 - Úvodní obrazovka v landscape: pokračování vlevo; Akademie, Volný trénink a Můj pokrok kompaktně vpravo. Tlačítko Pokračovat už nezabere celou šířku.

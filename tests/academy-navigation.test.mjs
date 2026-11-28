@@ -38,6 +38,43 @@ test("Kapitoly se dají rozšiřovat bez posunu původních čtyř lekcí", () =
   assert.match(js, /aria-expanded/);
 });
 
+test("Všechny čtyři zvládnuté lekce zůstávají otevřitelné i po dokončení Akademie", () => {
+  const prvek = () => ({
+    children: [], events: {}, attrs: {},
+    append(...deti) { this.children.push(...deti); },
+    replaceChildren() { this.children.length = 0; },
+    addEventListener(nazev, posluchac) { this.events[nazev] = posluchac; },
+    setAttribute(nazev, hodnota) { this.attrs[nazev] = hodnota; },
+  });
+  const ui = {academyLessons: prvek(), lessonRecent: prvek()};
+  const otevrene = [];
+  const postupAkademie = {zkousky: [2, 2, 2, 2]};
+  const vykresli = funkce("vykresliSeznamLekci", {
+    ui, LEKCE, KAPITOLY, postupAkademie, vybranaLekce: 3,
+    navigaceAkademie: {oblibene: [], posledni: 3},
+    filtrLekci: "all", otevrenaKapitola: "houslovy",
+    slabeNotyTrenera: () => [], odpovidaFiltruLekce: () => true,
+    lekceOdemcena: funkce("lekceOdemcena", {postupAkademie}),
+    vyberLekci: (cislo) => otevrene.push(cislo),
+    document: {createElement: prvek, querySelectorAll: () => []},
+  });
+  vykresli();
+  const houslovy = ui.academyLessons.children[0];
+  assert.match(houslovy.className, /is-open/, "První kapitola má otevřený stav");
+  const karticky = houslovy.children[1].children[0].children;
+  assert.equal(karticky.length, 4);
+  karticky.forEach((karticka, i) => {
+    const tlacitko = karticka.children[0];
+    assert.equal(tlacitko.disabled, false, `Hotová lekce ${i + 1} nesmí být zamčená`);
+    tlacitko.events.click();
+  });
+  assert.deepEqual(otevrene, [0, 1, 2, 3]);
+  const landscape = css.split("/* 0.1.8.3: menu na šířku")[1];
+  assert.match(landscape, /grid-auto-rows: max-content;/);
+  assert.match(landscape, /\.academy-chapter\.is-open \{\s*grid-column: 1 \/ -1;\s*height: max-content;/);
+  assert.match(landscape, /\.academy-lesson \{ min-height: 86px;/);
+});
+
 test("Uložené a slabiny se filtrují samostatně; všechny lekce zůstávají v přehledu", () => {
   const odpovida = funkce("odpovidaFiltruLekce");
   assert.equal(odpovida(2, "favorites", [2], [1]), true);
