@@ -452,7 +452,7 @@ h1,h2,h3,p { margin: 0; }
 .app-shell[data-screen="free"] #freePanel { gap: 17px; align-content: start; }
 .app-shell[data-screen="free"] #freePanel h2 { font-size: clamp(22px, 4vw, 27px); }
 .app-shell[data-screen="free"] .free-intro { margin: -6px 0 3px; }
-.home-continue { background: linear-gradient(145deg, #184653 0%, #0a2e3b 100%); border: 1px solid var(--line); border-radius: 18px; padding: 20px 18px; }
+.home-continue { background: transparent; border: 0; border-left: 3px solid #56ccdc; border-radius: 4px; padding: 12px 15px; }
 .home-choices { gap: 11px; }
 .home-choice { border-radius: 18px; border-color: var(--line); background: linear-gradient(145deg, #184653 0%, #0a2e3b 100%); min-height: 171px; }
 .home-progress { border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, #184653 0%, #0a2e3b 100%); padding: 18px; }
