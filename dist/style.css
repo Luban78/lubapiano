@@ -96,6 +96,9 @@ h1,h2,h3,p { margin: 0; }
 .input-header { margin-bottom: 13px; align-items: end; }
 .input-header h2 { font-size: 20px; }
 .input-caption { color: #a6c9d2; font-size: 12px; text-align: right; max-width: 220px; }
+.input-tools { display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
+.sound-button { min-height: 38px; padding: 6px 10px; flex-shrink: 0; border: 1px solid #3a8290; border-radius: 10px; background: #164957; color: #dff9fa; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.sound-button[aria-pressed="false"] { color: #acc2c9; background: #16323c; border-color: #315c68; }
 .virtual-keyboard { position: relative; height: 152px; overflow: hidden; border-radius: 11px; background: #0b2732; border: 1px solid #365c67; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 .piano-key { position: absolute; top: 0; border: 1px solid #7b9299; padding: 0; }
 .piano-key.white { height: 149px; background: linear-gradient(#fff, #e3edef); border-radius: 0 0 6px 6px; color: #455761; z-index: 1; }
@@ -182,6 +185,7 @@ h1,h2,h3,p { margin: 0; }
   .app-shell.focus .midi-strip { padding: 8px 12px; }
 }
 @media (max-width: 460px) {
+  .input-tools .input-caption { display: none; }
   .academy-panel { padding: 12px; }
   .academy-heading h2 { font-size: 21px; }
   .academy-lead { font-size: 14px; }

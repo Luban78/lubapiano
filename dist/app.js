@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.6.2. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.6.3. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -30,6 +30,7 @@ const LEKCE = [
 const AKADEMIE_KLIC = "lubapiano-akademie-01";
 const AKADEMIE_VOLBY_KLIC = "lubapiano-akademie-volby-01";
 const TRENER_KLIC = "lubapiano-trener-01";
+const ZVUK_KLIC = "lubapiano-zvuk-01";
 const TRVANI_POSUNU_KLIDU = 320;
 const RADY_K_NOTAM = {
   60: "C4 leží na pomocné lince pod houslovou osnovou.",
@@ -95,6 +96,7 @@ const ui = {
   names: document.getElementById("noteNames"),
   inputTitle: document.getElementById("inputTitle"),
   inputHint: document.getElementById("inputHint"),
+  sound: document.getElementById("soundButton"),
   midi: document.getElementById("midiButton"),
   midiStatus: document.getElementById("midiStatus"),
   updateNotice: document.getElementById("updateNotice"),
@@ -138,6 +140,73 @@ let postupAkademie = nactiPostupAkademie();
 let akademieVolby = nactiVolbyAkademie();
 let zaznamyTrenera = nactiZaznamyTrenera();
 let dalsiKrokAkademie = "practice";
+let zvukZapnuty = nactiZvuk();
+let zvukovyKontext = null;
+
+function nactiZvuk() {
+  try { return localStorage.getItem(ZVUK_KLIC) !== "off"; }
+  catch { return true; }
+}
+
+function nastavZvuk(povoleno) {
+  zvukZapnuty = Boolean(povoleno);
+  try { localStorage.setItem(ZVUK_KLIC, zvukZapnuty ? "on" : "off"); }
+  catch { /* Zvuk funguje i bez přístupu k úložišti. */ }
+  aktualizujTlacitkoZvuku();
+}
+
+function aktualizujTlacitkoZvuku() {
+  const dostupny = Boolean(window.AudioContext || window.webkitAudioContext);
+  ui.sound.disabled = !dostupny;
+  ui.sound.setAttribute("aria-pressed", String(dostupny && zvukZapnuty));
+  ui.sound.setAttribute("aria-label", !dostupny ? "Zvuk v tomto prohlížeči není dostupný" : zvukZapnuty ? "Vypnout zvuk virtuální klaviatury" : "Zapnout zvuk virtuální klaviatury");
+  ui.sound.textContent = !dostupny ? "🔇 Nedostupné" : zvukZapnuty ? "🔊 Zvuk" : "🔇 Ticho";
+}
+
+function frekvenceNoty(midi) {
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+
+function zahrajZvukNoty(midi) {
+  if (!zvukZapnuty || !Number.isInteger(midi) || midi < 0 || midi > 127) return false;
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextType) return false;
+  try {
+    // Kontext otevíráme až při přímém kliknutí na klávesu: mobilní
+    // prohlížeče nepovolují automaticky spouštěný zvuk při načtení.
+    if (!zvukovyKontext || zvukovyKontext.state === "closed") zvukovyKontext = new AudioContextType();
+    const ctx = zvukovyKontext;
+    if (ctx.state === "suspended") void Promise.resolve(ctx.resume()).catch(() => {});
+    const ted = ctx.currentTime;
+    const obalka = ctx.createGain();
+    obalka.gain.setValueAtTime(0.0001, ted);
+    obalka.gain.exponentialRampToValueAtTime(0.18, ted + 0.012);
+    obalka.gain.exponentialRampToValueAtTime(0.075, ted + 0.11);
+    obalka.gain.exponentialRampToValueAtTime(0.0001, ted + 0.95);
+    obalka.connect(ctx.destination);
+    const frekvence = frekvenceNoty(midi);
+    const harmonicke = [[1, 1], [2.005, 0.26], [3.015, 0.1]];
+    let aktivniHlas = harmonicke.length;
+    for (const [nasobek, hlasitost] of harmonicke) {
+      const oscilator = ctx.createOscillator();
+      const zabarveni = ctx.createGain();
+      oscilator.type = "sine";
+      oscilator.frequency.setValueAtTime(frekvence * nasobek, ted);
+      zabarveni.gain.value = hlasitost;
+      oscilator.connect(zabarveni);
+      zabarveni.connect(obalka);
+      oscilator.onended = () => {
+        oscilator.disconnect();
+        zabarveni.disconnect();
+        aktivniHlas -= 1;
+        if (aktivniHlas === 0) obalka.disconnect();
+      };
+      oscilator.start(ted);
+      oscilator.stop(ted + 1);
+    }
+    return true;
+  } catch { return false; }
+}
 
 function nactiVolbyAkademie() {
   try {
@@ -897,7 +966,10 @@ function vytvorKlaviaturu() {
       }
     }
     // Na široké klaviatuře kontrolujeme i oktávu; MIDI ji hlídá vždy.
-    klavesa.addEventListener("click", () => odpovez(midi, !presnaOktava));
+    klavesa.addEventListener("click", () => {
+      zahrajZvukNoty(midi);
+      odpovez(midi, !presnaOktava);
+    });
     ui.keyboard.append(klavesa);
   }
   ui.keyboard.style.minWidth = "0";
@@ -911,7 +983,10 @@ function vytvorNazvy() {
     tlacitko.type = "button";
     tlacitko.textContent = jmeno;
     const midi = PRAHA_NOT[volba.clef === "both" ? "treble" : volba.clef].find((n) => jmenoBezOktavy(n) === jmeno);
-    if (midi !== undefined) tlacitko.addEventListener("click", () => odpovez(midi, true));
+    if (midi !== undefined) tlacitko.addEventListener("click", () => {
+      zahrajZvukNoty(midi);
+      odpovez(midi, true);
+    });
     ui.names.append(tlacitko);
   }
 }
@@ -1148,6 +1223,7 @@ function nastavNahled(pocet) {
 }
 
 function pripravOvladani() {
+  ui.sound.addEventListener("click", () => nastavZvuk(!zvukZapnuty));
   ui.resultAgain.addEventListener("click", () => {
     skryjVysledky();
     if (akademieAktivni) {
@@ -1253,6 +1329,7 @@ function pripravOvladani() {
 }
 
 pripravOvladani();
+aktualizujTlacitkoZvuku();
 aktualizujTlacitkoOtoceni();
 nastavTempo(volba.tempo);
 vytvorKlaviaturu();

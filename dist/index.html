@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.6.2 · Akademie čtení not</title>
+  <title>LubaPiano 0.1.6.3 · Akademie čtení not</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -18,7 +18,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.6.2</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.6.3</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -200,7 +200,10 @@
             <p class="eyebrow">JAK ODPOVÍŠ</p>
             <h2 id="inputTitle">Klaviatura</h2>
           </div>
-          <span class="input-caption">MIDI piano funguje v obou režimech</span>
+          <div class="input-tools">
+            <span class="input-caption">MIDI piano funguje v obou režimech</span>
+            <button id="soundButton" class="sound-button" type="button" aria-pressed="true" aria-label="Vypnout zvuk virtuální klaviatury">🔊 Zvuk</button>
+          </div>
         </div>
         <div id="virtualKeyboard" class="virtual-keyboard" aria-label="Dotyková klaviatura"></div>
         <div id="noteNames" class="note-names" hidden aria-label="Výběr názvu noty"></div>
@@ -215,7 +218,7 @@
         <button id="midiButton" type="button" class="midi-button">Připojit MIDI</button>
       </section>
 
-      <footer class="footer">LubaPiano 0.1.6.2 · Tvůj postup zůstává v tomto zařízení · Offline po načtení aplikace</footer>
+      <footer class="footer">LubaPiano 0.1.6.3 · Tvůj postup zůstává v tomto zařízení · Offline po načtení aplikace</footer>
     </main>
   </div>
 

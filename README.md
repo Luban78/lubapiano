@@ -1,4 +1,4 @@
-# LubaPiano 0.1.6.2
+# LubaPiano 0.1.6.3
 
 První offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -12,6 +12,7 @@ První offline-first PWA pro trénink poznávání not s volitelným USB MIDI vs
 - Houslový, basový nebo obě osnovy najednou (mobilní trénink náhodného střídání klíčů).
 - Klidný režim a pohyblivé noty s nastavitelným tempem 20–140 not/min.
 - Odpověď názvem noty nebo virtuální klaviaturou; USB MIDI funguje v obou režimech.
+- Dotyk virtuální klaviatury a tlačítka s názvem noty nyní přehraje odpovídající výšku pomocí **Web Audio API** (jemný syntetický tón s krátkým dozvukem, bez zvukových souborů a internetu). Přepínač **🔊 Zvuk / 🔇 Ticho** je nad klaviaturou, jeho stav se ukládá lokálně a ve hře Soustředění nepřekáží. Zvuk se ozve až po stisku hráčem – dopředu neprozrazuje odpověď. MIDI vstup nic nesyntetizuje, aby nezdvojoval zvuk skutečného piana.
 - Dotyková klaviatura na úzkých displejích ukazuje jednu oktávu bez posouvání a kontroluje jen název noty. V landscape se dvěma oktávami samostatný houslový/basový klíč kontroluje i přesnou oktávu (C4 není C5). Při střídání obou klíčů zůstává pro dotyk kontrola názvu, protože jejich plný rozsah přesahuje dvě oktávy. Fyzický MIDI vstup vždy kontroluje přesnou oktávu.
 - Při chybě v pohyblivém režimu pokračovat nebo zastavit.
 - 20 not na cvičení, procento správných prvních odpovědí, lokální záznam nejlepšího výsledku.
@@ -44,7 +45,7 @@ První offline-first PWA pro trénink poznávání not s volitelným USB MIDI vs
 
 - Pokročilý adaptivní výběr slabých not, opakování v dalších dnech a navazující lekce basového klíče a rytmu. V první Akademii je učitel řízený jednoduchými, zcela offline pravidly; nejde o konverzační AI.
 - Skutečné akordy a rytmická souhra obou rukou, skladby / MusicXML a LubaLevel.
-- Časový rytmus rozličných hodnot not (v0.1 všechny noty trvají jednu dobu).
+- Časový rytmus rozličných hodnot not (v0.1 všechny noty trvají jednu dobu). Nový dotykový zvuk přehrává zatím krátký tón; **délku držení klávesy, rytmus a metronom ještě nevyhodnocujeme** – to bude samostatná výuková kapitola.
 - Automatické rozpoznání oktávy v režimu názvů (tam se zkouší jen název noty).
 
 Všechno běží v prohlížeči bez externího API. Pouze testovací statistiky se ukládají do localStorage.

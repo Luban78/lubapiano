@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.6.3 – zvuk mobilní klaviatury
+
+- Virtuální klaviatura i tlačítka s názvy not nově přehrávají výšku stisknuté noty přes Web Audio API. Jemný syntetický tón obsahuje několik harmonických a krátký dozvuk; nevyžaduje server ani stahování vzorků.
+- Přepínač **Zvuk / Ticho** v záhlaví klaviatury si pamatuje stav v localStorage. V soustředěném režimu je skrytý spolu se záhlavím a nezabírá místo osnovám.
+- Připojené MIDI zůstává bez dodatečného syntetického zvuku, aby se nezdvojoval zvuk fyzického nástroje. Zvuk virtuálních kláves se spouští pouze po dotyku a nezobrazuje předem správnou odpověď.
+- Trénink rozpoznávání výšky zatím hodnotí první pokusy jako dřív; nový zvuk ještě neměří délku not ani rytmus. Dalším pedagogickým cílem je čtení a hraní **rytmu**, ne další memorování houslového klíče.
+
 ## 0.1.6.2 – první osobní offline trenér
 
 - Trenér sbírá statistiky prvních pokusů po jednotlivých notách a lekcích: správné, chybné, ujeté a poslední bezchybnou sérii. Statistika je pouze v localStorage a neovlivňuje starý postup Akademie ani Volný trénink.
