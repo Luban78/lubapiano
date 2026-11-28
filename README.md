@@ -1,13 +1,15 @@
-# LubaPiano 0.1.6.4
+# LubaPiano 0.1.7.0
 
 První offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
 ## Rozsah v0.1
 
 - **Akademie** je výchozí obrazovka výuky od úplných základů. První čtyři postupné lekce houslového klíče mají vlastní rozsahy not a vysvětlení. Každou lze neomezeně procvičovat v režimu **Klid** nebo **Pohyb**; k odemčení následující lekce jsou potřeba dvě samostatné zkoušky po 20 notách s výsledkem 100 %. Zkoušky dávají nové náhodné pořadí a hodnotí první pokus, chyby ve cvičení nejsou trestány. Pokrok Akademie se ukládá samostatně pouze do localStorage tohoto zařízení.
+- **Navigace v Akademii:** šest sbalitelných kapitol (houslový klíč, basový klíč, střídání klíčů, rytmus, plynulost, skutečné skladby). Zatím lze hrát jen původní čtyři houslové lekce; další kapitoly jsou poctivě označené „Připravujeme“. Výukový seznam má vlastní rolování, takže s dalšími lekcemi neporoste do nekonečna. Vyhledávání funguje podle názvu, čísla i kapitoly bez ohledu na českou diakritiku.
+- **Rychlé návraty:** hvězdičkou ☆ si připneš lekce, ve filtru **☆ Uložené** je najdeš bez listování, **🎯 Slabiny** vytáhnou lekce s nevyřešenými chybovými notami podle trenéra a **Pokračovat** otevře poslední vybranou lekci. Záložky a poslední volba mají vlastní místní úložiště; starý postup zkoušek ani trenérova data se při aktualizaci nepřepisují. Zamčené lekce lze vyhledat, ale stále nejdou přeskakovat.
 - V Akademii lze přepnout **Klid · plynulý posun** (po správné odpovědi nota během 320 ms odjede vlevo a další plynule přijede) nebo **Pohyb · pod tlakem** (nepřetržité čtení zprava). Pohyb má přímo u lekce nastavení 20–140 not/min. Akademie si na tomto zařízení pamatuje zvolený režim a tempo; výchozí je Pohyb na 55 not/min. Přepnutí režimu připraví novou sérii, rozehraná série se tak nepletě s novým časováním.
 - **Offline trenér** zaznamenává u každé noty v každé lekci správné první pokusy, chyby, ujeté noty a sérii správných odpovědí. V dalším *procvičování* dává problematickým notám větší pravděpodobnost, dokud je třikrát po sobě nepřečteš správně napoprvé. Zkoušky zůstávají rovnoměrně náhodné a výsledek se nadále počítá z prvního pokusu. Trenér v Akademii ukazuje osobní doporučení a polohu slabých not v osnově. Statistika se ukládá odděleně od dosavadního postupu Akademie; žádný server ani konverzační AI model nepotřebuje.
-- Po neúplném procvičování nabídne výsledkový modal přímo **Procvičit znovu** s cílenými notami, po bezchybném procvičování **Zkusit zkoušku**. Po neúspěšné zkoušce doporučí návrat k procvičování. Všechny čtyři lekce zůstávají dostupné podle původních dvou 100% zkoušek. Seznam lekcí má vlastní svislé rolování pro budoucí rozšíření.
+- Po neúplném procvičování nabídne výsledkový modal přímo **Procvičit znovu** s cílenými notami, po bezchybném procvičování **Zkusit zkoušku**. Po neúspěšné zkoušce doporučí návrat k procvičování. Všechny čtyři lekce zůstávají dostupné podle původních dvou 100% zkoušek.
 - Přepínač **Volný trénink** zachovává veškeré dosavadní režimy, včetně pohyblivých not, obou klíčů, osobního rekordu a MIDI. Návrat z Akademie obnoví nastavení volného tréninku.
 - Houslový, basový nebo obě osnovy najednou (mobilní trénink náhodného střídání klíčů).
 - Klidný režim a pohyblivé noty s nastavitelným tempem 20–140 not/min.

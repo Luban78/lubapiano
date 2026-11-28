@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.6.4 · Akademie čtení not</title>
+  <title>LubaPiano 0.1.7.0 · Akademie čtení not</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -18,7 +18,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.6.4</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.7.0</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -45,7 +45,18 @@
           </div>
           <span id="academyOverview" class="academy-overview">0 / 4 lekcí</span>
         </div>
-        <p class="academy-lead">Každá lekce má svůj čas. Trénuj bez stresu, pak si znalosti ověř ve dvou samostatných bezchybných zkouškách.</p>
+        <p class="academy-lead">Půjdeme od úplných základů, krok za krokem. Žádnou lekci nepřeskakujeme; zvládnuté si můžeš kdykoli zopakovat.</p>
+        <div class="academy-finder">
+          <label for="lessonSearch">Najít lekci</label>
+          <input id="lessonSearch" type="search" placeholder="Název, číslo nebo kapitola…" autocomplete="off" />
+          <button id="lessonRecent" class="academy-recent" type="button">↗ Pokračovat v lekci</button>
+        </div>
+        <div class="academy-filters" role="group" aria-label="Rychlé zobrazení lekcí">
+          <button type="button" data-lesson-filter="all" aria-pressed="true">Všechny</button>
+          <button type="button" data-lesson-filter="favorites" aria-pressed="false">☆ Uložené</button>
+          <button type="button" data-lesson-filter="weak" aria-pressed="false">🎯 Slabiny</button>
+        </div>
+        <p class="academy-finder-hint">Klepni na ☆ u lekce, ke které se chceš rychle vracet.</p>
         <div class="academy-lessons" id="academyLessons" aria-label="Výukové lekce"></div>
         <div class="academy-guide" aria-live="polite">
           <p class="eyebrow">CO TI ŘÍKÁ UČITEL</p>
@@ -218,7 +229,7 @@
         <button id="midiButton" type="button" class="midi-button">Připojit MIDI</button>
       </section>
 
-      <footer class="footer">LubaPiano 0.1.6.4 · Tvůj postup zůstává v tomto zařízení · Offline po načtení aplikace</footer>
+      <footer class="footer">LubaPiano 0.1.7.0 · Tvůj postup zůstává v tomto zařízení · Offline po načtení aplikace</footer>
     </main>
   </div>
 

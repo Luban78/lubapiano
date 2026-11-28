@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.7.0 – kapitoly a rychlé hledání lekcí
+
+- Akademie má přehledný rozcestník se šesti sbalitelnými kapitolami. Aktuální čtyři houslové lekce jsou v první kapitole, basový klíč, kombinace klíčů, rytmus, plynulost a skladby jsou průhledně označené „Připravujeme“ – nejde o falešně odemčená cvičení.
+- Vyhledávání lekcí podle čísla, názvu i kapitoly funguje i bez diakritiky. Kapitoly a seznam lekcí jsou rolovatelné na mobilu a dlouhý seznam nezabere celou obrazovku.
+- Hvězdička u lekce ji připne do filtru **☆ Uložené**; filtr **🎯 Slabiny** nabízí lekce s nevyřešenými chybami podle lokálního trenéra. Tlačítko **Pokračovat** rychle otevře naposledy zvolenou lekci.
+- Oblíbené lekce a poslední výběr mají vlastní úložiště. Dosavadní čtyři lekce, jejich indexy, dvě potřebné zkoušky, výsledky trenéra a volný trénink se nemění.
+
 ## 0.1.6.4 – mobilní klávesy drží tón až do uvolnění
 
 - Dotyková klaviatura přešla na pointerdown/pointerup: tón začne při dotyku a vydrží po celou dobu držení, pak krátce dozní. Při ztraceném dotyku, otočení, opuštění stránky nebo vypnutí zvuku se bezpečně ukončí.
