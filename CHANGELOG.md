@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.6 – Akademie podle schváleného návrhu 🎓
+
+- Na šířku se Akademie skládá ze stálého seznamu kapitol vlevo a pravého panelu s nadpisem, filtry, pokračováním a obsahem.
+- Když je kapitola sbalená, pravý panel ukazuje skutečnou poslední lekci a tlačítko Otevřít lekci. Po rozbalení se vpravo objeví její lekce ve dvou sloupcích, bez změny velikosti či směru seznamu vlevo.
+- Kapitoly i pravý seznam mají podle potřeby vlastní posouvání, nové lekce tak mohou přibývat bez scvrkávání tlačítek. Portrétní přehled i výuková logika zůstávají zachovány.
+
 ## 0.1.8.5 – schválená hlavní obrazovka na šířku 🏠
 
 - Domů v landscape: vlevo tři stejně velké navigační položky Akademie, Volný trénink a Můj pokrok, vpravo velký přehled aktuální lekce s přímým tlačítkem Pokračovat v učení.

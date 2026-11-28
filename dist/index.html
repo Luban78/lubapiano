@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.5 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.6 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -19,7 +19,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.5</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.6</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -66,23 +66,38 @@
         <button class="home-progress" id="homeProgress" type="button"><span>📊 Můj pokrok</span><span aria-hidden="true">›</span></button>
       </section>
       <section class="academy-panel" id="academyPanel" aria-labelledby="academyTitle" hidden>
-        <div class="academy-heading">
-          <div>
-            <p class="eyebrow">TVŮJ OSOBNÍ UČITEL</p>
-            <h2 id="academyTitle">Od první noty 🎓</h2>
+        <div class="academy-workspace">
+          <div class="academy-main-pane">
+            <div class="academy-heading">
+              <div>
+                <p class="eyebrow">TVŮJ OSOBNÍ UČITEL</p>
+                <h2 id="academyTitle">Od první noty 🎓</h2>
+              </div>
+              <span id="academyOverview" class="academy-overview">0 / 4 lekcí</span>
+            </div>
+            <p class="academy-lead">Půjdeme od úplných základů, krok za krokem. Žádnou lekci nepřeskakujeme; zvládnuté si můžeš kdykoli zopakovat.</p>
+            <div class="academy-tools">
+              <div class="academy-filters" role="group" aria-label="Rychlé zobrazení lekcí">
+                <button type="button" data-lesson-filter="all" aria-pressed="true">Všechny</button>
+                <button type="button" data-lesson-filter="favorites" aria-pressed="false">☆ Uložené</button>
+                <button type="button" data-lesson-filter="weak" aria-pressed="false">🎯 Slabiny</button>
+              </div>
+              <div class="academy-shortcut">
+                <button id="lessonRecent" class="academy-recent" type="button">↗ Pokračovat v lekci</button>
+              </div>
+            </div>
+            <div class="academy-detail" id="academyDetail" aria-live="polite">
+              <div class="academy-preview" id="academyPreview">
+                <p class="eyebrow">POKRAČOVAT V UČENÍ</p>
+                <h3 id="academyPreviewTitle">Lekce 1: První tři noty</h3>
+                <p id="academyPreviewAdvice">Začneme od první noty.</p>
+                <button id="academyPreviewOpen" class="primary-button" type="button">Otevřít lekci</button>
+              </div>
+              <div class="academy-expanded" id="academyExpanded" hidden></div>
+            </div>
           </div>
-          <span id="academyOverview" class="academy-overview">0 / 4 lekcí</span>
+          <div class="academy-lessons" id="academyLessons" aria-label="Kapitoly Akademie"></div>
         </div>
-        <p class="academy-lead">Půjdeme od úplných základů, krok za krokem. Žádnou lekci nepřeskakujeme; zvládnuté si můžeš kdykoli zopakovat.</p>
-        <div class="academy-shortcut">
-          <button id="lessonRecent" class="academy-recent" type="button">↗ Pokračovat v lekci</button>
-        </div>
-        <div class="academy-filters" role="group" aria-label="Rychlé zobrazení lekcí">
-          <button type="button" data-lesson-filter="all" aria-pressed="true">Všechny</button>
-          <button type="button" data-lesson-filter="favorites" aria-pressed="false">☆ Uložené</button>
-          <button type="button" data-lesson-filter="weak" aria-pressed="false">🎯 Slabiny</button>
-        </div>
-        <div class="academy-lessons" id="academyLessons" aria-label="Výukové lekce"></div>
       </section>
       <section class="academy-panel lesson-panel" id="lessonPanel" aria-labelledby="academyLessonTitle" hidden>
         <p class="eyebrow">TVÁ VÝUKOVÁ LEKCE</p>

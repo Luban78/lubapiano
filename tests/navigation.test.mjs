@@ -93,7 +93,7 @@ test("Na šířku jsou běžné obrazovky kompaktní, herní soustředění zůs
   assert.match(rozlozeni, /@media \(orientation: landscape\) and \(min-width: 600px\) and \(max-height: 650px\)/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="home"\] \.home-panel \{[\s\S]*?grid-template-areas:/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="home"\] \.home-continue \.primary-button \{[\s\S]*?width: 100%;/);
-  assert.match(rozlozeni, /\.app-shell\[data-screen="academy"\] \.academy-lessons \{[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="academy"\] \.academy-lessons \{[\s\S]*?grid-column: 1;[\s\S]*?display: flex;[\s\S]*?overflow-y: auto;/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-summary \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-setting-options \{[\s\S]*?position: absolute;/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="lesson"\] #lessonPanel \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);

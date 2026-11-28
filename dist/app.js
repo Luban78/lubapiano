@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.5. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.6. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -37,6 +37,7 @@ const KAPITOLY = [
   {id: "tempo", nazev: "Plynulost a tempo", popis: "Čtení dopředu bez zastavování", lekce: []},
   {id: "skladby", nazev: "Skutečné skladby", popis: "Krátké úryvky z notového zápisu", lekce: []},
 ];
+const IKONY_KAPITOL = {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"};
 const AKADEMIE_KLIC = "lubapiano-akademie-01";
 const AKADEMIE_VOLBY_KLIC = "lubapiano-akademie-volby-01";
 const AKADEMIE_NAVIGACE_KLIC = "lubapiano-akademie-navigace-01";
@@ -101,6 +102,10 @@ const ui = {
   practiceTitle: document.getElementById("practiceTitle"),
   academyPanel: document.getElementById("academyPanel"),
   academyLessons: document.getElementById("academyLessons"),
+  academyPreview: document.getElementById("academyPreview"),
+  academyPreviewTitle: document.getElementById("academyPreviewTitle"),
+  academyPreviewAdvice: document.getElementById("academyPreviewAdvice"),
+  academyExpanded: document.getElementById("academyExpanded"),
   lessonRecent: document.getElementById("lessonRecent"),
   academyOverview: document.getElementById("academyOverview"),
   academyLessonTitle: document.getElementById("academyLessonTitle"),
@@ -566,8 +571,68 @@ function lekceOdemcena(cislo) {
   return cislo === 0 || postupAkademie.zkousky[cislo - 1] === 2;
 }
 
+// Stejná tlačítka lekcí slouží pod kapitolou na výšku i v pravém panelu na šířku.
+// Stav a události se vytvářejí přímo, neklonujeme HTML bez posluchačů.
+function vytvorObsahKapitoly(kapitola, dostupne, priprava) {
+  const obsah = document.createElement("div");
+  obsah.className = "academy-chapter-content";
+  if (priprava) {
+    const zprava = document.createElement("p");
+    zprava.className = "academy-coming";
+    zprava.textContent = "Tuhle kapitolu společně teprve připravíme. Zatím nejde spustit, nic nepřeskakujeme. ❤️";
+    obsah.append(zprava);
+  } else {
+    const mrizka = document.createElement("div");
+    mrizka.className = "academy-chapter-grid";
+    dostupne.forEach((i) => {
+      const hotova = postupAkademie.zkousky[i] === 2;
+      const odemcena = lekceOdemcena(i);
+      const oblibena = navigaceAkademie.oblibene.includes(i);
+      const radek = document.createElement("div");
+      radek.className = "academy-lesson-entry";
+      const tlacitko = document.createElement("button");
+      tlacitko.type = "button";
+      tlacitko.className = "academy-lesson";
+      tlacitko.disabled = !odemcena;
+      if (i === vybranaLekce) tlacitko.setAttribute("aria-current", "step");
+      const nazev = document.createElement("strong");
+      nazev.textContent = `${hotova ? "✓" : !odemcena ? "🔒" : "♫"} Lekce ${i + 1}`;
+      const podtitulek = document.createElement("span");
+      podtitulek.textContent = LEKCE[i].nazev;
+      tlacitko.append(nazev, podtitulek);
+      const pocetSlabych = slabeNotyTrenera(i).length;
+      if (pocetSlabych) {
+        const upozorneni = document.createElement("small");
+        upozorneni.className = "academy-weak-note";
+        upozorneni.textContent = `🎯 ${pocetSlabych} k zopakování`;
+        tlacitko.append(upozorneni);
+      }
+      tlacitko.addEventListener("click", () => vyberLekci(i));
+      const hvezda = document.createElement("button");
+      hvezda.type = "button";
+      hvezda.className = "academy-star";
+      hvezda.textContent = oblibena ? "★" : "☆";
+      hvezda.setAttribute("aria-pressed", String(oblibena));
+      hvezda.setAttribute("aria-label", `${oblibena ? "Odebrat" : "Uložit"} lekci ${i + 1} ${oblibena ? "z oblíbených" : "do oblíbených"}`);
+      hvezda.title = oblibena ? "Odebrat z uložených" : "Uložit pro rychlý přístup";
+      hvezda.addEventListener("click", () => {
+        navigaceAkademie.oblibene = oblibena
+          ? navigaceAkademie.oblibene.filter((n) => n !== i)
+          : [...navigaceAkademie.oblibene, i];
+        ulozNavigaciAkademie();
+        vykresliSeznamLekci();
+      });
+      radek.append(tlacitko, hvezda);
+      mrizka.append(radek);
+    });
+    obsah.append(mrizka);
+  }
+  return obsah;
+}
+
 function vykresliSeznamLekci() {
   ui.academyLessons.replaceChildren();
+  ui.academyExpanded?.replaceChildren();
   const slabe = LEKCE.map((_, i) => slabeNotyTrenera(i).length ? i : -1).filter((i) => i >= 0);
   const posledni = navigaceAkademie.posledni ?? vybranaLekce;
   ui.lessonRecent.textContent = `↗ Pokračovat: Lekce ${posledni + 1}`;
@@ -577,6 +642,7 @@ function vykresliSeznamLekci() {
   });
 
   let pocetViditelnych = 0;
+  let maOtevrenouKapitolu = false;
   KAPITOLY.forEach((kapitola, poradi) => {
     const dostupne = kapitola.lekce.filter((i) => odpovidaFiltruLekce(i, filtrLekci, navigaceAkademie.oblibene, slabe));
     const priprava = kapitola.lekce.length === 0;
@@ -586,11 +652,16 @@ function vykresliSeznamLekci() {
     const rozbalena = otevrenaKapitola === kapitola.id;
     const kapitolaElement = document.createElement("section");
     kapitolaElement.className = rozbalena ? "academy-chapter is-open" : "academy-chapter";
+    if (priprava) kapitolaElement.classList.add("is-coming");
     const nadpis = document.createElement("button");
     nadpis.type = "button";
     nadpis.className = "academy-chapter-toggle";
     nadpis.setAttribute("aria-expanded", String(rozbalena));
     nadpis.setAttribute("aria-controls", `academy-chapter-${kapitola.id}`);
+    const symbol = document.createElement("span");
+    symbol.className = kapitola.id === "oba" ? "academy-chapter-symbol is-both" : "academy-chapter-symbol";
+    symbol.setAttribute("aria-hidden", "true");
+    symbol.textContent = IKONY_KAPITOL[kapitola.id] || "♫";
     const leva = document.createElement("span");
     leva.className = "academy-chapter-label";
     const jmeno = document.createElement("strong");
@@ -606,66 +677,18 @@ function vykresliSeznamLekci() {
     sipka.className = "academy-chapter-chevron";
     sipka.setAttribute("aria-hidden", "true");
     sipka.textContent = rozbalena ? "⌃" : "⌄";
-    nadpis.append(leva, prava, sipka);
+    nadpis.append(symbol, leva, prava, sipka);
     nadpis.addEventListener("click", () => {
       otevrenaKapitola = rozbalena ? null : kapitola.id;
       vykresliSeznamLekci();
-      ui.academyLessons.querySelector(`#academy-chapter-${kapitola.id}`)?.previousSibling?.focus({preventScroll: true});
+      ui.academyLessons.querySelector?.(`#academy-chapter-${kapitola.id}`)?.previousSibling?.focus({preventScroll: true});
     });
-    const obsah = document.createElement("div");
+    const obsah = vytvorObsahKapitoly(kapitola, dostupne, priprava);
     obsah.id = `academy-chapter-${kapitola.id}`;
-    obsah.className = "academy-chapter-content";
     obsah.hidden = !rozbalena;
-    if (priprava) {
-      const zprava = document.createElement("p");
-      zprava.className = "academy-coming";
-      zprava.textContent = "Tuhle kapitolu společně teprve připravíme. Zatím nejde spustit, nic nepřeskakujeme. ❤️";
-      obsah.append(zprava);
-    } else {
-      const mrizka = document.createElement("div");
-      mrizka.className = "academy-chapter-grid";
-      dostupne.forEach((i) => {
-        const hotova = postupAkademie.zkousky[i] === 2;
-        const odemcena = lekceOdemcena(i);
-        const oblibena = navigaceAkademie.oblibene.includes(i);
-        const radek = document.createElement("div");
-        radek.className = "academy-lesson-entry";
-        const tlacitko = document.createElement("button");
-        tlacitko.type = "button";
-        tlacitko.className = "academy-lesson";
-        tlacitko.disabled = !odemcena;
-        if (i === vybranaLekce) tlacitko.setAttribute("aria-current", "step");
-        const nazev = document.createElement("strong");
-        nazev.textContent = `${hotova ? "✓" : !odemcena ? "🔒" : "♫"} Lekce ${i + 1}`;
-        const podtitulek = document.createElement("span");
-        podtitulek.textContent = LEKCE[i].nazev;
-        tlacitko.append(nazev, podtitulek);
-        const pocetSlabych = slabeNotyTrenera(i).length;
-        if (pocetSlabych) {
-          const upozorneni = document.createElement("small");
-          upozorneni.className = "academy-weak-note";
-          upozorneni.textContent = `🎯 ${pocetSlabych} k zopakování`;
-          tlacitko.append(upozorneni);
-        }
-        tlacitko.addEventListener("click", () => vyberLekci(i));
-        const hvezda = document.createElement("button");
-        hvezda.type = "button";
-        hvezda.className = "academy-star";
-        hvezda.textContent = oblibena ? "★" : "☆";
-        hvezda.setAttribute("aria-pressed", String(oblibena));
-        hvezda.setAttribute("aria-label", `${oblibena ? "Odebrat" : "Uložit"} lekci ${i + 1} ${oblibena ? "z oblíbených" : "do oblíbených"}`);
-        hvezda.title = oblibena ? "Odebrat z uložených" : "Uložit pro rychlý přístup";
-        hvezda.addEventListener("click", () => {
-          navigaceAkademie.oblibene = oblibena
-            ? navigaceAkademie.oblibene.filter((n) => n !== i)
-            : [...navigaceAkademie.oblibene, i];
-          ulozNavigaciAkademie();
-          vykresliSeznamLekci();
-        });
-        radek.append(tlacitko, hvezda);
-        mrizka.append(radek);
-      });
-      obsah.append(mrizka);
+    if (rozbalena) {
+      maOtevrenouKapitolu = true;
+      ui.academyExpanded?.append(vytvorObsahKapitoly(kapitola, dostupne, priprava));
     }
     kapitolaElement.append(nadpis, obsah);
     ui.academyLessons.append(kapitolaElement);
@@ -677,6 +700,13 @@ function vykresliSeznamLekci() {
       : filtrLekci === "weak" ? "Trenér tu zatím neeviduje slabé noty. Po cvičení se tu objeví lekce, které stojí za zopakování."
         : "Zatím tu nemáme žádnou dostupnou lekci.";
     ui.academyLessons.append(prazdno);
+  }
+  if (ui.academyPreview && ui.academyExpanded) {
+    const cislo = lekceProPokracovani();
+    ui.academyPreviewTitle.textContent = `Lekce ${cislo + 1}: ${LEKCE[cislo].nazev}`;
+    ui.academyPreviewAdvice.textContent = LEKCE[cislo].rada;
+    ui.academyPreview.hidden = maOtevrenouKapitolu;
+    ui.academyExpanded.hidden = !maOtevrenouKapitolu;
   }
 }
 
@@ -1802,6 +1832,7 @@ function pripravOvladani() {
     otevrenaKapitola = KAPITOLY.find((kapitola) => kapitola.lekce.includes(posledni))?.id ?? "houslovy";
     vyberLekci(posledni);
   });
+  document.getElementById("academyPreviewOpen").addEventListener("click", () => vyberLekci(lekceProPokracovani()));
   ui.resultAgain.addEventListener("click", () => {
     skryjVysledky();
     if (akademieAktivni) {
