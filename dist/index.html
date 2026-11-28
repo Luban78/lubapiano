@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.6.1 · Akademie čtení not</title>
+  <title>LubaPiano 0.1.6.2 · Akademie čtení not</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -18,7 +18,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.6.1</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.6.2</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -52,6 +52,15 @@
           <h3 id="academyLessonTitle">Lekce 1</h3>
           <p id="academyCoach">Začínáme od nuly.</p>
           <div class="academy-mastered" id="academyMastered">Bezchybné zkoušky: 0 / 2</div>
+        </div>
+        <div class="trainer-panel" aria-live="polite">
+          <div class="trainer-headline">
+            <strong>🧠 Tvůj trenér</strong>
+            <span id="trainerSessions">0 cvičení</span>
+          </div>
+          <p id="trainerAdvice">Po prvním cvičení poznám, které noty spolu zopakujeme.</p>
+          <p class="trainer-focus" id="trainerFocus">Začínáme od první noty.</p>
+          <span class="trainer-small">Funguje offline · Učí se z tvých prvních pokusů · Zkoušky zůstávají náhodné</span>
         </div>
         <div class="academy-start">
           <button type="button" id="lessonPractice" class="primary-button">Procvičovat 🎹</button>
@@ -206,7 +215,7 @@
         <button id="midiButton" type="button" class="midi-button">Připojit MIDI</button>
       </section>
 
-      <footer class="footer">LubaPiano 0.1.6.1 · Tvůj postup zůstává v tomto zařízení · Offline po načtení aplikace</footer>
+      <footer class="footer">LubaPiano 0.1.6.2 · Tvůj postup zůstává v tomto zařízení · Offline po načtení aplikace</footer>
     </main>
   </div>
 

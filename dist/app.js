@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.6.1. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.6.2. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -29,7 +29,21 @@ const LEKCE = [
 ];
 const AKADEMIE_KLIC = "lubapiano-akademie-01";
 const AKADEMIE_VOLBY_KLIC = "lubapiano-akademie-volby-01";
+const TRENER_KLIC = "lubapiano-trener-01";
 const TRVANI_POSUNU_KLIDU = 320;
+const RADY_K_NOTAM = {
+  60: "C4 leží na pomocné lince pod houslovou osnovou.",
+  62: "D4 je hned pod spodní linkou.",
+  64: "E4 je přímo na spodní lince.",
+  65: "F4 je v první mezeře nad spodní linkou.",
+  67: "G4 leží na druhé lince odspodu.",
+  69: "A4 najdeš ve druhé mezeře.",
+  71: "H4 leží na prostřední, třetí lince.",
+  72: "C5 je ve třetí mezeře.",
+  74: "D5 leží na čtvrté lince.",
+  76: "E5 je ve čtvrté mezeře.",
+  77: "F5 leží na nejvyšší lince.",
+};
 
 const ui = {
   shell: document.querySelector(".app-shell"),
@@ -40,6 +54,9 @@ const ui = {
   academyLessonTitle: document.getElementById("academyLessonTitle"),
   academyCoach: document.getElementById("academyCoach"),
   academyMastered: document.getElementById("academyMastered"),
+  trainerSessions: document.getElementById("trainerSessions"),
+  trainerAdvice: document.getElementById("trainerAdvice"),
+  trainerFocus: document.getElementById("trainerFocus"),
   academyTempo: document.getElementById("academyTempo"),
   academyTempoValue: document.getElementById("academyTempoValue"),
   academyTempoMinus: document.getElementById("academyTempoMinus"),
@@ -119,6 +136,8 @@ let lekceRezim = "practice";
 let volnaNastaveni = {...volba};
 let postupAkademie = nactiPostupAkademie();
 let akademieVolby = nactiVolbyAkademie();
+let zaznamyTrenera = nactiZaznamyTrenera();
+let dalsiKrokAkademie = "practice";
 
 function nactiVolbyAkademie() {
   try {
@@ -152,6 +171,106 @@ function ulozPostupAkademie() {
   } catch { return false; }
 }
 
+function bezpecnyPocet(hodnota, maximum = 10000) {
+  return Number.isSafeInteger(hodnota) ? Math.max(0, Math.min(maximum, hodnota)) : 0;
+}
+
+function nactiZaznamyTrenera() {
+  let ulozene = [];
+  try {
+    const data = JSON.parse(localStorage.getItem(TRENER_KLIC) || "{}");
+    if (Array.isArray(data.lekce)) ulozene = data.lekce;
+  } catch { /* Poškozené úložiště nesmí zastavit výuku. */ }
+  return {lekce: LEKCE.map((lekce, i) => {
+    const puvodni = ulozene[i] && typeof ulozene[i] === "object" ? ulozene[i] : {};
+    const noty = {};
+    for (const midi of lekce.noty) {
+      const n = puvodni.noty?.[midi] || {};
+      noty[midi] = {
+        spravne: bezpecnyPocet(n.spravne),
+        chyby: bezpecnyPocet(n.chyby),
+        zmeskane: bezpecnyPocet(n.zmeskane),
+        serie: bezpecnyPocet(n.serie, 3),
+      };
+    }
+    const p = puvodni.posledni;
+    const posledni = p && Number.isInteger(p.presnost) && p.presnost >= 0 && p.presnost <= 100
+      ? {presnost: p.presnost, typ: p.typ === "exam" ? "exam" : "practice"} : null;
+    return {pocet: bezpecnyPocet(puvodni.pocet), posledni, noty};
+  })};
+}
+
+function ulozZaznamyTrenera() {
+  try { localStorage.setItem(TRENER_KLIC, JSON.stringify(zaznamyTrenera)); return true; }
+  catch { return false; }
+}
+
+function vahaNotyTrenera(zaznam) {
+  if (!zaznam) return 2;
+  // Neprocvičené noty mají mírnou prioritu. Po chybě dostane nota
+  // větší váhu, ale po třech správných prvních pokusech zase běžnou.
+  if (!zaznam.spravne && !zaznam.chyby && !zaznam.zmeskane) return 2;
+  if ((!zaznam.chyby && !zaznam.zmeskane) || zaznam.serie >= 3) return 1;
+  return Math.min(9, 1 + 2 * (3 - zaznam.serie) + (zaznam.zmeskane > 0 ? 1 : 0));
+}
+
+function nahodnaTrenerskaNota(rozsah, lekceTrenera) {
+  const vahy = rozsah.map((midi) => vahaNotyTrenera(lekceTrenera?.noty?.[midi]));
+  let los = Math.random() * vahy.reduce((soucet, vaha) => soucet + vaha, 0);
+  for (let i = 0; i < rozsah.length; i += 1) {
+    los -= vahy[i];
+    if (los < 0) return rozsah[i];
+  }
+  return rozsah.at(-1);
+}
+
+function ulozVysledekTrenera(cisloLekce, polozky, typ, presnost) {
+  const lekce = zaznamyTrenera.lekce[cisloLekce];
+  lekce.pocet += 1;
+  lekce.posledni = {presnost, typ};
+  for (const polozka of polozky) {
+    const zaznam = lekce.noty[polozka.midi];
+    if (!zaznam) continue;
+    if (polozka.stav === "ok") {
+      zaznam.spravne += 1;
+      zaznam.serie = Math.min(3, zaznam.serie + 1);
+    } else {
+      if (polozka.stav === "miss") zaznam.zmeskane += 1;
+      else zaznam.chyby += 1;
+      zaznam.serie = 0;
+    }
+  }
+  return ulozZaznamyTrenera();
+}
+
+function slabeNotyTrenera(cisloLekce) {
+  const lekce = zaznamyTrenera.lekce[cisloLekce];
+  return LEKCE[cisloLekce].noty
+    .filter((midi) => {
+      const zaznam = lekce.noty[midi];
+      return zaznam && zaznam.serie < 3 && (zaznam.chyby > 0 || zaznam.zmeskane > 0);
+    })
+    .sort((a, b) => vahaNotyTrenera(lekce.noty[b]) - vahaNotyTrenera(lekce.noty[a]));
+}
+
+function vykresliTrenera() {
+  const zaznam = zaznamyTrenera.lekce[vybranaLekce];
+  const slabiny = slabeNotyTrenera(vybranaLekce);
+  ui.trainerSessions.textContent = `${zaznam.pocet} ${zaznam.pocet === 1 || (zaznam.pocet >= 2 && zaznam.pocet <= 4) ? "série" : "sérií"}`;
+  if (!zaznam.pocet) {
+    ui.trainerAdvice.textContent = "Nejdřív se spolu seznámíme s notami. Po prvním cvičení poznám, co ti jde a co si zopakujeme.";
+  } else if (slabiny.length) {
+    ui.trainerAdvice.textContent = `V dalším procvičování dostanou více prostoru ${slabiny.slice(0, 2).map(nazevNoty).join(" a ")}. Po třech správných prvních pokusech jejich priorita klesne.`;
+  } else if (zaznam.posledni?.presnost === 100) {
+    ui.trainerAdvice.textContent = "Paráda, poslední výsledek je silný! Pokud se cítíš jistě, zkus zkoušku. Další lekce počká na dvě bezchybné série.";
+  } else {
+    ui.trainerAdvice.textContent = "Postupně si upevníme všechny noty. Procvičování přizpůsobím tvým výsledkům a zkoušku můžeš zkusit kdykoli.";
+  }
+  ui.trainerFocus.textContent = slabiny.length
+    ? `🎯 Zaměření: ${slabiny.slice(0, 3).map(nazevNoty).join(", ")}. ${RADY_K_NOTAM[slabiny[0]] || "Sleduj hlavně polohu hlavičky vůči linkám."}`
+    : zaznam.posledni ? `Poslední výsledek: ${zaznam.posledni.presnost} %. Pokračuj!` : "Zatím bez výsledků. Začneme prvními dvaceti notami.";
+}
+
 function lekceOdemcena(cislo) {
   return cislo === 0 || postupAkademie.zkousky[cislo - 1] === 2;
 }
@@ -179,6 +298,7 @@ function vykresliAkademii() {
   ui.academyMastered.textContent = postupAkademie.zkousky[vybranaLekce] === 2
     ? "✓ Lekce zvládnuta — můžeš se k ní kdykoli vrátit"
     : `Bezchybné zkoušky: ${postupAkademie.zkousky[vybranaLekce]} / 2`;
+  vykresliTrenera();
 }
 
 function vyberLekci(cislo) {
@@ -232,6 +352,7 @@ function vyhodnotLekci(spravne, presnost) {
   if (!akademieAktivni) return;
   const zkouska = lekceRezim === "exam";
   let ulozeno = true;
+  const ulozenTrener = ulozVysledekTrenera(vybranaLekce, cviceni, lekceRezim, presnost);
   if (zkouska && presnost === 100 && postupAkademie.zkousky[vybranaLekce] < 2) {
     postupAkademie.zkousky[vybranaLekce] += 1;
     ulozeno = ulozPostupAkademie();
@@ -239,22 +360,29 @@ function vyhodnotLekci(spravne, presnost) {
   const hotova = postupAkademie.zkousky[vybranaLekce] === 2;
   const dalsi = hotova && vybranaLekce + 1 < LEKCE.length;
   const spatneNoty = [...new Set(cviceni.filter((n) => n.stav !== "ok").map((n) => jmenoBezOktavy(n.midi)))];
+  const problemove = slabeNotyTrenera(vybranaLekce).slice(0, 2).map(nazevNoty);
   if (!zkouska) {
-    ui.resultTitle.textContent = "První krok za tebou! 🎹";
-    ui.resultSummary.textContent = `Procvičeno ${spravne} z ${CELKEM} not. Až budeš připravený, zkus zkoušku${volba.mode === "moving" ? " ve zvoleném tempu" : " bez časového tlaku"}.`;
-    ui.resultAgain.textContent = "Přejít ke zkoušce 🎓";
+    dalsiKrokAkademie = presnost === 100 ? "exam" : "practice";
+    ui.resultTitle.textContent = presnost === 100 ? "To už vypadá skvěle! 🥳" : "Každá nota tě posouvá! 🎹";
+    ui.resultSummary.textContent = presnost === 100
+      ? `Procvičeno ${spravne} z ${CELKEM} not. Můžeš zkusit zkoušku${volba.mode === "moving" ? " ve zvoleném tempu" : " bez časového tlaku"}.`
+      : `Procvičeno ${spravne} z ${CELKEM} not. Ještě si to spolu zopakujeme.${problemove.length ? ` Příště se víc zaměříme na ${problemove.join(" a ")}.` : ""}`;
+    ui.resultAgain.textContent = presnost === 100 ? "Zkusit zkoušku 🎓" : "Procvičit znovu 🎹";
   } else if (presnost < 100) {
+    dalsiKrokAkademie = "practice";
     ui.resultTitle.textContent = "Tohle ještě doladíme ❤️";
-    ui.resultSummary.textContent = `K odemčení potřebuješ bezchybnou zkoušku. ${spatneNoty.length ? `Zkus zopakovat: ${spatneNoty.join(", ")}.` : "Zkus to znovu."} Nikam nespěcháme.`;
-    ui.resultAgain.textContent = "Zkusit zkoušku znovu";
+    ui.resultSummary.textContent = `K odemčení potřebuješ bezchybnou zkoušku. ${spatneNoty.length ? `Zkus zopakovat: ${spatneNoty.join(", ")}.` : "Zkus to znovu."} Připravím ti cílené procvičování.`;
+    ui.resultAgain.textContent = "Procvičit slabé noty 🎹";
   } else {
+    dalsiKrokAkademie = dalsi ? "next" : hotova ? "practice" : "exam";
     ui.resultTitle.textContent = hotova ? "Lekce zvládnuta! 🏆" : "Bezchybná zkouška! 🥳";
     ui.resultSummary.textContent = hotova ? "Dvě samostatné bezchybné zkoušky! Další lekce je odemčená." : "Paráda! Jednu bezchybnou zkoušku máš. Ještě druhá, s jiným pořadím not.";
     ui.resultAgain.textContent = dalsi ? "Další lekce 🎹" : hotova ? "Procvičit znovu" : "Druhá zkouška 🎓";
   }
   if (!ulozeno) ui.resultSummary.textContent += " Pozor: prohlížeč neumožnil uložit postup.";
+  if (!ulozenTrener) ui.resultSummary.textContent += " Statistiky trenéra se nepodařilo uložit.";
   ui.resultRecord.hidden = true;
-  ui.academyCoach.textContent = ui.resultSummary.textContent;
+  ui.academyCoach.textContent = LEKCE[vybranaLekce].rada;
   vykresliAkademii();
 }
 
@@ -495,6 +623,7 @@ function animujKlid(cas) {
 function vygenerujCviceni() {
   const dvojita = volba.clef === "both";
   const naSirku = window.innerWidth > window.innerHeight;
+  const treninkAkademie = typeof akademieAktivni !== "undefined" && akademieAktivni && lekceRezim === "practice";
   const klice = [];
   if (dvojita) {
     // Každá sousední dvojice obsahuje jednou každý klíč. Pořadí je
@@ -513,10 +642,13 @@ function vygenerujCviceni() {
     const rozsah = typeof akademieAktivni !== "undefined" && akademieAktivni
       ? LEKCE[vybranaLekce].noty
       : rozsahProCviceni(klic, dvojita, naSirku);
-    let nova = rozsah[Math.floor(Math.random() * rozsah.length)];
+    const vyberNotu = () => treninkAkademie
+      ? nahodnaTrenerskaNota(rozsah, zaznamyTrenera.lekce[vybranaLekce])
+      : rozsah[Math.floor(Math.random() * rozsah.length)];
+    let nova = vyberNotu();
     let pokusy = 0;
     while ((nova === minula || (nova === predminula && Math.random() < .7)) && pokusy < 15) {
-      nova = rozsah[Math.floor(Math.random() * rozsah.length)];
+      nova = vyberNotu();
       pokusy += 1;
     }
     noty.push({midi: nova, klic, stav: null, kresba: null});
@@ -1019,13 +1151,10 @@ function pripravOvladani() {
   ui.resultAgain.addEventListener("click", () => {
     skryjVysledky();
     if (akademieAktivni) {
-      if (lekceRezim === "practice") lekceRezim = "exam";
-      else if (postupAkademie.zkousky[vybranaLekce] === 2) {
-        if (vybranaLekce + 1 < LEKCE.length) vybranaLekce += 1;
-        lekceRezim = "practice";
-        ui.academyCoach.textContent = LEKCE[vybranaLekce].rada;
-        vykresliAkademii();
-      }
+      if (dalsiKrokAkademie === "next" && vybranaLekce + 1 < LEKCE.length) vybranaLekce += 1;
+      lekceRezim = dalsiKrokAkademie === "next" ? "practice" : dalsiKrokAkademie;
+      ui.academyCoach.textContent = LEKCE[vybranaLekce].rada;
+      vykresliAkademii();
       pripravCviceni();
     }
     spustCviceni();

@@ -1,5 +1,13 @@
 # LubaPiano – historie verzí
 
+## 0.1.6.2 – první osobní offline trenér
+
+- Trenér sbírá statistiky prvních pokusů po jednotlivých notách a lekcích: správné, chybné, ujeté a poslední bezchybnou sérii. Statistika je pouze v localStorage a neovlivňuje starý postup Akademie ani Volný trénink.
+- V procvičování mají problémové noty větší váhu. Po třech po sobě správných prvních pokusech jejich priorita klesne; zkoušky mají stále neovlivněné náhodné pořadí a původní požadavek dvou 100% výsledků.
+- V Akademii se zobrazí trenérův osobní plán, problematické noty a krátká rada k jejich poloze na osnově. Po nedokonalém tréninku nebo zkoušce doporučí pokračovat v procvičování, po 100% procvičování nabídne zkoušku.
+- Seznam lekcí získal vlastní svislé rolování, aby se dal postupně rozšířit na další kapitoly bez nekonečně dlouhé obrazovky.
+- Jde o jednoduchý, testovatelný **offline programový model**, nikoli cloudovou konverzační AI.
+
 ## 0.1.6.1 – plynulé kroky a pohyb i v Akademii
 
 - Akademie má vlastní přepínač **Klid / Pohyb** a rychlost pohybu od 20 do 140 not za minutu. Tempo a režim si lokálně pamatuje, nastavení Volného tréninku se nemění.

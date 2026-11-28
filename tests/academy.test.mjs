@@ -66,9 +66,13 @@ test("Cvičení a neúplná zkouška neodemknou lekci; dvě 100% zkoušky ano", 
   let rezim = "practice";
   const kontext = {
     akademieAktivni: true, get lekceRezim() { return rezim; },
+    volba: {mode: "still"},
     vybranaLekce: 0, postupAkademie, LEKCE, CELKEM: 20, ui,
     cviceni: Array.from({length: 20}, (_, i) => ({midi: i === 0 ? 65 : 64, stav: i === 0 ? "bad" : "ok"})),
     jmenoBezOktavy: (n) => n === 65 ? "F" : "E",
+    nazevNoty: (n) => n === 65 ? "F4" : "E4",
+    slabeNotyTrenera: () => [],
+    ulozVysledekTrenera: () => true,
     ulozPostupAkademie: () => { ulozeni.push([...postupAkademie.zkousky]); return true; },
     vykresliAkademii: () => {},
   };
