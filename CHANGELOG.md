@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.3 – kompaktní rozložení na šířku 📱↔️
+
+- Úvodní obrazovka v landscape: pokračování vlevo; Akademie, Volný trénink a Můj pokrok kompaktně vpravo. Tlačítko Pokračovat už nezabere celou šířku.
+- Akademie: filtry a Pokračovat jsou v jedné řadě, šest kapitol má tři kompaktní sloupce. Zvětšený obsah rozbalené kapitoly dál bezpečně scrolluje uvnitř seznamu.
+- Volný trénink: výběr notového klíče, režimu/tempa a odpovědi má tři přehledné karty vedle sebe. Rozbalení nabídky nepřeskupuje ani neposouvá ostatní karty; tlačítko Začít trénink má přiměřenou šířku.
+- Detail lekce i Můj pokrok využijí na šířku dvě oblasti místo dlouhého svislého seznamu. Přizpůsobení platí jen pro široké nízké displeje a nezasahuje do soustředěné hrací plochy, dat ani MIDI.
+
 ## 0.1.8.2 – funkční volby zase vypadají jako tlačítka 🎹
 
 - Karty kapitol Akademie, navigační karty na Domů i jednotlivé volby klíče, pohybu/rychlosti a odpovědi ve Volném tréninku dostaly zpět výrazné ohraničení a zaoblení. Rozbalené nabídky mají rozpoznatelnou aktivní plochu.

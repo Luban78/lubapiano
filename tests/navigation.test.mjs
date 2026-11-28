@@ -60,6 +60,20 @@ test("Bez velkých obalů, ale s kartami u kapitol a rozbalovacích voleb", () =
   assert.match(css, /\.home-choice \{ border-radius: 18px; border-color: var\(--line\);/);
 });
 
+test("Na šířku jsou běžné obrazovky kompaktní, herní soustředění zůstává oddělené", () => {
+  const rozlozeni = css.split("/* 0.1.8.3: menu na šířku")[1];
+  assert.ok(rozlozeni, "Chybí samostatná pravidla landscape");
+  assert.match(rozlozeni, /@media \(orientation: landscape\) and \(min-width: 600px\) and \(max-height: 650px\)/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="home"\] \.home-panel \{[\s\S]*?grid-template-areas:/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="home"\] \.home-continue \.primary-button \{[\s\S]*?width: min\(100%, 235px\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="academy"\] \.academy-lessons \{[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-summary \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-setting-options \{[\s\S]*?position: absolute;/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="lesson"\] #lessonPanel \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] #progressPanel \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.doesNotMatch(rozlozeni, /\.app-shell\.focus/, "Hrací soustředění neměníme");
+});
+
 test("Volný trénink rozbalí pouze vybraný řádek a dalším kliknutím ho sbalí", () => {
   const prvky = new Map();
   for (const zaklad of ["freeClef", "freeMode", "freeAnswer"]) {

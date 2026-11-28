@@ -513,3 +513,253 @@ h1,h2,h3,p { margin: 0; }
 
 /* Nastavení zůstává dostupné jako překryv, ale bez velkého vnějšího panelu. */
 .settings-dialog { border: 0; border-radius: 0; padding: 0; background: transparent; box-shadow: none; }
+
+/* 0.1.8.3: menu na šířku využívá prostor VEDLE sebe, ne na šířku obřích tlačítek.
+   Hrací plocha v soustředění má své samostatné rozložení výše. */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 650px) {
+  .app-shell:not([data-screen="play"]) {
+    height: 100dvh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: max(5px, env(safe-area-inset-top)) 12px max(5px, env(safe-area-inset-bottom));
+  }
+  .app-shell:not([data-screen="play"]) .topbar {
+    flex: 0 0 auto;
+    padding: 2px 0 5px;
+  }
+  .app-shell:not([data-screen="play"]) main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .app-shell:not([data-screen="play"]) .page-back,
+  .app-shell:not([data-screen="play"]) .top-actions .icon-button {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .app-shell:not([data-screen="play"]) .page-heading { font-size: 18px; }
+  .app-shell:not([data-screen="play"]) .topbar .brand-icon { width: 35px; height: 35px; }
+  .app-shell:not([data-screen="play"]) .topbar .brand h1 { font-size: 21px; }
+  .app-shell:not([data-screen="play"]) .topbar .brand p { font-size: 10px; }
+
+  /* Domů: pokračování vlevo, dvě nabídky a pokrok vpravo. */
+  .app-shell[data-screen="home"] .home-panel {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(240px, .95fr) minmax(0, 1.05fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "welcome welcome"
+      "continue choices"
+      "continue progress";
+    gap: 7px 14px;
+  }
+  .app-shell[data-screen="home"] .home-welcome {
+    grid-area: welcome;
+    padding: 0;
+  }
+  .app-shell[data-screen="home"] .home-welcome h2 { font-size: clamp(21px, 3vw, 26px); }
+  .app-shell[data-screen="home"] .home-welcome > p:last-child { margin-top: 2px; font-size: 12px; }
+  .app-shell[data-screen="home"] .home-continue {
+    grid-area: continue;
+    min-height: 0;
+    padding: 9px 13px;
+    display: grid;
+    align-content: start;
+    gap: 5px;
+  }
+  .app-shell[data-screen="home"] .home-continue h3 { font-size: 17px; }
+  .app-shell[data-screen="home"] .home-continue > p:not(.eyebrow) { font-size: 11px; }
+  .app-shell[data-screen="home"] .home-continue .primary-button {
+    justify-self: start;
+    align-self: end;
+    width: min(100%, 235px);
+    min-height: 42px;
+    margin-top: 6px;
+    padding: 8px 11px;
+    font-size: 13px;
+    flex: none;
+  }
+  .app-shell[data-screen="home"] .home-choices {
+    grid-area: choices;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .app-shell[data-screen="home"] .home-choice {
+    min-height: 0;
+    padding: 9px 10px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+  .app-shell[data-screen="home"] .home-choice-icon { font-size: 20px; }
+  .app-shell[data-screen="home"] .home-choice strong { font-size: 14px; }
+  .app-shell[data-screen="home"] .home-choice > span:not(.home-choice-icon) { font-size: 11px; }
+  .app-shell[data-screen="home"] .home-choice small { font-size: 10px; padding: 3px 6px; margin-top: 0; }
+  .app-shell[data-screen="home"] .home-progress {
+    grid-area: progress;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 11px;
+    font-size: 13px;
+  }
+  .app-shell[data-screen="home"] .home-progress span:last-child { font-size: 18px; }
+
+  /* Akademie: krátké ovládání v jedné řadě, šest kapitol ve třech sloupcích. */
+  .app-shell[data-screen="academy"] #academyPanel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 7px 12px;
+    padding-top: 4px;
+  }
+  .app-shell[data-screen="academy"] .academy-heading {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .app-shell[data-screen="academy"] .academy-heading h2 { font-size: 20px; }
+  .app-shell[data-screen="academy"] .academy-overview { padding: 5px 9px; font-size: 12px; }
+  .app-shell[data-screen="academy"] .academy-lead { display: none; }
+  .app-shell[data-screen="academy"] .academy-filters {
+    grid-column: 1;
+    grid-row: 2;
+    width: min(100%, 440px);
+    margin: 0;
+  }
+  .app-shell[data-screen="academy"] .academy-filters button {
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .app-shell[data-screen="academy"] .academy-shortcut {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+  .app-shell[data-screen="academy"] .academy-recent { min-height: 36px; padding: 5px 11px; font-size: 12px; }
+  .app-shell[data-screen="academy"] .academy-lessons {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    align-content: start;
+    overflow-y: auto;
+  }
+  .app-shell[data-screen="academy"] .academy-chapter-toggle { min-height: 62px; padding: 7px 8px; gap: 5px; }
+  .app-shell[data-screen="academy"] .academy-chapter-label strong { font-size: 12px; }
+  .app-shell[data-screen="academy"] .academy-chapter-label > span { font-size: 10px; }
+  .app-shell[data-screen="academy"] .academy-chapter-right { font-size: 10px; padding: 4px 6px; }
+  .app-shell[data-screen="academy"] .academy-chapter-chevron { font-size: 17px; width: 11px; }
+  .app-shell[data-screen="academy"] .academy-chapter-grid { grid-template-columns: 1fr; }
+  .app-shell[data-screen="academy"] .academy-lesson { min-height: 55px; padding: 7px 36px 7px 9px; }
+  .app-shell[data-screen="academy"] .academy-lesson strong { font-size: 13px; }
+  .app-shell[data-screen="academy"] .academy-lesson span { font-size: 11px; }
+  .app-shell[data-screen="academy"] .academy-star { min-width: 33px; min-height: 33px; font-size: 19px; }
+
+  /* Volný trénink: tři samostatné volby vedle sebe a přiměřené tlačítko Start. */
+  .app-shell[data-screen="free"] #freePanel {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding-top: 4px;
+  }
+  .app-shell[data-screen="free"] #freePanel h2 { font-size: 23px; }
+  .app-shell[data-screen="free"] .free-intro { display: none; }
+  .app-shell[data-screen="free"] .free-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .app-shell[data-screen="free"] .free-summary > .free-setting {
+    position: relative;
+    overflow: visible;
+    border-radius: 12px;
+  }
+  .app-shell[data-screen="free"] .free-setting-toggle {
+    min-height: 71px;
+    gap: 5px;
+    padding: 8px;
+  }
+  .app-shell[data-screen="free"] .free-setting-toggle > span:first-child { gap: 4px; }
+  .app-shell[data-screen="free"] .free-setting-toggle small { font-size: 11px; }
+  .app-shell[data-screen="free"] .free-setting-toggle strong { font-size: 14px; }
+  .app-shell[data-screen="free"] .free-setting-chevron { font-size: 19px; }
+  .app-shell[data-screen="free"] .free-setting-options {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -1px;
+    right: -1px;
+    z-index: 10;
+    gap: 8px;
+    max-height: min(65dvh, 220px);
+    overflow-y: auto;
+    padding: 9px;
+    border: 1px solid #3b8490;
+    border-radius: 0 0 12px 12px;
+    background: #0a303c;
+    box-shadow: 0 12px 28px #0009;
+  }
+  .app-shell[data-screen="free"] .free-setting-options .segment { min-height: 36px; padding: 6px 3px; font-size: 11px; }
+  .app-shell[data-screen="free"] .free-tempo-control { gap: 3px; }
+  .app-shell[data-screen="free"] .free-tempo-control > span { font-size: 11px; }
+  .app-shell[data-screen="free"] .free-tempo-control > strong { min-width: 58px; font-size: 15px; }
+  .app-shell[data-screen="free"] .free-tempo-control > button { min-width: 33px; min-height: 36px; }
+  .app-shell[data-screen="free"] .free-start {
+    justify-self: end;
+    width: min(100%, 285px);
+    min-height: 43px;
+    margin-top: 4px;
+    padding: 7px 12px;
+    flex: none;
+  }
+
+  /* Detail lekce a pokrok: informace do dvou sloupců, bez dlouhé stránky. */
+  .app-shell[data-screen="lesson"] #lessonPanel {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 7px 10px;
+    padding-top: 4px;
+  }
+  .app-shell[data-screen="lesson"] #lessonPanel > .eyebrow { grid-column: 1 / -1; }
+  .app-shell[data-screen="lesson"] .academy-guide,
+  .app-shell[data-screen="lesson"] .trainer-panel {
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0;
+    padding: 10px;
+  }
+  .app-shell[data-screen="lesson"] .academy-guide h3 { font-size: 17px; }
+  .app-shell[data-screen="lesson"] .academy-guide > p:not(.eyebrow),
+  .app-shell[data-screen="lesson"] .trainer-panel p { font-size: 12px; line-height: 1.35; }
+  .app-shell[data-screen="lesson"] .academy-mastered { font-size: 12px; margin-top: 6px; }
+  .app-shell[data-screen="lesson"] .trainer-headline strong { font-size: 14px; }
+  .app-shell[data-screen="lesson"] .trainer-small { font-size: 10px; margin-top: 5px; }
+  .app-shell[data-screen="lesson"] .academy-start { min-width: 0; }
+  .app-shell[data-screen="lesson"] .academy-start button { min-height: 42px; font-size: 12px; padding: 7px 9px; }
+  .app-shell[data-screen="lesson"] .lesson-settings-link { min-height: 42px; padding: 7px 10px; margin-top: 0; font-size: 12px; }
+  .app-shell[data-screen="lesson"] .lesson-settings-link span { font-size: 10px; }
+
+  .app-shell[data-screen="progress"] #progressPanel {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 7px 12px;
+    padding-top: 4px;
+  }
+  .app-shell[data-screen="progress"] #progressPanel > .eyebrow { grid-column: 1 / -1; }
+  .app-shell[data-screen="progress"] #progressPanel h2 { grid-column: 1; grid-row: 2; font-size: 21px; }
+  .app-shell[data-screen="progress"] .progress-overview { grid-column: 1; grid-row: 3; align-self: start; }
+  .app-shell[data-screen="progress"] #progressPanel h3 { grid-column: 2; grid-row: 2; font-size: 17px; padding: 0; }
+  .app-shell[data-screen="progress"] .progress-lessons { grid-column: 2; grid-row: 3; min-height: 0; overflow-y: auto; align-content: start; }
+  .app-shell[data-screen="progress"] .progress-lesson { padding: 8px; }
+}
