@@ -50,6 +50,16 @@ test("Bez spodní hlášky, Akademie vyplňuje obrazovku a otočení je dostupn�
   assert.match(js, /ui\.rotate\.hidden = false/);
 });
 
+test("Bez velkých obalů, ale s kartami u kapitol a rozbalovacích voleb", () => {
+  assert.match(css, /\.app-shell\[data-screen="academy"\] #academyPanel,[\s\S]*?border: 0; border-radius: 0; background: transparent;/);
+  assert.match(css, /\.academy-chapter \{ border: 1px solid #306675; border-radius: 13px; background: #0b3441; \}/);
+  assert.match(css, /\.free-summary > \.free-setting \{[^}]*border: 1px solid #376e7a; border-radius: 13px; background: #0a2e3a;/);
+  assert.match(css, /\.free-setting-toggle\[aria-expanded="true"\] \{ background: #154453; \}/);
+  assert.match(css, /\.settings-dialog \{ border: 0; border-radius: 0; padding: 0; background: transparent; box-shadow: none; \}/);
+  assert.match(css, /\.settings-group \{ border: 1px solid #326b79;/);
+  assert.match(css, /\.home-choice \{ border-radius: 18px; border-color: var\(--line\);/);
+});
+
 test("Volný trénink rozbalí pouze vybraný řádek a dalším kliknutím ho sbalí", () => {
   const prvky = new Map();
   for (const zaklad of ["freeClef", "freeMode", "freeAnswer"]) {

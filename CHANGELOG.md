@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.2 – funkční volby zase vypadají jako tlačítka 🎹
+
+- Karty kapitol Akademie, navigační karty na Domů i jednotlivé volby klíče, pohybu/rychlosti a odpovědi ve Volném tréninku dostaly zpět výrazné ohraničení a zaoblení. Rozbalené nabídky mají rozpoznatelnou aktivní plochu.
+- Velké obalové panely samotných obrazovek zůstávají odstraněné. Také modal Nastavení už nemá vlastní velký obalový rámeček ani výplň; uvnitř dál zůstávají přehledné karty Cvičení, Zvuk piana, MIDI a Zobrazení.
+- Ovládání, postup Akademie, lokalní uložení, MIDI a zvuky piana se nemění.
+
 ## 0.1.8.1 – méně rámečků, přímá nastavení a více místa 📱
 
 - Odstraněn spodní informační popisek na všech obrazovkách. Akademie nyní zabírá zbývající výšku displeje a seznam kapitol scrolluje uvnitř ní.
