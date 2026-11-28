@@ -6,25 +6,28 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.7.2 · Akademie čtení not</title>
+  <title>LubaPiano 0.1.8.0 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" data-screen="home">
     <header class="topbar">
+      <button id="backButton" class="icon-button page-back" type="button" hidden aria-label="Zpět">← Zpět</button>
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.7.2</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.0</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
+      <h2 id="pageHeading" class="page-heading" hidden>Akademie</h2>
       <div class="top-actions" id="topActions">
-        <button id="rotateButton" type="button" class="icon-button rotate-button" aria-label="Otočit zobrazení na šířku" title="Zkusit otočit zobrazení na šířku">⤾ <span id="rotateLabel">Na šířku</span></button>
-        <button id="focusButton" type="button" class="icon-button" aria-pressed="false" title="Soustředěný režim">⛶ <span class="focus-label">Soustředění</span></button>
+        <button id="settingsButton" type="button" class="icon-button settings-button" aria-label="Otevřít nastavení" title="Nastavení">⚙</button>
+        <button id="rotateButton" type="button" class="icon-button rotate-button" hidden aria-label="Otočit zobrazení na šířku" title="Zkusit otočit zobrazení na šířku">⤾ <span id="rotateLabel">Na šířku</span></button>
+        <button id="focusButton" type="button" class="icon-button" hidden aria-pressed="false" title="Soustředěný režim">⛶ <span class="focus-label">Soustředění</span></button>
       </div>
     </header>
     <div id="updateNotice" class="update-notice" hidden role="status">
@@ -32,12 +35,36 @@
       <button id="reloadButton" type="button">Aktualizovat</button>
     </div>
 
-    <main>
-      <nav class="learning-switch" aria-label="Způsob učení">
-        <button type="button" data-learning="academy" aria-pressed="true">🎓 Akademie</button>
-        <button type="button" data-learning="free" aria-pressed="false">🎹 Volný trénink</button>
-      </nav>
-      <section class="academy-panel" id="academyPanel" aria-labelledby="academyTitle">
+    <main id="mainContent">
+      <section class="home-panel" id="homePanel" aria-labelledby="homeTitle">
+        <div class="home-welcome">
+          <p class="eyebrow">TVŮJ HUDEBNÍ DOMOV</p>
+          <h2 id="homeTitle">Každý den o notu dál. ❤️</h2>
+          <p>Co si dnes spolu zahrajeme?</p>
+        </div>
+        <div class="home-continue">
+          <p class="eyebrow">TAM, KDE JSI SKONČIL</p>
+          <h3 id="homeRecentTitle">Lekce 1: První tři noty</h3>
+          <p id="homeRecentMeta">Akademie · Houslový klíč</p>
+          <button id="homeContinue" class="primary-button" type="button">▶ Pokračovat v učení</button>
+        </div>
+        <div class="home-choices">
+          <button class="home-choice" id="homeAcademy" type="button">
+            <span class="home-choice-icon" aria-hidden="true">🎓</span>
+            <strong>Akademie</strong>
+            <span>Od první noty krok za krokem</span>
+            <small id="homeAcademyProgress">0 / 4 zvládnuty</small>
+          </button>
+          <button class="home-choice" id="homeFree" type="button">
+            <span class="home-choice-icon" aria-hidden="true">🎹</span>
+            <strong>Volný trénink</strong>
+            <span>Vlastní tempo a vlastní výzvy</span>
+            <small>Klid i pohyb</small>
+          </button>
+        </div>
+        <button class="home-progress" id="homeProgress" type="button"><span>📊 Můj pokrok</span><span aria-hidden="true">›</span></button>
+      </section>
+      <section class="academy-panel" id="academyPanel" aria-labelledby="academyTitle" hidden>
         <div class="academy-heading">
           <div>
             <p class="eyebrow">TVŮJ OSOBNÍ UČITEL</p>
@@ -55,6 +82,9 @@
           <button type="button" data-lesson-filter="weak" aria-pressed="false">🎯 Slabiny</button>
         </div>
         <div class="academy-lessons" id="academyLessons" aria-label="Výukové lekce"></div>
+      </section>
+      <section class="academy-panel lesson-panel" id="lessonPanel" aria-labelledby="academyLessonTitle" hidden>
+        <p class="eyebrow">TVÁ VÝUKOVÁ LEKCE</p>
         <div class="academy-guide" aria-live="polite">
           <p class="eyebrow">CO TI ŘÍKÁ UČITEL</p>
           <h3 id="academyLessonTitle">Lekce 1</h3>
@@ -74,6 +104,25 @@
           <button type="button" id="lessonPractice" class="primary-button">Procvičovat 🎹</button>
           <button type="button" id="lessonExam" class="secondary-button">Zkouška 🎓</button>
         </div>
+        <button type="button" class="lesson-settings-link" id="lessonSettingsButton">⚙ Upravit nastavení cvičení <span id="lessonSettingsSummary">Pohyb · 55 not/min · Klaviatura</span></button>
+      </section>
+      <section class="free-panel" id="freePanel" aria-labelledby="freeTitle" hidden>
+        <p class="eyebrow">TRÉNUJ PODLE SEBE</p>
+        <h2 id="freeTitle">🎹 Volný trénink</h2>
+        <p class="free-intro">Zvol si notový klíč, tempo i způsob čtení. Potom už jen sleduj noty a hraj.</p>
+        <div class="free-summary" id="freeSummary" aria-live="polite"></div>
+        <button type="button" id="freeSettingsButton" class="secondary-button free-settings-button">⚙ Upravit cvičení</button>
+        <button type="button" id="freeStart" class="primary-button free-start">▶ Začít trénink</button>
+      </section>
+      <section class="progress-panel" id="progressPanel" aria-labelledby="progressTitle" hidden>
+        <p class="eyebrow">TVOJE HUDEBNÍ CESTA</p>
+        <h2 id="progressTitle">📊 Můj pokrok</h2>
+        <div class="progress-overview" id="progressOverview"></div>
+        <h3>Akademie</h3>
+        <div id="progressLessons" class="progress-lessons"></div>
+      </section>
+
+      <div class="academy-config config-staging" id="academySettings">
         <div class="academy-motion">
           <span>Jak se noty pohybují:</span>
           <div class="segmented" role="group" aria-label="Pohyb not v Akademii">
@@ -96,8 +145,8 @@
             <button class="segment" data-academy-answer="names" type="button" aria-pressed="false">Názvem noty</button>
           </div>
         </div>
-      </section>
-      <section class="setup-card" aria-label="Nastavení cvičení" id="setupCard">
+      </div>
+      <section class="setup-card config-staging" aria-label="Nastavení cvičení" id="setupCard">
         <div class="setup-grid">
           <fieldset class="control-group">
             <legend>Trénink</legend>
@@ -144,21 +193,12 @@
                 <input id="previewRange" class="preview-range" type="range" min="1" max="4" step="1" value="3" />
                 <p class="settings-note">Větší výhled pomáhá číst dopředu. Na úzkém mobilu se mezery mezi notami automaticky zmenší.</p>
               </div>
-              <div class="extra-item">
-                <span class="settings-caption">Orientace telefonu</span>
-                <div class="segmented">
-                  <button type="button" class="segment" data-orientation="auto" aria-pressed="true">Auto</button>
-                  <button type="button" class="segment" data-orientation="portrait" aria-pressed="false">Výška</button>
-                  <button type="button" class="segment" data-orientation="landscape" aria-pressed="false">Šířka</button>
-                </div>
-              </div>
-              <p class="settings-note">V PWA může prohlížeč vynucené otočení odmítnout. Rozložení se vždy přizpůsobí při ručním otočení telefonu.</p>
             </div>
           </details>
         </div>
       </section>
 
-      <section class="practice-area" aria-labelledby="practiceTitle" id="practiceArea">
+      <section class="practice-area" aria-labelledby="practiceTitle" id="practiceArea" hidden>
         <div class="practice-heading">
           <div>
             <p class="eyebrow">TVÉ DNEŠNÍ CVIČENÍ</p>
@@ -202,7 +242,7 @@
         </div>
       </section>
 
-      <section class="input-card" aria-labelledby="inputTitle">
+      <section class="input-card" aria-labelledby="inputTitle" id="inputCard" hidden>
         <div class="input-header">
           <div>
             <p class="eyebrow">JAK ODPOVÍŠ</p>
@@ -210,7 +250,6 @@
           </div>
           <div class="input-tools">
             <span class="input-caption">MIDI piano funguje v obou režimech</span>
-            <button id="soundButton" class="sound-button" type="button" aria-pressed="true" aria-label="Vypnout zvuk virtuální klaviatury">🎹 Piano</button>
           </div>
         </div>
         <div id="virtualKeyboard" class="virtual-keyboard" aria-label="Dotyková klaviatura"></div>
@@ -218,7 +257,7 @@
         <p id="inputHint" class="input-hint">Dotyková klaviatura přijímá notu v každé oktávě. MIDI piano hlídá i oktávu.</p>
       </section>
 
-      <section class="midi-strip" aria-label="Připojení skutečného piana">
+      <section class="midi-strip config-staging" id="midiStrip" aria-label="Připojení skutečného piana">
         <div class="midi-identity">
           <div class="midi-symbol" aria-hidden="true">♬</div>
           <div><strong>Skutečné piano</strong><span id="midiStatus">Kurzweil M90 zatím nepřipojen</span></div>
@@ -226,8 +265,46 @@
         <button id="midiButton" type="button" class="midi-button">Připojit MIDI</button>
       </section>
 
-      <footer class="footer">LubaPiano 0.1.7.2 · Tvůj postup zůstává v tomto zařízení · Offline po načtení aplikace</footer>
+      <footer class="footer">LubaPiano 0.1.8.0 · Tvůj postup zůstává v tomto zařízení · Offline po načtení aplikace</footer>
     </main>
+  </div>
+
+  <div class="settings-overlay" id="settingsOverlay" hidden>
+    <section class="settings-dialog" id="settingsDialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="settings-dialog-header">
+        <div><p class="eyebrow">VŠE NA JEDNOM MÍSTĚ</p><h2 id="settingsTitle">⚙ Nastavení</h2></div>
+        <button id="settingsClose" class="icon-button" type="button" aria-label="Zavřít nastavení">✕</button>
+      </header>
+      <details class="settings-group" id="settingsExercise" open>
+        <summary>🎼 Cvičení <span aria-hidden="true">⌄</span></summary>
+        <div id="settingsTrainingHost" class="settings-group-content"></div>
+      </details>
+      <details class="settings-group">
+        <summary>🎹 Zvuk piana <span aria-hidden="true">⌄</span></summary>
+        <div class="settings-group-content">
+          <p>Skutečné nahrávky piana a jejich přirozené doznívání.</p>
+          <div id="settingsSoundHost"><button id="soundButton" class="sound-button" type="button" aria-pressed="true" aria-label="Vypnout zvuk virtuální klaviatury">🎹 Piano</button></div>
+        </div>
+      </details>
+      <details class="settings-group">
+        <summary>🔌 MIDI zařízení <span aria-hidden="true">⌄</span></summary>
+        <div class="settings-group-content" id="settingsMidiHost"></div>
+      </details>
+      <details class="settings-group">
+        <summary>📱 Zobrazení <span aria-hidden="true">⌄</span></summary>
+        <div class="settings-group-content">
+          <span class="settings-caption">Orientace telefonu</span>
+          <div class="segmented" role="group" aria-label="Orientace telefonu">
+            <button type="button" class="segment" data-orientation="auto" aria-pressed="true">Auto</button>
+            <button type="button" class="segment" data-orientation="portrait" aria-pressed="false">Výška</button>
+            <button type="button" class="segment" data-orientation="landscape" aria-pressed="false">Šířka</button>
+          </div>
+          <p class="settings-note">Pokud telefon otočení nedovolí, otoč jej ručně. Hra se vždy přizpůsobí.</p>
+        </div>
+      </details>
+      <p id="settingsStatus" class="settings-status" role="status" aria-live="polite" hidden></p>
+      <button type="button" id="settingsDone" class="primary-button settings-done">Hotovo ✓</button>
+    </section>
   </div>
 
   <div class="result-overlay" id="resultOverlay" hidden>

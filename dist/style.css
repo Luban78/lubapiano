@@ -19,6 +19,9 @@ body { min-height: 100svh; margin: 0; color: var(--text); background: radial-gra
 button, input { font: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:disabled { opacity: .5; cursor: not-allowed; }
+[hidden] { display: none !important; }
+.config-staging { display: none !important; }
+body.modal-open { overflow: hidden; }
 button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #9df1fa; outline-offset: 3px; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 h1,h2,h3,p { margin: 0; }
@@ -348,6 +351,99 @@ h1,h2,h3,p { margin: 0; }
 .result-record { padding: 8px 11px; color: #ffe6a3; background: #6a541e45; border: 1px solid #ba9a576b; border-radius: 10px; font-size: 14px; font-weight: 650; }
 .result-actions { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
 .result-actions button { min-width: 0; min-height: 45px; padding: 10px; font-size: 15px; }
+
+/* 0.1.8.0: jednotlivé obrazovky místo nekonečného scrollu. */
+.page-back { flex: 0 0 auto; padding: 9px 13px; }
+.page-heading { flex: 1; min-width: 0; font-size: clamp(15px, 3.8vw, 20px); font-weight: 780; letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.settings-button { font-size: 23px; min-width: 43px; line-height: 1; }
+.app-shell:not([data-screen="home"]) .brand { display: none; }
+.app-shell[data-screen="home"] .topbar { padding-bottom: 17px; }
+.home-panel { display: grid; gap: 14px; max-width: 740px; margin: 0 auto; }
+.home-welcome { padding: 9px 3px 2px; }
+.home-welcome h2 { font-size: clamp(23px, 5vw, 30px); line-height: 1.2; letter-spacing: -.04em; }
+.home-welcome > p:last-child { color: var(--subtle); margin-top: 6px; font-size: 14px; }
+.home-continue, .home-choice, .home-progress, .free-panel, .progress-panel {
+  border: 1px solid var(--line); border-radius: 18px;
+  background: linear-gradient(145deg, #184653 0%, #0a2e3b 100%);
+}
+.home-continue { display: grid; gap: 8px; padding: 20px 18px; }
+.home-continue h3 { font-size: 20px; letter-spacing: -.025em; }
+.home-continue > p:not(.eyebrow) { font-size: 13px; color: #b8d6dd; }
+.home-continue .primary-button { width: 100%; margin-top: 8px; }
+.home-choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
+.home-choice { display: grid; align-content: start; gap: 7px; min-width: 0; padding: 17px 13px; text-align: left; color: var(--text); min-height: 171px; }
+.home-choice:active, .home-progress:active { border-color: #6cdeec; background: #165160; }
+.home-choice-icon { font-size: 27px; }
+.home-choice strong { font-size: 17px; }
+.home-choice > span:not(.home-choice-icon) { font-size: 12px; color: #b8d4dc; line-height: 1.35; }
+.home-choice small { justify-self: start; align-self: end; font-size: 11px; color: #9ff0e9; padding: 6px 9px; border-radius: 99px; background: #07323d; margin-top: 4px; }
+.home-progress { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--text); font-weight: 750; width: 100%; padding: 18px; min-height: 56px; text-align: left; }
+.home-progress span:last-child { font-size: 27px; color: var(--accent); }
+.lesson-panel { max-width: 760px; margin-inline: auto; }
+.lesson-panel > .eyebrow { margin-bottom: 12px; }
+.lesson-panel .academy-guide { margin: 0 0 12px; }
+.lesson-settings-link { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; width: 100%; min-height: 54px; text-align: left; color: #c6f4f4; background: #0a303d; border: 1px solid #317788; border-radius: 12px; margin-top: 12px; padding: 12px; font-weight: 750; }
+.lesson-settings-link span { color: #9cbdc5; font-size: 12px; font-weight: 500; }
+.free-panel, .progress-panel { display: grid; gap: 15px; padding: clamp(16px, 3vw, 26px); max-width: 740px; margin: 0 auto; }
+.free-panel h2, .progress-panel h2 { font-size: clamp(23px, 5vw, 29px); }
+.free-intro { color: #bbd5db; font-size: 14px; line-height: 1.5; }
+.free-summary { display: grid; gap: 0; border: 1px solid #376e7a; background: #0a2e3a; border-radius: 14px; overflow: hidden; }
+.free-summary > div { display: grid; gap: 6px; padding: 13px 15px; }
+.free-summary > div + div { border-top: 1px solid #295865; }
+.free-summary span { color: #a0c0c8; font-size: 12px; }
+.free-summary strong { color: #f0fbfc; font-size: 16px; }
+.free-settings-button, .free-start { width: 100%; }
+.progress-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.progress-overview > div { display: grid; gap: 7px; padding: 16px 7px; text-align: center; background: #092f3c; border: 1px solid #376a79; border-radius: 13px; }
+.progress-overview strong { font-size: clamp(17px, 4vw, 25px); color: var(--accent); font-variant-numeric: tabular-nums; }
+.progress-overview span { font-size: 11px; color: #aeced5; }
+.progress-panel h3 { font-size: 19px; padding-top: 4px; }
+.progress-lessons { display: grid; gap: 8px; }
+.progress-lesson { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px; color: var(--text); background: #092d39; border: 1px solid #326575; border-radius: 11px; text-align: left; }
+.progress-lesson strong { font-size: 13px; }
+.progress-lesson span { color: #9ee5de; font-size: 11px; white-space: nowrap; }
+
+/* Jediný modal s kontextovým nastavením výuky, zvuku, MIDI a zobrazení. */
+.settings-overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); background: rgba(3, 17, 25, .87); backdrop-filter: blur(8px); }
+.settings-dialog { width: min(610px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #56aab8; border-radius: 20px; padding: 17px; background: linear-gradient(145deg, #174957, #082c37); box-shadow: 0 16px 65px #000b; }
+.settings-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 14px; }
+.settings-dialog-header h2 { font-size: 24px; }
+.settings-group { border: 1px solid #326b79; background: #0a2e3a; border-radius: 13px; overflow: hidden; margin-bottom: 9px; }
+.settings-group summary { display: flex; justify-content: space-between; align-items: center; padding: 15px 14px; color: #e3fafa; font-weight: 750; cursor: pointer; list-style: none; }
+.settings-group summary::-webkit-details-marker { display: none; }
+.settings-group[open] summary { background: #154453; border-bottom: 1px solid #346b79; }
+.settings-group summary span { font-size: 17px; color: #9ecfd8; transition: transform .15s; }
+.settings-group[open] summary span { transform: rotate(180deg); }
+.settings-group-content { display: grid; gap: 13px; padding: 14px; }
+.settings-group-content > p { color: #b4d1d8; font-size: 13px; line-height: 1.45; }
+.settings-group-content #academySettings { display: grid; gap: 11px; }
+.settings-group-content .academy-motion, .settings-group-content .academy-tempo, .settings-group-content .academy-answer { padding-top: 0; }
+.settings-group-content #setupCard { margin: 0; padding: 0; background: none; border: 0; }
+.settings-group-content .setup-grid { grid-template-columns: 1fr; gap: 15px; }
+.settings-group-content .setup-grid fieldset:last-child { grid-column: auto; }
+.settings-group-content .settings-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.settings-group-content .extra-settings { min-width: 0; max-width: none; }
+.settings-group-content .midi-strip { background: #124251; }
+.settings-group-content .segmented { width: 100%; }
+.settings-group-content .segment { white-space: normal; }
+.settings-group-content .sound-button { min-width: 120px; }
+.settings-status { padding: 9px 12px; border: 1px solid #3c8292; background: #103947; border-radius: 10px; color: #c5f4f3; font-size: 13px; line-height: 1.4; }
+.settings-overlay.settings-academy #setupCard { display: none; }
+.settings-overlay:not(.settings-academy) #academySettings { display: none; }
+.settings-done { display: block; width: 100%; margin-top: 13px; }
+.app-shell.focus .settings-button { display: none; }
+@media (max-width: 420px) {
+  .page-back { padding: 9px; min-width: 65px; }
+  .page-heading { font-size: 16px; }
+  .home-panel { gap: 11px; }
+  .home-continue { padding: 15px; }
+  .home-choice { padding: 13px 11px; min-height: 159px; }
+  .home-choice strong { font-size: 15px; }
+  .home-choice-icon { font-size: 24px; }
+  .settings-dialog { padding: 11px; border-radius: 15px; }
+  .settings-group-content { padding: 10px; }
+  .progress-lesson { flex-direction: column; align-items: flex-start; }
+}
 @media (orientation: landscape) and (max-height: 420px) {
   .result-dialog { width: min(650px, 100%); gap: 7px; padding: 12px 18px; border-radius: 16px; }
   .result-title { font-size: 24px; }

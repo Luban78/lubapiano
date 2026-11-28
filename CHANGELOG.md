@@ -1,5 +1,13 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.0 – Nový domov a přehledné obrazovky 🏠
+
+- Dosavadní dlouhá stránka je rozdělena na samostatné obrazovky **Domů**, **Akademie**, **Detail lekce**, **Volný trénink**, **Hraní** a **Můj pokrok**. Hlavní obrazovka nabízí pokračování v poslední lekci, dvě jasné cesty tréninku a přehled postupu.
+- Seznam šesti sbalitelných kapitol zůstává v Akademii včetně Uložených a Slabin. Trenérovy rady, vysvětlení lekce a tlačítka Procvičovat/Zkouška jsou až po otevření konkrétní lekce.
+- Všechny konfigurace jsou v jednom modalu pod ozubeným kolečkem: trénink podle kontextu, zvuk, MIDI i orientace. Volný trénink ukazuje jen krátký přehled zvolených voleb a tlačítko Začít.
+- Cvičení používá nezměněnou osnovu a klaviaturu; zavření výsledků vrátí uživatele na detail lekce nebo Volný trénink. Soustředění na šířku dál skrývá rušivé prvky. **Lokálně uložené lekce, zkoušky, trenér a zvukové nahrávky se nemigrují ani nemažou.**
+
+
 ## 0.1.7.2 – první skutečné klavírní vzorky 🎹
 
 - Přehrávání virtuálních kláves dostalo samplovaný klavír: 48 samostatně nahraných tónů C2–H5 (všechny dostupné klávesy v portrait i landscape) z veřejně licencovaného Meta Piano, vrstva Vel03, CC0. Soubory mají dohledatelný původ ve `dist/sounds/piano/SOURCE.md`. Staré nejasně licencované WAVy se do veřejného repozitáře nekopírují.

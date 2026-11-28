@@ -21,8 +21,10 @@ test("Akademie má čtyři postupné lekce v houslovém klíči a volný trénin
   assert.equal(LEKCE.length, 4);
   assert.deepEqual(Array.from(LEKCE[0].noty), [64, 65, 67]);
   assert.ok(LEKCE[1].noty.length > LEKCE[0].noty.length);
-  assert.match(html, /data-learning="academy"/);
-  assert.match(html, /data-learning="free"/);
+  assert.match(html, /id="homeAcademy"/);
+  assert.match(html, /id="homeFree"/);
+  assert.match(html, /id="academyPanel"/);
+  assert.match(html, /id="lessonPanel"/);
   assert.match(html, /id="lessonPractice"/);
   assert.match(html, /id="lessonExam"/);
   assert.match(css, /\.app-shell\.focus \.learning-switch, \.app-shell\.focus \.academy-panel \{ display: none;/);
