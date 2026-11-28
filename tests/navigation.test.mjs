@@ -28,6 +28,33 @@ test("Domov, Akademie, lekce, Volný trénink a Můj pokrok mají vlastní obraz
   assert.match(css, /\[hidden\] \{ display: none !important; \}/);
 });
 
+test("Domů na šířku používá schválené rozložení bez uvítacího sloganu", () => {
+  assert.doesNotMatch(html, /Každý den o notu dál|Co si dnes spolu zahrajeme\?/);
+  assert.match(html, /id="homeRecentAdvice"/);
+  assert.match(html, /id="homeRecentMeta"/);
+  assert.match(js, /ui\.homeRecentAdvice\.textContent = zvolena\.rada/);
+  assert.match(css, /grid-template-areas:\s*"choices continue"\s*"progress continue";/);
+  assert.match(css, /grid-template-rows: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.app-shell\[data-screen="home"\] \.home-choice-caption \{ display: none; \}/);
+});
+
+test("Domov ukazuje skutečnou radu a stav poslední lekce", () => {
+  const ui = {
+    homeRecentTitle: {textContent: ""}, homeRecentAdvice: {textContent: ""},
+    homeRecentMeta: {textContent: ""}, homeAcademyProgress: {textContent: ""},
+  };
+  const vyberLekce = nactiFunkci("vykresliDomov", {
+    ui, lekceProPokracovani: () => 3,
+    LEKCE: [{}, {}, {}, {nazev: "Noty pod osnovou", rada: "Poznáš C4 na pomocné lince."}],
+    postupAkademie: {zkousky: [2, 2, 2, 2]},
+  });
+  vyberLekce();
+  assert.equal(ui.homeRecentTitle.textContent, "Lekce 4: Noty pod osnovou");
+  assert.equal(ui.homeRecentAdvice.textContent, "Poznáš C4 na pomocné lince.");
+  assert.equal(ui.homeRecentMeta.textContent, "✓ Zvládnuto");
+  assert.equal(ui.homeAcademyProgress.textContent, "4 / 4 lekcí");
+});
+
 test("Nastavení je v jediném modalu, mimo hrací plochu", () => {
   assert.match(html, /id="settingsOverlay" hidden/);
   assert.match(html, /aria-modal="true" aria-labelledby="settingsTitle"/);
@@ -65,7 +92,7 @@ test("Na šířku jsou běžné obrazovky kompaktní, herní soustředění zůs
   assert.ok(rozlozeni, "Chybí samostatná pravidla landscape");
   assert.match(rozlozeni, /@media \(orientation: landscape\) and \(min-width: 600px\) and \(max-height: 650px\)/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="home"\] \.home-panel \{[\s\S]*?grid-template-areas:/);
-  assert.match(rozlozeni, /\.app-shell\[data-screen="home"\] \.home-continue \.primary-button \{[\s\S]*?width: min\(100%, 235px\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="home"\] \.home-continue \.primary-button \{[\s\S]*?width: 100%;/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="academy"\] \.academy-lessons \{[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-summary \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-setting-options \{[\s\S]*?position: absolute;/);

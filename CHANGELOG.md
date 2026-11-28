@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.5 – schválená hlavní obrazovka na šířku 🏠
+
+- Domů v landscape: vlevo tři stejně velké navigační položky Akademie, Volný trénink a Můj pokrok, vpravo velký přehled aktuální lekce s přímým tlačítkem Pokračovat v učení.
+- Odstraněn uvítací blok „Každý den o notu dál“ i obecná věta „Co si dnes spolu zahrajeme?“. Volné místo slouží pro větší a čitelnější funkční prvky.
+- Náhled poslední lekce ukazuje skutečný popis odpovídající vybrané lekci a stručný stav jejího zvládnutí. Postup, MIDI, zvuky, cvičení ani ostatní obrazovky se nemění.
+
 ## 0.1.8.4 – žádné ořezané lekce na šířku 🎓
 
 - Otevřená kapitola v Akademii teď zabere celou šířku seznamu. Čtyři houslové lekce se zobrazí v přirozeně velkých kartách vedle sebe, bez zmenšování či ořezání. Zbytek kapitol se podle potřeby posouvá v seznamu.

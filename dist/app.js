@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.4. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.5. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -81,6 +81,7 @@ const ui = {
   homePanel: document.getElementById("homePanel"),
   homeRecentTitle: document.getElementById("homeRecentTitle"),
   homeRecentMeta: document.getElementById("homeRecentMeta"),
+  homeRecentAdvice: document.getElementById("homeRecentAdvice"),
   homeAcademyProgress: document.getElementById("homeAcademyProgress"),
   lessonPanel: document.getElementById("lessonPanel"),
   lessonSettingsSummary: document.getElementById("lessonSettingsSummary"),
@@ -1647,11 +1648,12 @@ function vykresliDomov() {
   const cislo = lekceProPokracovani();
   const zvolena = LEKCE[cislo] || LEKCE[0];
   ui.homeRecentTitle.textContent = `Lekce ${cislo + 1}: ${zvolena.nazev}`;
+  ui.homeRecentAdvice.textContent = zvolena.rada;
   ui.homeRecentMeta.textContent = postupAkademie.zkousky[cislo] === 2
-    ? "Akademie · Lekce zvládnuta ✓ · Můžeš zopakovat"
-    : "Akademie · Houslový klíč";
+    ? "✓ Zvládnuto"
+    : "K procvičení";
   const hotovych = postupAkademie.zkousky.filter((n) => n === 2).length;
-  ui.homeAcademyProgress.textContent = `${hotovych} / ${LEKCE.length} zvládnuty`;
+  ui.homeAcademyProgress.textContent = `${hotovych} / ${LEKCE.length} lekcí`;
 }
 
 function vykresliPokrok() {

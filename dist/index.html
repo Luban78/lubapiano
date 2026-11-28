@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.4 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.5 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -19,7 +19,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.4</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.5</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -37,30 +37,30 @@
     </div>
 
     <main id="mainContent">
-      <section class="home-panel" id="homePanel" aria-labelledby="homeTitle">
-        <div class="home-welcome">
-          <p class="eyebrow">TVŮJ HUDEBNÍ DOMOV</p>
-          <h2 id="homeTitle">Každý den o notu dál. ❤️</h2>
-          <p>Co si dnes spolu zahrajeme?</p>
-        </div>
+      <section class="home-panel" id="homePanel" aria-label="Domů">
         <div class="home-continue">
-          <p class="eyebrow">TAM, KDE JSI SKONČIL</p>
+          <div class="home-continue-heading">
+            <p class="eyebrow">TVÁ VÝUKOVÁ LEKCE</p>
+            <span id="homeRecentMeta" class="home-lesson-status">K procvičení</span>
+          </div>
           <h3 id="homeRecentTitle">Lekce 1: První tři noty</h3>
-          <p id="homeRecentMeta">Akademie · Houslový klíč</p>
+          <p id="homeRecentAdvice" class="home-lesson-advice">Začneme u první noty houslového klíče.</p>
           <button id="homeContinue" class="primary-button" type="button">▶ Pokračovat v učení</button>
         </div>
         <div class="home-choices">
           <button class="home-choice" id="homeAcademy" type="button">
             <span class="home-choice-icon" aria-hidden="true">🎓</span>
             <strong>Akademie</strong>
-            <span>Od první noty krok za krokem</span>
-            <small id="homeAcademyProgress">0 / 4 zvládnuty</small>
+            <span class="home-choice-caption">Od první noty krok za krokem</span>
+            <small id="homeAcademyProgress">0 / 4 lekcí</small>
+            <span class="home-choice-chevron" aria-hidden="true">›</span>
           </button>
           <button class="home-choice" id="homeFree" type="button">
             <span class="home-choice-icon" aria-hidden="true">🎹</span>
             <strong>Volný trénink</strong>
-            <span>Vlastní tempo a vlastní výzvy</span>
+            <span class="home-choice-caption">Vlastní tempo a vlastní výzvy</span>
             <small>Klid i pohyb</small>
+            <span class="home-choice-chevron" aria-hidden="true">›</span>
           </button>
         </div>
         <button class="home-progress" id="homeProgress" type="button"><span>📊 Můj pokrok</span><span aria-hidden="true">›</span></button>

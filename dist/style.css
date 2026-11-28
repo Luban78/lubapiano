@@ -359,23 +359,24 @@ h1,h2,h3,p { margin: 0; }
 .app-shell:not([data-screen="home"]) .brand { display: none; }
 .app-shell[data-screen="home"] .topbar { padding-bottom: 17px; }
 .home-panel { display: grid; gap: 14px; max-width: 740px; margin: 0 auto; }
-.home-welcome { padding: 9px 3px 2px; }
-.home-welcome h2 { font-size: clamp(23px, 5vw, 30px); line-height: 1.2; letter-spacing: -.04em; }
-.home-welcome > p:last-child { color: var(--subtle); margin-top: 6px; font-size: 14px; }
 .home-continue, .home-choice, .home-progress, .free-panel, .progress-panel {
   border: 1px solid var(--line); border-radius: 18px;
   background: linear-gradient(145deg, #184653 0%, #0a2e3b 100%);
 }
 .home-continue { display: grid; gap: 8px; padding: 20px 18px; }
+.home-continue-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.home-continue-heading .eyebrow { margin: 0; }
+.home-lesson-status { color: #a4f4ed; font-size: 12px; font-weight: 750; padding: 5px 9px; border: 1px solid #316b79; border-radius: 999px; background: #092f3b; white-space: nowrap; }
+.home-lesson-advice { color: #b8d6dd; font-size: 13px; line-height: 1.45; }
 .home-continue h3 { font-size: 20px; letter-spacing: -.025em; }
-.home-continue > p:not(.eyebrow) { font-size: 13px; color: #b8d6dd; }
 .home-continue .primary-button { width: 100%; margin-top: 8px; }
 .home-choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
 .home-choice { display: grid; align-content: start; gap: 7px; min-width: 0; padding: 17px 13px; text-align: left; color: var(--text); min-height: 171px; }
 .home-choice:active, .home-progress:active { border-color: #6cdeec; background: #165160; }
 .home-choice-icon { font-size: 27px; }
 .home-choice strong { font-size: 17px; }
-.home-choice > span:not(.home-choice-icon) { font-size: 12px; color: #b8d4dc; line-height: 1.35; }
+.home-choice-caption { font-size: 12px; color: #b8d4dc; line-height: 1.35; }
+.home-choice-chevron { display: none; }
 .home-choice small { justify-self: start; align-self: end; font-size: 11px; color: #9ff0e9; padding: 6px 9px; border-radius: 99px; background: #07323d; margin-top: 4px; }
 .home-progress { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--text); font-weight: 750; width: 100%; padding: 18px; min-height: 56px; text-align: left; }
 .home-progress span:last-child { font-size: 27px; color: var(--accent); }
@@ -544,72 +545,87 @@ h1,h2,h3,p { margin: 0; }
   .app-shell:not([data-screen="play"]) .topbar .brand h1 { font-size: 21px; }
   .app-shell:not([data-screen="play"]) .topbar .brand p { font-size: 10px; }
 
-  /* Domů: pokračování vlevo, dvě nabídky a pokrok vpravo. */
+  /* Domů 0.1.8.5: tři jasné vstupy vlevo, aktuální lekce vpravo. */
+  .app-shell[data-screen="home"] main { display: flex; overflow-y: hidden; }
   .app-shell[data-screen="home"] .home-panel {
     width: 100%;
-    height: auto;
+    height: 100%;
     max-width: none;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(240px, .95fr) minmax(0, 1.05fr);
-    grid-template-rows: auto auto auto;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
     grid-template-areas:
-      "welcome welcome"
-      "continue choices"
-      "continue progress";
-    gap: 7px 14px;
-    align-content: start;
+      "choices continue"
+      "progress continue";
+    gap: 10px 12px;
+    align-content: stretch;
+    align-items: stretch;
   }
-  .app-shell[data-screen="home"] .home-welcome {
-    grid-area: welcome;
-    padding: 0;
-  }
-  .app-shell[data-screen="home"] .home-welcome h2 { font-size: clamp(21px, 3vw, 26px); }
-  .app-shell[data-screen="home"] .home-welcome > p:last-child { margin-top: 2px; font-size: 12px; }
   .app-shell[data-screen="home"] .home-continue {
     grid-area: continue;
     min-height: 0;
-    padding: 9px 13px;
-    display: grid;
-    align-content: start;
-    gap: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: clamp(8px, 2.2dvh, 16px);
+    padding: clamp(13px, 2.2vw, 22px);
+    border: 1px solid #387585;
+    border-radius: 15px;
+    background: linear-gradient(140deg, #164552, #092c38);
   }
-  .app-shell[data-screen="home"] .home-continue h3 { font-size: 17px; }
-  .app-shell[data-screen="home"] .home-continue > p:not(.eyebrow) { font-size: 11px; }
+  .app-shell[data-screen="home"] .home-continue h3 { font-size: clamp(20px, 2.6vw, 27px); line-height: 1.15; }
+  .app-shell[data-screen="home"] .home-lesson-status { font-size: 11px; padding: 5px 8px; }
+  .app-shell[data-screen="home"] .home-lesson-advice {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    font-size: clamp(12px, 1.45vw, 15px);
+    line-height: 1.4;
+  }
   .app-shell[data-screen="home"] .home-continue .primary-button {
-    justify-self: start;
-    align-self: end;
-    width: min(100%, 235px);
-    min-height: 42px;
-    margin-top: 6px;
-    padding: 8px 11px;
-    font-size: 13px;
-    flex: none;
+    align-self: stretch;
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 48px;
+    margin-top: auto;
+    padding: 10px 12px;
+    font-size: clamp(14px, 1.65vw, 17px);
   }
   .app-shell[data-screen="home"] .home-choices {
     grid-area: choices;
     min-height: 0;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .app-shell[data-screen="home"] .home-choice {
-    min-height: 125px;
-    padding: 9px 10px;
-    gap: 4px;
-    border-radius: 12px;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto 13px;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border-radius: 13px;
   }
-  .app-shell[data-screen="home"] .home-choice-icon { font-size: 20px; }
-  .app-shell[data-screen="home"] .home-choice strong { font-size: 14px; }
-  .app-shell[data-screen="home"] .home-choice > span:not(.home-choice-icon) { font-size: 11px; }
-  .app-shell[data-screen="home"] .home-choice small { font-size: 10px; padding: 3px 6px; margin-top: 0; }
+  .app-shell[data-screen="home"] .home-choice-icon { font-size: 27px; line-height: 1; }
+  .app-shell[data-screen="home"] .home-choice strong { min-width: 0; font-size: clamp(15px, 1.8vw, 19px); line-height: 1.1; }
+  .app-shell[data-screen="home"] .home-choice-caption { display: none; }
+  .app-shell[data-screen="home"] .home-choice small { align-self: center; justify-self: end; margin: 0; font-size: clamp(10px, 1.15vw, 12px); padding: 5px 7px; white-space: nowrap; }
+  .app-shell[data-screen="home"] .home-choice-chevron { display: block; color: #6bdded; font-size: 23px; line-height: 1; }
   .app-shell[data-screen="home"] .home-progress {
     grid-area: progress;
-    min-height: 36px;
-    padding: 6px 12px;
-    border-radius: 11px;
-    font-size: 13px;
+    min-height: 0;
+    padding: 12px;
+    border-radius: 13px;
+    font-size: clamp(15px, 1.8vw, 19px);
   }
-  .app-shell[data-screen="home"] .home-progress span:last-child { font-size: 18px; }
+  .app-shell[data-screen="home"] .home-progress span:last-child { font-size: 25px; }
 
   /* Akademie: krátké ovládání v jedné řadě, šest kapitol ve třech sloupcích. */
   .app-shell[data-screen="academy"] #academyPanel {

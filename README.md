@@ -1,4 +1,4 @@
-# LubaPiano 0.1.8.4
+# LubaPiano 0.1.8.5
 
 Offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -11,6 +11,8 @@ Od **0.1.8.1** jsou přepínače klíče, režimu, tempa a odpovědi také pří
 Od **0.1.8.3** používají běžné obrazovky na telefonu otočeném na šířku kompaktní více-sloupcové rozložení. Domů skládá pokračování vedle dvou hlavních voleb, Akademie umístí filtry a návrat do lekce do jedné řady a kapitoly do tří sloupců. Volný trénink má tři volby vedle sebe a jejich rozbalené nabídky se zobrazují jako lokální nabídky. Detail lekce a přehled pokroku využívají dvě vedlejší oblasti. **Běžné obrazovky nepotřebují celostránkové rolování**, pokud na ně obsah vejde; při otevření velkého seznamu nebo na mimořádně nízkém displeji zůstává obsah přístupný vlastním rolováním. Hrací soustředění a zobrazení na výšku se nemění.
 
 Od **0.1.8.4** se otevřená kapitola Akademie na šířku roztáhne přes celou řadu. Všechny čtyři hotové houslové lekce mají plnohodnotná klikací tlačítka, bez ořezání uvnitř malé karty. Seznam ostatních kapitol má vlastní scroll tam, kde je potřeba. Karty na Domů a bloky detailu lekce už se neuměle nenatahují na výšku jen kvůli volnému místu.
+
+Od **0.1.8.5** má úvodní obrazovka na šířku schválené rozložení: vlevo tři stejně velké vstupy Akademie, Volný trénink a Můj pokrok, vpravo větší náhled poslední lekce s její skutečnou radou a tlačítkem Pokračovat. Uvítací slogany jsou pryč, místo zabírají potřebné funkce. Změna se týká pouze Domů; rozložení ostatních obrazovek i výuková a herní logika zůstávají stejné.
 
 ## Rozsah v0.1
 
