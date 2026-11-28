@@ -22,8 +22,10 @@ test("Tóny mají odpovídající ladění včetně různých oktáv", () => {
   assert.equal(frekvence(72) / frekvence(60), 2);
 });
 
-test("Dotyk klávesy spustí krátký tón, přitom nezpívá notu z MIDI", () => {
-  assert.match(kodFunkce("vytvorKlaviaturu"), /zahrajZvukNoty\(midi\)/);
+test("Dotyk klávesy používá pointerdown/pointerup, MIDI zvuk nedvojí", () => {
+  assert.match(kodFunkce("vytvorKlaviaturu"), /pointerdown/);
+  assert.match(kodFunkce("vytvorKlaviaturu"), /pointerup/);
+  assert.match(kodFunkce("vytvorKlaviaturu"), /vytvorZvukovyHlas\(midi, true\)/);
   assert.match(kodFunkce("vytvorNazvy"), /zahrajZvukNoty\(midi\)/);
   assert.doesNotMatch(kodFunkce("prijmiMidi"), /zahrajZvukNoty/);
   assert.match(html, /id="soundButton"/);
@@ -38,7 +40,7 @@ test("Web Audio přehraje harmonické, ukončí uzly a při vypnutí zůstane zt
     constructor() { this.state = "running"; this.currentTime = 42; this.destination = {}; contexts += 1; }
     createGain() {
       const uzel = {
-        gain: {value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}},
+        gain: {value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {}},
         connect() {}, disconnect() { this.odpojen = true; },
       };
       obalky.push(uzel);
@@ -54,8 +56,8 @@ test("Web Audio přehraje harmonické, ukončí uzly a při vypnutí zůstane zt
       return uzel;
     }
   }
-  const context = {window: {AudioContext: FakeAudioContext}, zvukZapnuty: true, zvukovyKontext: null};
-  vm.runInNewContext(`${kodFunkce("frekvenceNoty")}\n${kodFunkce("zahrajZvukNoty")}\nthis.zahraj = zahrajZvukNoty`, context);
+  const context = {window: {AudioContext: FakeAudioContext}, zvukZapnuty: true, zvukovyKontext: null, drzeneZvuky: new Set()};
+  vm.runInNewContext(["frekvenceNoty", "vytvorZvukovyHlas", "ukonciDrzenyZvuk", "uvolniVsechnyZvuky", "zahrajZvukNoty"].map(kodFunkce).join("\n") + "\nthis.zahraj = zahrajZvukNoty; this.drzeny = vytvorZvukovyHlas; this.uvolni = ukonciDrzenyZvuk; this.uvolniVse = uvolniVsechnyZvuky", context);
   assert.equal(context.zahraj(69), true);
   assert.equal(context.zahraj(60), true);
   assert.equal(contexts, 1, "zvukový kontext se mezi notami sdílí");
@@ -72,6 +74,86 @@ test("Web Audio přehraje harmonické, ukončí uzly a při vypnutí zůstane zt
   assert.equal(oscilatory.length, 6);
 });
 
+test("Držený tón nepřestane po sekundě; končí teprve při uvolnění", () => {
+  const oscilatory = [];
+  const obalky = [];
+  class FakeAudioContext {
+    constructor() { this.state = "running"; this.currentTime = 12; this.destination = {}; }
+    createGain() {
+      const uzel = {
+        gain: {value: 0.075, setValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() { uzel.uvolneno = true; }},
+        connect() {}, disconnect() {},
+      };
+      obalky.push(uzel);
+      return uzel;
+    }
+    createOscillator() {
+      const osc = {
+        frequency: {setValueAtTime() {}}, connect() {}, disconnect() {}, start() {},
+        stop(cas) { this.stopTime = cas; },
+      };
+      oscilatory.push(osc);
+      return osc;
+    }
+  }
+  const kontext = {window: {AudioContext: FakeAudioContext}, zvukZapnuty: true, zvukovyKontext: null, drzeneZvuky: new Set()};
+  vm.runInNewContext(["frekvenceNoty", "vytvorZvukovyHlas", "ukonciDrzenyZvuk", "uvolniVsechnyZvuky"].map(kodFunkce).join("\n") + "\nthis.vytvor = vytvorZvukovyHlas; this.uvolni = ukonciDrzenyZvuk; this.uvolniVse = uvolniVsechnyZvuky", kontext);
+  const hlas = kontext.vytvor(60, true);
+  assert.ok(hlas);
+  assert.equal(oscilatory[0].stopTime, 42, "při stisku zní déle než sekundu");
+  hlas.ctx.currentTime = 14.5;
+  kontext.uvolni(hlas);
+  assert.ok(Math.abs(oscilatory[0].stopTime - 14.66) < .001);
+  assert.ok(obalky[0].uvolneno, "při uvolnění se tlumí hlasitost");
+  assert.equal(kontext.drzeneZvuky.size, 0);
+  kontext.uvolni(hlas);
+  assert.ok(Math.abs(oscilatory[0].stopTime - 14.66) < .001, "druhé uvolnění je bezpečné");
+  kontext.vytvor(64, true);
+  kontext.uvolniVse();
+  assert.equal(kontext.drzeneZvuky.size, 0, "při opuštění obrazovky se zvuky vypnou");
+});
+
+test("Dotyk se započítá už při stisku, uvolnění a následný click jej nezapočítají podruhé", () => {
+  const klavesy = [];
+  const odpovedi = [];
+  const zapnute = [];
+  const vypnute = [];
+  const klaviatura = {clientWidth: 390, style: {}, replaceChildren: () => { klavesy.length = 0; }, append: (el) => klavesy.push(el)};
+  const doc = {createElement: () => ({
+    dataset: {}, style: {}, handlery: {},
+    setAttribute() {}, append() {}, setPointerCapture() {},
+    addEventListener(nazev, fn) { this.handlery[nazev] = fn; },
+  })};
+  const kontext = {
+    ui: {keyboard: klaviatura}, document: doc,
+    volba: {clef: "treble"}, window: {innerWidth: 390, innerHeight: 850},
+    BILE: new Set([0, 2, 4, 5, 7, 9, 11]),
+    jenJednaOktava: () => true, presnaDotykovaOdpoved: () => false,
+    nazevNoty: () => "C4", jmenoBezOktavy: () => "C",
+    uvolniVsechnyZvuky: () => {},
+    vytvorZvukovyHlas: (midi, drzet) => { const hlas = {midi, drzet}; zapnute.push(hlas); return hlas; },
+    ukonciDrzenyZvuk: (hlas) => { if (hlas) vypnute.push(hlas); },
+    zahrajZvukNoty: (midi) => { zapnute.push({midi, drzet: false}); },
+    odpovez: (...data) => odpovedi.push(data),
+  };
+  vm.runInNewContext(`(${kodFunkce("vytvorKlaviaturu")})`, kontext)();
+  const c4 = klavesy.find((k) => k.dataset.midi === "60");
+  assert.ok(c4);
+  c4.handlery.pointerdown({pointerId: 10, pointerType: "touch", button: 0});
+  assert.deepEqual(odpovedi, [[60, true]]);
+  assert.equal(zapnute.length, 1);
+  assert.equal(zapnute[0].drzet, true);
+  c4.handlery.pointerup({pointerId: 10});
+  assert.equal(vypnute.length, 1);
+  c4.handlery.click({detail: 0}); // Některé WebView hlásí detail 0 i po dotyku.
+  assert.equal(odpovedi.length, 1, "syntetický click po pointerup není další odpověď");
+  assert.equal(zapnute.length, 1, "po uvolnění nepřehraje znovu krátký tón");
+  c4.handlery.click({detail: 0});
+  assert.equal(odpovedi.length, 2, "aktivace tlačítka klávesnicí stále funguje");
+  assert.equal(zapnute.length, 2);
+  assert.equal(zapnute[1].drzet, false);
+});
+
 test("Zapnuto a vypnuto se ukládá lokálně; bez úložiště zvuk stále funguje", () => {
   const zaznam = [];
   const tlacitko = {disabled: false, textContent: "", setAttribute(nazev, hodnota) { zaznam.push([nazev, hodnota]); }};
@@ -80,6 +162,7 @@ test("Zapnuto a vypnuto se ukládá lokálně; bez úložiště zvuk stále fung
     zvukZapnuty: true,
     ui: {sound: tlacitko},
     window: {AudioContext: class {}},
+    uvolniVsechnyZvuky: () => {},
     localStorage: {getItem: () => "off", setItem: (...data) => zaznam.push(data)},
   };
   vm.runInNewContext(["nactiZvuk", "aktualizujTlacitkoZvuku", "nastavZvuk"].map(kodFunkce).join("\n") + "\nthis.zvuk = {nactiZvuk, nastavZvuk}", context);

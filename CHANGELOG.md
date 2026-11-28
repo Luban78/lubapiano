@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.6.4 – mobilní klávesy drží tón až do uvolnění
+
+- Dotyková klaviatura přešla na pointerdown/pointerup: tón začne při dotyku a vydrží po celou dobu držení, pak krátce dozní. Při ztraceném dotyku, otočení, opuštění stránky nebo vypnutí zvuku se bezpečně ukončí.
+- Vyhodnocení noty proběhne už při stisku, aby se při delším držení nezpožďovala odpověď vůči pohyblivé osnově. Následný click už odpověď neduplikuje. Klávesnicové ovládání zůstává funkční.
+- Polyfonní dotyk dovoluje držet více různých tónů současně. MIDI nadále nechává znít skutečné piano bez druhého syntetického zvuku.
+- Máme připravený správný základ pro budoucí lekce délek not; **časovou přesnost zatím nehodnotíme**.
+
 ## 0.1.6.3 – zvuk mobilní klaviatury
 
 - Virtuální klaviatura i tlačítka s názvy not nově přehrávají výšku stisknuté noty přes Web Audio API. Jemný syntetický tón obsahuje několik harmonických a krátký dozvuk; nevyžaduje server ani stahování vzorků.

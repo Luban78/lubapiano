@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.6.3. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.6.4. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -142,6 +142,7 @@ let zaznamyTrenera = nactiZaznamyTrenera();
 let dalsiKrokAkademie = "practice";
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
+const drzeneZvuky = new Set();
 
 function nactiZvuk() {
   try { return localStorage.getItem(ZVUK_KLIC) !== "off"; }
@@ -150,6 +151,7 @@ function nactiZvuk() {
 
 function nastavZvuk(povoleno) {
   zvukZapnuty = Boolean(povoleno);
+  if (!zvukZapnuty) uvolniVsechnyZvuky();
   try { localStorage.setItem(ZVUK_KLIC, zvukZapnuty ? "on" : "off"); }
   catch { /* Zvuk funguje i bez přístupu k úložišti. */ }
   aktualizujTlacitkoZvuku();
@@ -167,13 +169,13 @@ function frekvenceNoty(midi) {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-function zahrajZvukNoty(midi) {
-  if (!zvukZapnuty || !Number.isInteger(midi) || midi < 0 || midi > 127) return false;
+function vytvorZvukovyHlas(midi, drzet = false) {
+  if (!zvukZapnuty || !Number.isInteger(midi) || midi < 0 || midi > 127) return null;
   const AudioContextType = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextType) return false;
+  if (!AudioContextType) return null;
   try {
-    // Kontext otevíráme až při přímém kliknutí na klávesu: mobilní
-    // prohlížeče nepovolují automaticky spouštěný zvuk při načtení.
+    // Dotyk spouští zvuk přímo v uživatelském gestu. Držený tón
+    // skončí až uvolněním prstu; krátké tóny slouží názvům not.
     if (!zvukovyKontext || zvukovyKontext.state === "closed") zvukovyKontext = new AudioContextType();
     const ctx = zvukovyKontext;
     if (ctx.state === "suspended") void Promise.resolve(ctx.resume()).catch(() => {});
@@ -182,11 +184,13 @@ function zahrajZvukNoty(midi) {
     obalka.gain.setValueAtTime(0.0001, ted);
     obalka.gain.exponentialRampToValueAtTime(0.18, ted + 0.012);
     obalka.gain.exponentialRampToValueAtTime(0.075, ted + 0.11);
-    obalka.gain.exponentialRampToValueAtTime(0.0001, ted + 0.95);
+    if (!drzet) obalka.gain.exponentialRampToValueAtTime(0.0001, ted + 0.95);
     obalka.connect(ctx.destination);
     const frekvence = frekvenceNoty(midi);
     const harmonicke = [[1, 1], [2.005, 0.26], [3.015, 0.1]];
     let aktivniHlas = harmonicke.length;
+    const hlas = {ctx, obalka, oscilatory: [], hotovo: false};
+    if (drzet) drzeneZvuky.add(hlas);
     for (const [nasobek, hlasitost] of harmonicke) {
       const oscilator = ctx.createOscillator();
       const zabarveni = ctx.createGain();
@@ -195,17 +199,44 @@ function zahrajZvukNoty(midi) {
       zabarveni.gain.value = hlasitost;
       oscilator.connect(zabarveni);
       zabarveni.connect(obalka);
+      hlas.oscilatory.push(oscilator);
       oscilator.onended = () => {
         oscilator.disconnect();
         zabarveni.disconnect();
         aktivniHlas -= 1;
-        if (aktivniHlas === 0) obalka.disconnect();
+        if (aktivniHlas === 0) {
+          obalka.disconnect();
+          drzeneZvuky.delete(hlas);
+          hlas.hotovo = true;
+        }
       };
       oscilator.start(ted);
-      oscilator.stop(ted + 1);
+      // 30 sekund je pojistka pro ztracený pointerup / zavřenou stránku.
+      // Při skutečném uvolnění stop() tento čas nahradí.
+      oscilator.stop(ted + (drzet ? 30 : 1));
     }
-    return true;
-  } catch { return false; }
+    return hlas;
+  } catch { return null; }
+}
+
+function ukonciDrzenyZvuk(hlas) {
+  if (!hlas || hlas.hotovo) return;
+  hlas.hotovo = true;
+  drzeneZvuky.delete(hlas);
+  const ted = hlas.ctx.currentTime;
+  const hlasitost = hlas.obalka.gain;
+  hlasitost.cancelScheduledValues(ted);
+  hlasitost.setValueAtTime(Math.max(0.0001, hlasitost.value), ted);
+  hlasitost.exponentialRampToValueAtTime(0.0001, ted + 0.14);
+  for (const oscilator of hlas.oscilatory) oscilator.stop(ted + 0.16);
+}
+
+function uvolniVsechnyZvuky() {
+  for (const hlas of [...drzeneZvuky]) ukonciDrzenyZvuk(hlas);
+}
+
+function zahrajZvukNoty(midi) {
+  return Boolean(vytvorZvukovyHlas(midi, false));
 }
 
 function nactiVolbyAkademie() {
@@ -936,6 +967,9 @@ function odpovez(midi, jenNazev = false) {
 }
 
 function vytvorKlaviaturu() {
+  // Při otočení, změně klíče nebo přepnutí režimu staré klávesy zmizí;
+  // žádný jejich tón proto nesmí zůstat viset.
+  uvolniVsechnyZvuky();
   const zacatek = volba.clef === "treble" ? 60 : 36;
   ui.keyboard.replaceChildren();
   const sirka = ui.keyboard.clientWidth || 660;
@@ -965,8 +999,37 @@ function vytvorKlaviaturu() {
         klavesa.append(popis);
       }
     }
-    // Na široké klaviatuře kontrolujeme i oktávu; MIDI ji hlídá vždy.
+    // Pointerdown = začátek tónu i odpovědi (bez čekání na uvolnění).
+    // Pointerup/cancel = konec tónu. Click slouží jako záloha pro
+    // klávesnici a starší prohlížeče, nesmí hodnotit druhýkrát.
+    const drzeneKlavesy = new Map();
+    let odpovezenoPointerem = false;
+    klavesa.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (drzeneKlavesy.has(event.pointerId)) return;
+      const hlas = vytvorZvukovyHlas(midi, true);
+      if (hlas) drzeneKlavesy.set(event.pointerId, hlas);
+      odpovezenoPointerem = true;
+      try { klavesa.setPointerCapture?.(event.pointerId); }
+      catch { /* Starší WebView může pointer capture odmítnout. */ }
+      odpovez(midi, !presnaOktava);
+    });
+    const uvolniKlavesu = (event) => {
+      ukonciDrzenyZvuk(drzeneKlavesy.get(event.pointerId));
+      drzeneKlavesy.delete(event.pointerId);
+    };
+    klavesa.addEventListener("pointerup", uvolniKlavesu);
+    klavesa.addEventListener("pointercancel", (event) => {
+      uvolniKlavesu(event);
+      odpovezenoPointerem = false;
+    });
+    klavesa.addEventListener("lostpointercapture", uvolniKlavesu);
     klavesa.addEventListener("click", () => {
+      if (odpovezenoPointerem) {
+        odpovezenoPointerem = false;
+        return;
+      }
+      odpovezenoPointerem = false;
       zahrajZvukNoty(midi);
       odpovez(midi, !presnaOktava);
     });
@@ -1316,8 +1379,10 @@ function pripravOvladani() {
     if (ui.shell.classList.contains("focus")) window.scrollTo(0, 0);
   });
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden) uvolniVsechnyZvuky();
     if (document.hidden && bezi) pauza();
   });
+  window.addEventListener("blur", uvolniVsechnyZvuky);
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     const melStaryKontroler = Boolean(navigator.serviceWorker.controller);
     ui.reload.addEventListener("click", () => location.reload());
