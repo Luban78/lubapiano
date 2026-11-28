@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.7.1 – čistší rozcestník bez hledacího pole
+
+- Vyhledávací políčko a jeho obslužná logika byly odstraněny z hlavní Akademie. Sbalitelné kapitoly poskytují přehled bez dalších vstupních polí.
+- Zůstaly rychlé přístupy **Pokračovat**, **☆ Uložené** a **🎯 Slabiny**. Výsledky zkoušek, oblíbené lekce ani nastavení se nemažou.
+
 ## 0.1.7.0 – kapitoly a rychlé hledání lekcí
 
 - Akademie má přehledný rozcestník se šesti sbalitelnými kapitolami. Aktuální čtyři houslové lekce jsou v první kapitole, basový klíč, kombinace klíčů, rytmus, plynulost a skladby jsou průhledně označené „Připravujeme“ – nejde o falešně odemčená cvičení.

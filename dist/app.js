@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.7.0. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.7.1. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -62,7 +62,6 @@ const ui = {
   practiceTitle: document.getElementById("practiceTitle"),
   academyPanel: document.getElementById("academyPanel"),
   academyLessons: document.getElementById("academyLessons"),
-  lessonSearch: document.getElementById("lessonSearch"),
   lessonRecent: document.getElementById("lessonRecent"),
   academyOverview: document.getElementById("academyOverview"),
   academyLessonTitle: document.getElementById("academyLessonTitle"),
@@ -154,7 +153,6 @@ let akademieVolby = nactiVolbyAkademie();
 let zaznamyTrenera = nactiZaznamyTrenera();
 let navigaceAkademie = nactiNavigaciAkademie();
 let filtrLekci = "all";
-let hledanaLekce = "";
 let otevrenaKapitola = "houslovy";
 let dalsiKrokAkademie = "practice";
 let zvukZapnuty = nactiZvuk();
@@ -304,24 +302,17 @@ function ulozNavigaciAkademie() {
   catch { return false; }
 }
 
-function normalizujHledani(hodnota) {
-  return String(hodnota || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("cs").trim();
-}
-
-function odpovidaFiltruLekce(cislo, kapitola, hledani, filtr, oblibene, slabe) {
+function odpovidaFiltruLekce(cislo, filtr, oblibene, slabe) {
   if (filtr === "favorites" && !oblibene.includes(cislo)) return false;
   if (filtr === "weak" && !slabe.includes(cislo)) return false;
-  const text = normalizujHledani(`lekce ${cislo + 1} ${LEKCE[cislo].nazev} ${kapitola.nazev} ${kapitola.popis}`);
-  return text.includes(normalizujHledani(hledani));
+  return true;
 }
 
 function prvniKapitolaSVysledkem() {
   const slabe = LEKCE.map((_, i) => slabeNotyTrenera(i).length ? i : -1).filter((i) => i >= 0);
-  const hledani = normalizujHledani(hledanaLekce);
-  const prvni = KAPITOLY.find((kapitola, poradi) => kapitola.lekce.some((i) =>
-    odpovidaFiltruLekce(i, kapitola, hledanaLekce, filtrLekci, navigaceAkademie.oblibene, slabe))
-    || (filtrLekci === "all" && !kapitola.lekce.length &&
-      (!hledani || normalizujHledani(`${kapitola.nazev} ${kapitola.popis} kapitola ${poradi + 1}`).includes(hledani))));
+  const prvni = KAPITOLY.find((kapitola) => kapitola.lekce.some((i) =>
+    odpovidaFiltruLekce(i, filtrLekci, navigaceAkademie.oblibene, slabe))
+    || (filtrLekci === "all" && !kapitola.lekce.length));
   return prvni?.id ?? null;
 }
 
@@ -441,10 +432,9 @@ function vykresliSeznamLekci() {
 
   let pocetViditelnych = 0;
   KAPITOLY.forEach((kapitola, poradi) => {
-    const dostupne = kapitola.lekce.filter((i) => odpovidaFiltruLekce(i, kapitola, hledanaLekce, filtrLekci, navigaceAkademie.oblibene, slabe));
+    const dostupne = kapitola.lekce.filter((i) => odpovidaFiltruLekce(i, filtrLekci, navigaceAkademie.oblibene, slabe));
     const priprava = kapitola.lekce.length === 0;
-    const hledaSe = normalizujHledani(hledanaLekce);
-    if (priprava && (filtrLekci !== "all" || hledaSe && !normalizujHledani(`${kapitola.nazev} ${kapitola.popis} kapitola ${poradi + 1}`).includes(hledaSe))) return;
+    if (priprava && filtrLekci !== "all") return;
     if (!priprava && !dostupne.length) return;
     pocetViditelnych += 1;
     const kapitolaElement = document.createElement("section");
@@ -539,7 +529,7 @@ function vykresliSeznamLekci() {
     prazdno.className = "academy-empty";
     prazdno.textContent = filtrLekci === "favorites" ? "Ještě nemáš uloženou žádnou takovou lekci. Označ ji hvězdičkou ☆ v seznamu Všechny."
       : filtrLekci === "weak" ? "Trenér tu zatím neeviduje slabé noty. Po cvičení se tu objeví lekce, které stojí za zopakování."
-        : "Takovou lekci zatím nemáme. Zkus jiné číslo, název nebo kapitolu.";
+        : "Zatím tu nemáme žádnou dostupnou lekci.";
     ui.academyLessons.append(prazdno);
   }
 }
@@ -1443,11 +1433,6 @@ function nastavNahled(pocet) {
 
 function pripravOvladani() {
   ui.sound.addEventListener("click", () => nastavZvuk(!zvukZapnuty));
-  ui.lessonSearch.addEventListener("input", () => {
-    hledanaLekce = ui.lessonSearch.value;
-    otevrenaKapitola = prvniKapitolaSVysledkem();
-    vykresliSeznamLekci();
-  });
   document.querySelectorAll("button[data-lesson-filter]").forEach((tlacitko) => tlacitko.addEventListener("click", () => {
     filtrLekci = tlacitko.dataset.lessonFilter;
     otevrenaKapitola = prvniKapitolaSVysledkem();
@@ -1457,8 +1442,6 @@ function pripravOvladani() {
     const posledni = navigaceAkademie.posledni ?? vybranaLekce;
     if (!lekceOdemcena(posledni)) return;
     filtrLekci = "all";
-    hledanaLekce = "";
-    ui.lessonSearch.value = "";
     otevrenaKapitola = KAPITOLY.find((kapitola) => kapitola.lekce.includes(posledni))?.id ?? "houslovy";
     vyberLekci(posledni);
   });

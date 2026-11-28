@@ -30,7 +30,7 @@ test("Kapitoly se dají rozšiřovat bez posunu původních čtyř lekcí", () =
   assert.equal(KAPITOLY.slice(1).every((kapitola) => kapitola.lekce.length === 0), true);
   assert.equal(LEKCE.length, 4, "nepřidávat do kurzu falešně hratelné lekce");
   assert.match(html, /id="academyLessons"/);
-  assert.match(html, /id="lessonSearch"/);
+  assert.doesNotMatch(html, /id="lessonSearch"/, "Akademie zůstane bez hledacího políčka");
   assert.match(html, /id="lessonRecent"/);
   assert.match(html, /data-lesson-filter="favorites"/);
   assert.match(html, /data-lesson-filter="weak"/);
@@ -38,25 +38,13 @@ test("Kapitoly se dají rozšiřovat bez posunu původních čtyř lekcí", () =
   assert.match(js, /aria-expanded/);
 });
 
-test("Vyhledávání funguje bez diakritiky a podle čísla lekce", () => {
-  const normalizujHledani = funkce("normalizujHledani");
-  const odpovida = funkce("odpovidaFiltruLekce", {normalizujHledani, LEKCE});
-  assert.equal(odpovida(1, KAPITOLY[0], "LEKCE 2", "all", [], []), true);
-  assert.equal(odpovida(1, KAPITOLY[0], "houslovy", "all", [], []), true);
-  assert.equal(odpovida(3, KAPITOLY[0], "noty pod osnovou", "all", [], []), true);
-  assert.equal(odpovida(1, KAPITOLY[0], "Lekce 4", "all", [], []), false);
-  assert.equal(odpovida(1, KAPITOLY[0], "O DVE VYS", "all", [], []), true);
-});
-
-test("Uložené a slabiny se filtrují samostatně, všechny zachovají vyhledávání", () => {
-  const normalizujHledani = funkce("normalizujHledani");
-  const odpovida = funkce("odpovidaFiltruLekce", {normalizujHledani, LEKCE});
-  const kapitola = KAPITOLY[0];
-  assert.equal(odpovida(2, kapitola, "", "favorites", [2], [1]), true);
-  assert.equal(odpovida(1, kapitola, "", "favorites", [2], [1]), false);
-  assert.equal(odpovida(1, kapitola, "", "weak", [2], [1]), true);
-  assert.equal(odpovida(2, kapitola, "", "weak", [2], [1]), false);
-  assert.equal(odpovida(2, kapitola, "neexistuje", "favorites", [2], [1]), false);
+test("Uložené a slabiny se filtrují samostatně; všechny lekce zůstávají v přehledu", () => {
+  const odpovida = funkce("odpovidaFiltruLekce");
+  assert.equal(odpovida(2, "favorites", [2], [1]), true);
+  assert.equal(odpovida(1, "favorites", [2], [1]), false);
+  assert.equal(odpovida(1, "weak", [2], [1]), true);
+  assert.equal(odpovida(2, "weak", [2], [1]), false);
+  assert.equal(odpovida(2, "all", [], []), true);
 });
 
 test("Záložky a poslední lekce se načtou bezpečně, vadná data nic nerozbijí", () => {
