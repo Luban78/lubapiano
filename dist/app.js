@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.7.1. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.7.2. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -42,6 +42,11 @@ const AKADEMIE_VOLBY_KLIC = "lubapiano-akademie-volby-01";
 const AKADEMIE_NAVIGACE_KLIC = "lubapiano-akademie-navigace-01";
 const TRENER_KLIC = "lubapiano-trener-01";
 const ZVUK_KLIC = "lubapiano-zvuk-01";
+// První piano-sada pokrývá přesně všechny klávesy na dotykovém pianu
+// v obou orientacích: C2–H5. Mimo rozsah je bezpečný původní syntetický zvuk.
+const ZVUK_VZOREK_OD = 36;
+const ZVUK_VZOREK_DO = 83;
+const ZVUK_VZOREK_NOTY = ["C", "Cs", "D", "Ds", "E", "F", "Fs", "G", "Gs", "A", "As", "B"];
 const TRVANI_POSUNU_KLIDU = 320;
 const RADY_K_NOTAM = {
   60: "C4 leží na pomocné lince pod houslovou osnovou.",
@@ -158,6 +163,9 @@ let dalsiKrokAkademie = "practice";
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
 const drzeneZvuky = new Set();
+const klavirniVzorky = new Map();
+const rozpracovaneVzorky = new Map();
+const spatneVzorky = new Set();
 
 function nactiZvuk() {
   try { return localStorage.getItem(ZVUK_KLIC) !== "off"; }
@@ -167,6 +175,10 @@ function nactiZvuk() {
 function nastavZvuk(povoleno) {
   zvukZapnuty = Boolean(povoleno);
   if (!zvukZapnuty) uvolniVsechnyZvuky();
+  else if (ui.keyboard) {
+    const zacatek = volba.clef === "treble" ? 60 : 36;
+    pripravVzorkyKlaviatury(zacatek, zacatek + (jenJednaOktava(ui.keyboard.clientWidth, window.innerWidth, window.innerHeight) ? 11 : 23));
+  }
   try { localStorage.setItem(ZVUK_KLIC, zvukZapnuty ? "on" : "off"); }
   catch { /* Zvuk funguje i bez přístupu k úložišti. */ }
   aktualizujTlacitkoZvuku();
@@ -177,23 +189,118 @@ function aktualizujTlacitkoZvuku() {
   ui.sound.disabled = !dostupny;
   ui.sound.setAttribute("aria-pressed", String(dostupny && zvukZapnuty));
   ui.sound.setAttribute("aria-label", !dostupny ? "Zvuk v tomto prohlížeči není dostupný" : zvukZapnuty ? "Vypnout zvuk virtuální klaviatury" : "Zapnout zvuk virtuální klaviatury");
-  ui.sound.textContent = !dostupny ? "🔇 Nedostupné" : zvukZapnuty ? "🔊 Zvuk" : "🔇 Ticho";
+  ui.sound.textContent = !dostupny ? "🔇 Nedostupné" : zvukZapnuty ? "🎹 Piano" : "🔇 Ticho";
 }
 
 function frekvenceNoty(midi) {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-function vytvorZvukovyHlas(midi, drzet = false) {
-  if (!zvukZapnuty || !Number.isInteger(midi) || midi < 0 || midi > 127) return null;
+function cestaKlavirnihoVzorku(midi) {
+  if (!Number.isInteger(midi) || midi < ZVUK_VZOREK_OD || midi > ZVUK_VZOREK_DO) return null;
+  const nota = ZVUK_VZOREK_NOTY[midi % 12];
+  const oktava = Math.floor(midi / 12) - 1;
+  return `./sounds/piano/INSPiano_Vel03_${nota}${oktava}_01.ogg`;
+}
+
+function ziskejZvukovyKontext() {
   const AudioContextType = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextType) return null;
+  if (!zvukovyKontext || zvukovyKontext.state === "closed") zvukovyKontext = new AudioContextType();
+  return zvukovyKontext;
+}
+
+async function nactiKlavirniVzorek(midi) {
+  const cesta = cestaKlavirnihoVzorku(midi);
+  if (!cesta || spatneVzorky.has(midi)) return null;
+  if (klavirniVzorky.has(midi)) {
+    const vzorek = klavirniVzorky.get(midi);
+    klavirniVzorky.delete(midi);
+    klavirniVzorky.set(midi, vzorek);
+    return vzorek;
+  }
+  if (rozpracovaneVzorky.has(midi)) return rozpracovaneVzorky.get(midi);
+  const slib = (async () => {
+    try {
+      const odpoved = await fetch(cesta);
+      if (!odpoved.ok) throw new Error(`Vzorek ${midi}: HTTP ${odpoved.status}`);
+      const ctx = ziskejZvukovyKontext();
+      if (!ctx) return null;
+      const vzorek = await ctx.decodeAudioData(await odpoved.arrayBuffer());
+      klavirniVzorky.set(midi, vzorek);
+      // Dekódované stereo WAVy by zabraly moc paměti. Hotové hlasy si
+      // svůj AudioBuffer ponechají, méně používané vzorky uvolníme.
+      while (klavirniVzorky.size > 30) klavirniVzorky.delete(klavirniVzorky.keys().next().value);
+      return vzorek;
+    } catch {
+      spatneVzorky.add(midi);
+      return null;
+    } finally {
+      rozpracovaneVzorky.delete(midi);
+    }
+  })();
+  rozpracovaneVzorky.set(midi, slib);
+  return slib;
+}
+
+function pripravVzorkyKlaviatury(zacatek, konec) {
+  if (!zvukZapnuty || typeof fetch !== "function") return;
+  // Nejvýše tři současná stažení/dekódování, aby se mobil nezahltil.
+  const noty = Array.from({length: konec - zacatek + 1}, (_, i) => zacatek + i)
+    .filter((midi) => cestaKlavirnihoVzorku(midi) && !klavirniVzorky.has(midi) && !rozpracovaneVzorky.has(midi));
+  let dalsi = 0;
+  for (let i = 0; i < Math.min(3, noty.length); i += 1) {
+    void (async () => {
+      while (dalsi < noty.length) await nactiKlavirniVzorek(noty[dalsi++]);
+    })();
+  }
+}
+
+function vytvorKlavirniHlas(midi, drzet, ctx, vzorek) {
+  const ted = ctx.currentTime;
+  const obalka = ctx.createGain();
+  obalka.gain.setValueAtTime(0.0001, ted);
+  obalka.gain.exponentialRampToValueAtTime(0.62, ted + 0.007);
+  if (!drzet) {
+    obalka.gain.setValueAtTime(0.62, ted + 0.6);
+    obalka.gain.exponentialRampToValueAtTime(0.0001, ted + 1.42);
+  }
+  obalka.connect(ctx.destination);
+  const zdroj = ctx.createBufferSource();
+  zdroj.buffer = vzorek;
+  zdroj.connect(obalka);
+  const hlas = {ctx, obalka, oscilatory: [zdroj], vzorek: true, hotovo: false};
+  if (drzet) drzeneZvuky.add(hlas);
+  zdroj.onended = () => {
+    zdroj.disconnect();
+    obalka.disconnect();
+    drzeneZvuky.delete(hlas);
+    hlas.hotovo = true;
+  };
+  zdroj.start(ted);
+  // Nahrávka při držení přirozeně dozní stejně jako skutečné piano.
+  if (!drzet) zdroj.stop(ted + 1.45);
+  return hlas;
+}
+
+function vytvorZvukovyHlas(midi, drzet = false) {
+  if (!zvukZapnuty || !Number.isInteger(midi) || midi < 0 || midi > 127) return null;
+  if (!window.AudioContext && !window.webkitAudioContext) return null;
   try {
     // Dotyk spouští zvuk přímo v uživatelském gestu. Držený tón
     // skončí až uvolněním prstu; krátké tóny slouží názvům not.
-    if (!zvukovyKontext || zvukovyKontext.state === "closed") zvukovyKontext = new AudioContextType();
-    const ctx = zvukovyKontext;
+    const ctx = ziskejZvukovyKontext();
     if (ctx.state === "suspended") void Promise.resolve(ctx.resume()).catch(() => {});
+    const vzorek = klavirniVzorky.get(midi);
+    if (vzorek) {
+      // Dotyk má prioritu před dalším přednačítáním. LRU aktualizujeme
+      // bez změny bufferu používaného rozehraným tónem.
+      klavirniVzorky.delete(midi);
+      klavirniVzorky.set(midi, vzorek);
+      return vytvorKlavirniHlas(midi, drzet, ctx, vzorek);
+    }
+    // První stisk před stažením vzorku stále okamžitě zazní.
+    if (cestaKlavirnihoVzorku(midi)) void nactiKlavirniVzorek(midi);
     const ted = ctx.currentTime;
     const obalka = ctx.createGain();
     obalka.gain.setValueAtTime(0.0001, ted);
@@ -242,8 +349,9 @@ function ukonciDrzenyZvuk(hlas) {
   const hlasitost = hlas.obalka.gain;
   hlasitost.cancelScheduledValues(ted);
   hlasitost.setValueAtTime(Math.max(0.0001, hlasitost.value), ted);
-  hlasitost.exponentialRampToValueAtTime(0.0001, ted + 0.14);
-  for (const oscilator of hlas.oscilatory) oscilator.stop(ted + 0.16);
+  const dozvuk = hlas.vzorek ? 0.8 : 0.14;
+  hlasitost.exponentialRampToValueAtTime(0.0001, ted + dozvuk);
+  for (const oscilator of hlas.oscilatory) oscilator.stop(ted + dozvuk + 0.02);
 }
 
 function uvolniVsechnyZvuky() {
@@ -1182,6 +1290,7 @@ function vytvorKlaviaturu() {
     ui.keyboard.append(klavesa);
   }
   ui.keyboard.style.minWidth = "0";
+  pripravVzorkyKlaviatury(zacatek, konec);
 }
 
 function vytvorNazvy() {
@@ -1551,7 +1660,12 @@ function pripravOvladani() {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (melStaryKontroler) ui.updateNotice.hidden = false;
     });
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    window.addEventListener("load", () => {
+      void navigator.serviceWorker.register("./sw.js")
+        .then(() => navigator.serviceWorker.ready)
+        .then((registrace) => registrace.active?.postMessage({type: "PREFETCH_PIANO"}))
+        .catch(() => {});
+    });
   }
 }
 

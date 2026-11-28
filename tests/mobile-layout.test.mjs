@@ -85,6 +85,8 @@ test("dotykové C4 a C5 se na šířku rozlišují, ve střídání a na výšku
       jmenoBezOktavy: (midi) => midi % 12 === 0 ? "C" : "D",
       nazevNoty: (midi) => `C${Math.floor(midi / 12) - 1}`,
       zahrajZvukNoty: () => {},
+      uvolniVsechnyZvuky: () => {},
+      pripravVzorkyKlaviatury: () => {},
       odpovez: (...args) => odezvy.push(args),
     });
     f();

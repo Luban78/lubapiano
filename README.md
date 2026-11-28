@@ -1,4 +1,4 @@
-# LubaPiano 0.1.7.1
+# LubaPiano 0.1.7.2
 
 První offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -14,7 +14,7 @@ První offline-first PWA pro trénink poznávání not s volitelným USB MIDI vs
 - Houslový, basový nebo obě osnovy najednou (mobilní trénink náhodného střídání klíčů).
 - Klidný režim a pohyblivé noty s nastavitelným tempem 20–140 not/min.
 - Odpověď názvem noty nebo virtuální klaviaturou; USB MIDI funguje v obou režimech.
-- Dotyk virtuální klaviatury a tlačítka s názvem noty přehraje odpovídající výšku pomocí **Web Audio API** (jemný syntetický tón bez zvukových souborů a internetu). **Na virtuální klaviatuře zní tón po celou dobu držení prstu**, po uvolnění krátce dozní; tlačítka názvů not nadále přehrají krátký tón. Přepínač **🔊 Zvuk / 🔇 Ticho** je nad klaviaturou, jeho stav se ukládá lokálně a ve hře Soustředění nepřekáží. MIDI vstup nic nesyntetizuje, aby nezdvojoval zvuk skutečného piana.
+- Dotyk virtuální klaviatury a tlačítka s názvem noty nyní přehrává **skutečně nahrané tóny klavíru** přes Web Audio API z balíčku [Meta Piano](https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-piano) s licencí **CC0**. První sada zahrnuje 48 přesně nahraných půltónů C2–H5, jednu středně silnou vrstvu Vel03. Vzorky se načítají na pozadí jen pro viditelné klávesy, dekódované zvuky mají limit v paměti a PWA postupně přednačítá všechny pro offline hraní. Před prvním načtením vzorku nebo mimo pokrytý rozsah se použije původní syntetický tón. **Na virtuální klaviatuře zní přirozený klavírní dozvuk i při držení prstu**, uvolnění tón jemně utlumí. Přepínač **🎹 Piano / 🔇 Ticho** je nad klaviaturou a jeho stav se ukládá lokálně. MIDI vstup nic nesyntetizuje, aby nezdvojoval zvuk skutečného piana.
 - Dotykové piano používá události `pointerdown`/`pointerup`/`pointercancel`. Odpověď se počítá okamžitě při stisku, nikoli až při uvolnění; následný `click` ji nezapočítá podruhé. Ztráta kontaktu, otočení nebo opuštění stránky uvolní rozdržené zvuky. Aktivace klávesnicí nadále funguje.
 - Dotyková klaviatura na úzkých displejích ukazuje jednu oktávu bez posouvání a kontroluje jen název noty. V landscape se dvěma oktávami samostatný houslový/basový klíč kontroluje i přesnou oktávu (C4 není C5). Při střídání obou klíčů zůstává pro dotyk kontrola názvu, protože jejich plný rozsah přesahuje dvě oktávy. Fyzický MIDI vstup vždy kontroluje přesnou oktávu.
 - Při chybě v pohyblivém režimu pokračovat nebo zastavit.
@@ -34,7 +34,7 @@ První offline-first PWA pro trénink poznávání not s volitelným USB MIDI vs
 - V pohyblivém režimu se každá další nota plynule objeví až od pravého okraje osnovy. Zvolený počet následujících not určuje jejich rozestupy; už se žádná neodkrývá uprostřed displeje.
 - Animace při každém snímku posouvá jedinou společnou SVG skupinu. Jednotlivé noty mění barvu a viditelnost jen při skutečné změně, což snižuje počet změn v DOM při pohybu.
 - Jakmile se podaří připojit skutečný MIDI vstup, virtuální klaviatura se schová i mimo režim Soustředění; po odpojení se znovu objeví.
-- Manifest + service worker s místní cache pro offline režim po prvním načtení.
+- Manifest + service worker s místní cache pro offline režim. Klavírní zvuky se po první návštěvě postupně ukládají na pozadí; bez dokončeného přednačtení může některý tón hrát syntetickou zálohou. Instalace PWA se na stažení celé zvukové sady neblokuje.
 - Viditelné číslo verze u loga a upozornění na připravenou aktualizaci PWA.
 
 ## Test na Kurzweilu

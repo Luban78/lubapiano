@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.7.2 – první skutečné klavírní vzorky 🎹
+
+- Přehrávání virtuálních kláves dostalo samplovaný klavír: 48 samostatně nahraných tónů C2–H5 (všechny dostupné klávesy v portrait i landscape) z veřejně licencovaného Meta Piano, vrstva Vel03, CC0. Soubory mají dohledatelný původ ve `dist/sounds/piano/SOURCE.md`. Staré nejasně licencované WAVy se do veřejného repozitáře nekopírují.
+- Web Audio přehrává přesné AudioBuffer vzorky polyfonně, klávesy při držení přirozeně doznívají a při uvolnění mají jemný 800ms doběh. Krátké názvy not mají kratší doběh. Přednačítání má omezenou paralelizaci i paměť; pokud soubor chybí, okamžitě zazní dosavadní syntetický tón.
+- Service worker po instalaci postupně připravuje offline kopie všech 48 vzorků a při hraní používá cache-first. Přerušení připojení neblokuje aktualizaci aplikace a nedotýká se dat LubaWallet. MIDI připojeného skutečného piana dál nepřehrává žádný další zvuk.
+
 ## 0.1.7.1 – čistší rozcestník bez hledacího pole
 
 - Vyhledávací políčko a jeho obslužná logika byly odstraněny z hlavní Akademie. Sbalitelné kapitoly poskytují přehled bez dalších vstupních polí.

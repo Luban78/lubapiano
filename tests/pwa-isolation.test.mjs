@@ -27,6 +27,7 @@ test("aktivace nemaže cache LubaWallet ani jiných aplikací", async () => {
     self: {
       addEventListener: (typ, handler) => udalosti.set(typ, handler),
       clients: {claim: async () => { klientPrevzat = true; }},
+      registration: {scope: "https://example.test/lubapiano/"},
     },
     URL,
   });
