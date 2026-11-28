@@ -432,6 +432,54 @@ h1,h2,h3,p { margin: 0; }
 .settings-overlay:not(.settings-academy) #academySettings { display: none; }
 .settings-done { display: block; width: 100%; margin-top: 13px; }
 .app-shell.focus .settings-button { display: none; }
+
+/* 0.1.8.1: klidnější plochy a editace volného tréninku přímo v řádcích. */
+.app-shell[data-screen="academy"] { height: 100dvh; display: flex; flex-direction: column; }
+.app-shell[data-screen="academy"] main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.app-shell[data-screen="academy"] #academyPanel { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.app-shell[data-screen="academy"] .academy-lessons { flex: 1; max-height: none; min-height: 100px; overflow-y: auto; margin-bottom: 0; }
+.app-shell[data-screen="academy"] .academy-heading,
+.app-shell[data-screen="academy"] .academy-lead,
+.app-shell[data-screen="academy"] .academy-shortcut,
+.app-shell[data-screen="academy"] .academy-filters { flex: 0 0 auto; }
+.app-shell[data-screen="academy"] #academyPanel,
+.app-shell[data-screen="lesson"] #lessonPanel,
+.app-shell[data-screen="free"] #freePanel,
+.app-shell[data-screen="progress"] #progressPanel {
+  width: 100%; max-width: 100%; border: 0; border-radius: 0; background: transparent;
+  box-shadow: none; padding: 10px 4px 0; margin: 0;
+}
+.app-shell[data-screen="free"] #freePanel { gap: 17px; align-content: start; }
+.app-shell[data-screen="free"] #freePanel h2 { font-size: clamp(22px, 4vw, 27px); }
+.app-shell[data-screen="free"] .free-intro { margin: -6px 0 3px; }
+.home-continue { background: transparent; border: 0; border-left: 3px solid #56ccdc; border-radius: 4px; padding: 12px 15px; }
+.home-choices { gap: 8px; }
+.home-choice { border-radius: 12px; border-color: #224b58; background: rgba(17, 58, 70, .43); min-height: 155px; }
+.home-progress { border: 0; border-top: 1px solid #2b5965; border-radius: 0; background: transparent; padding: 14px 10px; }
+.academy-chapter { border: 0; border-bottom: 1px solid #2c5c68; border-radius: 0; background: transparent; }
+.academy-chapter-toggle { padding: 11px 8px; }
+.academy-chapter-toggle[aria-expanded="true"] { background: rgba(35, 94, 106, .38); border-radius: 10px; }
+.academy-chapter-content { background: transparent; border: 0; padding: 8px 3px 12px; }
+.academy-chapter-right { background: #0c333d; }
+.free-summary { background: transparent; border: 0; border-radius: 0; overflow: visible; gap: 0; }
+.free-summary > .free-setting { display: block; padding: 0; border: 0; border-bottom: 1px solid #2d5a67; }
+.free-summary > .free-setting + .free-setting { border-top: 0; }
+.free-setting-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 88px; border: 0; background: transparent; color: #f0fafb; text-align: left; padding: 13px 10px; }
+.free-setting-toggle > span:first-child { display: grid; gap: 7px; min-width: 0; }
+.free-setting-toggle small { color: #9ebfc8; font-size: 13px; }
+.free-setting-toggle strong { font-size: clamp(17px, 4vw, 20px); line-height: 1.2; font-weight: 700; }
+.free-setting-chevron { flex: none; color: #77e3e9; font-size: 26px; transition: transform .15s; }
+.free-setting-toggle[aria-expanded="true"] .free-setting-chevron { transform: rotate(180deg); }
+.free-setting-options { display: grid; gap: 13px; padding: 3px 8px 17px; }
+.free-setting-options .segment { min-height: 46px; font-size: 13px; }
+.free-tempo-control { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.free-tempo-control > span { flex: 1; font-size: 13px; color: #accbd4; }
+.free-tempo-control > strong { min-width: 88px; font-size: 19px; text-align: center; }
+.free-tempo-control small { font-size: 11px; font-weight: 400; color: #adcad1; }
+.free-tempo-control > button { min-width: 41px; min-height: 41px; border: 1px solid #366d79; background: #194653; color: #e2f9fb; border-radius: 10px; font-size: 25px; }
+.free-setting-done { justify-self: end; min-height: 38px; padding: 8px 18px; border: 1px solid #54b6bf; color: #d1f8fa; border-radius: 10px; background: #144654; font-size: 13px; font-weight: 700; }
+.free-start { margin-top: 9px; min-height: 56px; }
+.orientation-toast { position: fixed; z-index: 21; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 35px); padding: 10px 14px; border-radius: 12px; border: 1px solid #4fa5b2; background: #123d4b; color: #e6fafa; box-shadow: 0 4px 18px #0008; font-size: 13px; text-align: center; }
 @media (max-width: 420px) {
   .page-back { padding: 9px; min-width: 65px; }
   .page-heading { font-size: 16px; }
@@ -443,6 +491,13 @@ h1,h2,h3,p { margin: 0; }
   .settings-dialog { padding: 11px; border-radius: 15px; }
   .settings-group-content { padding: 10px; }
   .progress-lesson { flex-direction: column; align-items: flex-start; }
+  .app-shell[data-screen="home"] .brand-icon { width: 39px; height: 39px; }
+  .app-shell[data-screen="home"] .brand { gap: 8px; min-width: 0; }
+  .app-shell[data-screen="home"] .brand h1 { font-size: 22px; white-space: nowrap; }
+  .app-shell[data-screen="home"] .brand-version { font-size: 11px; margin-left: 5px; }
+  .app-shell[data-screen="home"] .brand p { font-size: 10px; }
+  .app-shell[data-screen="home"] .top-actions { gap: 5px; }
+  .app-shell[data-screen="home"] .rotate-button, .app-shell[data-screen="home"] .settings-button { min-width: 39px; padding-inline: 9px; }
 }
 @media (orientation: landscape) and (max-height: 420px) {
   .result-dialog { width: min(650px, 100%); gap: 7px; padding: 12px 18px; border-radius: 16px; }

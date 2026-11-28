@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.0. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.1. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -67,6 +67,7 @@ const ui = {
   back: document.getElementById("backButton"),
   pageHeading: document.getElementById("pageHeading"),
   settingsButton: document.getElementById("settingsButton"),
+  orientationToast: document.getElementById("orientationToast"),
   settingsOverlay: document.getElementById("settingsOverlay"),
   settingsClose: document.getElementById("settingsClose"),
   settingsDone: document.getElementById("settingsDone"),
@@ -85,6 +86,13 @@ const ui = {
   lessonSettingsSummary: document.getElementById("lessonSettingsSummary"),
   freePanel: document.getElementById("freePanel"),
   freeSummary: document.getElementById("freeSummary"),
+  freeClefValue: document.getElementById("freeClefValue"),
+  freeModeValue: document.getElementById("freeModeValue"),
+  freeAnswerValue: document.getElementById("freeAnswerValue"),
+  freeTempoValue: document.getElementById("freeTempoValue"),
+  freeTempoMinus: document.getElementById("freeTempoMinus"),
+  freeTempoPlus: document.getElementById("freeTempoPlus"),
+  freeTempoControl: document.querySelector(".free-tempo-control"),
   progressPanel: document.getElementById("progressPanel"),
   progressOverview: document.getElementById("progressOverview"),
   progressLessons: document.getElementById("progressLessons"),
@@ -188,6 +196,7 @@ let dalsiKrokAkademie = "practice";
 let aktualniObrazovka = "home";
 let navratPoHrani = "free";
 let navratFocusNastaveni = null;
+let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
 const drzeneZvuky = new Set();
@@ -1562,6 +1571,7 @@ function nastavTempo(tempo) {
     akademieVolby.tempo = volba.tempo;
     ulozVolbyAkademie();
   }
+  if (ui.freeTempoValue) aktualizujShrnutiNastaveni();
 }
 
 function nastavNahled(pocet) {
@@ -1590,16 +1600,40 @@ function aktualizujShrnutiNastaveni() {
   const odpoved = volba.answer === "keyboard" ? "Klaviatura" : "Názvy not";
   ui.lessonSettingsSummary.textContent = `${rezim} · ${odpoved}`;
   const klic = volba.clef === "treble" ? "𝄞 Houslový klíč" : volba.clef === "bass" ? "𝄢 Basový klíč" : "𝄞 + 𝄢 Střídání klíčů";
-  ui.freeSummary.replaceChildren();
-  for (const [titulek, hodnota] of [["Notový klíč", klic], ["Trénink", rezim], ["Odpověď", odpoved]]) {
-    const polozka = document.createElement("div");
-    const nazev = document.createElement("span");
-    const obsah = document.createElement("strong");
-    nazev.textContent = titulek;
-    obsah.textContent = hodnota;
-    polozka.append(nazev, obsah);
-    ui.freeSummary.append(polozka);
+  ui.freeClefValue.textContent = klic;
+  ui.freeModeValue.textContent = rezim;
+  ui.freeAnswerValue.textContent = odpoved;
+  ui.freeTempoValue.textContent = String(volba.tempo);
+  ui.freeTempoMinus.disabled = volba.tempo <= 20;
+  ui.freeTempoPlus.disabled = volba.tempo >= 140;
+  ui.freeTempoControl.hidden = volba.mode !== "moving";
+}
+
+const VOLNA_POLE = {clef: "freeClef", mode: "freeMode", answer: "freeAnswer"};
+function prepnoutVolnePole(jmeno) {
+  if (!(jmeno in VOLNA_POLE)) return;
+  const otevrit = document.getElementById(`${VOLNA_POLE[jmeno]}Options`).hidden;
+  for (const [klic, zaklad] of Object.entries(VOLNA_POLE)) {
+    const obsah = document.getElementById(`${zaklad}Options`);
+    const tlacitko = document.getElementById(`${zaklad}Toggle`);
+    obsah.hidden = !(klic === jmeno && otevrit);
+    tlacitko.setAttribute("aria-expanded", String(!obsah.hidden));
   }
+}
+
+function zavriVolnaPole() {
+  for (const zaklad of Object.values(VOLNA_POLE)) {
+    document.getElementById(`${zaklad}Options`).hidden = true;
+    document.getElementById(`${zaklad}Toggle`).setAttribute("aria-expanded", "false");
+  }
+}
+
+function ukazOrientaciStatus(zprava) {
+  if (!ui.orientationToast) return;
+  ui.orientationToast.textContent = zprava;
+  ui.orientationToast.hidden = false;
+  if (orientationToastCasovac !== null) clearTimeout(orientationToastCasovac);
+  orientationToastCasovac = setTimeout(() => { ui.orientationToast.hidden = true; orientationToastCasovac = null; }, 3200);
 }
 
 function lekceProPokracovani() {
@@ -1674,11 +1708,12 @@ function zobrazObrazovku(obrazovka) {
   ui.back.hidden = doma;
   ui.pageHeading.hidden = doma;
   ui.pageHeading.textContent = NAZVY_OBRAZOVEK[obrazovka];
-  ui.rotate.hidden = !hra;
+  ui.rotate.hidden = false;
   ui.focus.hidden = !hra;
   if (doma) vykresliDomov();
   if (obrazovka === "progress") vykresliPokrok();
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
+  if (obrazovka !== "free") zavriVolnaPole();
   if (hra) requestAnimationFrame(() => { vykresliOsnovu(); vytvorKlaviaturu(); prepniOdpoved(); });
   window.scrollTo(0, 0);
 }
@@ -1719,7 +1754,15 @@ function pripravOvladani() {
     prepniVyuku("academy");
     vyberLekci(lekceProPokracovani());
   });
-  document.getElementById("freeSettingsButton").addEventListener("click", otevriNastaveni);
+  for (const [jmeno, zaklad] of Object.entries(VOLNA_POLE)) {
+    document.getElementById(`${zaklad}Toggle`).addEventListener("click", () => prepnoutVolnePole(jmeno));
+    document.querySelectorAll(`#${zaklad}Options button[data-${jmeno === "mode" ? "mode" : jmeno}]`).forEach((tlacitko) => {
+      tlacitko.addEventListener("click", zavriVolnaPole);
+    });
+  }
+  ui.freeTempoMinus.addEventListener("click", () => nastavTempo(volba.tempo - 5));
+  ui.freeTempoPlus.addEventListener("click", () => nastavTempo(volba.tempo + 5));
+  document.getElementById("freeModeDone").addEventListener("click", zavriVolnaPole);
   document.getElementById("lessonSettingsButton").addEventListener("click", otevriNastaveni);
   document.getElementById("freeStart").addEventListener("click", () => {
     pripravCviceni();
@@ -1821,7 +1864,13 @@ function pripravOvladani() {
       ? "Nastavení orientace je hotové. ✓"
       : "Telefon nepovolil vynucené otočení. Můžeš ho otočit ručně.";
   }));
-  ui.rotate.addEventListener("click", () => void nastavOrientaci(cilOtoceni(window.innerWidth, window.innerHeight), true));
+  ui.rotate.addEventListener("click", async () => {
+    const cil = cilOtoceni(window.innerWidth, window.innerHeight);
+    await nastavOrientaci(cil, true);
+    if (aktualniObrazovka !== "play") ukazOrientaciStatus(volba.orientation === cil
+      ? `Zobrazení přepnuto ${cil === "landscape" ? "na šířku" : "na výšku"}.`
+      : "Telefon nepovolil otočení tlačítkem. Otoč ho prosím ručně.");
+  });
   ui.tempo.addEventListener("input", () => nastavTempo(Number(ui.tempo.value)));
   ui.tempoMinus.addEventListener("click", () => nastavTempo(volba.tempo - 5));
   ui.tempoPlus.addEventListener("click", () => nastavTempo(volba.tempo + 5));

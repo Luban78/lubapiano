@@ -1,5 +1,13 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.1 – méně rámečků, přímá nastavení a více místa 📱
+
+- Odstraněn spodní informační popisek na všech obrazovkách. Akademie nyní zabírá zbývající výšku displeje a seznam kapitol scrolluje uvnitř ní.
+- Volný trénink nabízí tři rozbalovací řádky pro výběr klíče, režimu/tempa a způsobu odpovídání. Výběr možnosti nabídku potvrdí a zavře, tempo lze upravovat po pěti a potvrdit tlačítkem Hotovo. Pokročilá nastavení dál zůstávají pod ozubeným kolečkem.
+- Tlačítko otočení displeje je dostupné na všech obrazovkách, vždy před nastavením. Pokud prohlížeč vynucené otočení odmítne, zobrazí se krátká zpráva.
+- Velké obalové karty a výrazné rámečky byly zjemněny; přehled lekcí je plošší a hrací plocha, uložený postup, MIDI i samplované piano zůstávají beze změny.
+
+
 ## 0.1.8.0 – Nový domov a přehledné obrazovky 🏠
 
 - Dosavadní dlouhá stránka je rozdělena na samostatné obrazovky **Domů**, **Akademie**, **Detail lekce**, **Volný trénink**, **Hraní** a **Můj pokrok**. Hlavní obrazovka nabízí pokračování v poslední lekci, dvě jasné cesty tréninku a přehled postupu.

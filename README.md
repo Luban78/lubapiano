@@ -1,10 +1,12 @@
-# LubaPiano 0.1.8.0
+# LubaPiano 0.1.8.1
 
 Offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
 ## Navigace od 0.1.8.0
 
 Úvodní **Domů** obsahuje pokračování v poslední lekci, **Akademii**, **Volný trénink** a **Můj pokrok**. Výběr kapitoly a samotný detail lekce jsou oddělené obrazovky. Cvičení pak otevře vlastní hrací plochu; po zavření výsledků se vrací na stránku, ze které bylo spuštěno. Nastavení výuky, zvuku, MIDI a orientace jsou soustředěné do jednoho rozbalovacího modalu pod ozubeným kolečkem. Dosavadní postup i klíče localStorage zůstávají stejné.
+
+Od **0.1.8.1** jsou přepínače klíče, režimu, tempa a odpovědi také přímo na stránce Volného tréninku: klepni na řádek, vyber možnost a nabídka se sama zavře. Tempo má opakované kroky po pěti a tlačítko Hotovo. Na všech běžných obrazovkách je otočení před ozubeným kolečkem; spodní popisek verze zmizel a seznam Akademie vyplní dostupnou výšku obrazovky. Horní navigace, domov i seznam lekcí jsou vizuálně plošší a klidnější.
 
 ## Rozsah v0.1
 

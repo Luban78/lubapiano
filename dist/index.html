@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.0 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.1 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -19,17 +19,18 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.0</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.1</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
       <h2 id="pageHeading" class="page-heading" hidden>Akademie</h2>
       <div class="top-actions" id="topActions">
+        <button id="rotateButton" type="button" class="icon-button rotate-button" aria-label="Otočit zobrazení na šířku" title="Zkusit otočit zobrazení na šířku">⤾ <span id="rotateLabel">Na šířku</span></button>
         <button id="settingsButton" type="button" class="icon-button settings-button" aria-label="Otevřít nastavení" title="Nastavení">⚙</button>
-        <button id="rotateButton" type="button" class="icon-button rotate-button" hidden aria-label="Otočit zobrazení na šířku" title="Zkusit otočit zobrazení na šířku">⤾ <span id="rotateLabel">Na šířku</span></button>
         <button id="focusButton" type="button" class="icon-button" hidden aria-pressed="false" title="Soustředěný režim">⛶ <span class="focus-label">Soustředění</span></button>
       </div>
     </header>
+    <div id="orientationToast" class="orientation-toast" role="status" hidden></div>
     <div id="updateNotice" class="update-notice" hidden role="status">
       <span>Nová verze LubaPiano je připravená.</span>
       <button id="reloadButton" type="button">Aktualizovat</button>
@@ -107,11 +108,52 @@
         <button type="button" class="lesson-settings-link" id="lessonSettingsButton">⚙ Upravit nastavení cvičení <span id="lessonSettingsSummary">Pohyb · 55 not/min · Klaviatura</span></button>
       </section>
       <section class="free-panel" id="freePanel" aria-labelledby="freeTitle" hidden>
-        <p class="eyebrow">TRÉNUJ PODLE SEBE</p>
-        <h2 id="freeTitle">🎹 Volný trénink</h2>
-        <p class="free-intro">Zvol si notový klíč, tempo i způsob čtení. Potom už jen sleduj noty a hraj.</p>
-        <div class="free-summary" id="freeSummary" aria-live="polite"></div>
-        <button type="button" id="freeSettingsButton" class="secondary-button free-settings-button">⚙ Upravit cvičení</button>
+        <p class="eyebrow">PŘIPRAV SI CVIČENÍ</p>
+        <h2 id="freeTitle">Na co se dnes zaměříme?</h2>
+        <p class="free-intro">Klepni na položku, vyber možnost a pokračuj ve hře.</p>
+        <div class="free-summary" id="freeSummary">
+          <div class="free-setting" data-free-setting="clef">
+            <button id="freeClefToggle" class="free-setting-toggle" type="button" aria-expanded="false" aria-controls="freeClefOptions">
+              <span><small>Notový klíč</small><strong id="freeClefValue">𝄞 Houslový klíč</strong></span><span class="free-setting-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="free-setting-options" id="freeClefOptions" hidden>
+              <div class="segmented" role="group" aria-label="Vybrat notový klíč">
+                <button type="button" class="segment" data-clef="treble" aria-pressed="true">𝄞 Houslový</button>
+                <button type="button" class="segment" data-clef="bass" aria-pressed="false">𝄢 Basový</button>
+                <button type="button" class="segment" data-clef="both" aria-pressed="false">𝄞+𝄢 Střídat</button>
+              </div>
+            </div>
+          </div>
+          <div class="free-setting" data-free-setting="mode">
+            <button id="freeModeToggle" class="free-setting-toggle" type="button" aria-expanded="false" aria-controls="freeModeOptions">
+              <span><small>Trénink a rychlost</small><strong id="freeModeValue">Pohyb · 55 not/min</strong></span><span class="free-setting-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="free-setting-options" id="freeModeOptions" hidden>
+              <div class="segmented" role="group" aria-label="Režim tréninku">
+                <button type="button" class="segment" data-mode="still" aria-pressed="false">Klid</button>
+                <button type="button" class="segment" data-mode="moving" aria-pressed="true">Pohyb</button>
+              </div>
+              <div class="free-tempo-control">
+                <span>Rychlost</span>
+                <button type="button" id="freeTempoMinus" aria-label="Zpomalit o pět not za minutu">−</button>
+                <strong><span id="freeTempoValue">55</span> <small>not/min</small></strong>
+                <button type="button" id="freeTempoPlus" aria-label="Zrychlit o pět not za minutu">+</button>
+              </div>
+              <button type="button" id="freeModeDone" class="free-setting-done">Hotovo ✓</button>
+            </div>
+          </div>
+          <div class="free-setting" data-free-setting="answer">
+            <button id="freeAnswerToggle" class="free-setting-toggle" type="button" aria-expanded="false" aria-controls="freeAnswerOptions">
+              <span><small>Odpověď na displeji</small><strong id="freeAnswerValue">Klaviatura</strong></span><span class="free-setting-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="free-setting-options" id="freeAnswerOptions" hidden>
+              <div class="segmented" role="group" aria-label="Způsob odpovídání">
+                <button type="button" class="segment" data-answer="keyboard" aria-pressed="true">Klaviatura</button>
+                <button type="button" class="segment" data-answer="names" aria-pressed="false">Názvy not</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <button type="button" id="freeStart" class="primary-button free-start">▶ Začít trénink</button>
       </section>
       <section class="progress-panel" id="progressPanel" aria-labelledby="progressTitle" hidden>
@@ -265,7 +307,6 @@
         <button id="midiButton" type="button" class="midi-button">Připojit MIDI</button>
       </section>
 
-      <footer class="footer">LubaPiano 0.1.8.0 · Tvůj postup zůstává v tomto zařízení · Offline po načtení aplikace</footer>
     </main>
   </div>
 

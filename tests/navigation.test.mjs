@@ -41,6 +41,44 @@ test("Nastavení je v jediném modalu, mimo hrací plochu", () => {
   assert.equal((html.match(/id="soundButton"/g) || []).length, 1);
 });
 
+test("Bez spodní hlášky, Akademie vyplňuje obrazovku a otočení je dostupné i na Domů", () => {
+  assert.doesNotMatch(html, /<footer\b/i);
+  assert.match(css, /\.app-shell\[data-screen="academy"\] \{ height: 100dvh;/);
+  assert.match(css, /\.app-shell\[data-screen="academy"\] \.academy-lessons \{ flex: 1; max-height: none;/);
+  assert.ok(html.indexOf('id="rotateButton"') < html.indexOf('id="settingsButton"'));
+  assert.doesNotMatch(html.match(/<button id="rotateButton"[^>]+>/)?.[0] || "", /\shidden\b/);
+  assert.match(js, /ui\.rotate\.hidden = false/);
+});
+
+test("Volný trénink rozbalí pouze vybraný řádek a dalším kliknutím ho sbalí", () => {
+  const prvky = new Map();
+  for (const zaklad of ["freeClef", "freeMode", "freeAnswer"]) {
+    prvky.set(`${zaklad}Options`, {hidden: true});
+    prvky.set(`${zaklad}Toggle`, {values: {}, setAttribute(k, v) { this.values[k] = v; }});
+  }
+  const kontext = {
+    VOLNA_POLE: {clef: "freeClef", mode: "freeMode", answer: "freeAnswer"},
+    document: {getElementById: (id) => prvky.get(id)},
+  };
+  const otevri = nactiFunkci("prepnoutVolnePole", kontext);
+  const zavri = nactiFunkci("zavriVolnaPole", kontext);
+  otevri("clef");
+  assert.equal(prvky.get("freeClefOptions").hidden, false);
+  assert.equal(prvky.get("freeModeOptions").hidden, true);
+  otevri("answer");
+  assert.equal(prvky.get("freeClefOptions").hidden, true);
+  assert.equal(prvky.get("freeAnswerOptions").hidden, false);
+  otevri("answer");
+  assert.equal(prvky.get("freeAnswerOptions").hidden, true);
+  otevri("mode");
+  zavri();
+  assert.equal(prvky.get("freeModeOptions").hidden, true);
+  assert.equal(prvky.get("freeModeToggle").values["aria-expanded"], "false");
+  for (const jmeno of ["freeClefToggle", "freeModeToggle", "freeAnswerToggle"]) assert.match(html, new RegExp(`id="${jmeno}"`));
+  assert.match(html, /id="freeTempoMinus"/);
+  assert.match(html, /id="freeTempoPlus"/);
+});
+
 test("Pokračovat z domova respektuje poslední lekci a po dokončení všech zůstane u poslední", () => {
   const kontext = {navigaceAkademie: {posledni: null}, postupAkademie: {zkousky: [2, 2, 2, 2]}, LEKCE: [{}, {}, {}, {}], lekceOdemcena: () => true};
   const pokracovat = nactiFunkci("lekceProPokracovani", kontext);
@@ -69,6 +107,7 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
     ui, aktualniObrazovka: "home", bezi: true, spusteno: true,
     uvolniVsechnyZvuky: () => { zastavenychZvuku += 1; },
     vykresliDomov: () => {}, vykresliPokrok: () => {}, aktualizujShrnutiNastaveni: () => {},
+    zavriVolnaPole: () => {},
     vykresliOsnovu: () => {}, vytvorKlaviaturu: () => {}, prepniOdpoved: () => {},
     requestAnimationFrame: (fn) => fn(), window: {scrollTo: () => {}},
   };
