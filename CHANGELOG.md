@@ -5,6 +5,7 @@
 - Nainstalovaná PWA se skutečným manifestovým fullscreen už při kliknutí na Na šířku / Na výšku znovu nevolá Fullscreen API. Přepínač pouze požádá o změnu orientace, takže nevyvolává opakovaně dlouhé systémové poučení Androidu o opuštění celé obrazovky.
 - Ve SPCK a běžném Chromu zůstává původní pomocný fullscreen pro zamknutí orientace zachovaný. Délku případného upozornění při samotném vstupu do fullscreen ovládá Android/Chrome, nikoliv aplikace.
 - Přibyl bezpečný skript `deploy/lubapiano-deploy.sh` pro schválené ruční vydávání na `piano.lubanote.com`: fast-forward aktualizace zdroje, volitelné Node testy, oddělené verze, atomické přepnutí a návrat při chybě lokálního webu.
+- Výstup nasazovacího skriptu je nyní stručný: automatické testy se pořád provedou, ale při úspěchu se ukáže jen počet PASS/FAIL; podrobnosti se vypíší pouze při chybě.
 - Výuka, MIDI, zvuk, výsledky, rozložení obrazovek a uložený postup zůstávají beze změny.
 
 ## 0.1.8.21 – Odpočet před rytmem a fullscreen PWA na výšku ❤️

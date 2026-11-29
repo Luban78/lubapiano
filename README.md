@@ -115,7 +115,7 @@ Po prvním stažení nového skriptu na server (`git -C /home/luban78/luba-serve
 sudo install -m 755 /home/luban78/luba-server/lubapiano-src/deploy/lubapiano-deploy.sh /usr/local/bin/lubapiano-deploy
 ```
 
-Po schválení nové verze v SPCK stačí na serveru `lubapiano-deploy`. Skript odmítne lokální úpravy a nesprávnou větev, stáhne pouze fast-forward GitHub `main`, případně spustí Node testy, sestaví novou nezměnitelnou složku verze a atomicky přepne `current`. Při neúspěšné HTTP kontrole nové verze vrátí předchozí odkaz. Starší vydání zůstanou pro případný návrat zachovaná.
+Po schválení nové verze v SPCK stačí na serveru `lubapiano-deploy` nebo příslušná zkratka Termux:Widget. Skript odmítne lokální úpravy a nesprávnou větev, stáhne pouze fast-forward GitHub `main`, případně spustí Node testy (běžně vypíše jen souhrn PASS/FAIL, podrobnosti až při chybě), sestaví novou nezměnitelnou složku verze a atomicky přepne `current`. Při neúspěšné HTTP kontrole nové verze vrátí předchozí odkaz. Starší vydání zůstanou pro případný návrat zachovaná.
 
 ## Více PWA na localhostu
 

@@ -19,11 +19,17 @@ chyba() {
 [[ "$(docker inspect --format '{{.State.Running}}' lubapiano-https 2>/dev/null)" == "true" ]] || chyba "Kontejner lubapiano-https neběží."
 
 printf 'Stahuji schválený GitHub main…\n'
-git -C "$ZDROJ" pull --ff-only origin main
+git -C "$ZDROJ" pull --quiet --ff-only origin main
 
 if command -v node >/dev/null 2>&1; then
   printf 'Kontroluji JavaScript a automatické testy…\n'
-  (cd "$ZDROJ" && node --check dist/app.js && node --test tests/*.test.mjs)
+  if VYSLEDKY="$(cd "$ZDROJ" && node --check dist/app.js && node --test --test-reporter=tap tests/*.test.mjs 2>&1)"; then
+    POCET="$(printf '%s\n' "$VYSLEDKY" | sed -n 's/^# pass //p' | tail -n 1)"
+    printf 'Testy: %s PASS / 0 FAIL\n' "${POCET:-OK}"
+  else
+    printf '%s\n' "$VYSLEDKY" | tail -n 60 >&2
+    chyba "Testy selhaly; aktuální nasazená verze zůstává beze změny."
+  fi
 fi
 
 SHA="$(git -C "$ZDROJ" rev-parse HEAD)"
@@ -50,5 +56,5 @@ if ! cmp -s "$NOVA/index.html" <(curl --fail --silent --show-error "$URL"); then
   chyba "Web neposkytuje novou verzi; obnovil jsem předchozí verzi $PUVODNI."
 fi
 
-printf 'Hotovo: LubaPiano běží z verze %s\n' "$SHA"
+printf 'Hotovo: LubaPiano běží z commitu %.7s\n' "$SHA"
 printf 'Otevři https://piano.lubanote.com a potvrď případnou aktualizaci PWA.\n'
