@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.19. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.20. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -1159,23 +1159,39 @@ function vykresliOsnovuRytmu() {
   const roztec = Math.min(17, (vyska - 32) / 4);
   const vrch = (vyska - roztec * 4) / 2;
   ui.svg.setAttribute("viewBox", `0 0 ${sirka} ${vyska}`);
-  ui.svg.setAttribute("aria-label", "Houslová osnova se čtvrťovou notou: jedna doba");
+  ui.svg.setAttribute("aria-label", "Houslová osnova se čtyřmi čtvrťovými notami: každá představuje jednu dobu");
   ui.svg.replaceChildren();
   for (let i = 0; i < 5; i += 1) {
     const y = vrch + i * roztec;
     ui.svg.append(svg("line", {x1: 16, x2: sirka - 16, y1: y, y2: y, stroke: "#bbdce2", "stroke-width": 1.6}));
   }
   ui.svg.append(svg("text", {x: 25, y: vrch + roztec * 4.4, "font-size": Math.min(82, roztec * 5), "font-family": "Noto Music, Segoe UI Symbol, serif", fill: "#eaf9fb"}, "𝄞"));
-  const x = sirka * .52;
   const y = vrch + roztec * 3;
-  ui.svg.append(svg("ellipse", {cx: x, cy: y, rx: 13, ry: 8.5, transform: `rotate(-22 ${x} ${y})`, fill: "#f4fafb"}));
-  ui.svg.append(svg("line", {x1: x + 11, x2: x + 11, y1: y, y2: y - Math.min(49, roztec * 3), stroke: "#f4fafb", "stroke-width": 3, "stroke-linecap": "round"}));
+  // Čtyři čtvrťové noty kopírují šířku řady 1–4. Na úzkém telefonu
+  // ponecháme vlevo prostor pro houslový klíč, aby se symboly nekryly.
+  const sirkaRady = Math.min(780, sirka);
+  const leva = Math.max(100, (sirka - sirkaRady) / 2 + sirkaRady * .13);
+  const prava = Math.min(sirka - 33, (sirka - sirkaRady) / 2 + sirkaRady * .87);
+  for (let i = 0; i < 4; i += 1) {
+    const x = leva + i * (prava - leva) / 3;
+    const nota = svg("g", {class: "rhythm-note", "data-rhythm-note": i});
+    nota.append(
+      svg("ellipse", {class: "rhythm-note-head", cx: x, cy: y, rx: 12, ry: 7.5, transform: `rotate(-22 ${x} ${y})`}),
+      svg("line", {class: "rhythm-note-stem", x1: x + 10, x2: x + 10, y1: y, y2: y - Math.min(43, roztec * 2.9), "stroke-width": 2.7, "stroke-linecap": "round"}),
+    );
+    ui.svg.append(nota);
+  }
   stavSvg = null;
+  // Při otočení během hraní nesmí světlo zmizet do dalšího kliknutí.
+  zmenZvyraznenouDobu(rytmusStav?.posledniTik >= 0 ? rytmusStav.posledniTik % 4 : -1);
 }
 
 function zmenZvyraznenouDobu(cislo = -1) {
   for (const prvek of ui.rhythmBeats.children) {
     prvek.classList.toggle("is-active", Number(prvek.dataset.rhythmBeat) === cislo);
+  }
+  for (const nota of ui.svg.querySelectorAll(".rhythm-note")) {
+    nota.classList.toggle("is-active", Number(nota.dataset.rhythmNote) === cislo);
   }
 }
 

@@ -30,6 +30,57 @@ test("Lekce 12 je první opravdová rytmická lekce za 11 dokončenými lekcemi"
   assert.match(css, /\.rhythm-beats span\.is-active/);
 });
 
+test("Osnova rytmu kreslí čtyři samostatné čtvrťové noty v přirozeném pořadí", () => {
+  const uzly = [];
+  const pozadovanaSvetla = [];
+  const vytvor = (tag, attrs = {}, text = "") => ({
+    tag, attrs, text, children: [], append(...potomci) {this.children.push(...potomci);},
+  });
+  const osnova = {
+    getBoundingClientRect: () => ({width: 360, height: 138}),
+    setAttribute: () => {}, replaceChildren: () => {uzly.length = 0;},
+    append: (uzel) => uzly.push(uzel),
+  };
+  const kresli = funkce("vykresliOsnovuRytmu", {
+    ui: {svg: osnova}, svg: vytvor,
+    rytmusStav: {posledniTik: 5},
+    zmenZvyraznenouDobu: (cislo) => pozadovanaSvetla.push(cislo),
+  });
+  kresli();
+  const noty = uzly.filter((uzel) => uzel.attrs.class === "rhythm-note");
+  assert.equal(noty.length, 4);
+  assert.deepEqual(noty.map((n) => n.attrs["data-rhythm-note"]), [0, 1, 2, 3]);
+  assert.ok(noty.every((n) => n.children[0].tag === "ellipse" && n.children[1].tag === "line"));
+  const polohy = noty.map((n) => n.children[0].attrs.cx);
+  assert.ok(polohy.every((x, i) => x >= 95 && x < 360 && (i === 0 || x > polohy[i - 1])));
+  assert.deepEqual(pozadovanaSvetla, [1], "po otočení obrazovky zůstane svítit druhá nota");
+});
+
+test("Zvýraznění noty se vždy shoduje s odpovídajícím kolečkem 1–4", () => {
+  const prvek = (i, klic) => {
+    const tridy = new Set();
+    return {
+      dataset: {[klic]: String(i)},
+      classList: {
+        toggle(nazev, aktivni) {if (aktivni) tridy.add(nazev); else tridy.delete(nazev);},
+        contains: (nazev) => tridy.has(nazev),
+      },
+    };
+  };
+  const kruhy = Array.from({length: 4}, (_, i) => prvek(i, "rhythmBeat"));
+  const noty = Array.from({length: 4}, (_, i) => prvek(i, "rhythmNote"));
+  const zvyrazni = funkce("zmenZvyraznenouDobu", {
+    ui: {rhythmBeats: {children: kruhy}, svg: {querySelectorAll: () => noty}},
+  });
+  for (let i = 0; i < 4; i += 1) {
+    zvyrazni(i);
+    assert.deepEqual(kruhy.map((n) => n.classList.contains("is-active")), [0, 1, 2, 3].map((j) => i === j));
+    assert.deepEqual(noty.map((n) => n.classList.contains("is-active")), [0, 1, 2, 3].map((j) => i === j));
+  }
+  zvyrazni();
+  assert.ok([...kruhy, ...noty].every((n) => !n.classList.contains("is-active")), "po zastavení oba řádky zhasnou");
+});
+
 test("Rytmická série má 20 skutečně hodnocených dob, ostatní generátory zůstávají", () => {
   const generuj = funkce("vygenerujCviceni", {
     jeRytmickaLekce: () => true,

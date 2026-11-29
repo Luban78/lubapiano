@@ -1,4 +1,4 @@
-const CACHE = "lubapiano-v0-1-8-19";
+const CACHE = "lubapiano-v0-1-8-20";
 const CACHE_PREFIX = "lubapiano-";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icons/lubapiano.svg", "./icons/lubapiano-192.png", "./icons/lubapiano-512.png"];
 // 48 samostatných tónů od C2 (MIDI 36) do H5 (MIDI 83).

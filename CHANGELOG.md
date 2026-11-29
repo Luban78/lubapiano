@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.20 – Čtyři noty ke čtyřem dobám 🎼
+
+- Schválený vizuální návrh Lekce 12: místo jedné ukázkové noty jsou na osnově čtyři samostatné čtvrťové noty, každá představuje jednu dobu. Jakmile se rozsvítí číslo 1–4, současně tyrkysově zazáří odpovídající nota.
+- Noty mají přiměřené rozestupy na šířku i na výšku. Po otočení během poslechu či tréninku zůstane zvýraznění synchronizované; po dokončení nebo přerušení zhasnou čísla i noty.
+- Žádná změna hodnocení rytmu, metronomu, trenéra, uloženého postupu, klaviatury ani jiných lekcí. Přidány cílené automatické testy čtyř not, jejich pořadí a společného zvýraznění.
+
 ## 0.1.8.19 – Lekce 12: Co je doba? ❤️🎹
 
 - První vydaná lekce kapitoly „Délky not a rytmus“ navazuje na všech 11 původních lekcí. Na šířku používá schválený návrh A: čitelnou čtvrťovou notu, čtyři velké postupně svítící doby a dvě akce „Poslechnout“ / „Zkusit“. Rozložení funguje i na výšku.

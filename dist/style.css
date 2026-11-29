@@ -95,6 +95,10 @@ h1,h2,h3,p { margin: 0; }
 .rhythm-beats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); padding: 8px clamp(12px, 4vw, 48px) 13px; max-width: 780px; margin: 0 auto; width: 100%; }
 .rhythm-beats span { width: min(100%, 84px); aspect-ratio: 1; margin: 0 auto; border: 3px solid #52cddd; border-radius: 50%; display: grid; place-items: center; color: #baf6f8; font-size: clamp(25px, 3.5vw, 43px); font-weight: 750; font-variant-numeric: tabular-nums; background: #0b3542; transition: background-color .1s, color .1s, box-shadow .1s; }
 .rhythm-beats span.is-active { background: #62dce9; color: #082c35; box-shadow: 0 0 0 5px #62dce922; }
+.rhythm-note-head { fill: #f4fafb; }
+.rhythm-note-stem { stroke: #f4fafb; }
+.rhythm-note.is-active .rhythm-note-head { fill: #61dce9; filter: drop-shadow(0 0 5px #61dce9); }
+.rhythm-note.is-active .rhythm-note-stem { stroke: #61dce9; filter: drop-shadow(0 0 5px #61dce9); }
 .rhythm-actions { display: flex; justify-content: center; gap: 12px; }
 .rhythm-actions button { min-width: min(45%, 260px); font-size: 17px; }
 .app-shell.rhythm-mode .music-sheet { height: 138px; }
