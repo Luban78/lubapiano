@@ -17,10 +17,12 @@ function funkce(jmeno, context = {}) {
   return vm.runInNewContext(`(${js.slice(zac, kon)})`, context);
 }
 
-test("Akademie má čtyři postupné lekce v houslovém klíči a volný trénink zůstává", () => {
-  assert.equal(LEKCE.length, 4);
+test("Akademie zachovává čtyři houslové lekce a přidává první basovou", () => {
+  assert.equal(LEKCE.length, 5);
   assert.deepEqual(Array.from(LEKCE[0].noty), [64, 65, 67]);
   assert.ok(LEKCE[1].noty.length > LEKCE[0].noty.length);
+  assert.equal(LEKCE[4].klic, "bass");
+  assert.deepEqual(Array.from(LEKCE[4].noty), [43, 45, 47]);
   assert.match(html, /id="homeAcademy"/);
   assert.match(html, /id="homeFree"/);
   assert.match(html, /id="academyPanel"/);
@@ -37,12 +39,73 @@ test("Postup Akademie ignoruje poškozená data a drží se nejvýše dvou zkou�
     localStorage: {getItem: () => JSON.stringify(ulozene)},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, 0, 0]);
+  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, 0, 0, 0]);
   const chyba = funkce("nactiPostupAkademie", {
     localStorage: {getItem: () => "{bad json"},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(chyba().zkousky), [0, 0, 0, 0]);
+  assert.deepEqual(Array.from(chyba().zkousky), [0, 0, 0, 0, 0]);
+});
+
+test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klíče", () => {
+  const klicLekce = funkce("klicLekce", {LEKCE});
+  assert.equal(klicLekce(0), "treble");
+  assert.equal(klicLekce(3), "treble");
+  assert.equal(klicLekce(4), "bass");
+  const volba = {clef: "treble"};
+  const zmeny = [];
+  const nastav = funkce("nastavKlicAktualniLekce", {
+    vybranaLekce: 4, volba, klicLekce,
+    vyberTlacitko: (typ, klic) => zmeny.push(`${typ}:${klic}`),
+    vytvorKlaviaturu: () => zmeny.push("klaviatura"),
+  });
+  nastav();
+  assert.equal(volba.clef, "bass");
+  assert.deepEqual(zmeny, ["clef:bass", "klaviatura"]);
+  nastav();
+  assert.equal(zmeny.length, 2, "opakované otevření stejné lekce nemá přestavovat klaviaturu");
+  assert.match(js, /volba\.clef = klicLekce\(vybranaLekce\);/);
+  assert.match(js, /dalsiKrokAkademie === "next"[\s\S]*?nastavKlicAktualniLekce\(\);/);
+});
+
+test("Po aktualizaci zůstanou čtyři hotové lekce uložené a první basová se odemkne", () => {
+  const nacti = funkce("nactiPostupAkademie", {
+    localStorage: {getItem: () => JSON.stringify({zkousky: [2, 2, 2, 2]})},
+    AKADEMIE_KLIC: "test", LEKCE,
+  });
+  const postup = nacti();
+  assert.deepEqual(Array.from(postup.zkousky), [2, 2, 2, 2, 0]);
+  const odemcena = funkce("lekceOdemcena", {postupAkademie: postup});
+  assert.equal(odemcena(4), true);
+  const staraData = {lekce: Array.from({length: 4}, () => ({pocet: 3, noty: {}}))};
+  const trener = funkce("nactiZaznamyTrenera", {
+    localStorage: {getItem: () => JSON.stringify(staraData)}, TRENER_KLIC: "test",
+    LEKCE, bezpecnyPocet: funkce("bezpecnyPocet"),
+  })();
+  assert.equal(trener.lekce.length, 5);
+  assert.equal(trener.lekce[0].pocet, 3);
+  assert.deepEqual(Object.keys(trener.lekce[4].noty), ["43", "45", "47"]);
+});
+
+test("První basová zkouška používá jen G2, A2 a H2 v basovém klíči", () => {
+  const generuj = funkce("vygenerujCviceni", {
+    volba: {clef: "bass"}, vybranaLekce: 4, akademieAktivni: true,
+    lekceRezim: "exam", LEKCE, CELKEM: 20,
+    window: {innerWidth: 390, innerHeight: 820}, Math,
+  });
+  const cviceni = generuj();
+  assert.equal(cviceni.length, 20);
+  for (const nota of cviceni) {
+    assert.equal(nota.klic, "bass");
+    assert.ok([43, 45, 47].includes(nota.midi));
+  }
+  const vyska = funkce("vyskaNoty", {
+    NAZVY: ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"],
+    PRIROZENE: ["C", "D", "E", "F", "G", "A", "H"], HORE: 64, VYSKA_LINKY: 17,
+  });
+  assert.equal(vyska(43, "bass"), 64 + 4 * 17, "G2 na spodní lince");
+  assert.equal(vyska(45, "bass"), 64 + 3.5 * 17, "A2 v první mezeře");
+  assert.equal(vyska(47, "bass"), 64 + 3 * 17, "H2 na druhé lince");
 });
 
 test("Další lekce se odemkne až po dvou bezchybných zkouškách", () => {

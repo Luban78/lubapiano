@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.11. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.12. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -26,12 +26,13 @@ const LEKCE = [
   {nazev: "O dvě výš", noty: [64, 65, 67, 69, 71], rada: "Přidáme A4 a H4. A4 leží ve druhé mezeře, H4 na prostřední lince. Před stiskem se podívej, jestli je hlavička na lince, nebo v mezeře."},
   {nazev: "Horní část osnovy", noty: [64, 65, 67, 69, 71, 72, 74, 76, 77], rada: "Teď přibude C5, D5, E5 a F5. Hledej noty podle jejich polohy, nepočítej pokaždé linky od začátku."},
   {nazev: "Noty pod osnovou", noty: [60, 62, 64, 65, 67, 69, 71, 72], rada: "Poznáš C4 na pomocné lince a D4 těsně pod osnovou? Zamíchej je s notami, které už znáš."},
+  {nazev: "První tři basové noty", klic: "bass", noty: [43, 45, 47], rada: "Vítej u basového klíče! Dvě tečky obklopují linku s tónem F3. Dnes začneme dole: G2 leží na spodní lince, A2 v mezeře nad ní a H2 na druhé lince. Všímej si, jestli je hlavička na lince, nebo v mezeře. Nejprve si dej Klid a pak můžeš zkusit Pohyb."},
 ];
-// Další kapitoly jsou pouze rozcestník budoucí výuky, nikoli hotové lekce.
+// Basový klíč má první skutečnou lekci; další prázdné kapitoly jsou jen rozcestník.
 // Indexy již vydaných lekcí se nemění: jsou součástí uloženého postupu.
 const KAPITOLY = [
   {id: "houslovy", nazev: "Houslový klíč", popis: "První noty a orientace v osnově", lekce: [0, 1, 2, 3]},
-  {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: []},
+  {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4]},
   {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: []},
   {id: "rytmus", nazev: "Délky not a rytmus", popis: "Doby, pomlky a přesné hraní", lekce: []},
   {id: "tempo", nazev: "Plynulost a tempo", popis: "Čtení dopředu bez zastavování", lekce: []},
@@ -50,6 +51,9 @@ const ZVUK_VZOREK_DO = 83;
 const ZVUK_VZOREK_NOTY = ["C", "Cs", "D", "Ds", "E", "F", "Fs", "G", "Gs", "A", "As", "B"];
 const TRVANI_POSUNU_KLIDU = 320;
 const RADY_K_NOTAM = {
+  43: "G2 leží na spodní lince basové osnovy.",
+  45: "A2 leží v první mezeře nad spodní linkou basové osnovy.",
+  47: "H2 leží na druhé lince basové osnovy.",
   60: "C4 leží na pomocné lince pod houslovou osnovou.",
   62: "D4 je hned pod spodní linkou.",
   64: "E4 je přímo na spodní lince.",
@@ -580,6 +584,18 @@ function lekceOdemcena(cislo) {
   return cislo === 0 || postupAkademie.zkousky[cislo - 1] === 2;
 }
 
+function klicLekce(cislo) {
+  return LEKCE[cislo]?.klic === "bass" ? "bass" : "treble";
+}
+
+function nastavKlicAktualniLekce() {
+  const klic = klicLekce(vybranaLekce);
+  if (volba.clef === klic) return;
+  volba.clef = klic;
+  vyberTlacitko("clef", klic);
+  vytvorKlaviaturu();
+}
+
 // Stejná tlačítka lekcí slouží pod kapitolou na výšku i v pravém panelu na šířku.
 // Stav a události se vytvářejí přímo, neklonujeme HTML bez posluchačů.
 function vytvorObsahKapitoly(kapitola, dostupne, priprava) {
@@ -737,6 +753,7 @@ function vykresliAkademii() {
 function vyberLekci(cislo) {
   if (!lekceOdemcena(cislo)) return;
   vybranaLekce = cislo;
+  nastavKlicAktualniLekce();
   navigaceAkademie.posledni = cislo;
   ulozNavigaciAkademie();
   lekceRezim = "practice";
@@ -754,6 +771,7 @@ function prepniVyuku(rezim) {
       Object.assign(volba, {mode: akademieVolby.mode, tempo: akademieVolby.tempo, clef: "treble", answer: "keyboard"});
       vybranaLekce = postupAkademie.zkousky.findIndex((p) => p < 2);
       if (vybranaLekce < 0) vybranaLekce = LEKCE.length - 1;
+      volba.clef = klicLekce(vybranaLekce);
       lekceRezim = "practice";
     } else {
       Object.assign(volba, volnaNastaveni);
@@ -1906,6 +1924,7 @@ function pripravOvladani() {
         navigaceAkademie.posledni = vybranaLekce;
         ulozNavigaciAkademie();
       }
+      nastavKlicAktualniLekce();
       lekceRezim = dalsiKrokAkademie === "next" ? "practice" : dalsiKrokAkademie;
       ui.academyCoach.textContent = LEKCE[vybranaLekce].rada;
       vykresliAkademii();

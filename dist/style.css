@@ -1389,3 +1389,13 @@ h1,h2,h3,p { margin: 0; }
     .app-shell[data-screen="progress"] .progress-lesson strong { font-size: 14px; }
   }
 }
+
+/* 0.1.8.12 – v portrait musí otevřená kapitola ukázat své lekce.
+   Landscape má nezávislý pravý panel a zůstává beze změny. */
+@media (orientation: portrait) {
+  .app-shell[data-screen="academy"] #academyLessons .academy-chapter { height: auto; flex-shrink: 0; }
+  .app-shell[data-screen="academy"] #academyLessons .academy-chapter.is-open > .academy-chapter-content:not([hidden]) {
+    display: block !important;
+  }
+  .app-shell[data-screen="academy"] #academyLessons { overflow-y: auto; overscroll-behavior: contain; }
+}

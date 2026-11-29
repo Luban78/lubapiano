@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.12 – První basová lekce a dostupné lekce na výšku 🎹
+
+- Nová Lekce 5 „První tři basové noty“ v druhé kapitole: G2, A2, H2. Učitel vysvětluje polohu na basové osnově a aktivní výuková lekce automaticky používá basový klíč i správnou virtuální klaviaturu. Stávající trenér sleduje její skutečné výsledky a dvě bezchybné zkoušky stále odemykají další lekci.
+- Původní čtyři houslové lekce a jejich uložené výsledky se nepřesouvají. Starý čtyřpoložkový postup se bezpečně rozšíří o pátou lekci bez smazání statistik. Všechny budoucí nehotové kapitoly zůstávají označené „Připravujeme“.
+- Na výšku jsou rozbalené karty lekcí Akademie opět viditelné uvnitř své kapitoly a seznam lze samostatně posouvat. Schválené landscape rozložení zůstává beze změny.
+
 ## 0.1.8.11 – Kompaktní Cvičení Akademie v Nastavení 🎹
 
 - Schválená varianta A: tři vodorovné řádky Režim, Tempo a Odpověď na šířku místo dlouhých popisků nad tlačítky. Volby Klid/Pohyb, tempo a Klaviatura/Názvy not se vejdou do pravého panelu bez zmenšení dotykových prvků.

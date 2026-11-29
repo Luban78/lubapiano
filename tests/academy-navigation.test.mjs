@@ -24,11 +24,12 @@ function funkce(jmeno, kontext = {}) {
 const LEKCE = konstanta("LEKCE");
 const KAPITOLY = konstanta("KAPITOLY");
 
-test("Kapitoly se dají rozšiřovat bez posunu původních čtyř lekcí", () => {
+test("Basový klíč začíná pátou lekcí bez posunu původních čtyř", () => {
   assert.deepEqual(Array.from(KAPITOLY[0].lekce), [0, 1, 2, 3]);
   assert.equal(KAPITOLY.length, 6);
-  assert.equal(KAPITOLY.slice(1).every((kapitola) => kapitola.lekce.length === 0), true);
-  assert.equal(LEKCE.length, 4, "nepřidávat do kurzu falešně hratelné lekce");
+  assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4]);
+  assert.equal(KAPITOLY.slice(2).every((kapitola) => kapitola.lekce.length === 0), true);
+  assert.equal(LEKCE.length, 5, "nepřidávat do kurzu falešně hratelné lekce");
   assert.match(html, /id="academyLessons"/);
   assert.doesNotMatch(html, /id="lessonSearch"/, "Akademie zůstane bez hledacího políčka");
   assert.match(html, /id="lessonRecent"/);
@@ -36,6 +37,12 @@ test("Kapitoly se dají rozšiřovat bez posunu původních čtyř lekcí", () =
   assert.match(html, /data-lesson-filter="weak"/);
   assert.match(css, /\.academy-chapter-content\[hidden\] \{ display: none;/);
   assert.match(js, /aria-expanded/);
+});
+
+test("Otevřená kapitola v portrait zobrazuje lekce a zůstává posuvná", () => {
+  assert.match(css, /@media \(orientation: portrait\) \{[\s\S]*?\.academy-chapter\.is-open > \.academy-chapter-content:not\(\[hidden\]\) \{\s*display: block !important;/);
+  assert.match(css, /#academyLessons \{ overflow-y: auto; overscroll-behavior: contain; \}/);
+  assert.match(js, /obsah\.hidden = !rozbalena;/);
 });
 
 test("Všechny čtyři zvládnuté lekce zůstávají otevřitelné i po dokončení Akademie", () => {
