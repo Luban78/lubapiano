@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.17 – Viditelné akordy a bezpečné systémové Zpět 🎹
+
+- Při současném dotyku více kláves se nyní rozsvítí všechny držené tóny; uvolnění jednoho prstu zhasne pouze příslušnou klávesu. Dosavadní polyfonní zvuk a MIDI zůstávají beze změny. Připraveno pro budoucí výuku akordů, nyní se stále hodnotí pouze jedna nota.
+- Androidské systémové Zpět nyní používá historii PWA k bezpečnému návratu: z vnořených obrazovek se vrací uvnitř aplikace, otevřené Nastavení nebo výsledky se zavírají, na Domů se objeví potvrzení „Ukončit LubaPiano?“ s volbami Zůstat / Ukončit. Potvrzené opuštění aplikace předá řízení prohlížeči nebo Androidu.
+- Nové okno používá stávající styl výsledkového dialogu. Při návratu z nedokončené zkoušky zůstává zachované ukládání chyb trenéra z verze 0.1.8.16.
+- Do výhledového plánu přibyla výuka stupnic, obratů a rozkladů akordů po základech not a rytmu; žádné lekce zatím nepředstíráme jako hotové.
+
 ## 0.1.8.16 – Učíme se i z nepovedených pokusů ❤️
 
 - Z hrací obrazovky na výšku i na šířku zmizelo tlačítko „Nové noty“. Začít a Pauza/Pokračovat dostanou zbývající prostor a rozehraná zkouška nepůjde zahodit jedním klepnutím uprostřed hry.

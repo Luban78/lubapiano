@@ -121,6 +121,7 @@ test("Dotyk se započítá už při stisku, uvolnění a následný click jej ne
   const klaviatura = {clientWidth: 390, style: {}, replaceChildren: () => { klavesy.length = 0; }, append: (el) => klavesy.push(el)};
   const doc = {createElement: () => ({
     dataset: {}, style: {}, handlery: {},
+    classList: {add() {}, remove() {}},
     setAttribute() {}, append() {}, setPointerCapture() {},
     addEventListener(nazev, fn) { this.handlery[nazev] = fn; },
   })};
@@ -152,6 +153,41 @@ test("Dotyk se započítá už při stisku, uvolnění a následný click jej ne
   assert.equal(odpovedi.length, 2, "aktivace tlačítka klávesnicí stále funguje");
   assert.equal(zapnute.length, 2);
   assert.equal(zapnute[1].drzet, false);
+});
+
+test("Na široké dotykové klaviatuře při akordu svítí všechny tři klávesy nezávisle", () => {
+  const klavesy = [];
+  const odpovedi = [];
+  const doc = {createElement: () => {
+    const tridy = new Set();
+    return {
+      dataset: {}, style: {}, handlery: {},
+      classList: {add: (trida) => tridy.add(trida), remove: (trida) => tridy.delete(trida), contains: (trida) => tridy.has(trida)},
+      setAttribute() {}, append() {}, setPointerCapture() {},
+      addEventListener(nazev, fn) { this.handlery[nazev] = fn; },
+    };
+  }};
+  const kontext = {
+    ui: {keyboard: {clientWidth: 880, style: {}, replaceChildren() { klavesy.length = 0; }, append: (k) => klavesy.push(k)}},
+    document: doc, volba: {clef: "treble"}, window: {innerWidth: 880, innerHeight: 390},
+    BILE: new Set([0, 2, 4, 5, 7, 9, 11]),
+    jenJednaOktava: () => false, presnaDotykovaOdpoved: () => true,
+    nazevNoty: () => "C4", jmenoBezOktavy: () => "C",
+    uvolniVsechnyZvuky() {}, pripravVzorkyKlaviatury() {},
+    vytvorZvukovyHlas: (midi) => ({midi}), ukonciDrzenyZvuk() {},
+    odpovez: (midi) => odpovedi.push(midi),
+  };
+  vm.runInNewContext(`(${kodFunkce("vytvorKlaviaturu")})`, kontext)();
+  const akord = [60, 64, 67].map((midi) => klavesy.find((k) => Number(k.dataset.midi) === midi));
+  akord.forEach((k, i) => k.handlery.pointerdown({pointerId: i + 1, pointerType: "touch", button: 0}));
+  assert.ok(akord.every((k) => k.classList.contains("active")), "všechny prsty mají vlastní zvýraznění");
+  assert.deepEqual(odpovedi, [60, 64, 67], "každá nota je zahraná právě jednou");
+  akord[1].handlery.pointerup({pointerId: 2});
+  assert.equal(akord[1].classList.contains("active"), false);
+  assert.ok(akord[0].classList.contains("active") && akord[2].classList.contains("active"));
+  akord[0].handlery.pointerup({pointerId: 1});
+  akord[2].handlery.pointercancel({pointerId: 3});
+  assert.ok(akord.every((k) => !k.classList.contains("active")), "klávesy po uvolnění nezůstanou svítit");
 });
 
 test("Zapnuto a vypnuto se ukládá lokálně; bez úložiště zvuk stále funguje", () => {

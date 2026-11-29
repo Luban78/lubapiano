@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.16. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.17. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -191,6 +191,9 @@ const ui = {
   resultRecord: document.getElementById("resultRecord"),
   resultAgain: document.getElementById("resultAgain"),
   resultClose: document.getElementById("resultClose"),
+  exitOverlay: document.getElementById("exitOverlay"),
+  exitStay: document.getElementById("exitStay"),
+  exitConfirm: document.getElementById("exitConfirm"),
 };
 
 const volba = {mode: "moving", clef: "treble", answer: "keyboard", error: "continue", tempo: 55, preview: 3, orientation: "auto"};
@@ -227,6 +230,8 @@ let dalsiKrokAkademie = "practice";
 let aktualniObrazovka = "home";
 let navratPoHrani = "free";
 let navratFocusNastaveni = null;
+let navratFocusUkonceni = null;
+let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
@@ -1422,15 +1427,20 @@ function vytvorKlaviaturu() {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       if (drzeneKlavesy.has(event.pointerId)) return;
       const hlas = vytvorZvukovyHlas(midi, true);
-      if (hlas) drzeneKlavesy.set(event.pointerId, hlas);
+      // Každý současně přiložený prst drží svoji klávesu rozsvícenou.
+      // Samotné CSS :active v Androidu při akordu zvýrazní jen jednu.
+      drzeneKlavesy.set(event.pointerId, hlas);
+      klavesa.classList.add("active");
       odpovezenoPointerem = true;
       try { klavesa.setPointerCapture?.(event.pointerId); }
       catch { /* Starší WebView může pointer capture odmítnout. */ }
       odpovez(midi, !presnaOktava);
     });
     const uvolniKlavesu = (event) => {
+      if (!drzeneKlavesy.has(event.pointerId)) return;
       ukonciDrzenyZvuk(drzeneKlavesy.get(event.pointerId));
       drzeneKlavesy.delete(event.pointerId);
+      if (!drzeneKlavesy.size) klavesa.classList.remove("active");
     };
     klavesa.addEventListener("pointerup", uvolniKlavesu);
     klavesa.addEventListener("pointercancel", (event) => {
@@ -1886,6 +1896,59 @@ function jdiZpet() {
   else if (aktualniObrazovka !== "home") zobrazObrazovku("home");
 }
 
+function otevriPotvrzeniUkonceni() {
+  if (!ui.exitOverlay.hidden) return;
+  navratFocusUkonceni = document.activeElement;
+  ui.exitOverlay.hidden = false;
+  document.body.classList.add("modal-open");
+  ui.exitStay.focus({preventScroll: true});
+}
+
+function zavriPotvrzeniUkonceni() {
+  ui.exitOverlay.hidden = true;
+  document.body.classList.remove("modal-open");
+  navratFocusUkonceni?.focus?.({preventScroll: true});
+  navratFocusUkonceni = null;
+}
+
+function zpracujSystemoveZpet() {
+  if (!ui.exitOverlay.hidden) { zavriPotvrzeniUkonceni(); return; }
+  if (!ui.resultOverlay.hidden) { ui.resultClose.click(); return; }
+  if (!ui.settingsOverlay.hidden) { zavriNastaveni(); return; }
+  if (aktualniObrazovka === "home") { otevriPotvrzeniUkonceni(); return; }
+  jdiZpet();
+}
+
+function zachytSystemoveZpet() {
+  // PWA má jediný dokument; bez ochranného záznamu v historii by
+  // systémové Zpět Androidu okamžitě opustilo celou aplikaci.
+  const historie = window.history;
+  if (!historie?.pushState) return;
+  const ochrana = {lubapianoSystemBack: true};
+  try {
+    if (!historie.state?.lubapianoSystemBack) historie.pushState(ochrana, "");
+  } catch { return; }
+  window.addEventListener("popstate", () => {
+    if (potvrdilUkonceni) {
+      // Po výslovném potvrzení ochranu znovu nevytváříme.
+      // Prohlížeč / Android rozhodne, zda se vrátí nebo zavře okno PWA.
+      historie.back();
+      window.close?.();
+      return;
+    }
+    try { historie.pushState(ochrana, ""); }
+    catch { /* Pokud prohlížeč nepovolí historii, ponecháme navigaci aplikace. */ }
+    zpracujSystemoveZpet();
+  });
+}
+
+function potvrditUkonceni() {
+  zavriPotvrzeniUkonceni();
+  potvrdilUkonceni = true;
+  if (window.history?.back) window.history.back();
+  else window.close?.();
+}
+
 function jeLandscapeNastaveni() {
   return window.innerWidth >= 600 && window.innerWidth > window.innerHeight && window.innerHeight <= 650;
 }
@@ -1919,6 +1982,23 @@ function zavriNastaveni() {
 
 function pripravOvladani() {
   ui.back.addEventListener("click", jdiZpet);
+  ui.exitStay.addEventListener("click", zavriPotvrzeniUkonceni);
+  ui.exitConfirm.addEventListener("click", potvrditUkonceni);
+  ui.exitOverlay.addEventListener("click", (event) => {
+    if (event.target === ui.exitOverlay) zavriPotvrzeniUkonceni();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (ui.exitOverlay.hidden) return;
+    if (event.key === "Escape") { event.preventDefault(); zavriPotvrzeniUkonceni(); }
+    if (event.key === "Tab") {
+      if (event.shiftKey && document.activeElement === ui.exitStay) {
+        event.preventDefault(); ui.exitConfirm.focus();
+      } else if (!event.shiftKey && document.activeElement === ui.exitConfirm) {
+        event.preventDefault(); ui.exitStay.focus();
+      }
+    }
+  });
+  zachytSystemoveZpet();
   document.getElementById("homeAcademy").addEventListener("click", () => { prepniVyuku("academy"); zobrazObrazovku("academy"); });
   document.getElementById("homeFree").addEventListener("click", () => { prepniVyuku("free"); zobrazObrazovku("free"); });
   document.getElementById("homeProgress").addEventListener("click", () => zobrazObrazovku("progress"));

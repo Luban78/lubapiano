@@ -1,4 +1,4 @@
-# LubaPiano 0.1.8.16
+# LubaPiano 0.1.8.17
 
 Offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -35,6 +35,8 @@ Od **0.1.8.14** přibyly tři další postupné lekce basového klíče: Lekce 6
 Od **0.1.8.15** pokračuje Akademie třemi lekcemi střídání obou klíčů: Lekce 9 „Nejdřív poznej klíč“ (3 + 3 známé noty), Lekce 10 „Přepínej bez počítání“ (5 + 5 not) a Lekce 11 „Obě osnovy odspodu nahoru“ (9 + 9 not). Na herní ploše jsou obě osnovy, ale každá z dvaceti not patří právě do jedné z nich; obě se střídají vyváženě po deseti. Akademie vybírá pro každý klíč pouze jeho vlastní noty a používá stávající nahraný zvuk, MIDI i adaptivní procvičování. Všechny noty zůstávají uvnitř osnov i na krátkém telefonu na šířku. Zároveň Akademie nově ukládá právě otevřenou kapitolu; při návratu z lekce nebo opětovném otevření aplikace už neskočí automaticky na houslový klíč. Starší záznam poslední lekce se na správnou kapitolu převede automaticky. Osm dokončených lekcí a jejich statistiky zůstávají beze změny.
 
 Od **0.1.8.16** už hrací obrazovka nenabízí tlačítko **Nové noty**, které dříve umožňovalo předčasně zahodit nepovedenou sérii. Zůstává **Začít** a **Pauza/Pokračovat**. Pokud při nedokončeném procvičování nebo zkoušce v Akademii odejdeš tlačítkem **Zpět**, trenér si uloží už zaznamenané chyby a zmeškané noty a příště je častěji procvičí; nedokončený pokus přitom nezvyšuje počet sérií ani nezapočítává úspěšnou zkoušku. Dosavadní výsledky zůstávají uložené.
+
+Od **0.1.8.17** umí dotyková klaviatura zobrazit všechny současně držené tóny akordu: každá stisknutá klávesa zůstane rozsvícená až do uvolnění svého prstu. Zvuk, MIDI a současné hodnocení jediné noty se nemění. Systémové **Zpět** na Androidu se díky ochrannému záznamu v historii vrací uvnitř aplikace, nejprve zavře otevřené dialogy a na úvodní obrazovce zobrazí potvrzení **Zůstat / Ukončit**. Potvrzené ukončení přenechává prohlížeči nebo systému. Vzhled dialogu vychází z existujících výsledků a zachovává jednoduchost.
 
 ## Rozsah v0.1
 
@@ -82,6 +84,7 @@ Od **0.1.8.16** už hrací obrazovka nenabízí tlačítko **Nové noty**, kter�
 
 - Pokročilý adaptivní výběr slabých not, opakování v dalších dnech, další náročnější lekce basového klíče a výuka rytmu. V první Akademii je učitel řízený jednoduchými, zcela offline pravidly; nejde o konverzační AI.
 - Skutečné akordy a rytmická souhra obou rukou, skladby / MusicXML a LubaLevel.
+- Po zvládnutí čtení not a základů rytmu připravíme také **stupnice**, stavbu akordů, jejich **obraty a rozklady** a propojení not se skutečnou klaviaturou. Zatím jde o plán navazujících lekcí, nikoli o dostupné funkce.
 - Časový rytmus rozličných hodnot not (v0.1 všechny noty trvají jednu dobu). Zvuk nyní délku držení prstu respektuje, ale **správnou délku noty, rytmus a metronom ještě nevyhodnocujeme** – to bude samostatná výuková kapitola.
 - Automatické rozpoznání oktávy v režimu názvů (tam se zkouší jen název noty).
 

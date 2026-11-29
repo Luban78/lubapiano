@@ -340,3 +340,88 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
   assert.equal(ui.back.hidden, true);
   assert.equal(ui.practiceArea.hidden, true);
 });
+
+test("Systémové Zpět v PWA neukončí aplikaci bez potvrzení a respektuje dialogy", () => {
+  assert.match(html, /id="exitOverlay"/);
+  assert.match(html, /id="exitStay"/);
+  assert.match(html, /id="exitConfirm"/);
+  assert.match(html, /Ukončit LubaPiano\?/);
+  const akce = [];
+  const ui = {
+    exitOverlay: {hidden: true}, resultOverlay: {hidden: true}, settingsOverlay: {hidden: true},
+    resultClose: {click: () => akce.push("vysledek")},
+  };
+  const kontext = {
+    ui, aktualniObrazovka: "home",
+    otevriPotvrzeniUkonceni: () => akce.push("potvrzeni"),
+    zavriPotvrzeniUkonceni: () => akce.push("zustat"),
+    zavriNastaveni: () => akce.push("nastaveni"),
+    jdiZpet: () => akce.push("obrazovka"),
+  };
+  const proved = nactiFunkci("zpracujSystemoveZpet", kontext);
+  ui.settingsOverlay.hidden = false;
+  proved();
+  ui.settingsOverlay.hidden = true;
+  ui.resultOverlay.hidden = false;
+  proved();
+  ui.resultOverlay.hidden = true;
+  kontext.aktualniObrazovka = "academy";
+  proved();
+  kontext.aktualniObrazovka = "home";
+  proved();
+  ui.exitOverlay.hidden = false;
+  proved();
+  assert.deepEqual(akce, ["nastaveni", "vysledek", "obrazovka", "potvrzeni", "zustat"]);
+});
+
+test("Ochrana historie se při návratu obnovuje, při potvrzeném ukončení už ne", () => {
+  let popstate;
+  let vlozeno = 0;
+  let zpet = 0;
+  let zavreno = 0;
+  let udalosti = 0;
+  const historie = {
+    state: null,
+    pushState(stav) { vlozeno += 1; this.state = stav; },
+    back() { zpet += 1; },
+  };
+  const kontext = {
+    window: {
+      history: historie,
+      addEventListener: (jmeno, handler) => { if (jmeno === "popstate") popstate = handler; },
+      close: () => { zavreno += 1; },
+    },
+    potvrdilUkonceni: false,
+    zpracujSystemoveZpet: () => { udalosti += 1; },
+  };
+  const registruj = nactiFunkci("zachytSystemoveZpet", kontext);
+  registruj();
+  assert.equal(vlozeno, 1);
+  assert.equal(historie.state.lubapianoSystemBack, true);
+  popstate();
+  assert.equal(vlozeno, 2, "po systémovém Zpět zůstává PWA chráněná");
+  assert.equal(udalosti, 1);
+  kontext.potvrdilUkonceni = true;
+  popstate();
+  assert.equal(vlozeno, 2, "po potvrzení se nový ochranný záznam nevytvoří");
+  assert.equal(zpet, 1);
+  assert.equal(zavreno, 1);
+  assert.equal(udalosti, 1);
+});
+
+test("Ukončit vyžaduje výslovné potvrzení a spustí odchod teprve po něm", () => {
+  let zpet = 0;
+  let zavreniDialogu = 0;
+  const kontext = {
+    potvrdilUkonceni: false,
+    zavriPotvrzeniUkonceni: () => { zavreniDialogu += 1; },
+    window: {history: {back: () => { zpet += 1; }}},
+  };
+  const potvrdit = nactiFunkci("potvrditUkonceni", kontext);
+  assert.equal(kontext.potvrdilUkonceni, false);
+  assert.equal(zpet, 0);
+  potvrdit();
+  assert.equal(kontext.potvrdilUkonceni, true);
+  assert.equal(zavreniDialogu, 1);
+  assert.equal(zpet, 1);
+});
