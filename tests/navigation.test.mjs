@@ -297,10 +297,13 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
     shell: {dataset: {}, classList: {contains: () => false}},
   };
   let zastavenychZvuku = 0;
+  let ulozenychPreruseni = 0;
   const kontext = {
     OBRAZOVKY: nazvy,
     NAZVY_OBRAZOVEK: {home: "", academy: "Akademie", lesson: "Lekce", free: "Volný", play: "Hra", progress: "Pokrok"},
     ui, aktualniObrazovka: "home", bezi: true, spusteno: true,
+    akademieAktivni: false, hotovo: false,
+    ulozChybyPrerusenehoCviceni: () => { ulozenychPreruseni += 1; },
     uvolniVsechnyZvuky: () => { zastavenychZvuku += 1; },
     vykresliDomov: () => {}, vykresliPokrok: () => {}, aktualizujShrnutiNastaveni: () => {},
     zavriVolnaPole: () => {}, zajistiVolnePole: () => {},
@@ -322,6 +325,17 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
   assert.equal(kontext.bezi, false);
   assert.equal(kontext.spusteno, false);
   assert.equal(zastavenychZvuku, 1);
+  assert.equal(ulozenychPreruseni, 0, "Volný trénink neukládá chyby do Akademie");
+  zobraz("play");
+  kontext.akademieAktivni = true;
+  kontext.spusteno = true;
+  zobraz("lesson");
+  assert.equal(ulozenychPreruseni, 1, "předčasný odchod z Akademie uchová chyby");
+  zobraz("play");
+  kontext.spusteno = true;
+  kontext.hotovo = true;
+  zobraz("lesson");
+  assert.equal(ulozenychPreruseni, 1, "hotový výsledek se nesmí znovu ukládat");
   zobraz("home");
   assert.equal(ui.back.hidden, true);
   assert.equal(ui.practiceArea.hidden, true);

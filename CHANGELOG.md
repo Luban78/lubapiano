@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.16 – Učíme se i z nepovedených pokusů ❤️
+
+- Z hrací obrazovky na výšku i na šířku zmizelo tlačítko „Nové noty“. Začít a Pauza/Pokračovat dostanou zbývající prostor a rozehraná zkouška nepůjde zahodit jedním klepnutím uprostřed hry.
+- Při návratu z rozpracovaného cvičení či zkoušky Akademie trenér uchová již zaznamenané chyby a zmeškané noty. Žádná nedokončená série se nezapočítá jako absolvované cvičení ani úspěšná zkouška a ostatní nezahrané noty se neoznačí za chyby.
+- Opraveno doporučení trenéra: slabiny z nedokončené série se zobrazí i před první dokončenou sérií. Dosavadní pokrok Akademie, zvuky, klaviatura a vzhled ostatních obrazovek se nemění.
+
 ## 0.1.8.15 – Tři lekce střídání obou klíčů a zapamatování kapitoly 🎼
 
 - Lekce 9 „Nejdřív poznej klíč“ střídá tři známé noty v každém klíči. Lekce 10 „Přepínej bez počítání“ rozšiřuje každou osnovu na pět známých not. Lekce 11 „Obě osnovy odspodu nahoru“ procvičuje devět not v každém klíči, stále jen uvnitř pětilinkových osnov kvůli čitelnosti v landscape.

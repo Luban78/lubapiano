@@ -1,4 +1,4 @@
-# LubaPiano 0.1.8.15
+# LubaPiano 0.1.8.16
 
 Offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -33,6 +33,8 @@ Od **0.1.8.13** je opraven předchozí nedostatečný pokus o zobrazení lekcí 
 Od **0.1.8.14** přibyly tři další postupné lekce basového klíče: Lekce 6 „Střed basové osnovy“ (přidává C3 a D3), Lekce 7 „Celá basová osnova“ (doplňuje E3, F3, G3, A3) a Lekce 8 „Noty pod basovou osnovou“ (C2, D2, E2, F2 s pomocnými linkami). Spolu s první basovou lekcí tak druhá kapitola obsahuje čtyři skutečně hratelné lekce a Akademie celkem osm. Nové noty mají vlastní rady osobního trenéra; všechny leží v rozsahu C2–H3, který umí dvouoktávová klaviatura na šířku. Lekce se odemykají postupně po dvou 100% zkouškách; pět už zvládnutých lekcí i veškeré uložené výsledky zůstávají zachované. Vzhled a ostatní kapitoly jsou beze změny.
 
 Od **0.1.8.15** pokračuje Akademie třemi lekcemi střídání obou klíčů: Lekce 9 „Nejdřív poznej klíč“ (3 + 3 známé noty), Lekce 10 „Přepínej bez počítání“ (5 + 5 not) a Lekce 11 „Obě osnovy odspodu nahoru“ (9 + 9 not). Na herní ploše jsou obě osnovy, ale každá z dvaceti not patří právě do jedné z nich; obě se střídají vyváženě po deseti. Akademie vybírá pro každý klíč pouze jeho vlastní noty a používá stávající nahraný zvuk, MIDI i adaptivní procvičování. Všechny noty zůstávají uvnitř osnov i na krátkém telefonu na šířku. Zároveň Akademie nově ukládá právě otevřenou kapitolu; při návratu z lekce nebo opětovném otevření aplikace už neskočí automaticky na houslový klíč. Starší záznam poslední lekce se na správnou kapitolu převede automaticky. Osm dokončených lekcí a jejich statistiky zůstávají beze změny.
+
+Od **0.1.8.16** už hrací obrazovka nenabízí tlačítko **Nové noty**, které dříve umožňovalo předčasně zahodit nepovedenou sérii. Zůstává **Začít** a **Pauza/Pokračovat**. Pokud při nedokončeném procvičování nebo zkoušce v Akademii odejdeš tlačítkem **Zpět**, trenér si uloží už zaznamenané chyby a zmeškané noty a příště je častěji procvičí; nedokončený pokus přitom nezvyšuje počet sérií ani nezapočítává úspěšnou zkoušku. Dosavadní výsledky zůstávají uložené.
 
 ## Rozsah v0.1
 

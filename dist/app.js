@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.15. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.16. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -170,7 +170,6 @@ const ui = {
   instructions: document.getElementById("playInstruction"),
   start: document.getElementById("startButton"),
   pause: document.getElementById("pauseButton"),
-  next: document.getElementById("newButton"),
   focus: document.getElementById("focusButton"),
   rotate: document.getElementById("rotateButton"),
   rotateLabel: document.getElementById("rotateLabel"),
@@ -578,6 +577,25 @@ function ulozVysledekTrenera(cisloLekce, polozky, typ, presnost) {
   return ulozZaznamyTrenera();
 }
 
+function ulozChybyPrerusenehoCviceni() {
+  // Předčasný odchod nepatří do výsledků zkoušek ani dokončených sérií.
+  // Trenér však nesmí zapomenout chyby, které už během hry viděl.
+  if (!akademieAktivni || !spusteno || hotovo) return false;
+  const lekce = zaznamyTrenera.lekce[vybranaLekce];
+  if (!lekce) return false;
+  let chyby = 0;
+  for (const polozka of cviceni) {
+    if (polozka.stav !== "bad" && polozka.stav !== "miss") continue;
+    const zaznam = lekce.noty[polozka.midi];
+    if (!zaznam) continue;
+    if (polozka.stav === "miss") zaznam.zmeskane += 1;
+    else zaznam.chyby += 1;
+    zaznam.serie = 0;
+    chyby += 1;
+  }
+  return chyby > 0 ? ulozZaznamyTrenera() : false;
+}
+
 function slabeNotyTrenera(cisloLekce) {
   const lekce = zaznamyTrenera.lekce[cisloLekce];
   return LEKCE[cisloLekce].noty
@@ -594,7 +612,7 @@ function vykresliTrenera() {
   ui.trainerSessions.textContent = `${zaznam.pocet} ${zaznam.pocet === 1 || (zaznam.pocet >= 2 && zaznam.pocet <= 4) ? "série" : "sérií"}`;
   ui.lessonTrainerRuns.textContent = String(zaznam.pocet);
   ui.lessonTrainerAccuracy.textContent = zaznam.posledni ? `${zaznam.posledni.presnost} %` : "—";
-  if (!zaznam.pocet) {
+  if (!zaznam.pocet && !slabiny.length) {
     ui.trainerAdvice.textContent = "Nejdřív se spolu seznámíme s notami. Po prvním cvičení poznám, co ti jde a co si zopakujeme.";
   } else if (slabiny.length) {
     ui.trainerAdvice.textContent = `V dalším procvičování dostanou více prostoru ${slabiny.slice(0, 2).map(nazevNoty).join(" a ")}. Po třech správných prvních pokusech jejich priorita klesne.`;
@@ -1826,7 +1844,8 @@ function vykresliPokrok() {
 function zobrazObrazovku(obrazovka) {
   if (!OBRAZOVKY.includes(obrazovka)) return;
   if (aktualniObrazovka === "play" && obrazovka !== "play") {
-    // Opuštěná série se nezapočítá mezi výsledky a nesmí dál časovat noty.
+    // Opuštěná série není výsledek zkoušky, ale její chyby trenér zachová.
+    if (spusteno && !hotovo && akademieAktivni) ulozChybyPrerusenehoCviceni();
     bezi = false;
     spusteno = false;
     uvolniVsechnyZvuky();
@@ -2053,7 +2072,6 @@ function pripravOvladani() {
     pauza();
     if (bezi) nastavPanelSoustredeni(false, false);
   });
-  ui.next.addEventListener("click", pripravCviceni);
   ui.scoreControlsButton.addEventListener("click", () => {
     nastavPanelSoustredeni(!ui.shell.classList.contains("controls-open"));
   });

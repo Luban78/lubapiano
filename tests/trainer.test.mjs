@@ -76,6 +76,41 @@ test("Chyba i zmeškaná nota se uloží podle prvního pokusu a tři správné 
   assert.equal(zaznamyTrenera.lekce[0].posledni.presnost, 100);
 });
 
+test("Rozehrané cvičení nemá tlačítko Nové noty, zůstává Začít a Pauza", () => {
+  assert.doesNotMatch(html, /id="newButton"/);
+  assert.doesNotMatch(js, /ui\.next|document\.getElementById\("newButton"\)/);
+  assert.match(html, /id="startButton"/);
+  assert.match(html, /id="pauseButton"/);
+});
+
+test("Při předčasném odchodu trenér uchová chyby, ale nedokončenou zkoušku nezapočítá", () => {
+  const zaznamyTrenera = prazdnyTrener();
+  let ulozeno = 0;
+  const kontext = {
+    akademieAktivni: true, spusteno: true, hotovo: false,
+    vybranaLekce: 0, zaznamyTrenera,
+    cviceni: [
+      {midi: 64, stav: "bad"}, {midi: 65, stav: "miss"},
+      {midi: 67, stav: "ok"}, {midi: 64, stav: null},
+    ],
+    ulozZaznamyTrenera: () => { ulozeno += 1; return true; },
+  };
+  const uloz = funkce("ulozChybyPrerusenehoCviceni", kontext);
+  assert.equal(uloz(), true);
+  assert.equal(ulozeno, 1);
+  assert.equal(zaznamyTrenera.lekce[0].noty[64].chyby, 1);
+  assert.equal(zaznamyTrenera.lekce[0].noty[65].zmeskane, 1);
+  assert.equal(zaznamyTrenera.lekce[0].noty[67].spravne, 0, "jen dokončená série eviduje správné noty");
+  assert.equal(zaznamyTrenera.lekce[0].pocet, 0);
+  assert.equal(zaznamyTrenera.lekce[0].posledni, null);
+  kontext.hotovo = true;
+  assert.equal(uloz(), false, "dokončená série už byla uložena");
+  kontext.hotovo = false;
+  kontext.akademieAktivni = false;
+  assert.equal(uloz(), false, "Volný trénink nemění statistiku Akademie");
+  assert.equal(ulozeno, 1);
+});
+
 test("Cílené procvičování zvýhodňuje slabou notu, zkouška ale nepoužívá váhy", () => {
   const data = prazdnyTrener();
   data.lekce[0].noty[65].chyby = 3;
