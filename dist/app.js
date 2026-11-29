@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.20. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.21. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -60,6 +60,7 @@ const TRVANI_POSUNU_KLIDU = 320;
 const RYTMUS_TEMPO = 60;
 const RYTMUS_ROZBEH = 4;
 const RYTMUS_TOLERANCE_MS = 320;
+const RYTMUS_ODPOCET_MS = 3000;
 const RADY_K_NOTAM = {
   36: "C2 leží na druhé pomocné lince pod basovou osnovou.",
   38: "D2 leží v mezeře mezi dvěma pomocnými linkami pod basovou osnovou.",
@@ -1217,6 +1218,7 @@ function zahrajKlikRytmu(duraz) {
 function zastavRytmus() {
   rytmusToken += 1;
   rytmusStav = null;
+  ui.instructions?.classList.remove("is-countdown");
   if (ui.rhythmBeats) zmenZvyraznenouDobu();
   if (ui.rhythmListen) ui.rhythmListen.disabled = false;
   if (ui.rhythmTry) { ui.rhythmTry.disabled = false; ui.rhythmTry.textContent = "🎹 Zkusit"; }
@@ -1230,7 +1232,18 @@ function aktualizujRytmus(cas, token) {
   const stav = rytmusStav;
   if (token !== rytmusToken || !stav || hotovo) return;
   if (rucnePozastaveno) { requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token)); return; }
-  if (cas < stav.zacatek) { requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token)); return; }
+  if (cas < stav.zacatek) {
+    if (stav.typ === "run") {
+      const zbyva = Math.min(3, Math.max(1, Math.ceil((stav.zacatek - cas) / 1000)));
+      if (stav.posledniOdpocet !== zbyva) {
+        stav.posledniOdpocet = zbyva;
+        ui.instructions.textContent = `Připrav se… ${zbyva}`;
+        zpetnaVazba(`Za ${zbyva}… Začneme čtyřmi úvodními dobami.`);
+      }
+    }
+    requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token));
+    return;
+  }
   const delka = 60000 / RYTMUS_TEMPO;
   const ubehlo = cas - stav.zacatek;
   const doba = Math.floor(ubehlo / delka);
@@ -1239,7 +1252,12 @@ function aktualizujRytmus(cas, token) {
     stav.posledniTik += 1;
     zahrajKlikRytmu(stav.posledniTik % 4 === 0);
     zmenZvyraznenouDobu(stav.posledniTik % 4);
+    if (stav.typ === "run" && stav.posledniTik === 0) {
+      ui.instructions.classList.remove("is-countdown");
+      ui.instructions.textContent = "Napočítej čtyři doby. Potom hraj s kliknutím.";
+    }
     if (stav.typ === "run" && stav.posledniTik === RYTMUS_ROZBEH) {
+      ui.instructions.textContent = "Hraj přesně na každý úder metronomu.";
       zpetnaVazba("Teď hraj na každý úder. Libovolnou klávesu. 🎹");
     }
   }
@@ -1273,20 +1291,26 @@ function spustRytmus(typ) {
     rucnePozastaveno = false;
     ui.rhythmListen.disabled = true;
     ui.rhythmTry.textContent = "Pozastavit";
-    zpetnaVazba("Nejdřív čtyři doby napočítáme. Pak hraj s kliknutím: 1, 2, 3, 4…");
+    ui.instructions.classList.add("is-countdown");
+    ui.instructions.textContent = "Připrav se… 3";
+    zpetnaVazba("Připrav se… 3, 2, 1. Pak napočítáme čtyři doby.");
   } else {
     ui.rhythmTry.disabled = true;
     zpetnaVazba("Poslouchej čtyři stejně vzdálené údery a sleduj čísla.");
   }
   const ctx = ziskejZvukovyKontext();
   if (ctx?.state === "suspended") void ctx.resume();
-  rytmusStav = {typ, zacatek: performance.now() + 180, posledniTik: -1};
+  rytmusStav = {typ, zacatek: performance.now() + (typ === "run" ? RYTMUS_ODPOCET_MS : 180), posledniTik: -1};
   const token = rytmusToken;
   requestAnimationFrame((cas) => aktualizujRytmus(cas, token));
 }
 
 function odpovezNaDobu() {
   if (!rytmusStav || rytmusStav.typ !== "run" || !bezi || rucnePozastaveno || hotovo) return;
+  if (performance.now() < rytmusStav.zacatek) {
+    zpetnaVazba("Ještě běží odpočet. Počkej na první úder. 🎵");
+    return;
+  }
   const delka = 60000 / RYTMUS_TEMPO;
   const ubehlo = performance.now() - rytmusStav.zacatek;
   const cislo = Math.round(ubehlo / delka - RYTMUS_ROZBEH);
@@ -1779,6 +1803,32 @@ function aktualizujTlacitkoOtoceni() {
   ui.rotateLabel.textContent = popisek;
   ui.rotate.setAttribute("aria-label", `Otočit zobrazení ${cil === "landscape" ? "na šířku" : "na výšku"}`);
   ui.rotate.title = `Zkusit otočit zobrazení ${cil === "landscape" ? "na šířku" : "na výšku"}`;
+}
+
+function jeMobilniPwaNeboNahled() {
+  const dotyk = window.matchMedia?.("(pointer: coarse)")?.matches ?? false;
+  const aplikace = window.matchMedia?.("(display-mode: standalone)")?.matches
+    || window.matchMedia?.("(display-mode: fullscreen)")?.matches
+    || navigator.standalone === true;
+  const mistniNahled = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  return dotyk && (aplikace || mistniNahled) && window.innerHeight >= window.innerWidth;
+}
+
+function pripravFullscreenPwa() {
+  // Manifest fullscreen řeší nové instalace bez jediného klepnutí.
+  // Starší nainstalovaná standalone PWA může ponechat starý režim:
+  // Fullscreen API smíme vyvolat až při skutečném dotyku uživatele.
+  if (!jeMobilniPwaNeboNahled() || !document.documentElement.requestFullscreen) return false;
+  document.addEventListener("pointerdown", (event) => {
+    if (document.fullscreenElement || window.matchMedia?.("(display-mode: fullscreen)")?.matches) return;
+    // Tlačítko orientace si fullscreen vyžádá samo; nepředbíháme ho.
+    if (event.target?.closest?.("#rotateButton")) return;
+    try {
+      const pokus = document.documentElement.requestFullscreen();
+      if (pokus?.catch) void pokus.catch(() => {});
+    } catch { /* Prohlížeč může vstup do fullscreen odmítnout. */ }
+  }, {capture: true, once: true});
+  return true;
 }
 
 async function nastavOrientaci(orientace, zTlacitka = false) {
@@ -2478,6 +2528,7 @@ function pripravOvladani() {
 
 pripravRozlozeni();
 pripravOvladani();
+pripravFullscreenPwa();
 aktualizujTlacitkoZvuku();
 aktualizujTlacitkoOtoceni();
 nastavTempo(volba.tempo);

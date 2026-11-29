@@ -104,6 +104,7 @@ h1,h2,h3,p { margin: 0; }
 .app-shell.rhythm-mode .music-sheet { height: 138px; }
 .app-shell.rhythm-mode .score-topline { font-size: 15px; }
 .app-shell.rhythm-mode .play-instruction { font-size: 17px; padding-bottom: 9px; }
+.app-shell.rhythm-mode .play-instruction.is-countdown { font-size: clamp(24px, 4vw, 33px); font-weight: 850; color: #72e7f0; }
 .app-shell.rhythm-mode .play-actions { display: none; }
 .app-shell.rhythm-mode .quick-tempo { display: none !important; }
 .app-shell.rhythm-mode .input-header { display: none; }

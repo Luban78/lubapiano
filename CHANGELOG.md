@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.21 – Odpočet před rytmem a fullscreen PWA na výšku ❤️
+
+- Před spuštěním Lekce 12 je nově vidět velký tichý odpočet **3–2–1**. Až pak začnou čtyři úvodní doby metronomu, které připraví hráče na původních dvacet hodnocených úderů. Odpočet se nehodnotí, jeho pozastavení posouvá správně start a metronom se po otevření série nerozeběhne okamžitě.
+- Instalovaná PWA má v manifestu režim `fullscreen` namísto `standalone`, aby na Androidu při spuštění na výšku neměla systémovou stavovou lištu. Starší instalace a dotykový lokální náhled navíc požádají o fullscreen jednou při prvním uživatelském gestu; nezkoušejí obcházet zákaz automatických fullscreen požadavků při načítání stránky.
+- Opravy se netýkají vyhodnocení rytmu, zvuku, uloženého postupu, virtuální klaviatury ani předchozích lekcí. Přidány testy odpočtu i ochrany před nechtěným fullscreen na PC.
+
 ## 0.1.8.20 – Čtyři noty ke čtyřem dobám 🎼
 
 - Schválený vizuální návrh Lekce 12: místo jedné ukázkové noty jsou na osnově čtyři samostatné čtvrťové noty, každá představuje jednu dobu. Jakmile se rozsvítí číslo 1–4, současně tyrkysově zazáří odpovídající nota.

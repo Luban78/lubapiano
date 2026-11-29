@@ -134,6 +134,7 @@ test("Metronom vynechané údery uzná jako chyby a nespustí falešný výslede
     hotovo: false, rucnePozastaveno: false, index: 0,
     RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
     cviceni, requestAnimationFrame: () => {},
+    ui: {instructions: {textContent: "", classList: {remove: () => {}}}},
     zahrajKlikRytmu: (duraz) => kliky.push(duraz), zmenZvyraznenouDobu: () => {},
     zpetnaVazba: () => {}, zmenaStatistik: () => {}, konciCviceni: () => { hotovo += 1; },
   };
@@ -149,6 +150,34 @@ test("Metronom vynechané údery uzná jako chyby a nespustí falešný výslede
   assert.equal(ctx.index, 20);
   assert.equal(cviceni.filter((n) => n.stav === "miss").length, 20);
   assert.equal(hotovo, 1);
+});
+
+test("Než se ozve první klik, proběhne viditelný odpočet 3, 2, 1 bez bodování", () => {
+  const kliky = [];
+  const zpravy = [];
+  const instrukce = {textContent: "", classList: {remove: () => {}}};
+  const ctx = {
+    rytmusStav: {typ: "run", zacatek: 3000, posledniTik: -1}, rytmusToken: 7,
+    hotovo: false, rucnePozastaveno: false, index: 0,
+    RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
+    cviceni: Array.from({length: 20}, () => ({stav: null})),
+    ui: {instructions: instrukce}, requestAnimationFrame: () => {},
+    zahrajKlikRytmu: () => kliky.push("tik"), zmenZvyraznenouDobu: () => {},
+    zpetnaVazba: (text) => zpravy.push(text), zmenaStatistik: () => {},
+    konciCviceni: () => { throw Error("Před startem nesmí skončit cvičení"); },
+  };
+  const tik = funkce("aktualizujRytmus", ctx);
+  tik(100, 7);
+  assert.match(instrukce.textContent, /3/);
+  tik(1100, 7);
+  assert.match(instrukce.textContent, /2/);
+  tik(2100, 7);
+  assert.match(instrukce.textContent, /1/);
+  assert.equal(kliky.length, 0, "odpočet ještě nesmí vydat zvuk");
+  assert.equal(ctx.index, 0, "odpočet se nesmí hodnotit jako chyba");
+  tik(3000, 7);
+  assert.equal(kliky.length, 1, "teprve po odpočtu začne metronom");
+  assert.match(instrukce.textContent, /Napočítej/);
 });
 
 test("Trenér rytmu počítá brzy, pozdě a vynecháno, nezaměňuje je se slabou notou E4", () => {

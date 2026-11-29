@@ -5,7 +5,7 @@
   "id": "./lubapiano-pwa",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#082630",
   "theme_color": "#082630",

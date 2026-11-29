@@ -8,7 +8,7 @@ const worker = readFileSync(new URL("../dist/sw.js", import.meta.url), "utf8");
 
 test("LubaPiano má vlastní identitu a stále podporuje instalaci PWA", () => {
   assert.notEqual(manifest.id, "/");
-  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.display, "fullscreen", "instalovaná PWA má v portrétu začít bez stavové lišty Androidu");
   assert.ok(manifest.start_url);
   assert.ok(manifest.scope);
   assert.ok(manifest.icons.length >= 2);

@@ -19,6 +19,40 @@ test("tlačítko nabídne otočení podle aktuální orientace telefonu", () => 
   assert.equal(cilOtoceni(840, 390), "portrait");
 });
 
+test("Fullscreen při prvním dotyku se připraví jen pro mobilní PWA nebo lokální náhled", () => {
+  const rezimy = new Set(["(pointer: coarse)", "(display-mode: standalone)"]);
+  const window = {innerWidth: 390, innerHeight: 840, matchMedia: (q) => ({matches: rezimy.has(q)})};
+  const jePwa = funkce("jeMobilniPwaNeboNahled", {window, navigator: {}, location: {hostname: "piano.example"}});
+  assert.equal(jePwa(), true);
+  rezimy.delete("(display-mode: standalone)");
+  assert.equal(jePwa(), false, "na běžném webu se fullscreen nevynucuje");
+  const jeNahled = funkce("jeMobilniPwaNeboNahled", {window, navigator: {}, location: {hostname: "localhost"}});
+  assert.equal(jeNahled(), true, "SPCK náhled v telefonu dostane stejnou opravu");
+  window.innerWidth = 840;
+  window.innerHeight = 390;
+  assert.equal(jeNahled(), false, "běžný landscape není důvod žádat fullscreen");
+});
+
+test("Starší standalone PWA požádá o fullscreen při prvním dotyku, nikoli na pozadí", () => {
+  let spusteno = 0;
+  const udalosti = [];
+  const document = {
+    fullscreenElement: null,
+    documentElement: {requestFullscreen: () => {spusteno += 1; return Promise.resolve();}},
+    addEventListener: (jmeno, handler, volby) => udalosti.push({jmeno, handler, volby}),
+  };
+  const priprav = funkce("pripravFullscreenPwa", {
+    document, jeMobilniPwaNeboNahled: () => true,
+    window: {matchMedia: () => ({matches: false})},
+  });
+  assert.equal(priprav(), true);
+  assert.equal(spusteno, 0, "při loadu se Fullscreen API nesmí volat bez gestu");
+  assert.equal(udalosti[0].jmeno, "pointerdown");
+  assert.equal(udalosti[0].volby.once, true);
+  udalosti[0].handler({target: {closest: () => false}});
+  assert.equal(spusteno, 1);
+});
+
 test("automatické soustředění funguje i na širokém telefonu", () => {
   const kompaktni = funkce("jeKompaktniDisplej");
   assert.equal(kompaktni(390, 840), true);
