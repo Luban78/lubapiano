@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.10 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.11 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -19,7 +19,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.10</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.11</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -196,14 +196,14 @@
 
       <div class="academy-config config-staging" id="academySettings">
         <div class="academy-motion">
-          <span>Jak se noty pohybují:</span>
+          <span><span class="academy-long-label">Jak se noty pohybují:</span><span class="academy-short-label">Režim</span></span>
           <div class="segmented" role="group" aria-label="Pohyb not v Akademii">
-            <button class="segment" data-academy-mode="still" type="button" aria-pressed="false">Klid · plynulý posun</button>
-            <button class="segment" data-academy-mode="moving" type="button" aria-pressed="true">Pohyb · pod tlakem</button>
+            <button class="segment" data-academy-mode="still" type="button" aria-pressed="false">Klid<span class="academy-mode-detail"> · plynulý posun</span></button>
+            <button class="segment" data-academy-mode="moving" type="button" aria-pressed="true">Pohyb<span class="academy-mode-detail"> · pod tlakem</span></button>
           </div>
         </div>
         <div class="academy-tempo" id="academyTempo">
-          <span>Rychlost pohybu</span>
+          <span><span class="academy-long-label">Rychlost pohybu</span><span class="academy-short-label">Tempo</span></span>
           <div class="academy-tempo-control" aria-label="Tempo Akademie">
             <button type="button" id="academyTempoMinus" aria-label="Zpomalit o pět not za minutu">−</button>
             <strong id="academyTempoValue">55</strong><span>not/min</span>
@@ -211,10 +211,10 @@
           </div>
         </div>
         <div class="academy-answer">
-          <span>Na mobilu odpovídat:</span>
+          <span><span class="academy-long-label">Na mobilu odpovídat:</span><span class="academy-short-label">Odpověď</span></span>
           <div class="segmented" role="group" aria-label="Odpověď při výuce">
-            <button class="segment" data-academy-answer="keyboard" type="button" aria-pressed="true">Klaviaturou</button>
-            <button class="segment" data-academy-answer="names" type="button" aria-pressed="false">Názvem noty</button>
+            <button class="segment" data-academy-answer="keyboard" type="button" aria-pressed="true"><span class="academy-long-label">Klaviaturou</span><span class="academy-short-label">Klaviatura</span></button>
+            <button class="segment" data-academy-answer="names" type="button" aria-pressed="false"><span class="academy-long-label">Názvem noty</span><span class="academy-short-label">Názvy not</span></button>
           </div>
         </div>
       </div>

@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.11 – Kompaktní Cvičení Akademie v Nastavení 🎹
+
+- Schválená varianta A: tři vodorovné řádky Režim, Tempo a Odpověď na šířku místo dlouhých popisků nad tlačítky. Volby Klid/Pohyb, tempo a Klaviatura/Názvy not se vejdou do pravého panelu bez zmenšení dotykových prvků.
+- Krátké popisky platí jen pro Nastavení Akademie v landscape. Původní texty v portrait, Volný trénink, zvuk, MIDI, zobrazení a ostatní obrazovky zůstávají zachované.
+
 ## 0.1.8.10 – Nastavení podle návrhu A ⚙️
 
 - Na šířku čtyři pevné volby vlevo přepínají jediný obsahový panel vpravo. Opětovné klepnutí na vybranou sekci ji nesbalí, takže rozložení zůstává stabilní. Pravý panel má vlastní posouvání, Hotovo je stále dostupné.

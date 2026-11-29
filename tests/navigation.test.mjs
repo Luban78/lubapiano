@@ -91,6 +91,24 @@ test("Nastavení A na šířku drží stabilní čtyři sekce a jediný pravý p
   assert.deepEqual(sekce.filter((x) => x.open).map((x) => x.id), ["settingsMidi"], "opětovná volba aktivní sekce ji nesbalí");
 });
 
+test("Cvičení Akademie na šířku má tři krátké řádky bez zmenšení ovládání", () => {
+  assert.match(html, /class="academy-short-label">Režim<\/span>/);
+  assert.match(html, /class="academy-short-label">Tempo<\/span>/);
+  assert.match(html, /class="academy-short-label">Odpověď<\/span>/);
+  assert.match(html, /class="academy-long-label">Jak se noty pohybují:<\/span>/);
+  assert.match(html, /class="academy-long-label">Na mobilu odpovídat:<\/span>/);
+  assert.match(html, /data-academy-mode="still"/);
+  assert.match(html, /data-academy-mode="moving"/);
+  assert.match(html, /data-academy-answer="keyboard"/);
+  assert.match(html, /data-academy-answer="names"/);
+  const compact = css.split("/* Akademie: tři kompaktní vodorovné řádky")[1];
+  assert.ok(compact, "Schválené kompaktní řádky Akademie jsou přítomné");
+  assert.match(compact, /\.settings-overlay\.settings-academy #academySettings > \.academy-motion,[\s\S]*?grid-template-columns: minmax\(90px, \.27fr\) minmax\(0, \.73fr\);/);
+  assert.match(compact, /\.settings-overlay\.settings-academy #academySettings \.academy-mode-detail \{ display: none; \}/);
+  assert.match(compact, /\.settings-overlay\.settings-academy #academySettings \.segment \{ min-height: 44px;/);
+  assert.match(css, /\.academy-short-label \{ display: none; \}/, "portrait zachovává původní plné popisky");
+});
+
 test("Bez spodní hlášky, Akademie vyplňuje obrazovku a otočení je dostupné i na Domů", () => {
   assert.doesNotMatch(html, /<footer\b/i);
   assert.match(css, /\.app-shell\[data-screen="academy"\] \{ height: 100dvh;/);

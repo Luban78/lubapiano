@@ -442,6 +442,7 @@ h1,h2,h3,p { margin: 0; }
 .settings-overlay.settings-academy #setupCard { display: none; }
 .settings-overlay:not(.settings-academy) #academySettings { display: none; }
 .settings-panel-title, .settings-tempo-steps, .settings-panel-academy { display: none; }
+.academy-short-label { display: none; }
 .settings-overlay.settings-academy .settings-panel-free { display: none; }
 .settings-overlay.settings-academy .settings-panel-academy { display: inline; }
 .settings-done { display: block; width: 100%; margin-top: 13px; }
@@ -565,6 +566,37 @@ h1,h2,h3,p { margin: 0; }
   .settings-group-content .midi-button { min-height: 46px; font-size: 16px; }
   .settings-status { margin-top: 7px; font-size: 14px; }
   .settings-done { justify-self: end; width: min(195px, 42%); min-height: 46px; flex: none; margin-top: 9px; font-size: 18px; }
+
+  /* Akademie: tři kompaktní vodorovné řádky podle schváleného návrhu A. */
+  .settings-overlay.settings-academy #settingsTrainingHost { gap: 8px; }
+  .settings-overlay.settings-academy #settingsTrainingHost .settings-panel-title { font-size: clamp(18px, 2.4vw, 24px); line-height: 1.18; }
+  .settings-overlay.settings-academy #academySettings { display: grid; gap: 7px; }
+  .settings-overlay.settings-academy #academySettings > .academy-motion,
+  .settings-overlay.settings-academy #academySettings > .academy-tempo,
+  .settings-overlay.settings-academy #academySettings > .academy-answer {
+    display: grid;
+    grid-template-columns: minmax(90px, .27fr) minmax(0, .73fr);
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 5px 10px;
+    margin: 0;
+    border: 1px solid #3c7b89;
+    border-radius: 12px;
+    background: #0b3441;
+    color: #eaf9fa;
+    font-size: clamp(15px, 1.9vw, 19px);
+    line-height: 1.2;
+  }
+  .settings-overlay.settings-academy #academySettings .academy-long-label,
+  .settings-overlay.settings-academy #academySettings .academy-mode-detail { display: none; }
+  .settings-overlay.settings-academy #academySettings .academy-short-label { display: inline; }
+  .settings-overlay.settings-academy #academySettings .segmented { width: 100%; min-width: 0; max-width: none; }
+  .settings-overlay.settings-academy #academySettings .segment { min-height: 44px; white-space: nowrap; font-size: clamp(14px, 1.9vw, 19px); }
+  .settings-overlay.settings-academy #academySettings .academy-tempo-control { width: 100%; min-width: 0; justify-content: space-between; gap: 4px; }
+  .settings-overlay.settings-academy #academySettings .academy-tempo-control button { flex: 0 0 44px; min-width: 44px; min-height: 44px; }
+  .settings-overlay.settings-academy #academySettings .academy-tempo-control strong { flex: 1; min-width: 25px; text-align: right; font-size: clamp(18px, 2.3vw, 23px); }
+  .settings-overlay.settings-academy #academySettings .academy-tempo-control span { padding-right: 3px; font-size: clamp(12px, 1.5vw, 15px); white-space: nowrap; }
 }
 .app-shell[data-screen="free"] #freePanel { gap: 17px; align-content: start; }
 .app-shell[data-screen="free"] #freePanel h2 { font-size: clamp(22px, 4vw, 27px); }
