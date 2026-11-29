@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.23 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.24 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -19,7 +19,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.23</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.24</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -303,6 +303,14 @@
           </div>
           <div class="rhythm-beats" id="rhythmBeats" aria-label="Čtyři pravidelné doby" hidden>
             <span data-rhythm-beat="0">1</span><span data-rhythm-beat="1">2</span><span data-rhythm-beat="2">3</span><span data-rhythm-beat="3">4</span>
+          </div>
+          <div class="duration-guide" id="durationGuide" aria-label="Vizuální vodítko pro délku držené noty" hidden>
+            <div class="duration-guide-labels"><span id="durationGuideLabel">♩ Čtvrťová · 1 doba</span><span id="durationGuideTarget">PUSŤ NA ZNAČCE</span></div>
+            <div class="duration-guide-track" id="durationGuideTrack">
+              <div class="duration-guide-fill" id="durationGuideFill"></div>
+              <span class="duration-guide-mid" id="durationGuideMid" hidden></span>
+              <span class="duration-guide-end" aria-hidden="true"></span>
+            </div>
           </div>
           <p class="play-instruction" id="playInstruction">Zahraj notu, když přijede k modré čáře. Dívej se i na následující noty.</p>
           <button type="button" id="scoreControlsButton" class="score-controls-button" aria-expanded="false" aria-controls="topActions" aria-label="Zobrazit ovládání cvičení" title="Klepnutím zobrazíš ovládání"></button>

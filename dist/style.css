@@ -95,6 +95,8 @@ h1,h2,h3,p { margin: 0; }
 .rhythm-beats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); padding: 8px clamp(12px, 4vw, 48px) 13px; max-width: 780px; margin: 0 auto; width: 100%; }
 .rhythm-beats span { width: min(100%, 84px); aspect-ratio: 1; margin: 0 auto; border: 3px solid #52cddd; border-radius: 50%; display: grid; place-items: center; color: #baf6f8; font-size: clamp(25px, 3.5vw, 43px); font-weight: 750; font-variant-numeric: tabular-nums; background: #0b3542; transition: background-color .1s, color .1s, box-shadow .1s; }
 .rhythm-beats span.is-active { background: #62dce9; color: #082c35; box-shadow: 0 0 0 5px #62dce922; }
+.rhythm-beats span.is-correct { border-color: #79e5b2; background: #34875f; color: #f5fffa; box-shadow: none; }
+.rhythm-beats span.is-incorrect { border-color: #ffabab; background: #a34450; color: #fff7f7; box-shadow: none; }
 .rhythm-beats span.is-half-start { position: relative; }
 .rhythm-beats span.is-half-start::after { content: ""; position: absolute; top: -12px; left: 50%; width: 110%; height: 4px; border-radius: 4px; background: #62dce9; pointer-events: none; }
 .rhythm-beats span.is-half-tail { border-color: #92e5ec; }
@@ -104,11 +106,30 @@ h1,h2,h3,p { margin: 0; }
 .rhythm-note.is-active .rhythm-note-head { fill: #61dce9; filter: drop-shadow(0 0 5px #61dce9); }
 .rhythm-note.is-half.is-active .rhythm-note-head { fill: #0e3541; stroke: #61dce9; }
 .rhythm-note.is-active .rhythm-note-stem { stroke: #61dce9; filter: drop-shadow(0 0 5px #61dce9); }
+.rhythm-note.is-correct .rhythm-note-head { fill: #79e5b2; filter: none; }
+.rhythm-note.is-correct .rhythm-note-stem { stroke: #79e5b2; filter: none; }
+.rhythm-note.is-half.is-correct .rhythm-note-head { fill: #0e3541; stroke: #79e5b2; }
+.rhythm-note.is-incorrect .rhythm-note-head { fill: #ffabab; filter: none; }
+.rhythm-note.is-incorrect .rhythm-note-stem { stroke: #ffabab; filter: none; }
+.rhythm-note.is-half.is-incorrect .rhythm-note-head { fill: #0e3541; stroke: #ffabab; }
+.duration-guide { max-width: 690px; margin: 0 auto; padding: 2px 18px 4px; width: 100%; display: grid; gap: 7px; }
+.duration-guide[hidden], .duration-guide-mid[hidden] { display: none; }
+.duration-guide-labels { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: #c7ebef; }
+.duration-guide-labels span:last-child { font-size: 11px; letter-spacing: .04em; color: #a9d6df; white-space: nowrap; }
+.duration-guide-track { position: relative; background: #1d4653; border-radius: 999px; height: 13px; border: 1px solid #4e8390; overflow: visible; }
+.duration-guide-fill { background: #61dce9; height: 100%; width: 0%; border-radius: inherit; }
+.duration-guide-mid { position: absolute; top: -3px; bottom: -3px; left: 50%; border-left: 2px solid #adf0ef; opacity: .65; }
+.duration-guide-end { position: absolute; right: 0; top: -6px; bottom: -6px; width: 4px; border-radius: 4px; background: #f0fdfd; }
+.duration-guide.is-correct .duration-guide-fill { background: #79e5b2; }
+.duration-guide.is-incorrect .duration-guide-fill { background: #ff9e9e; }
 .rhythm-actions { display: flex; justify-content: center; gap: 12px; }
 .rhythm-actions button { min-width: min(45%, 260px); font-size: 17px; }
 .app-shell.rhythm-mode .music-sheet { height: 138px; }
+.app-shell.duration-mode .music-sheet { height: 130px; }
+.app-shell.duration-mode .rhythm-beats { padding-bottom: 7px; }
 .app-shell.rhythm-mode .score-topline { font-size: 15px; }
 .app-shell.rhythm-mode .play-instruction { font-size: 17px; padding-bottom: 9px; }
+.app-shell.duration-mode .play-instruction:not(.is-countdown) { font-size: 13px; line-height: 1.2; min-height: 0; padding: 2px 8px 5px; }
 .app-shell.rhythm-mode .play-instruction.is-countdown { font-size: clamp(24px, 4vw, 33px); font-weight: 850; color: #72e7f0; }
 .app-shell.rhythm-mode .play-actions { display: none; }
 .app-shell.rhythm-mode .quick-tempo { display: none !important; }
@@ -296,6 +317,9 @@ h1,h2,h3,p { margin: 0; }
   .app-shell.rhythm-mode .music-sheet { height: 90px; }
   .app-shell.rhythm-mode .rhythm-beats { padding-top: 3px; padding-bottom: 6px; }
   .app-shell.rhythm-mode .rhythm-beats span { width: min(100%, 64px); font-size: 27px; }
+  .app-shell.duration-mode .duration-guide { padding: 0 12px 3px; gap: 4px; }
+  .app-shell.duration-mode .duration-guide-track { height: 10px; }
+  .app-shell.duration-mode .duration-guide-labels { font-size: 11px; }
   .app-shell.rhythm-mode .play-instruction { font-size: 15px; padding: 1px 8px 7px; min-height: 0; }
   .app-shell.rhythm-mode .feedback-row { margin: 7px 0; }
   .app-shell.rhythm-mode .rhythm-actions button { min-height: 42px; padding: 7px 12px; }

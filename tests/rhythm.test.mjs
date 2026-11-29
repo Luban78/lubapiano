@@ -106,7 +106,7 @@ test("Čtyři úvodní doby se nehodnotí; poté se hodnotí okamžik, nikoliv v
     hotovo: false, RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4, CELKEM: 20,
     cviceni, performance: {now: () => 0},
     vyhodnotDobu: funkce("vyhodnotDobu", {RYTMUS_TOLERANCE_MS: 320}),
-    zpetnaVazba: (zprava) => reakce.push(zprava), zmenaStatistik: () => {},
+    zpetnaVazba: (zprava) => reakce.push(zprava), zmenaStatistik: () => {}, zmenZvyraznenouDobu: () => {},
   };
   const odpovez = funkce("odpovezNaDobu", ctx);
   ctx.performance.now = () => 100 + 1000;

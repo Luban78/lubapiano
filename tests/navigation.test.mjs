@@ -298,10 +298,13 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
   };
   let zastavenychZvuku = 0;
   let ulozenychPreruseni = 0;
+  let zrusenyCasovac = null;
   const kontext = {
     OBRAZOVKY: nazvy,
     NAZVY_OBRAZOVEK: {home: "", academy: "Akademie", lesson: "Lekce", free: "Volný", play: "Hra", progress: "Pokrok"},
     ui, aktualniObrazovka: "home", bezi: true, spusteno: true,
+    casovacVysledku: null,
+    clearTimeout: (id) => { zrusenyCasovac = id; },
     akademieAktivni: false, hotovo: false,
     ulozChybyPrerusenehoCviceni: () => { ulozenychPreruseni += 1; },
     uvolniVsechnyZvuky: () => { zastavenychZvuku += 1; },
@@ -334,8 +337,11 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
   zobraz("play");
   kontext.spusteno = true;
   kontext.hotovo = true;
+  kontext.casovacVysledku = 42;
   zobraz("lesson");
   assert.equal(ulozenychPreruseni, 1, "hotový výsledek se nesmí znovu ukládat");
+  assert.equal(zrusenyCasovac, 42, "odchod před výsledkem zruší čekající otevření modalu");
+  assert.equal(kontext.casovacVysledku, null);
   zobraz("home");
   assert.equal(ui.back.hidden, true);
   assert.equal(ui.practiceArea.hidden, true);

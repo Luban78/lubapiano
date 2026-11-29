@@ -52,9 +52,14 @@ test("výsledkový modal přesně ukáže úspěšnost, počet chyb i rekord", (
 test("konec cvičení uloží výsledek a otevře modal jen jednou", () => {
   let ulozeno = JSON.stringify({sessions: 2, best: 80});
   const modal = [];
-  const ui = {pause: {disabled: false}, start: {disabled: true, textContent: ""}};
+  let pozdeji = null;
+  let zaostreno = 0;
+  const ui = {pause: {disabled: false}, start: {disabled: true, textContent: ""},
+    resultOverlay: {hidden: true}, resultAgain: {focus: () => { zaostreno++; }}};
   const stav = {
     hotovo: false, bezi: true, rucnePozastaveno: true, cekamNaOpravu: false,
+    aktualniObrazovka: "play", PRODLEVA_VYSLEDKU_MS: 1200,
+    setTimeout: (fn, zaMs) => { assert.equal(zaMs, 1200); pozdeji = fn; return 42; },
     ui, CELKEM: 20,
     cviceni: Array.from({length: 20}, (_, i) => ({stav: i < 17 ? "ok" : "miss"})),
     zmenaStatistik: () => {}, zpetnaVazba: () => {},
@@ -69,6 +74,11 @@ test("konec cvičení uloží výsledek a otevře modal jen jednou", () => {
   assert.equal(ui.pause.disabled, true);
   assert.equal(ui.start.textContent, "Hrát znovu");
   assert.equal(modal.length, 1, "druhé volání nesmí otevřít nový modal");
-  assert.deepEqual([...modal[0]], [17, 85, true, 85]);
+  assert.deepEqual([...modal[0]], [17, 85, true, 85, false]);
+  assert.equal(ui.resultOverlay.hidden, true, "poslední nota zůstane vidět před otevřením modalu");
   assert.deepEqual(JSON.parse(ulozeno), {sessions: 3, best: 85, last: 85});
+  assert.equal(stav.casovacVysledku, 42);
+  pozdeji();
+  assert.equal(ui.resultOverlay.hidden, false, "až po prodlevě se zobrazí výsledky");
+  assert.equal(zaostreno, 1);
 });

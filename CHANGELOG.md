@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.24 – Viditelné délky a srozumitelnější hodnocení ❤️
+
+- Ve schváleném rozložení Lekce 13 se pod čtyřmi dobami objevuje nenápadná časová linka. Při poslechu ukazuje rytmus ukázky, při skutečném držení klávesy roste k označenému konci. Pro půlovou notu má značku po první době, takže žák ví, že má držet ještě jednu; při uvolnění krátce zobrazí skutečný výsledek.
+- Tyrkysové zvýraznění už znamená pouze aktuálně probíhající dobu. Správně zahraná nota a odpovídající kolečko získají zelenou barvu až po vyhodnocení, chybná či vynechaná červenou. Změna se týká obou rytmických lekcí; ostatní obrazovky a notová cvičení zůstávají zachovány.
+- Výuka délky not v režimu procvičování toleruje odchylku ±450 ms, zkouška zůstává na ±320 ms; časový limit pro vynechanou notu respektuje stejnou toleranci. Trenérova rada nadále rozlišuje příliš krátké, dlouhé, brzké a pozdní tóny.
+- Výsledkový modal se po poslední notě otevře až po 1,2 sekundy, aby šlo zaregistrovat její barvu. Výsledky a zvládnuté lekce se ukládají okamžitě; při odchodu ze hry se čekající modal bezpečně zruší. Zůstávají zachována dosavadní localStorage data, MIDI, zvuk i postup všech předchozích lekcí.
+
 ## 0.1.8.23 – Lekce 13: Čtvrťová a půlová nota 🎹❤️
 
 - Druhá skutečná rytmická lekce navazuje na všech 12 stávajících. Její zobrazení vychází beze změny rozložení ze schválené Lekce 12: stejná osnova, čtyři kolečka, poslech, hra, odpočet i klaviatura. Půlové noty mají prázdnou hlavičku, zabírají dvě doby a obě kolečka ukazují jedno souvislé držení.
