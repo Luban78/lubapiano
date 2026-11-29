@@ -24,12 +24,12 @@ function funkce(jmeno, kontext = {}) {
 const LEKCE = konstanta("LEKCE");
 const KAPITOLY = konstanta("KAPITOLY");
 
-test("Basový klíč začíná pátou lekcí bez posunu původních čtyř", () => {
+test("Basový klíč pokračuje lekcemi 5–8 bez posunu původních čtyř", () => {
   assert.deepEqual(Array.from(KAPITOLY[0].lekce), [0, 1, 2, 3]);
   assert.equal(KAPITOLY.length, 6);
-  assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4]);
+  assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4, 5, 6, 7]);
   assert.equal(KAPITOLY.slice(2).every((kapitola) => kapitola.lekce.length === 0), true);
-  assert.equal(LEKCE.length, 5, "nepřidávat do kurzu falešně hratelné lekce");
+  assert.equal(LEKCE.length, 8, "nepřidávat do kurzu falešně hratelné lekce");
   assert.match(html, /id="academyLessons"/);
   assert.doesNotMatch(html, /id="lessonSearch"/, "Akademie zůstane bez hledacího políčka");
   assert.match(html, /id="lessonRecent"/);
@@ -49,7 +49,7 @@ test("Otevřená kapitola v portrait má vlastní výšku a dostupný svislý sc
   assert.match(js, /obsah\.hidden = !rozbalena;/);
 });
 
-test("Po kliknutí na basovou kapitolu se opravdu odkryje a spustí Lekce 5", () => {
+test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odemkne jen navazující", () => {
   const prvek = () => ({
     children: [], events: {}, attrs: {}, hidden: false, className: "",
     classList: {add() {}},
@@ -64,14 +64,15 @@ test("Po kliknutí na basovou kapitolu se opravdu odkryje a spustí Lekce 5", ()
     academyPreviewTitle: prvek(), academyPreviewAdvice: prvek(), lessonRecent: prvek(),
   };
   const otevrene = [];
+  const postupAkademie = {zkousky: [2, 2, 2, 2, 2, 0, 0, 0]};
   const prostredi = {
     ui, LEKCE, KAPITOLY,
-    postupAkademie: {zkousky: [2, 2, 2, 2, 0]},
-    vybranaLekce: 4,
-    navigaceAkademie: {oblibene: [], posledni: 4},
+    postupAkademie,
+    vybranaLekce: 5,
+    navigaceAkademie: {oblibene: [], posledni: 5},
     filtrLekci: "all", otevrenaKapitola: null,
     slabeNotyTrenera: () => [], odpovidaFiltruLekce: () => true,
-    lekceOdemcena: () => true, lekceProPokracovani: () => 4,
+    lekceOdemcena: funkce("lekceOdemcena", {postupAkademie}), lekceProPokracovani: () => 5,
     vyberLekci: (cislo) => otevrene.push(cislo),
     document: {createElement: prvek, querySelectorAll: () => []},
     IKONY_KAPITOL: {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"},
@@ -90,10 +91,13 @@ test("Po kliknutí na basovou kapitolu se opravdu odkryje a spustí Lekce 5", ()
   assert.equal(basovy.children[0].attrs["aria-expanded"], "true");
   assert.equal(basovy.children[1].hidden, false, "Otevřená kapitola nesmí skrývat karty lekcí");
   const karty = basovy.children[1].children[0].children;
-  assert.equal(karty.length, 1);
+  assert.equal(karty.length, 4);
   assert.equal(karty[0].children[0].disabled, false);
-  karty[0].children[0].events.click();
-  assert.deepEqual(otevrene, [4]);
+  assert.equal(karty[1].children[0].disabled, false, "Po dokončení Lekce 5 je Lekce 6 dostupná");
+  assert.equal(karty[2].children[0].disabled, true, "Lekci 7 nelze přeskočit");
+  assert.equal(karty[3].children[0].disabled, true, "Lekci 8 nelze přeskočit");
+  karty[1].children[0].events.click();
+  assert.deepEqual(otevrene, [5]);
 
   ui.academyLessons.children[1].children[0].events.click();
   assert.equal(ui.academyLessons.children[1].children[1].hidden, true, "Druhé klepnutí kapitolu opět sbalí");

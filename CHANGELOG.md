@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.14 – Další tři lekce basového klíče 🎹
+
+- Lekce 6 „Střed basové osnovy“ přidává C3 a D3 ke třem již zvládnutým basovým notám. Lekce 7 „Celá basová osnova“ doplňuje E3, F3, G3 a A3 až po horní linku. Lekce 8 „Noty pod basovou osnovou“ učí rozlišovat F2, E2, D2 a C2 na pomocných linkách pod osnovou.
+- Každá nová lekce má vlastní konkrétní učitelovu radu i rady trenéra k problémovým notám. Zkoušky stále obsahují 20 náhodných not a vyžadují dvě samostatné bezchybné série, takže nelze žádnou lekci přeskočit. Nový rozsah C2–A3 se vejde do dvouoktávové dotykové klaviatury v landscape a do nahraných pianových vzorků.
+- Akademie má nyní osm skutečných lekcí (4 houslové + 4 basové); další kapitoly nejsou falešně odemčené. Přechod z dosavadních 5/5 na 5/8 zachovává výsledky i všechny trenérovy záznamy a zpřístupní šestou lekci. Vzhled včetně opraveného rozbalování na výšku zůstává beze změny.
+
 ## 0.1.8.13 – Oprava skutečného rozbalování Akademie na výšku 🎓
 
 - Opraveno: verze 0.1.8.12 zobrazila šipku otevřené kapitoly, ale Android na výšku stále nezobrazil její lekce. Svislý seznam proto nyní místo mřížky používá sloupcový flex layout; otevřená kapitola si bere přirozenou výšku, ostatní kapitoly se posunou níže a seznam lze samostatně posouvat.

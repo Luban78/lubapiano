@@ -17,12 +17,16 @@ function funkce(jmeno, context = {}) {
   return vm.runInNewContext(`(${js.slice(zac, kon)})`, context);
 }
 
-test("Akademie zachovává čtyři houslové lekce a přidává první basovou", () => {
-  assert.equal(LEKCE.length, 5);
+test("Akademie zachovává čtyři houslové a má čtyři navazující basové lekce", () => {
+  assert.equal(LEKCE.length, 8);
   assert.deepEqual(Array.from(LEKCE[0].noty), [64, 65, 67]);
   assert.ok(LEKCE[1].noty.length > LEKCE[0].noty.length);
   assert.equal(LEKCE[4].klic, "bass");
   assert.deepEqual(Array.from(LEKCE[4].noty), [43, 45, 47]);
+  assert.deepEqual(Array.from(LEKCE[5].noty), [43, 45, 47, 48, 50]);
+  assert.deepEqual(Array.from(LEKCE[6].noty), [43, 45, 47, 48, 50, 52, 53, 55, 57]);
+  assert.deepEqual(Array.from(LEKCE[7].noty), [36, 38, 40, 41, 43, 45, 47, 48, 50]);
+  assert.equal(LEKCE.slice(4).every((lekce) => lekce.klic === "bass"), true);
   assert.match(html, /id="homeAcademy"/);
   assert.match(html, /id="homeFree"/);
   assert.match(html, /id="academyPanel"/);
@@ -39,12 +43,12 @@ test("Postup Akademie ignoruje poškozená data a drží se nejvýše dvou zkou�
     localStorage: {getItem: () => JSON.stringify(ulozene)},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, 0, 0, 0]);
+  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, 0, 0, 0, 0, 0, 0]);
   const chyba = funkce("nactiPostupAkademie", {
     localStorage: {getItem: () => "{bad json"},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(chyba().zkousky), [0, 0, 0, 0, 0]);
+  assert.deepEqual(Array.from(chyba().zkousky), [0, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klíče", () => {
@@ -52,6 +56,9 @@ test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klí�
   assert.equal(klicLekce(0), "treble");
   assert.equal(klicLekce(3), "treble");
   assert.equal(klicLekce(4), "bass");
+  assert.equal(klicLekce(5), "bass");
+  assert.equal(klicLekce(6), "bass");
+  assert.equal(klicLekce(7), "bass");
   const volba = {clef: "treble"};
   const zmeny = [];
   const nastav = funkce("nastavKlicAktualniLekce", {
@@ -68,23 +75,28 @@ test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klí�
   assert.match(js, /dalsiKrokAkademie === "next"[\s\S]*?nastavKlicAktualniLekce\(\);/);
 });
 
-test("Po aktualizaci zůstanou čtyři hotové lekce uložené a první basová se odemkne", () => {
+test("Po aktualizaci zůstane pět hotových lekcí uložených a odemkne se jen šestá", () => {
   const nacti = funkce("nactiPostupAkademie", {
-    localStorage: {getItem: () => JSON.stringify({zkousky: [2, 2, 2, 2]})},
+    localStorage: {getItem: () => JSON.stringify({zkousky: [2, 2, 2, 2, 2]})},
     AKADEMIE_KLIC: "test", LEKCE,
   });
   const postup = nacti();
-  assert.deepEqual(Array.from(postup.zkousky), [2, 2, 2, 2, 0]);
+  assert.deepEqual(Array.from(postup.zkousky), [2, 2, 2, 2, 2, 0, 0, 0]);
   const odemcena = funkce("lekceOdemcena", {postupAkademie: postup});
   assert.equal(odemcena(4), true);
-  const staraData = {lekce: Array.from({length: 4}, () => ({pocet: 3, noty: {}}))};
+  assert.equal(odemcena(5), true);
+  assert.equal(odemcena(6), false);
+  assert.equal(odemcena(7), false);
+  const staraData = {lekce: Array.from({length: 5}, () => ({pocet: 3, noty: {}}))};
   const trener = funkce("nactiZaznamyTrenera", {
     localStorage: {getItem: () => JSON.stringify(staraData)}, TRENER_KLIC: "test",
     LEKCE, bezpecnyPocet: funkce("bezpecnyPocet"),
   })();
-  assert.equal(trener.lekce.length, 5);
+  assert.equal(trener.lekce.length, 8);
   assert.equal(trener.lekce[0].pocet, 3);
+  assert.equal(trener.lekce[4].pocet, 3);
   assert.deepEqual(Object.keys(trener.lekce[4].noty), ["43", "45", "47"]);
+  assert.deepEqual(Object.keys(trener.lekce[7].noty), ["36", "38", "40", "41", "43", "45", "47", "48", "50"]);
 });
 
 test("První basová zkouška používá jen G2, A2 a H2 v basovém klíči", () => {
@@ -106,6 +118,35 @@ test("První basová zkouška používá jen G2, A2 a H2 v basovém klíči", ()
   assert.equal(vyska(43, "bass"), 64 + 4 * 17, "G2 na spodní lince");
   assert.equal(vyska(45, "bass"), 64 + 3.5 * 17, "A2 v první mezeře");
   assert.equal(vyska(47, "bass"), 64 + 3 * 17, "H2 na druhé lince");
+});
+
+test("Zkoušky lekcí 6–8 používají pouze předepsané basové noty", () => {
+  for (let cislo = 5; cislo <= 7; cislo += 1) {
+    const generuj = funkce("vygenerujCviceni", {
+      volba: {clef: "bass"}, vybranaLekce: cislo, akademieAktivni: true,
+      lekceRezim: "exam", LEKCE, CELKEM: 20,
+      window: {innerWidth: 760, innerHeight: 340}, Math,
+    });
+    const cviceni = generuj();
+    assert.equal(cviceni.length, 20);
+    assert.ok(cviceni.every((nota) => nota.klic === "bass"));
+    assert.ok(cviceni.every((nota) => LEKCE[cislo].noty.includes(nota.midi)));
+    assert.ok(LEKCE[cislo].noty.every((midi) => midi >= 36 && midi <= 59),
+      "Všechny tóny musí být na dvouoktávové dotykové klaviatuře C2–H3");
+  }
+});
+
+test("Horní linka a pomocné linky basového klíče kreslí správné polohy", () => {
+  const vyska = funkce("vyskaNoty", {
+    NAZVY: ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"],
+    PRIROZENE: ["C", "D", "E", "F", "G", "A", "H"], HORE: 64, VYSKA_LINKY: 17,
+  });
+  assert.equal(vyska(57, "bass"), 64, "A3 na horní lince");
+  assert.equal(vyska(53, "bass"), 64 + 17, "F3 na čtvrté lince mezi tečkami");
+  assert.equal(vyska(41, "bass"), 64 + 4.5 * 17, "F2 těsně pod osnovou");
+  assert.equal(vyska(40, "bass"), 64 + 5 * 17, "E2 na první pomocné lince");
+  assert.equal(vyska(38, "bass"), 64 + 5.5 * 17, "D2 mezi pomocnými linkami");
+  assert.equal(vyska(36, "bass"), 64 + 6 * 17, "C2 na druhé pomocné lince");
 });
 
 test("Další lekce se odemkne až po dvou bezchybných zkouškách", () => {

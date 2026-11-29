@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.13. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.14. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -19,20 +19,23 @@ const BILE = new Set([0, 2, 4, 5, 7, 9, 11]);
 const VYSKA_LINKY = 17;
 const HORE = 64;
 const DOLE = HORE + 4 * VYSKA_LINKY;
-// První kapitola Akademie: záměrně začíná notami přímo na osnově.
-// Další kapitoly (basový klíč a rytmus) přidáme samostatně.
+// Kapitoly Akademie postupují po malých krocích: nejdřív pět linek obou klíčů,
+// potom pomocné linky. Střídání klíčů a rytmus přijdou až v dalších kapitolách.
 const LEKCE = [
   {nazev: "První tři noty", noty: [64, 65, 67], rada: "Začneme u spodní linky houslové osnovy. E4 leží na spodní lince, F4 v mezeře nad ní a G4 na druhé lince. Sleduj, jak se hlavička noty posouvá."},
   {nazev: "O dvě výš", noty: [64, 65, 67, 69, 71], rada: "Přidáme A4 a H4. A4 leží ve druhé mezeře, H4 na prostřední lince. Před stiskem se podívej, jestli je hlavička na lince, nebo v mezeře."},
   {nazev: "Horní část osnovy", noty: [64, 65, 67, 69, 71, 72, 74, 76, 77], rada: "Teď přibude C5, D5, E5 a F5. Hledej noty podle jejich polohy, nepočítej pokaždé linky od začátku."},
   {nazev: "Noty pod osnovou", noty: [60, 62, 64, 65, 67, 69, 71, 72], rada: "Poznáš C4 na pomocné lince a D4 těsně pod osnovou? Zamíchej je s notami, které už znáš."},
   {nazev: "První tři basové noty", klic: "bass", noty: [43, 45, 47], rada: "Vítej u basového klíče! Dvě tečky obklopují linku s tónem F3. Dnes začneme dole: G2 leží na spodní lince, A2 v mezeře nad ní a H2 na druhé lince. Všímej si, jestli je hlavička na lince, nebo v mezeře. Nejprve si dej Klid a pak můžeš zkusit Pohyb."},
+  {nazev: "Střed basové osnovy", klic: "bass", noty: [43, 45, 47, 48, 50], rada: "Znáš G2, A2 a H2. Přidáme C3 ve druhé mezeře a D3 na prostřední, třetí lince basové osnovy. Před každým tónem si v duchu řekni „linka, nebo mezera?“ a pak zahraj. Nejdřív pomalu, bez spěchu."},
+  {nazev: "Celá basová osnova", klic: "bass", noty: [43, 45, 47, 48, 50, 52, 53, 55, 57], rada: "Teď už přečteme celou basovou osnovu. E3 je ve třetí mezeře, F3 na čtvrté lince mezi dvěma tečkami basového klíče, G3 ve čtvrté mezeře a A3 na horní lince. F3 je tvůj nový orientační bod: poznávej noty podle něj, nepočítej stále odspodu."},
+  {nazev: "Noty pod basovou osnovou", klic: "bass", noty: [36, 38, 40, 41, 43, 45, 47, 48, 50], rada: "Teď se vydáme pod spodní linku. F2 je v mezeře pod osnovou, E2 na první pomocné lince, D2 v mezeře pod ní a C2 na druhé pomocné lince. Nejdřív si všimni pomocných linek a teprve potom zvol klávesu. V klidném režimu máš na čtení tolik času, kolik potřebuješ."},
 ];
-// Basový klíč má první skutečnou lekci; další prázdné kapitoly jsou jen rozcestník.
+// Basový klíč má nyní čtyři navazující lekce; další prázdné kapitoly jsou jen rozcestník.
 // Indexy již vydaných lekcí se nemění: jsou součástí uloženého postupu.
 const KAPITOLY = [
   {id: "houslovy", nazev: "Houslový klíč", popis: "První noty a orientace v osnově", lekce: [0, 1, 2, 3]},
-  {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4]},
+  {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4, 5, 6, 7]},
   {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: []},
   {id: "rytmus", nazev: "Délky not a rytmus", popis: "Doby, pomlky a přesné hraní", lekce: []},
   {id: "tempo", nazev: "Plynulost a tempo", popis: "Čtení dopředu bez zastavování", lekce: []},
@@ -51,9 +54,19 @@ const ZVUK_VZOREK_DO = 83;
 const ZVUK_VZOREK_NOTY = ["C", "Cs", "D", "Ds", "E", "F", "Fs", "G", "Gs", "A", "As", "B"];
 const TRVANI_POSUNU_KLIDU = 320;
 const RADY_K_NOTAM = {
+  36: "C2 leží na druhé pomocné lince pod basovou osnovou.",
+  38: "D2 leží v mezeře mezi dvěma pomocnými linkami pod basovou osnovou.",
+  40: "E2 leží na první pomocné lince pod basovou osnovou.",
+  41: "F2 leží těsně pod basovou osnovou, v mezeře pod spodní linkou.",
   43: "G2 leží na spodní lince basové osnovy.",
   45: "A2 leží v první mezeře nad spodní linkou basové osnovy.",
   47: "H2 leží na druhé lince basové osnovy.",
+  48: "C3 leží ve druhé mezeře basové osnovy.",
+  50: "D3 leží na prostřední, třetí lince basové osnovy.",
+  52: "E3 leží ve třetí mezeře basové osnovy.",
+  53: "F3 leží na čtvrté lince basové osnovy, kterou označují dvě tečky basového klíče.",
+  55: "G3 leží ve čtvrté mezeře basové osnovy.",
+  57: "A3 leží na horní lince basové osnovy.",
   60: "C4 leží na pomocné lince pod houslovou osnovou.",
   62: "D4 je hned pod spodní linkou.",
   64: "E4 je přímo na spodní lince.",
