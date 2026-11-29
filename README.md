@@ -1,4 +1,4 @@
-# LubaPiano 0.1.8.18
+# LubaPiano 0.1.8.19
 
 Offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -40,10 +40,12 @@ Od **0.1.8.17** umí dotyková klaviatura zobrazit všechny současně držené 
 
 Od **0.1.8.18** má pouze virtuální piano (podklad i jednotlivé klávesy) nastaveno `touch-action: none`. Prohlížeč tak nemá převzít více současných prstů pro posun nebo přiblížení stránky, což může na Androidu předčasně ukončovat tóny při akordech. Dotyky na ostatních obrazovkách se nemění. Je potřeba ověřit skutečné chování tří prstů na telefonu; systémová gesta mimo prohlížeč nemusí CSS ovlivnit.
 
+Od **0.1.8.19** začíná čtvrtá kapitola skutečnou Lekcí 12 **Co je doba?**. Ve schváleném rozložení A se rozsvěcují čtyři velké doby, zaznívají čtyři úvodní kliknutí metronomu a potom hráč opakuje 20 pravidelných dob na libovolné klávese. Tempo prvního kroku je pevně 60 dob/min; hodnotí se okamžik stisku (tolerance ±320 ms), nikoli výška noty. Trenér rozlišuje předbíhání, opoždění a vynechání, doporučuje konkrétní nápravu a stále platí dvě samostatné bezchybné zkoušky. Původních 11 lekcí, jejich pokrok, piano zvuky a ostatní obrazovky zůstávají zachované. Dosud hlášené omezení některých současných dotyků tří prstů při akordech odkládáme podle přání uživatele do připravované výuky akordů.
+
 ## Rozsah v0.1
 
 - **Akademie** je výchozí obrazovka výuky od úplných základů. Čtyři postupné lekce houslového klíče, čtyři basového klíče a tři jejich střídání mají vlastní rozsahy not a vysvětlení. Každou lze neomezeně procvičovat v režimu **Klid** nebo **Pohyb**; k odemčení následující lekce jsou potřeba dvě samostatné zkoušky po 20 notách s výsledkem 100 %. Zkoušky dávají nové náhodné pořadí a hodnotí první pokus, chyby ve cvičení nejsou trestány. Pokrok Akademie se ukládá samostatně pouze do localStorage tohoto zařízení.
-- **Navigace v Akademii:** šest sbalitelných kapitol (houslový klíč, basový klíč, střídání klíčů, rytmus, plynulost, skutečné skladby). Jedenáct lekcí lze skutečně hrát; tři další kapitoly jsou poctivě označené „Připravujeme“. Výukový seznam má vlastní rolování, takže s dalšími lekcemi neporoste do nekonečna. Na přání uživatele je úvodní obrazovka bez dalšího vyhledávacího pole.
+- **Navigace v Akademii:** šest sbalitelných kapitol (houslový klíč, basový klíč, střídání klíčů, rytmus, plynulost, skutečné skladby). Dvanáct lekcí lze skutečně hrát, včetně prvního pravidelného pulsu; dvě další kapitoly jsou poctivě označené „Připravujeme“. Výukový seznam má vlastní rolování, takže s dalšími lekcemi neporoste do nekonečna. Na přání uživatele je úvodní obrazovka bez dalšího vyhledávacího pole.
 - **Rychlé návraty:** hvězdičkou ☆ si připneš lekce, ve filtru **☆ Uložené** je najdeš bez listování, **🎯 Slabiny** vytáhnou lekce s nevyřešenými chybovými notami podle trenéra a **Pokračovat** otevře poslední vybranou lekci. Záložky, poslední volba a otevřená kapitola mají vlastní místní úložiště; starý postup zkoušek ani trenérova data se při aktualizaci nepřepisují. Zamčené lekce lze vyhledat, ale stále nejdou přeskakovat.
 - V Akademii lze přepnout **Klid · plynulý posun** (po správné odpovědi nota během 320 ms odjede vlevo a další plynule přijede) nebo **Pohyb · pod tlakem** (nepřetržité čtení zprava). Pohyb má přímo u lekce nastavení 20–140 not/min. Akademie si na tomto zařízení pamatuje zvolený režim a tempo; výchozí je Pohyb na 55 not/min. Přepnutí režimu připraví novou sérii, rozehraná série se tak nepletě s novým časováním.
 - **Offline trenér** zaznamenává u každé noty v každé lekci správné první pokusy, chyby, ujeté noty a sérii správných odpovědí. V dalším *procvičování* dává problematickým notám větší pravděpodobnost, dokud je třikrát po sobě nepřečteš správně napoprvé. Zkoušky zůstávají rovnoměrně náhodné a výsledek se nadále počítá z prvního pokusu. Trenér v Akademii ukazuje osobní doporučení a polohu slabých not v osnově. Statistika se ukládá odděleně od dosavadního postupu Akademie; žádný server ani konverzační AI model nepotřebuje.
@@ -84,10 +86,10 @@ Od **0.1.8.18** má pouze virtuální piano (podklad i jednotlivé klávesy) nas
 
 ## Zatím není součástí
 
-- Pokročilý adaptivní výběr slabých not, opakování v dalších dnech, další náročnější lekce basového klíče a výuka rytmu. V první Akademii je učitel řízený jednoduchými, zcela offline pravidly; nejde o konverzační AI.
+- Pokročilý adaptivní výběr slabých not, opakování v dalších dnech, pokročilé rytmické hodnoty a další náročnější lekce. V první Akademii je učitel řízený jednoduchými, zcela offline pravidly; nejde o konverzační AI.
 - Skutečné akordy a rytmická souhra obou rukou, skladby / MusicXML a LubaLevel.
 - Po zvládnutí čtení not a základů rytmu připravíme také **stupnice**, stavbu akordů, jejich **obraty a rozklady** a propojení not se skutečnou klaviaturou. Zatím jde o plán navazujících lekcí, nikoli o dostupné funkce.
-- Časový rytmus rozličných hodnot not (v0.1 všechny noty trvají jednu dobu). Zvuk nyní délku držení prstu respektuje, ale **správnou délku noty, rytmus a metronom ještě nevyhodnocujeme** – to bude samostatná výuková kapitola.
+- Časový rytmus **různých** hodnot not, pomlky a přesné hodnocení délky držení klávesy. V Lekci 12 je již skutečný čtyřdobý metronom a hodnocení **pravidelnosti okamžiku stisku**; delší a kratší notové hodnoty teprve připravíme.
 - Automatické rozpoznání oktávy v režimu názvů (tam se zkouší jen název noty).
 
 Všechno běží v prohlížeči bez externího API. Pouze testovací statistiky se ukládají do localStorage.

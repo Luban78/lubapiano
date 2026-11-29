@@ -29,8 +29,9 @@ test("Kapitoly přidávají střídání obou klíčů až po osmi původních l
   assert.equal(KAPITOLY.length, 6);
   assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4, 5, 6, 7]);
   assert.deepEqual(Array.from(KAPITOLY[2].lekce), [8, 9, 10]);
-  assert.equal(KAPITOLY.slice(3).every((kapitola) => kapitola.lekce.length === 0), true);
-  assert.equal(LEKCE.length, 11, "nepřidávat do kurzu falešně hratelné lekce");
+  assert.deepEqual(Array.from(KAPITOLY[3].lekce), [11]);
+  assert.equal(KAPITOLY.slice(4).every((kapitola) => kapitola.lekce.length === 0), true);
+  assert.equal(LEKCE.length, 12, "další nehotové lekce ještě neoznačovat za hratelné");
   assert.match(html, /id="academyLessons"/);
   assert.doesNotMatch(html, /id="lessonSearch"/, "Akademie zůstane bez hledacího políčka");
   assert.match(html, /id="lessonRecent"/);

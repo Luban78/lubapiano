@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.19 – Lekce 12: Co je doba? ❤️🎹
+
+- První vydaná lekce kapitoly „Délky not a rytmus“ navazuje na všech 11 původních lekcí. Na šířku používá schválený návrh A: čitelnou čtvrťovou notu, čtyři velké postupně svítící doby a dvě akce „Poslechnout“ / „Zkusit“. Rozložení funguje i na výšku.
+- Čtyři zkušební doby zní jako metronom; poté se skutečně hodnotí 20 stisků libovolné klávesy při 60 dobách za minutu. Zohledňuje se čas vůči pravidelnému pulsu (±320 ms), nikoli výška tónu. Předčasné, opožděné a vynechané doby se nezapočítávají jako správné.
+- Trenér nově ukládá konkrétní rytmické chyby, umí doporučit počítání nebo úpravu načasování a nenazývá je chybami noty E4. Dvě samostatné 100% zkoušky platí dál; při přechodu na rytmus se zachová dosavadní uložený postup.
+- Další kapitoly se nepředstírají jako hotové, tříprsté akordy se dle domluvy zatím nemění. Testy pokrývají přesnost úderů, rozběh, vynechání, ochranu před dvojklikem i zápis skutečných chyb.
+
 ## 0.1.8.18 – Ochrana vícedotykové klaviatury před gesty prohlížeče 🎹
 
 - Virtuální klaviatura a její klávesy nyní používají `touch-action: none`, aby se souběžný dotyk tří prstů neinterpretoval jako gesto posunu či přiblížení stránky. Mimo klaviaturu zůstává běžné ovládání telefonu stejné.

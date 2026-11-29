@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.18. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.19. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -19,8 +19,8 @@ const BILE = new Set([0, 2, 4, 5, 7, 9, 11]);
 const VYSKA_LINKY = 17;
 const HORE = 64;
 const DOLE = HORE + 4 * VYSKA_LINKY;
-// Kapitoly Akademie postupují po malých krocích: nejdřív každý klíč zvlášť,
-// potom střídání známých not. Rytmus přijde až po bezpečné orientaci v obou klíčích.
+// Kapitoly Akademie postupují po malých krocích: orientace v obou klíčích,
+// potom pravidelná doba a teprve později délky not, pomlky a skladby.
 const LEKCE = [
   {nazev: "První tři noty", noty: [64, 65, 67], rada: "Začneme u spodní linky houslové osnovy. E4 leží na spodní lince, F4 v mezeře nad ní a G4 na druhé lince. Sleduj, jak se hlavička noty posouvá."},
   {nazev: "O dvě výš", noty: [64, 65, 67, 69, 71], rada: "Přidáme A4 a H4. A4 leží ve druhé mezeře, H4 na prostřední lince. Před stiskem se podívej, jestli je hlavička na lince, nebo v mezeře."},
@@ -33,6 +33,7 @@ const LEKCE = [
   {nazev: "Nejdřív poznej klíč", klic: "both", noty: [43, 45, 47, 64, 65, 67], notyKlice: {treble: [64, 65, 67], bass: [43, 45, 47]}, rada: "Teď poprvé propojíme oba klíče. Vidíš dvě osnovy, ale v každém kroku čteš jen jednu notu. Nejdřív se podívej, jestli je nota v houslovém, nebo basovém klíči. V houslovém poznávej E4, F4 a G4, v basovém G2, A2 a H2. Teprve potom zahraj. Začni v režimu Klid."},
   {nazev: "Přepínej bez počítání", klic: "both", noty: [43, 45, 47, 48, 50, 64, 65, 67, 69, 71], notyKlice: {treble: [64, 65, 67, 69, 71], bass: [43, 45, 47, 48, 50]}, rada: "Přidáme další dvě známé noty v každém klíči. V houslovém čteš E4 až H4, v basovém G2 až D3. Při každém střídání si nejprve uvědom, která osnova právě hraje. Pak hledej polohu hlavičky a snaž se reagovat bez odpočítávání linek."},
   {nazev: "Obě osnovy odspodu nahoru", klic: "both", noty: [43, 45, 47, 48, 50, 52, 53, 55, 57, 64, 65, 67, 69, 71, 72, 74, 76, 77], notyKlice: {treble: [64, 65, 67, 69, 71, 72, 74, 76, 77], bass: [43, 45, 47, 48, 50, 52, 53, 55, 57]}, rada: "Teď se může objevit jakákoli nota uvnitř houslové nebo basové osnovy. Houslový klíč se opírá o G4 na druhé lince, basový o F3 na čtvrté lince mezi tečkami. Všímej si těchto orientačních bodů a najdi nejbližší známou notu. Začni pomalu; rychlost přijde s jistotou."},
+  {nazev: "Co je doba?", typ: "pulse", klic: "treble", noty: [64], rada: "Hudba má pravidelný tep – dobu. Poslechni si čtyři údery a vnímej stejné rozestupy. Pak hraj libovolnou klávesu přesně na každý další úder. Neřeš, kterou notu hraješ; dnes se učíme čas. Po čtyřech dobách na rozjezd následuje dvacet hodnocených úderů. Dvě bezchybné zkoušky odemknou další lekci."},
 ];
 // Indexy již vydaných lekcí se nemění: jsou součástí uloženého postupu.
 // Další prázdné kapitoly jsou zatím jen rozcestník.
@@ -40,7 +41,7 @@ const KAPITOLY = [
   {id: "houslovy", nazev: "Houslový klíč", popis: "První noty a orientace v osnově", lekce: [0, 1, 2, 3]},
   {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4, 5, 6, 7]},
   {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: [8, 9, 10]},
-  {id: "rytmus", nazev: "Délky not a rytmus", popis: "Doby, pomlky a přesné hraní", lekce: []},
+  {id: "rytmus", nazev: "Délky not a rytmus", popis: "Doby, pomlky a přesné hraní", lekce: [11]},
   {id: "tempo", nazev: "Plynulost a tempo", popis: "Čtení dopředu bez zastavování", lekce: []},
   {id: "skladby", nazev: "Skutečné skladby", popis: "Krátké úryvky z notového zápisu", lekce: []},
 ];
@@ -56,6 +57,9 @@ const ZVUK_VZOREK_OD = 36;
 const ZVUK_VZOREK_DO = 83;
 const ZVUK_VZOREK_NOTY = ["C", "Cs", "D", "Ds", "E", "F", "Fs", "G", "Gs", "A", "As", "B"];
 const TRVANI_POSUNU_KLIDU = 320;
+const RYTMUS_TEMPO = 60;
+const RYTMUS_ROZBEH = 4;
+const RYTMUS_TOLERANCE_MS = 320;
 const RADY_K_NOTAM = {
   36: "C2 leží na druhé pomocné lince pod basovou osnovou.",
   38: "D2 leží v mezeře mezi dvěma pomocnými linkami pod basovou osnovou.",
@@ -147,6 +151,10 @@ const ui = {
   lessonPractice: document.getElementById("lessonPractice"),
   lessonExam: document.getElementById("lessonExam"),
   svg: document.getElementById("musicSheet"),
+  rhythmBeats: document.getElementById("rhythmBeats"),
+  rhythmListen: document.getElementById("rhythmListen"),
+  rhythmTry: document.getElementById("rhythmTry"),
+  rhythmActions: document.getElementById("rhythmActions"),
   scoreControlsButton: document.getElementById("scoreControlsButton"),
   feedback: document.getElementById("feedback"),
   progress: document.getElementById("progressText"),
@@ -209,6 +217,8 @@ let cekamNaOpravu = false;
 let hotovo = false;
 let stavSvg = null;
 let animaceKlidu = null;
+let rytmusStav = null;
+let rytmusToken = 0;
 let midiPristup = null;
 let midiVstup = null;
 let midiAktivni = new Set();
@@ -514,6 +524,10 @@ function bezpecnyPocet(hodnota, maximum = 10000) {
   return Number.isSafeInteger(hodnota) ? Math.max(0, Math.min(maximum, hodnota)) : 0;
 }
 
+function jeRytmickaLekce(cislo = vybranaLekce) {
+  return akademieAktivni && LEKCE[cislo]?.typ === "pulse";
+}
+
 function nactiZaznamyTrenera() {
   let ulozene = [];
   try {
@@ -535,7 +549,10 @@ function nactiZaznamyTrenera() {
     const p = puvodni.posledni;
     const posledni = p && Number.isInteger(p.presnost) && p.presnost >= 0 && p.presnost <= 100
       ? {presnost: p.presnost, typ: p.typ === "exam" ? "exam" : "practice"} : null;
-    return {pocet: bezpecnyPocet(puvodni.pocet), posledni, noty};
+    const r = puvodni.rytmus || {};
+    return {pocet: bezpecnyPocet(puvodni.pocet), posledni, noty, rytmus: {
+      brzy: bezpecnyPocet(r.brzy), pozde: bezpecnyPocet(r.pozde), zmeskane: bezpecnyPocet(r.zmeskane),
+    }};
   })};
 }
 
@@ -567,6 +584,17 @@ function ulozVysledekTrenera(cisloLekce, polozky, typ, presnost) {
   const lekce = zaznamyTrenera.lekce[cisloLekce];
   lekce.pocet += 1;
   lekce.posledni = {presnost, typ};
+  if (typeof LEKCE !== "undefined" && LEKCE[cisloLekce]?.typ === "pulse") {
+    const r = lekce.rytmus;
+    for (const polozka of polozky) {
+      if (polozka.stav === "miss") r.zmeskane += 1;
+      else if (polozka.stav === "bad") {
+        if (polozka.odchylkaRytmu < 0) r.brzy += 1;
+        else r.pozde += 1;
+      }
+    }
+    return ulozZaznamyTrenera();
+  }
   for (const polozka of polozky) {
     const zaznam = lekce.noty[polozka.midi];
     if (!zaznam) continue;
@@ -588,6 +616,15 @@ function ulozChybyPrerusenehoCviceni() {
   if (!akademieAktivni || !spusteno || hotovo) return false;
   const lekce = zaznamyTrenera.lekce[vybranaLekce];
   if (!lekce) return false;
+  if (typeof LEKCE !== "undefined" && LEKCE[vybranaLekce]?.typ === "pulse") {
+    const chyby = cviceni.filter((p) => p.stav === "bad" || p.stav === "miss");
+    for (const p of chyby) {
+      if (p.stav === "miss") lekce.rytmus.zmeskane += 1;
+      else if (p.odchylkaRytmu < 0) lekce.rytmus.brzy += 1;
+      else lekce.rytmus.pozde += 1;
+    }
+    return chyby.length > 0 ? ulozZaznamyTrenera() : false;
+  }
   let chyby = 0;
   for (const polozka of cviceni) {
     if (polozka.stav !== "bad" && polozka.stav !== "miss") continue;
@@ -602,6 +639,7 @@ function ulozChybyPrerusenehoCviceni() {
 }
 
 function slabeNotyTrenera(cisloLekce) {
+  if (typeof LEKCE !== "undefined" && LEKCE[cisloLekce]?.typ === "pulse") return [];
   const lekce = zaznamyTrenera.lekce[cisloLekce];
   return LEKCE[cisloLekce].noty
     .filter((midi) => {
@@ -617,6 +655,18 @@ function vykresliTrenera() {
   ui.trainerSessions.textContent = `${zaznam.pocet} ${zaznam.pocet === 1 || (zaznam.pocet >= 2 && zaznam.pocet <= 4) ? "série" : "sérií"}`;
   ui.lessonTrainerRuns.textContent = String(zaznam.pocet);
   ui.lessonTrainerAccuracy.textContent = zaznam.posledni ? `${zaznam.posledni.presnost} %` : "—";
+  if (typeof LEKCE !== "undefined" && LEKCE[vybranaLekce]?.typ === "pulse") {
+    const r = zaznam.rytmus;
+    ui.trainerAdvice.textContent = !zaznam.pocet
+      ? "Nejdřív spolu najdeme pravidelný tep. Poslechni čtyři údery a pak zkus držet stejný rozestup mezi stisky."
+      : r.zmeskane >= Math.max(r.brzy, r.pozde) && r.zmeskane > 0
+        ? "Nejdřív si čtyři doby nahlas počítej: raz, dva, tři, čtyři. Pomůže ti to nevynechat žádný úder."
+        : r.brzy > r.pozde ? "Občas předbíháš. Poslouchej kliknutí a klávesu stiskni až s ním."
+          : r.pozde > 0 ? "Občas se opozdíš. Předvídej příští úder a drž rovnoměrný puls." : "Držíš pravidelnou dobu. Zkus dvě bezchybné zkoušky!";
+    ui.trainerFocus.textContent = zaznam.pocet ? `Dosud: ${r.brzy}× brzy, ${r.pozde}× pozdě, ${r.zmeskane}× vynecháno.` : "Zatím bez výsledků. Zkus první sérii dvaceti dob.";
+    ui.trainerFocus.dataset.focusKind = "general";
+    return;
+  }
   if (!zaznam.pocet && !slabiny.length) {
     ui.trainerAdvice.textContent = "Nejdřív se spolu seznámíme s notami. Po prvním cvičení poznám, co ti jde a co si zopakujeme.";
   } else if (slabiny.length) {
@@ -853,11 +903,13 @@ function prepniVyuku(rezim) {
 function spustLekci(rezim) {
   if (!akademieAktivni) return;
   lekceRezim = rezim;
+  if (jeRytmickaLekce() && ui.shell.classList.contains("focus")) nastavSoustredeni(false);
   pripravCviceni();
   soustredeniRucne = false;
   navratPoHrani = "lesson";
   zobrazObrazovku("play");
-  spustCviceni();
+  // Rytmus začíná didaktickým poslechem; hráč si sám spustí čtyři doby.
+  if (!jeRytmickaLekce()) spustCviceni();
 }
 
 function vyhodnotLekci(spravne, presnost) {
@@ -873,6 +925,35 @@ function vyhodnotLekci(spravne, presnost) {
   const dalsi = hotova && vybranaLekce + 1 < LEKCE.length;
   const spatneNoty = [...new Set(cviceni.filter((n) => n.stav !== "ok").map((n) => jmenoBezOktavy(n.midi)))];
   const problemove = slabeNotyTrenera(vybranaLekce).slice(0, 2).map(nazevNoty);
+  if (LEKCE[vybranaLekce].typ === "pulse") {
+    const chyby = cviceni.filter((p) => p.stav !== "ok");
+    const brzy = chyby.filter((p) => p.stav === "bad" && p.odchylkaRytmu < 0).length;
+    const pozde = chyby.filter((p) => p.stav === "bad" && p.odchylkaRytmu >= 0).length;
+    const vynechano = chyby.filter((p) => p.stav === "miss").length;
+    const rada = vynechano ? "Zkus počítat nahlas raz, dva, tři, čtyři." : brzy > pozde ? "Trochu předbíháš – vyčkej na kliknutí." : pozde ? "Hraj o chloupek dříve, přesně s kliknutím." : "Všechny doby sedí!";
+    if (!zkouska) {
+      dalsiKrokAkademie = presnost === 100 ? "exam" : "practice";
+      ui.resultTitle.textContent = presnost === 100 ? "To je pravidelný puls! 🥳" : "Rytmus se začíná usazovat! 🎵";
+      ui.resultSummary.textContent = `${spravne} z ${CELKEM} dob správně. ${rada} ${presnost === 100 ? "Teď můžeš zkusit zkoušku." : "Ještě společně procvičíme pravidelnou dobu."}`;
+      ui.resultAgain.textContent = presnost === 100 ? "Zkusit zkoušku 🎓" : "Procvičit znovu 🎹";
+    } else if (presnost < 100) {
+      dalsiKrokAkademie = "practice";
+      ui.resultTitle.textContent = "Zkouška je užitečná i s chybou ❤️";
+      ui.resultSummary.textContent = `${spravne} z ${CELKEM} dob. ${rada} Ke splnění potřebuješ všech dvacet dob přesně. Teď si to zopakujeme.`;
+      ui.resultAgain.textContent = "Procvičit puls 🎹";
+    } else {
+      dalsiKrokAkademie = dalsi ? "next" : hotova ? "practice" : "exam";
+      ui.resultTitle.textContent = hotova ? "Rytmus zvládnutý! 🏆" : "První bezchybný puls! 🥳";
+      ui.resultSummary.textContent = hotova ? "Dvě bezchybné zkoušky! Další lekce bude odemčená, až ji společně připravíme." : "První zkouška zvládnutá. Ještě jednou dvacet stejně pravidelných dob!";
+      ui.resultAgain.textContent = dalsi ? "Další lekce 🎹" : hotova ? "Procvičit znovu" : "Druhá zkouška 🎓";
+    }
+    if (!ulozeno) ui.resultSummary.textContent += " Pozor: postup se nepodařilo uložit.";
+    if (!ulozenTrener) ui.resultSummary.textContent += " Statistiky trenéra se nepodařilo uložit.";
+    ui.resultRecord.hidden = true;
+    ui.academyCoach.textContent = LEKCE[vybranaLekce].rada;
+    vykresliAkademii();
+    return;
+  }
   if (!zkouska) {
     dalsiKrokAkademie = presnost === 100 ? "exam" : "practice";
     ui.resultTitle.textContent = presnost === 100 ? "To už vypadá skvěle! 🥳" : "Každá nota tě posouvá! 🎹";
@@ -1008,6 +1089,10 @@ function vytvorNotu(polozka, rozvrh) {
 }
 
 function vykresliOsnovu() {
+  if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) {
+    vykresliOsnovuRytmu();
+    return;
+  }
   // Při otočení nebo změně rozměrů starý animační snímek nesmí
   // přesunout nově vytvořenou SVG osnovu.
   animaceKlidu = null;
@@ -1066,6 +1151,138 @@ function vykresliOsnovu() {
   ui.svg.append(svg("path", {d: `M ${caraX-7} ${caraHorni-4} L ${caraX+7} ${caraHorni-4} L ${caraX} ${caraHorni+5} Z`, fill: "#61dce9"}));
   stavSvg = {sirka, caraX, rozestup, nastup, skupinaNot};
   posunNot();
+}
+
+function vykresliOsnovuRytmu() {
+  const sirka = Math.max(280, Math.round(ui.svg.getBoundingClientRect().width || 720));
+  const vyska = Math.max(90, Math.round(ui.svg.getBoundingClientRect().height || 138));
+  const roztec = Math.min(17, (vyska - 32) / 4);
+  const vrch = (vyska - roztec * 4) / 2;
+  ui.svg.setAttribute("viewBox", `0 0 ${sirka} ${vyska}`);
+  ui.svg.setAttribute("aria-label", "Houslová osnova se čtvrťovou notou: jedna doba");
+  ui.svg.replaceChildren();
+  for (let i = 0; i < 5; i += 1) {
+    const y = vrch + i * roztec;
+    ui.svg.append(svg("line", {x1: 16, x2: sirka - 16, y1: y, y2: y, stroke: "#bbdce2", "stroke-width": 1.6}));
+  }
+  ui.svg.append(svg("text", {x: 25, y: vrch + roztec * 4.4, "font-size": Math.min(82, roztec * 5), "font-family": "Noto Music, Segoe UI Symbol, serif", fill: "#eaf9fb"}, "𝄞"));
+  const x = sirka * .52;
+  const y = vrch + roztec * 3;
+  ui.svg.append(svg("ellipse", {cx: x, cy: y, rx: 13, ry: 8.5, transform: `rotate(-22 ${x} ${y})`, fill: "#f4fafb"}));
+  ui.svg.append(svg("line", {x1: x + 11, x2: x + 11, y1: y, y2: y - Math.min(49, roztec * 3), stroke: "#f4fafb", "stroke-width": 3, "stroke-linecap": "round"}));
+  stavSvg = null;
+}
+
+function zmenZvyraznenouDobu(cislo = -1) {
+  for (const prvek of ui.rhythmBeats.children) {
+    prvek.classList.toggle("is-active", Number(prvek.dataset.rhythmBeat) === cislo);
+  }
+}
+
+function zahrajKlikRytmu(duraz) {
+  if (!zvukZapnuty) return;
+  try {
+    const ctx = ziskejZvukovyKontext();
+    if (!ctx) return;
+    if (ctx.state === "suspended") void ctx.resume();
+    const oscilator = ctx.createOscillator();
+    const hlasitost = ctx.createGain();
+    oscilator.type = "sine";
+    oscilator.frequency.setValueAtTime(duraz ? 1050 : 780, ctx.currentTime);
+    hlasitost.gain.setValueAtTime(0.0001, ctx.currentTime);
+    hlasitost.gain.exponentialRampToValueAtTime(duraz ? .19 : .12, ctx.currentTime + .006);
+    hlasitost.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + .085);
+    oscilator.connect(hlasitost).connect(ctx.destination);
+    oscilator.start(ctx.currentTime);
+    oscilator.stop(ctx.currentTime + .09);
+  } catch { /* Bez Web Audio zůstává vizuální metronom použitelný. */ }
+}
+
+function zastavRytmus() {
+  rytmusToken += 1;
+  rytmusStav = null;
+  if (ui.rhythmBeats) zmenZvyraznenouDobu();
+  if (ui.rhythmListen) ui.rhythmListen.disabled = false;
+  if (ui.rhythmTry) { ui.rhythmTry.disabled = false; ui.rhythmTry.textContent = "🎹 Zkusit"; }
+}
+
+function vyhodnotDobu(odchylka) {
+  return Math.abs(odchylka) <= RYTMUS_TOLERANCE_MS ? "ok" : "bad";
+}
+
+function aktualizujRytmus(cas, token) {
+  const stav = rytmusStav;
+  if (token !== rytmusToken || !stav || hotovo) return;
+  if (rucnePozastaveno) { requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token)); return; }
+  if (cas < stav.zacatek) { requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token)); return; }
+  const delka = 60000 / RYTMUS_TEMPO;
+  const ubehlo = cas - stav.zacatek;
+  const doba = Math.floor(ubehlo / delka);
+  const posledni = stav.typ === "demo" ? 3 : RYTMUS_ROZBEH + CELKEM - 1;
+  while (stav.posledniTik < Math.min(doba, posledni)) {
+    stav.posledniTik += 1;
+    zahrajKlikRytmu(stav.posledniTik % 4 === 0);
+    zmenZvyraznenouDobu(stav.posledniTik % 4);
+    if (stav.typ === "run" && stav.posledniTik === RYTMUS_ROZBEH) {
+      zpetnaVazba("Teď hraj na každý úder. Libovolnou klávesu. 🎹");
+    }
+  }
+  if (stav.typ === "demo" && ubehlo >= 4 * delka) {
+    if (typeof zastavRytmus === "function") zastavRytmus();
+    zpetnaVazba("Slyšel jsi čtyři stejně vzdálené údery. Teď je zkus zahrát! ❤️", "good");
+    return;
+  }
+  if (stav.typ === "run") {
+    while (index < CELKEM && ubehlo > (RYTMUS_ROZBEH + index) * delka + RYTMUS_TOLERANCE_MS) {
+      if (!cviceni[index].stav) {
+        cviceni[index].stav = "miss";
+        zpetnaVazba("Tuhle dobu jsme vynechali. Počítej dál, další úder přijde!", "bad");
+      }
+      index += 1;
+      zmenaStatistik();
+    }
+    if (index >= CELKEM) { konciCviceni(); return; }
+  }
+  requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token));
+}
+
+function spustRytmus(typ) {
+  if (!jeRytmickaLekce() || aktualniObrazovka !== "play") return;
+  zastavRytmus();
+  if (typ === "run") {
+    // Při opakování začínáme vždy čistou sérii, nedokončené zkoušky se neukládají.
+    if (spusteno || hotovo) pripravCviceni();
+    spusteno = true;
+    bezi = true;
+    rucnePozastaveno = false;
+    ui.rhythmListen.disabled = true;
+    ui.rhythmTry.textContent = "Pozastavit";
+    zpetnaVazba("Nejdřív čtyři doby napočítáme. Pak hraj s kliknutím: 1, 2, 3, 4…");
+  } else {
+    ui.rhythmTry.disabled = true;
+    zpetnaVazba("Poslouchej čtyři stejně vzdálené údery a sleduj čísla.");
+  }
+  const ctx = ziskejZvukovyKontext();
+  if (ctx?.state === "suspended") void ctx.resume();
+  rytmusStav = {typ, zacatek: performance.now() + 180, posledniTik: -1};
+  const token = rytmusToken;
+  requestAnimationFrame((cas) => aktualizujRytmus(cas, token));
+}
+
+function odpovezNaDobu() {
+  if (!rytmusStav || rytmusStav.typ !== "run" || !bezi || rucnePozastaveno || hotovo) return;
+  const delka = 60000 / RYTMUS_TEMPO;
+  const ubehlo = performance.now() - rytmusStav.zacatek;
+  const cislo = Math.round(ubehlo / delka - RYTMUS_ROZBEH);
+  if (cislo < 0) { zpetnaVazba("Ještě počkej na čtyři úvodní doby. 🎵"); return; }
+  if (cislo >= CELKEM) return;
+  const polozka = cviceni[cislo];
+  if (!polozka || polozka.stav) return;
+  const odchylka = Math.round(ubehlo - (RYTMUS_ROZBEH + cislo) * delka);
+  polozka.odchylkaRytmu = odchylka;
+  polozka.stav = vyhodnotDobu(odchylka);
+  zpetnaVazba(polozka.stav === "ok" ? "Přesně do doby! ✓" : odchylka < 0 ? "Trochu brzy. Zkus počkat na úder." : "Trochu pozdě. Zkus příští dobu odhadnout včas.", polozka.stav === "ok" ? "good" : "bad");
+  zmenaStatistik();
 }
 
 function posunNot() {
@@ -1140,6 +1357,9 @@ function notyLekceProKlic(cislo, klic) {
 }
 
 function vygenerujCviceni() {
+  if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) {
+    return Array.from({length: CELKEM}, () => ({midi: 64, klic: "treble", stav: null, odchylkaRytmu: null, kresba: null}));
+  }
   const dvojita = volba.clef === "both";
   const naSirku = window.innerWidth > window.innerHeight;
   const treninkAkademie = typeof akademieAktivni !== "undefined" && akademieAktivni && lekceRezim === "practice";
@@ -1188,7 +1408,7 @@ function zmenaStatistik() {
   const pokusy = spravne + spatne;
   ui.correct.textContent = String(spravne);
   ui.accuracy.textContent = pokusy ? `${Math.round(spravne / pokusy * 100)} %` : "—";
-  ui.progress.textContent = `${index} / ${CELKEM} not`;
+  ui.progress.textContent = `${index} / ${CELKEM} ${typeof jeRytmickaLekce === "function" && jeRytmickaLekce() ? "dob" : "not"}`;
   ui.progressFill.style.width = `${index / CELKEM * 100}%`;
 }
 
@@ -1210,6 +1430,7 @@ function zobrazVysledky(spravne, presnost, rekord, nejlepsi) {
 
 function pripravCviceni() {
   skryjVysledky();
+  zastavRytmus();
   animaceKlidu = null;
   panelPozastavilHru = false;
   orientaceGenerovani = window.innerWidth > window.innerHeight;
@@ -1234,14 +1455,29 @@ function pripravCviceni() {
       ? `Zkouška: dvacet náhodných not. Na první pokus musí být všechny správně.${volba.mode === "moving" ? " V pohybu rozhoduje i tempo." : " Bez časového tlaku."}`
       : volba.mode === "moving" ? "Trénink: hraj u modré čáry. Sleduj další noty, které přijíždějí zprava." : "Trénink: hraj zvýrazněnou notu. Když se spleteš, nic se neděje — zkus to znovu."
     : volba.clef === "both" ? "Sleduj obě osnovy. Pokaždé zahraj jen jednu notu z právě aktivního klíče." : volba.mode === "moving" ? "Hraj u modré čáry. Očima už sleduj i další noty." : "Zahraj zvýrazněnou notu. Další přijde po tvé odpovědi.";
+  const rytmus = jeRytmickaLekce();
+  if (rytmus && ui.shell.classList.contains("focus")) nastavSoustredeni(false);
+  ui.shell.classList.toggle("rhythm-mode", rytmus);
+  ui.rhythmBeats.hidden = !rytmus;
+  ui.rhythmActions.hidden = !rytmus;
+  if (rytmus) {
+    ui.clefCaption.textContent = "♩ = 1 doba";
+    ui.modeCaption.textContent = `${RYTMUS_TEMPO} dob/min`;
+    ui.instructions.textContent = "Poslouchej pravidelnou dobu. Pak ji zkus držet na klaviatuře.";
+    ui.rhythmTry.textContent = "🎹 Zkusit";
+    ui.rhythmListen.disabled = false;
+    ui.rhythmTry.disabled = false;
+    ui.inputHint.textContent = "Při rytmu se počítá přesný čas stisku, ne výška noty. Zkus libovolnou klávesu nebo MIDI piano.";
+  }
   zmenaStatistik();
   vykresliOsnovu();
-  zpetnaVazba(akademieAktivni ? (volba.mode === "moving" ? `Připraveno! Noty pojedou tempem ${volba.tempo} not/min. 🎹` : lekceRezim === "exam" ? "Připraven na zkoušku. Žádný spěch. 🎓" : "Učíme se spolu. Klidně si dej na čas. ❤️") : "Připraveno. Stiskni „Začít“ a hraj.");
+  zpetnaVazba(rytmus ? "Nejdřív si poslechni čtyři doby. Potom si je společně zahrajeme. ❤️" : akademieAktivni ? (volba.mode === "moving" ? `Připraveno! Noty pojedou tempem ${volba.tempo} not/min. 🎹` : lekceRezim === "exam" ? "Připraven na zkoušku. Žádný spěch. 🎓" : "Učíme se spolu. Klidně si dej na čas. ❤️") : "Připraveno. Stiskni „Začít“ a hraj.");
 }
 
 function konciCviceni() {
   if (hotovo) return;
   hotovo = true;
+  if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) zastavRytmus();
   bezi = false;
   rucnePozastaveno = false;
   cekamNaOpravu = false;
@@ -1259,12 +1495,13 @@ function konciCviceni() {
     nejlepsi = Math.max(data.best || 0, presnost);
     localStorage.setItem("lubapiano-postup-01", JSON.stringify({sessions: (data.sessions || 0) + 1, best: nejlepsi, last: presnost}));
   } catch { /* Local storage is optional (privacy modes). */ }
-  zpetnaVazba(`Hotovo! ${spravne} z ${CELKEM} not správně (${presnost} %).${rekord ? " Nový osobní rekord! 🥳" : ""}`, "good");
+  zpetnaVazba(`Hotovo! ${spravne} z ${CELKEM} ${typeof jeRytmickaLekce === "function" && jeRytmickaLekce() ? "dob" : "not"} správně (${presnost} %).${rekord ? " Nový osobní rekord! 🥳" : ""}`, "good");
   zobrazVysledky(spravne, presnost, rekord, nejlepsi);
   if (typeof vyhodnotLekci === "function") vyhodnotLekci(spravne, presnost);
 }
 
 function spustCviceni() {
+  if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) { spustRytmus("run"); return; }
   if (hotovo) pripravCviceni();
   if (spusteno && !hotovo) {
     // The pause button is responsible for resuming an existing run.
@@ -1284,6 +1521,16 @@ function spustCviceni() {
 
 function pauza() {
   if (!spusteno || hotovo || cekamNaOpravu) return;
+  if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) {
+    if (!rytmusStav || rytmusStav.typ !== "run") return;
+    rucnePozastaveno = !rucnePozastaveno;
+    bezi = !rucnePozastaveno;
+    if (rucnePozastaveno) rytmusStav.pauzaOd = performance.now();
+    else rytmusStav.zacatek += performance.now() - rytmusStav.pauzaOd;
+    ui.rhythmTry.textContent = rucnePozastaveno ? "▶ Pokračovat" : "Pozastavit";
+    zpetnaVazba(rucnePozastaveno ? "Pauza. Pokračuj, až budeš připravený." : "A znovu do pravidelného rytmu! 🎵");
+    return;
+  }
   rucnePozastaveno = !rucnePozastaveno;
   bezi = !rucnePozastaveno;
   posledniSnimek = 0;
@@ -1326,6 +1573,7 @@ function spustAnimaci() {
 }
 
 function odpovez(midi, jenNazev = false) {
+  if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) { odpovezNaDobu(); return; }
   if (!spusteno || hotovo) {
     zpetnaVazba("Nejdřív spusť cvičení, pak hraj. 🙂");
     return;
@@ -1480,12 +1728,13 @@ function vytvorNazvy() {
 }
 
 function prepniOdpoved() {
-  const klaviatura = volba.answer === "keyboard";
+  const rytmus = typeof jeRytmickaLekce === "function" && jeRytmickaLekce();
+  const klaviatura = rytmus || volba.answer === "keyboard";
   ui.keyboard.hidden = !klaviatura;
   ui.names.hidden = klaviatura;
   ui.inputTitle.textContent = klaviatura ? "Klaviatura" : "Názvy not";
   const presnaOktava = presnaDotykovaOdpoved(ui.keyboard.clientWidth || 660, window.innerWidth, window.innerHeight, volba.clef);
-  ui.inputHint.textContent = klaviatura
+  ui.inputHint.textContent = rytmus ? "Zahraj libovolnou klávesu do rytmu. Hodnotíme přesný okamžik, ne výšku noty." : klaviatura
     ? (presnaOktava ? "Dotyk: na široké klaviatuře musí sedět i oktáva. MIDI ji kontroluje vždy." : "Dotyk: platí název noty bez ohledu na oktávu. MIDI kontroluje přesnou výšku.")
     : "Vyber C, D, E, F, G, A nebo H. V tomto režimu nezáleží na oktávě.";
 }
@@ -1731,7 +1980,8 @@ function pripravRozlozeni() {
 function aktualizujShrnutiNastaveni() {
   const rezim = volba.mode === "moving" ? `Pohyb · ${volba.tempo} not/min` : "Klid · bez časového tlaku";
   const odpoved = volba.answer === "keyboard" ? "Klaviatura" : "Názvy not";
-  ui.lessonSettingsSummary.textContent = `${rezim} · ${odpoved}`;
+  ui.lessonSettingsSummary.textContent = typeof jeRytmickaLekce === "function" && jeRytmickaLekce()
+    ? "Pravidelná doba · 60 dob/min · klaviatura" : `${rezim} · ${odpoved}`;
   const klic = volba.clef === "treble" ? "𝄞 Houslový klíč" : volba.clef === "bass" ? "𝄢 Basový klíč" : "𝄞 + 𝄢 Střídání klíčů";
   ui.freeClefValue.textContent = klic;
   ui.freeModeValue.textContent = rezim;
@@ -1856,6 +2106,7 @@ function zobrazObrazovku(obrazovka) {
   if (aktualniObrazovka === "play" && obrazovka !== "play") {
     // Opuštěná série není výsledek zkoušky, ale její chyby trenér zachová.
     if (spusteno && !hotovo && akademieAktivni) ulozChybyPrerusenehoCviceni();
+    if (typeof zastavRytmus === "function") zastavRytmus();
     bezi = false;
     spusteno = false;
     uvolniVsechnyZvuky();
@@ -1873,7 +2124,7 @@ function zobrazObrazovku(obrazovka) {
   ui.pageHeading.hidden = doma;
   ui.pageHeading.textContent = NAZVY_OBRAZOVEK[obrazovka];
   ui.rotate.hidden = false;
-  ui.focus.hidden = !hra;
+  ui.focus.hidden = !hra || (typeof jeRytmickaLekce === "function" && jeRytmickaLekce());
   if (doma) vykresliDomov();
   if (obrazovka === "progress") vykresliPokrok();
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
@@ -2119,6 +2370,11 @@ function pripravOvladani() {
   }));
   ui.lessonPractice.addEventListener("click", () => spustLekci("practice"));
   ui.lessonExam.addEventListener("click", () => spustLekci("exam"));
+  ui.rhythmListen.addEventListener("click", () => spustRytmus("demo"));
+  ui.rhythmTry.addEventListener("click", () => {
+    if (rytmusStav?.typ === "run" && spusteno && !hotovo) pauza();
+    else spustRytmus("run");
+  });
   document.querySelectorAll("button[data-clef]").forEach((button) => button.addEventListener("click", () => zmenNastaveni("clef", button.dataset.clef)));
   document.querySelectorAll("button[data-answer]").forEach((button) => button.addEventListener("click", () => zmenNastaveni("answer", button.dataset.answer)));
   document.querySelectorAll("button[data-error]").forEach((button) => button.addEventListener("click", () => zmenNastaveni("error", button.dataset.error)));
@@ -2186,6 +2442,7 @@ function pripravOvladani() {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) uvolniVsechnyZvuky();
     if (document.hidden && bezi) pauza();
+    if (document.hidden && rytmusStav?.typ === "demo") zastavRytmus();
   });
   window.addEventListener("blur", uvolniVsechnyZvuky);
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

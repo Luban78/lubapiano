@@ -91,6 +91,20 @@ h1,h2,h3,p { margin: 0; }
 .session-stats strong { font-size: 20px; color: #effafa; font-variant-numeric: tabular-nums; }
 .session-stats span { font-size: 11px; color: #b0ced6; }
 .play-actions { display: flex; gap: 10px; }
+/* Lekce 12: stejné ovládání v každém kroku – osnova, čtyři doby, poslech, hra. */
+.rhythm-beats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); padding: 8px clamp(12px, 4vw, 48px) 13px; max-width: 780px; margin: 0 auto; width: 100%; }
+.rhythm-beats span { width: min(100%, 84px); aspect-ratio: 1; margin: 0 auto; border: 3px solid #52cddd; border-radius: 50%; display: grid; place-items: center; color: #baf6f8; font-size: clamp(25px, 3.5vw, 43px); font-weight: 750; font-variant-numeric: tabular-nums; background: #0b3542; transition: background-color .1s, color .1s, box-shadow .1s; }
+.rhythm-beats span.is-active { background: #62dce9; color: #082c35; box-shadow: 0 0 0 5px #62dce922; }
+.rhythm-actions { display: flex; justify-content: center; gap: 12px; }
+.rhythm-actions button { min-width: min(45%, 260px); font-size: 17px; }
+.app-shell.rhythm-mode .music-sheet { height: 138px; }
+.app-shell.rhythm-mode .score-topline { font-size: 15px; }
+.app-shell.rhythm-mode .play-instruction { font-size: 17px; padding-bottom: 9px; }
+.app-shell.rhythm-mode .play-actions { display: none; }
+.app-shell.rhythm-mode .quick-tempo { display: none !important; }
+.app-shell.rhythm-mode .input-header { display: none; }
+.app-shell.rhythm-mode .input-card { padding: 8px; }
+.app-shell.rhythm-mode .virtual-keyboard { height: clamp(110px, 21vh, 158px); }
 .primary-button, .secondary-button { min-height: 48px; border-radius: 12px; font-weight: 750; border: 0; padding: 11px 16px; }
 .primary-button { background: var(--accent); color: #072e39; flex: 1.3; }
 .primary-button:hover:not(:disabled) { background: #9bebf3; }
@@ -261,6 +275,22 @@ h1,h2,h3,p { margin: 0; }
   .settings-row { margin-top: 5px; padding-top: 5px; }
   .music-sheet { height: 172px; }
   .play-instruction { padding-bottom: 6px; }
+}
+@media (orientation: landscape) and (max-height: 700px) {
+  .app-shell.rhythm-mode { padding-bottom: 8px; }
+  .app-shell.rhythm-mode .topbar { padding-bottom: 6px; }
+  .app-shell.rhythm-mode .practice-area { padding: 8px 12px; margin-bottom: 7px; }
+  .app-shell.rhythm-mode .practice-heading .eyebrow { display: none; }
+  .app-shell.rhythm-mode .progress-track { margin: 6px 0; }
+  .app-shell.rhythm-mode .score-topline { padding: 5px 12px 0; }
+  .app-shell.rhythm-mode .music-sheet { height: 90px; }
+  .app-shell.rhythm-mode .rhythm-beats { padding-top: 3px; padding-bottom: 6px; }
+  .app-shell.rhythm-mode .rhythm-beats span { width: min(100%, 64px); font-size: 27px; }
+  .app-shell.rhythm-mode .play-instruction { font-size: 15px; padding: 1px 8px 7px; min-height: 0; }
+  .app-shell.rhythm-mode .feedback-row { margin: 7px 0; }
+  .app-shell.rhythm-mode .rhythm-actions button { min-height: 42px; padding: 7px 12px; }
+  .app-shell.rhythm-mode .input-card { margin-bottom: 0; }
+  .app-shell.rhythm-mode .virtual-keyboard { height: clamp(100px, 24vh, 144px); }
 }
 @media (orientation: landscape) and (max-height: 550px) and (min-width: 600px) {
   .app-shell.focus main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 10px; align-items: start; }

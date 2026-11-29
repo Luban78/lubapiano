@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {test} from "node:test";
+import vm from "node:vm";
+
+const js = readFileSync(new URL("../dist/app.js", import.meta.url), "utf8");
+const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+const css = readFileSync(new URL("../dist/style.css", import.meta.url), "utf8");
+const zacatek = js.indexOf("const LEKCE = [");
+const konec = js.indexOf("\n];", zacatek) + 3;
+const LEKCE = vm.runInNewContext(`${js.slice(zacatek, konec)}\nLEKCE`);
+
+function funkce(jmeno, kontext = {}) {
+  const a = js.indexOf(`function ${jmeno}(`);
+  const b = js.indexOf("\n}", a) + 2;
+  assert.ok(a >= 0 && b > a, `Funkce ${jmeno} existuje`);
+  return vm.runInNewContext(`(${js.slice(a, b)})`, kontext);
+}
+
+test("Lekce 12 je první opravdová rytmická lekce za 11 dokončenými lekcemi", () => {
+  assert.equal(LEKCE.length, 12);
+  assert.equal(LEKCE[11].nazev, "Co je doba?");
+  assert.equal(LEKCE[11].typ, "pulse");
+  assert.ok(LEKCE.slice(0, 11).every((lekce) => lekce.typ !== "pulse"));
+  const odemcena = funkce("lekceOdemcena", {postupAkademie: {zkousky: Array(12).fill(2)}});
+  assert.equal(odemcena(11), true, "po hotové lekci 11 je 12 dostupná");
+  assert.match(html, /id="rhythmBeats"/);
+  assert.match(html, /id="rhythmListen"/);
+  assert.match(html, /id="rhythmTry"/);
+  assert.match(css, /\.rhythm-beats span\.is-active/);
+});
+
+test("Rytmická série má 20 skutečně hodnocených dob, ostatní generátory zůstávají", () => {
+  const generuj = funkce("vygenerujCviceni", {
+    jeRytmickaLekce: () => true,
+    CELKEM: 20,
+  });
+  const noty = generuj();
+  assert.equal(noty.length, 20);
+  assert.ok(noty.every((n) => n.stav === null && n.odchylkaRytmu === null));
+  assert.equal(new Set(noty.map((n) => n.midi)).size, 1, "na výšce tónu v první rytmické lekci nezáleží");
+});
+
+test("Časová tolerance je symetrická, předčasný i pozdní úder se hodnotí", () => {
+  const hodnot = funkce("vyhodnotDobu", {RYTMUS_TOLERANCE_MS: 320});
+  for (const ms of [-320, -100, 0, 120, 320]) assert.equal(hodnot(ms), "ok", `${ms} ms`);
+  for (const ms of [-321, -480, 321, 480]) assert.equal(hodnot(ms), "bad", `${ms} ms`);
+});
+
+test("Čtyři úvodní doby se nehodnotí; poté se hodnotí okamžik, nikoliv výška klávesy", () => {
+  const cviceni = Array.from({length: 20}, () => ({midi: 64, stav: null}));
+  const reakce = [];
+  const ctx = {
+    rytmusStav: {typ: "run", zacatek: 100}, bezi: true, rucnePozastaveno: false,
+    hotovo: false, RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4, CELKEM: 20,
+    cviceni, performance: {now: () => 0},
+    vyhodnotDobu: funkce("vyhodnotDobu", {RYTMUS_TOLERANCE_MS: 320}),
+    zpetnaVazba: (zprava) => reakce.push(zprava), zmenaStatistik: () => {},
+  };
+  const odpovez = funkce("odpovezNaDobu", ctx);
+  ctx.performance.now = () => 100 + 1000;
+  odpovez();
+  assert.equal(cviceni[0].stav, null, "v úvodním odpočtu nesmí vzniknout správná odpověď");
+  ctx.performance.now = () => 100 + 4000 + 120;
+  odpovez();
+  assert.equal(cviceni[0].stav, "ok");
+  assert.equal(cviceni[0].odchylkaRytmu, 120);
+  odpovez();
+  assert.equal(cviceni[1].stav, null, "dvojklik nesmí splnit další dobu");
+  ctx.performance.now = () => 100 + 5000 - 400;
+  odpovez();
+  assert.equal(cviceni[1].stav, "bad");
+  assert.equal(cviceni[1].odchylkaRytmu, -400);
+  assert.ok(reakce.some((s) => /brzy/.test(s)));
+});
+
+test("Metronom vynechané údery uzná jako chyby a nespustí falešný výsledek po 4 kliknutích", () => {
+  const cviceni = Array.from({length: 20}, () => ({midi: 64, stav: null}));
+  const kliky = [];
+  let hotovo = 0;
+  const ctx = {
+    rytmusStav: {typ: "run", zacatek: 100, posledniTik: -1}, rytmusToken: 9,
+    hotovo: false, rucnePozastaveno: false, index: 0,
+    RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
+    cviceni, requestAnimationFrame: () => {},
+    zahrajKlikRytmu: (duraz) => kliky.push(duraz), zmenZvyraznenouDobu: () => {},
+    zpetnaVazba: () => {}, zmenaStatistik: () => {}, konciCviceni: () => { hotovo += 1; },
+  };
+  const tik = funkce("aktualizujRytmus", ctx);
+  tik(100 + 3000, 9);
+  assert.equal(kliky.length, 4, "čtyři úvodní údery bez hodnocení");
+  assert.equal(ctx.index, 0);
+  assert.equal(hotovo, 0);
+  tik(100 + 4000 + 321, 9);
+  assert.equal(cviceni[0].stav, "miss", "neodpovězená první doba se započítá");
+  assert.equal(ctx.index, 1);
+  tik(100 + 23000 + 321, 9);
+  assert.equal(ctx.index, 20);
+  assert.equal(cviceni.filter((n) => n.stav === "miss").length, 20);
+  assert.equal(hotovo, 1);
+});
+
+test("Trenér rytmu počítá brzy, pozdě a vynecháno, nezaměňuje je se slabou notou E4", () => {
+  const zaznamyTrenera = {lekce: Array.from({length: 12}, () => ({pocet: 0, posledni: null, noty: {}, rytmus: {brzy: 0, pozde: 0, zmeskane: 0}}))};
+  let ulozeni = 0;
+  const uloz = funkce("ulozVysledekTrenera", {
+    LEKCE, zaznamyTrenera, ulozZaznamyTrenera: () => { ulozeni++; return true; },
+  });
+  uloz(11, [{stav: "bad", odchylkaRytmu: -390}, {stav: "bad", odchylkaRytmu: 430}, {stav: "miss"}, {stav: "ok"}], "practice", 25);
+  assert.equal(ulozeni, 1);
+  assert.deepEqual({...zaznamyTrenera.lekce[11].rytmus}, {brzy: 1, pozde: 1, zmeskane: 1});
+  assert.equal(zaznamyTrenera.lekce[11].pocet, 1);
+  const slabe = funkce("slabeNotyTrenera", {LEKCE, zaznamyTrenera});
+  assert.deepEqual(Array.from(slabe(11)), []);
+});
+
+test("Pauza neposune následující dobu a po pokračování zůstane stejná série", () => {
+  const ui = {rhythmTry: {textContent: ""}};
+  const ctx = {
+    spusteno: true, hotovo: false, cekamNaOpravu: false,
+    rytmusStav: {typ: "run", zacatek: 2000}, rucnePozastaveno: false, bezi: true,
+    performance: {now: () => 5500}, jeRytmickaLekce: () => true,
+    ui, zpetnaVazba: () => {},
+  };
+  const pauza = funkce("pauza", ctx);
+  pauza();
+  assert.equal(ctx.rucnePozastaveno, true);
+  assert.equal(ctx.bezi, false);
+  assert.equal(ui.rhythmTry.textContent, "▶ Pokračovat");
+  ctx.performance.now = () => 8500;
+  pauza();
+  assert.equal(ctx.bezi, true);
+  assert.equal(ctx.rytmusStav.zacatek, 5000, "tři sekundy pauzy posunou začátek o tři sekundy");
+  assert.equal(ui.rhythmTry.textContent, "Pozastavit");
+});
