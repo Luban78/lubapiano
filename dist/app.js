@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.14. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.15. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -19,8 +19,8 @@ const BILE = new Set([0, 2, 4, 5, 7, 9, 11]);
 const VYSKA_LINKY = 17;
 const HORE = 64;
 const DOLE = HORE + 4 * VYSKA_LINKY;
-// Kapitoly Akademie postupují po malých krocích: nejdřív pět linek obou klíčů,
-// potom pomocné linky. Střídání klíčů a rytmus přijdou až v dalších kapitolách.
+// Kapitoly Akademie postupují po malých krocích: nejdřív každý klíč zvlášť,
+// potom střídání známých not. Rytmus přijde až po bezpečné orientaci v obou klíčích.
 const LEKCE = [
   {nazev: "První tři noty", noty: [64, 65, 67], rada: "Začneme u spodní linky houslové osnovy. E4 leží na spodní lince, F4 v mezeře nad ní a G4 na druhé lince. Sleduj, jak se hlavička noty posouvá."},
   {nazev: "O dvě výš", noty: [64, 65, 67, 69, 71], rada: "Přidáme A4 a H4. A4 leží ve druhé mezeře, H4 na prostřední lince. Před stiskem se podívej, jestli je hlavička na lince, nebo v mezeře."},
@@ -30,13 +30,16 @@ const LEKCE = [
   {nazev: "Střed basové osnovy", klic: "bass", noty: [43, 45, 47, 48, 50], rada: "Znáš G2, A2 a H2. Přidáme C3 ve druhé mezeře a D3 na prostřední, třetí lince basové osnovy. Před každým tónem si v duchu řekni „linka, nebo mezera?“ a pak zahraj. Nejdřív pomalu, bez spěchu."},
   {nazev: "Celá basová osnova", klic: "bass", noty: [43, 45, 47, 48, 50, 52, 53, 55, 57], rada: "Teď už přečteme celou basovou osnovu. E3 je ve třetí mezeře, F3 na čtvrté lince mezi dvěma tečkami basového klíče, G3 ve čtvrté mezeře a A3 na horní lince. F3 je tvůj nový orientační bod: poznávej noty podle něj, nepočítej stále odspodu."},
   {nazev: "Noty pod basovou osnovou", klic: "bass", noty: [36, 38, 40, 41, 43, 45, 47, 48, 50], rada: "Teď se vydáme pod spodní linku. F2 je v mezeře pod osnovou, E2 na první pomocné lince, D2 v mezeře pod ní a C2 na druhé pomocné lince. Nejdřív si všimni pomocných linek a teprve potom zvol klávesu. V klidném režimu máš na čtení tolik času, kolik potřebuješ."},
+  {nazev: "Nejdřív poznej klíč", klic: "both", noty: [43, 45, 47, 64, 65, 67], notyKlice: {treble: [64, 65, 67], bass: [43, 45, 47]}, rada: "Teď poprvé propojíme oba klíče. Vidíš dvě osnovy, ale v každém kroku čteš jen jednu notu. Nejdřív se podívej, jestli je nota v houslovém, nebo basovém klíči. V houslovém poznávej E4, F4 a G4, v basovém G2, A2 a H2. Teprve potom zahraj. Začni v režimu Klid."},
+  {nazev: "Přepínej bez počítání", klic: "both", noty: [43, 45, 47, 48, 50, 64, 65, 67, 69, 71], notyKlice: {treble: [64, 65, 67, 69, 71], bass: [43, 45, 47, 48, 50]}, rada: "Přidáme další dvě známé noty v každém klíči. V houslovém čteš E4 až H4, v basovém G2 až D3. Při každém střídání si nejprve uvědom, která osnova právě hraje. Pak hledej polohu hlavičky a snaž se reagovat bez odpočítávání linek."},
+  {nazev: "Obě osnovy odspodu nahoru", klic: "both", noty: [43, 45, 47, 48, 50, 52, 53, 55, 57, 64, 65, 67, 69, 71, 72, 74, 76, 77], notyKlice: {treble: [64, 65, 67, 69, 71, 72, 74, 76, 77], bass: [43, 45, 47, 48, 50, 52, 53, 55, 57]}, rada: "Teď se může objevit jakákoli nota uvnitř houslové nebo basové osnovy. Houslový klíč se opírá o G4 na druhé lince, basový o F3 na čtvrté lince mezi tečkami. Všímej si těchto orientačních bodů a najdi nejbližší známou notu. Začni pomalu; rychlost přijde s jistotou."},
 ];
-// Basový klíč má nyní čtyři navazující lekce; další prázdné kapitoly jsou jen rozcestník.
 // Indexy již vydaných lekcí se nemění: jsou součástí uloženého postupu.
+// Další prázdné kapitoly jsou zatím jen rozcestník.
 const KAPITOLY = [
   {id: "houslovy", nazev: "Houslový klíč", popis: "První noty a orientace v osnově", lekce: [0, 1, 2, 3]},
   {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4, 5, 6, 7]},
-  {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: []},
+  {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: [8, 9, 10]},
   {id: "rytmus", nazev: "Délky not a rytmus", popis: "Doby, pomlky a přesné hraní", lekce: []},
   {id: "tempo", nazev: "Plynulost a tempo", popis: "Čtení dopředu bez zastavování", lekce: []},
   {id: "skladby", nazev: "Skutečné skladby", popis: "Krátké úryvky z notového zápisu", lekce: []},
@@ -220,7 +223,7 @@ let akademieVolby = nactiVolbyAkademie();
 let zaznamyTrenera = nactiZaznamyTrenera();
 let navigaceAkademie = nactiNavigaciAkademie();
 let filtrLekci = "all";
-let otevrenaKapitola = "houslovy";
+let otevrenaKapitola = navigaceAkademie.otevrenaKapitola;
 let dalsiKrokAkademie = "practice";
 let aktualniObrazovka = "home";
 let navratPoHrani = "free";
@@ -460,15 +463,28 @@ function ulozPostupAkademie() {
   } catch { return false; }
 }
 
+function kapitolaProLekci(cislo) {
+  return KAPITOLY.find((kapitola) => kapitola.lekce.includes(cislo))?.id ?? "houslovy";
+}
+
 function nactiNavigaciAkademie() {
   try {
     const data = JSON.parse(localStorage.getItem(AKADEMIE_NAVIGACE_KLIC) || "{}");
     const validniLekce = (n) => Number.isInteger(n) && n >= 0 && n < LEKCE.length;
+    const posledni = validniLekce(data.posledni) ? data.posledni : null;
+    // Starší verze ukládaly poslední lekci, ale ne otevřenou kapitolu.
+    // Tu bezpečně odvodíme právě z poslední lekce, aby znovu nenaskočil houslový klíč.
+    const ulozenaKapitola = data.otevrenaKapitola;
+    const otevrenaKapitola = ulozenaKapitola === null && Object.hasOwn(data, "otevrenaKapitola")
+      ? null
+      : KAPITOLY.some((kapitola) => kapitola.id === ulozenaKapitola)
+        ? ulozenaKapitola : kapitolaProLekci(posledni);
     return {
       oblibene: [...new Set((Array.isArray(data.oblibene) ? data.oblibene : []).filter(validniLekce))],
-      posledni: validniLekce(data.posledni) ? data.posledni : null,
+      posledni,
+      otevrenaKapitola,
     };
-  } catch { return {oblibene: [], posledni: null}; }
+  } catch { return {oblibene: [], posledni: null, otevrenaKapitola: "houslovy"}; }
 }
 
 function ulozNavigaciAkademie() {
@@ -598,7 +614,8 @@ function lekceOdemcena(cislo) {
 }
 
 function klicLekce(cislo) {
-  return LEKCE[cislo]?.klic === "bass" ? "bass" : "treble";
+  const klic = LEKCE[cislo]?.klic;
+  return klic === "bass" || klic === "both" ? klic : "treble";
 }
 
 function nastavKlicAktualniLekce() {
@@ -718,6 +735,8 @@ function vykresliSeznamLekci() {
     nadpis.append(symbol, leva, prava, sipka);
     nadpis.addEventListener("click", () => {
       otevrenaKapitola = rozbalena ? null : kapitola.id;
+      navigaceAkademie.otevrenaKapitola = otevrenaKapitola;
+      ulozNavigaciAkademie();
       vykresliSeznamLekci();
       ui.academyLessons.querySelector?.(`#academy-chapter-${kapitola.id}`)?.previousSibling?.focus({preventScroll: true});
     });
@@ -768,6 +787,8 @@ function vyberLekci(cislo) {
   vybranaLekce = cislo;
   nastavKlicAktualniLekce();
   navigaceAkademie.posledni = cislo;
+  otevrenaKapitola = kapitolaProLekci(cislo);
+  navigaceAkademie.otevrenaKapitola = otevrenaKapitola;
   ulozNavigaciAkademie();
   lekceRezim = "practice";
   ui.academyCoach.textContent = LEKCE[cislo].rada;
@@ -1088,6 +1109,13 @@ function animujKlid(cas) {
   else { animaceKlidu = null; posunNot(); }
 }
 
+function notyLekceProKlic(cislo, klic) {
+  const lekce = LEKCE[cislo];
+  // Při střídání nesmí houslový klíč dostat basové MIDI noty a naopak.
+  // Souhrnné pole noty se dál používá pro trenéra a ukládání slabin.
+  return lekce.notyKlice?.[klic] ?? lekce.noty;
+}
+
 function vygenerujCviceni() {
   const dvojita = volba.clef === "both";
   const naSirku = window.innerWidth > window.innerHeight;
@@ -1108,7 +1136,7 @@ function vygenerujCviceni() {
   for (let i = 0; i < CELKEM; i += 1) {
     const klic = dvojita ? klice[i] : volba.clef;
     const rozsah = typeof akademieAktivni !== "undefined" && akademieAktivni
-      ? LEKCE[vybranaLekce].noty
+      ? notyLekceProKlic(vybranaLekce, klic)
       : rozsahProCviceni(klic, dvojita, naSirku);
     const vyberNotu = () => treninkAkademie
       ? nahodnaTrenerskaNota(rozsah, zaznamyTrenera.lekce[vybranaLekce])
@@ -1824,6 +1852,12 @@ function zobrazObrazovku(obrazovka) {
   if (obrazovka !== "free") zavriVolnaPole();
   if (hra) requestAnimationFrame(() => { vykresliOsnovu(); vytvorKlaviaturu(); prepniOdpoved(); });
   window.scrollTo(0, 0);
+  if (obrazovka === "academy") requestAnimationFrame(() => {
+    if (aktualniObrazovka !== "academy") return;
+    // V portrait se aktivní kapitola může nacházet níže než první dvě.
+    // Posuneme jen tolik, aby byla viditelná, bez změny schváleného rozložení.
+    ui.academyLessons?.querySelector?.(".academy-chapter.is-open")?.scrollIntoView({block: "nearest", inline: "nearest"});
+  });
 }
 
 function jdiZpet() {
@@ -1935,6 +1969,8 @@ function pripravOvladani() {
       if (dalsiKrokAkademie === "next" && vybranaLekce + 1 < LEKCE.length) {
         vybranaLekce += 1;
         navigaceAkademie.posledni = vybranaLekce;
+        otevrenaKapitola = kapitolaProLekci(vybranaLekce);
+        navigaceAkademie.otevrenaKapitola = otevrenaKapitola;
         ulozNavigaciAkademie();
       }
       nastavKlicAktualniLekce();

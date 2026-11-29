@@ -88,6 +88,7 @@ test("Cílené procvičování zvýhodňuje slabou notu, zkouška ale nepoužív
     const generuj = funkce("vygenerujCviceni", {
       CELKEM: 20, LEKCE, vybranaLekce: 0,
       akademieAktivni: true, lekceRezim: rezim,
+      notyLekceProKlic: funkce("notyLekceProKlic", {LEKCE}),
       zaznamyTrenera: data,
       volba: {clef: "treble"}, window: {innerWidth: 380, innerHeight: 800},
       nahodnaTrenerskaNota: () => { pocetVolaniTrenera++; return 65; },

@@ -17,8 +17,8 @@ function funkce(jmeno, context = {}) {
   return vm.runInNewContext(`(${js.slice(zac, kon)})`, context);
 }
 
-test("Akademie zachovává čtyři houslové a má čtyři navazující basové lekce", () => {
-  assert.equal(LEKCE.length, 8);
+test("Akademie má 8 původních lekcí a 3 nové na střídání obou klíčů", () => {
+  assert.equal(LEKCE.length, 11);
   assert.deepEqual(Array.from(LEKCE[0].noty), [64, 65, 67]);
   assert.ok(LEKCE[1].noty.length > LEKCE[0].noty.length);
   assert.equal(LEKCE[4].klic, "bass");
@@ -26,7 +26,16 @@ test("Akademie zachovává čtyři houslové a má čtyři navazující basové 
   assert.deepEqual(Array.from(LEKCE[5].noty), [43, 45, 47, 48, 50]);
   assert.deepEqual(Array.from(LEKCE[6].noty), [43, 45, 47, 48, 50, 52, 53, 55, 57]);
   assert.deepEqual(Array.from(LEKCE[7].noty), [36, 38, 40, 41, 43, 45, 47, 48, 50]);
-  assert.equal(LEKCE.slice(4).every((lekce) => lekce.klic === "bass"), true);
+  assert.equal(LEKCE.slice(4, 8).every((lekce) => lekce.klic === "bass"), true);
+  assert.equal(LEKCE.slice(8).every((lekce) => lekce.klic === "both"), true);
+  const predchoziHouslove = new Set([64, 65, 67, 69, 71, 72, 74, 76, 77]);
+  const predchoziBasove = new Set([43, 45, 47, 48, 50, 52, 53, 55, 57]);
+  for (const lekce of LEKCE.slice(8)) {
+    assert.ok(lekce.notyKlice.treble.every((nota) => predchoziHouslove.has(nota)));
+    assert.ok(lekce.notyKlice.bass.every((nota) => predchoziBasove.has(nota)));
+    assert.deepEqual([...lekce.noty].sort((a, b) => a - b),
+      [...new Set([...lekce.notyKlice.treble, ...lekce.notyKlice.bass])].sort((a, b) => a - b));
+  }
   assert.match(html, /id="homeAcademy"/);
   assert.match(html, /id="homeFree"/);
   assert.match(html, /id="academyPanel"/);
@@ -43,12 +52,12 @@ test("Postup Akademie ignoruje poškozená data a drží se nejvýše dvou zkou�
     localStorage: {getItem: () => JSON.stringify(ulozene)},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   const chyba = funkce("nactiPostupAkademie", {
     localStorage: {getItem: () => "{bad json"},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(chyba().zkousky), [0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(Array.from(chyba().zkousky), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klíče", () => {
@@ -59,6 +68,9 @@ test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klí�
   assert.equal(klicLekce(5), "bass");
   assert.equal(klicLekce(6), "bass");
   assert.equal(klicLekce(7), "bass");
+  assert.equal(klicLekce(8), "both");
+  assert.equal(klicLekce(9), "both");
+  assert.equal(klicLekce(10), "both");
   const volba = {clef: "treble"};
   const zmeny = [];
   const nastav = funkce("nastavKlicAktualniLekce", {
@@ -71,38 +83,49 @@ test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klí�
   assert.deepEqual(zmeny, ["clef:bass", "klaviatura"]);
   nastav();
   assert.equal(zmeny.length, 2, "opakované otevření stejné lekce nemá přestavovat klaviaturu");
+  const volbaOba = {clef: "bass"};
+  const prepniOba = funkce("nastavKlicAktualniLekce", {
+    vybranaLekce: 8, volba: volbaOba, klicLekce,
+    vyberTlacitko: () => {}, vytvorKlaviaturu: () => {},
+  });
+  prepniOba();
+  assert.equal(volbaOba.clef, "both", "Nová lekce musí vykreslit dvě osnovy");
   assert.match(js, /volba\.clef = klicLekce\(vybranaLekce\);/);
   assert.match(js, /dalsiKrokAkademie === "next"[\s\S]*?nastavKlicAktualniLekce\(\);/);
 });
 
-test("Po aktualizaci zůstane pět hotových lekcí uložených a odemkne se jen šestá", () => {
+test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen devátá", () => {
   const nacti = funkce("nactiPostupAkademie", {
-    localStorage: {getItem: () => JSON.stringify({zkousky: [2, 2, 2, 2, 2]})},
+    localStorage: {getItem: () => JSON.stringify({zkousky: [2, 2, 2, 2, 2, 2, 2, 2]})},
     AKADEMIE_KLIC: "test", LEKCE,
   });
   const postup = nacti();
-  assert.deepEqual(Array.from(postup.zkousky), [2, 2, 2, 2, 2, 0, 0, 0]);
+  assert.deepEqual(Array.from(postup.zkousky), [2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0]);
   const odemcena = funkce("lekceOdemcena", {postupAkademie: postup});
   assert.equal(odemcena(4), true);
   assert.equal(odemcena(5), true);
-  assert.equal(odemcena(6), false);
-  assert.equal(odemcena(7), false);
-  const staraData = {lekce: Array.from({length: 5}, () => ({pocet: 3, noty: {}}))};
+  assert.equal(odemcena(8), true);
+  assert.equal(odemcena(9), false);
+  assert.equal(odemcena(10), false);
+  const staraData = {lekce: Array.from({length: 8}, () => ({pocet: 3, noty: {}}))};
   const trener = funkce("nactiZaznamyTrenera", {
     localStorage: {getItem: () => JSON.stringify(staraData)}, TRENER_KLIC: "test",
     LEKCE, bezpecnyPocet: funkce("bezpecnyPocet"),
   })();
-  assert.equal(trener.lekce.length, 8);
+  assert.equal(trener.lekce.length, 11);
   assert.equal(trener.lekce[0].pocet, 3);
   assert.equal(trener.lekce[4].pocet, 3);
+  assert.equal(trener.lekce[7].pocet, 3);
   assert.deepEqual(Object.keys(trener.lekce[4].noty), ["43", "45", "47"]);
   assert.deepEqual(Object.keys(trener.lekce[7].noty), ["36", "38", "40", "41", "43", "45", "47", "48", "50"]);
+  assert.deepEqual(Object.keys(trener.lekce[8].noty), ["43", "45", "47", "64", "65", "67"]);
 });
 
 test("První basová zkouška používá jen G2, A2 a H2 v basovém klíči", () => {
+  const notyLekceProKlic = funkce("notyLekceProKlic", {LEKCE});
   const generuj = funkce("vygenerujCviceni", {
     volba: {clef: "bass"}, vybranaLekce: 4, akademieAktivni: true,
-    lekceRezim: "exam", LEKCE, CELKEM: 20,
+    lekceRezim: "exam", LEKCE, CELKEM: 20, notyLekceProKlic,
     window: {innerWidth: 390, innerHeight: 820}, Math,
   });
   const cviceni = generuj();
@@ -121,10 +144,11 @@ test("První basová zkouška používá jen G2, A2 a H2 v basovém klíči", ()
 });
 
 test("Zkoušky lekcí 6–8 používají pouze předepsané basové noty", () => {
+  const notyLekceProKlic = funkce("notyLekceProKlic", {LEKCE});
   for (let cislo = 5; cislo <= 7; cislo += 1) {
     const generuj = funkce("vygenerujCviceni", {
       volba: {clef: "bass"}, vybranaLekce: cislo, akademieAktivni: true,
-      lekceRezim: "exam", LEKCE, CELKEM: 20,
+      lekceRezim: "exam", LEKCE, CELKEM: 20, notyLekceProKlic,
       window: {innerWidth: 760, innerHeight: 340}, Math,
     });
     const cviceni = generuj();
@@ -133,6 +157,42 @@ test("Zkoušky lekcí 6–8 používají pouze předepsané basové noty", () =>
     assert.ok(cviceni.every((nota) => LEKCE[cislo].noty.includes(nota.midi)));
     assert.ok(LEKCE[cislo].noty.every((midi) => midi >= 36 && midi <= 59),
       "Všechny tóny musí být na dvouoktávové dotykové klaviatuře C2–H3");
+  }
+});
+
+test("Lekce 9–11 střídají přesně po deseti notách obou klíčů ve vlastních rozsazích", () => {
+  const notyLekceProKlic = funkce("notyLekceProKlic", {LEKCE});
+  for (let cislo = 8; cislo <= 10; cislo += 1) {
+    const generuj = funkce("vygenerujCviceni", {
+      volba: {clef: "both"}, vybranaLekce: cislo, akademieAktivni: true,
+      lekceRezim: "exam", LEKCE, CELKEM: 20, notyLekceProKlic,
+      window: {innerWidth: 760, innerHeight: 340}, Math,
+    });
+    const cviceni = generuj();
+    assert.equal(cviceni.length, 20);
+    assert.equal(cviceni.filter((nota) => nota.klic === "treble").length, 10);
+    assert.equal(cviceni.filter((nota) => nota.klic === "bass").length, 10);
+    for (let i = 0; i < cviceni.length; i += 1) {
+      const nota = cviceni[i];
+      assert.ok(LEKCE[cislo].notyKlice[nota.klic].includes(nota.midi),
+        `Lekce ${cislo + 1}: MIDI ${nota.midi} nesmí být v klíči ${nota.klic}`);
+    }
+  }
+});
+
+test("Smíšené lekce používají noty uvnitř obou osnov i v nízkém landscape", () => {
+  const vyska = funkce("vyskaNoty", {
+    NAZVY: ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"],
+    PRIROZENE: ["C", "D", "E", "F", "G", "A", "H"], HORE: 64, VYSKA_LINKY: 17,
+  });
+  for (const lekce of LEKCE.slice(8)) {
+    for (const klic of ["treble", "bass"]) {
+      for (const midi of lekce.notyKlice[klic]) {
+        const y = vyska(midi, klic);
+        assert.ok(y >= 64 && y <= 64 + 4 * 17,
+          `${lekce.nazev}: nota ${midi} musí být uvnitř ${klic} osnovy`);
+      }
+    }
   }
 });
 

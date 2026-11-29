@@ -24,12 +24,13 @@ function funkce(jmeno, kontext = {}) {
 const LEKCE = konstanta("LEKCE");
 const KAPITOLY = konstanta("KAPITOLY");
 
-test("Basový klíč pokračuje lekcemi 5–8 bez posunu původních čtyř", () => {
+test("Kapitoly přidávají střídání obou klíčů až po osmi původních lekcích", () => {
   assert.deepEqual(Array.from(KAPITOLY[0].lekce), [0, 1, 2, 3]);
   assert.equal(KAPITOLY.length, 6);
   assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4, 5, 6, 7]);
-  assert.equal(KAPITOLY.slice(2).every((kapitola) => kapitola.lekce.length === 0), true);
-  assert.equal(LEKCE.length, 8, "nepřidávat do kurzu falešně hratelné lekce");
+  assert.deepEqual(Array.from(KAPITOLY[2].lekce), [8, 9, 10]);
+  assert.equal(KAPITOLY.slice(3).every((kapitola) => kapitola.lekce.length === 0), true);
+  assert.equal(LEKCE.length, 11, "nepřidávat do kurzu falešně hratelné lekce");
   assert.match(html, /id="academyLessons"/);
   assert.doesNotMatch(html, /id="lessonSearch"/, "Akademie zůstane bez hledacího políčka");
   assert.match(html, /id="lessonRecent"/);
@@ -64,6 +65,7 @@ test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odem
     academyPreviewTitle: prvek(), academyPreviewAdvice: prvek(), lessonRecent: prvek(),
   };
   const otevrene = [];
+  const ulozeno = [];
   const postupAkademie = {zkousky: [2, 2, 2, 2, 2, 0, 0, 0]};
   const prostredi = {
     ui, LEKCE, KAPITOLY,
@@ -74,6 +76,7 @@ test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odem
     slabeNotyTrenera: () => [], odpovidaFiltruLekce: () => true,
     lekceOdemcena: funkce("lekceOdemcena", {postupAkademie}), lekceProPokracovani: () => 5,
     vyberLekci: (cislo) => otevrene.push(cislo),
+    ulozNavigaciAkademie: () => ulozeno.push(prostredi.navigaceAkademie.otevrenaKapitola),
     document: {createElement: prvek, querySelectorAll: () => []},
     IKONY_KAPITOL: {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"},
   };
@@ -90,6 +93,8 @@ test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odem
   assert.match(basovy.className, /is-open/);
   assert.equal(basovy.children[0].attrs["aria-expanded"], "true");
   assert.equal(basovy.children[1].hidden, false, "Otevřená kapitola nesmí skrývat karty lekcí");
+  assert.equal(prostredi.navigaceAkademie.otevrenaKapitola, "basovy");
+  assert.deepEqual(ulozeno, ["basovy"]);
   const karty = basovy.children[1].children[0].children;
   assert.equal(karty.length, 4);
   assert.equal(karty[0].children[0].disabled, false);
@@ -101,6 +106,28 @@ test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odem
 
   ui.academyLessons.children[1].children[0].events.click();
   assert.equal(ui.academyLessons.children[1].children[1].hidden, true, "Druhé klepnutí kapitolu opět sbalí");
+  assert.equal(prostredi.navigaceAkademie.otevrenaKapitola, null);
+  assert.deepEqual(ulozeno, ["basovy", null]);
+});
+
+test("Výběr první lekce obou klíčů uloží správně rozbalenou třetí kapitolu", () => {
+  const navigaceAkademie = {oblibene: [], posledni: 7, otevrenaKapitola: "basovy"};
+  const zaznam = [];
+  const ui = {academyCoach: {textContent: ""}};
+  const prostredi = {
+    LEKCE, KAPITOLY, ui, vybranaLekce: 7, otevrenaKapitola: "basovy",
+    lekceOdemcena: () => true, nastavKlicAktualniLekce: () => {},
+    navigaceAkademie, kapitolaProLekci: funkce("kapitolaProLekci", {KAPITOLY}),
+    ulozNavigaciAkademie: () => zaznam.push({...navigaceAkademie}),
+    vykresliAkademii: () => {}, pripravCviceni: () => {},
+    zobrazObrazovku: (jmeno) => zaznam.push(jmeno),
+  };
+  funkce("vyberLekci", prostredi)(8);
+  assert.equal(navigaceAkademie.posledni, 8);
+  assert.equal(navigaceAkademie.otevrenaKapitola, "oba");
+  assert.equal(prostredi.otevrenaKapitola, "oba");
+  assert.equal(zaznam[1], "lesson");
+  assert.match(ui.academyCoach.textContent, /houslovém|basovém/);
 });
 
 test("Všechny čtyři zvládnuté lekce zůstávají otevřitelné i po dokončení Akademie", () => {
@@ -192,17 +219,30 @@ test("Uložené a slabiny se filtrují samostatně; všechny lekce zůstávají 
   assert.equal(odpovida(2, "all", [], []), true);
 });
 
-test("Záložky a poslední lekce se načtou bezpečně, vadná data nic nerozbijí", () => {
+test("Akademie si pamatuje otevřenou kapitolu a migruje poslední lekci ze starších verzí", () => {
   let ulozena = JSON.stringify({oblibene: [3, 1, 1, -1, 20, "2", 0], posledni: 2});
-  const kontext = {LEKCE, AKADEMIE_NAVIGACE_KLIC: "navigace-test", localStorage: {getItem: () => ulozena}};
+  const kontext = {
+    LEKCE, KAPITOLY, kapitolaProLekci: funkce("kapitolaProLekci", {KAPITOLY}),
+    AKADEMIE_NAVIGACE_KLIC: "navigace-test", localStorage: {getItem: () => ulozena},
+  };
   const nacti = funkce("nactiNavigaciAkademie", kontext);
   let vysledek = nacti();
   assert.deepEqual(Array.from(vysledek.oblibene), [3, 1, 0]);
   assert.equal(vysledek.posledni, 2);
+  assert.equal(vysledek.otevrenaKapitola, "houslovy");
+  ulozena = JSON.stringify({oblibene: [], posledni: 7});
+  assert.equal(nacti().otevrenaKapitola, "basovy", "Starší postup zvolí basový klíč podle Lekce 8");
+  ulozena = JSON.stringify({oblibene: [], posledni: 8, otevrenaKapitola: "oba"});
+  assert.equal(nacti().otevrenaKapitola, "oba");
+  ulozena = JSON.stringify({oblibene: [], posledni: 8, otevrenaKapitola: null});
+  assert.equal(nacti().otevrenaKapitola, null, "Uživatel může mít všechny kapitoly sbalené");
+  ulozena = JSON.stringify({oblibene: [], posledni: 8, otevrenaKapitola: "neexistuje"});
+  assert.equal(nacti().otevrenaKapitola, "oba", "Poškozený název kapitoly se opraví podle lekce");
   ulozena = "{invalid";
   vysledek = nacti();
   assert.equal(vysledek.oblibene.length, 0);
   assert.equal(vysledek.posledni, null);
+  assert.equal(vysledek.otevrenaKapitola, "houslovy");
   ulozena = JSON.stringify({oblibene: "není pole", posledni: 400});
   vysledek = nacti();
   assert.equal(vysledek.oblibene.length, 0);

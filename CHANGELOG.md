@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.15 – Tři lekce střídání obou klíčů a zapamatování kapitoly 🎼
+
+- Lekce 9 „Nejdřív poznej klíč“ střídá tři známé noty v každém klíči. Lekce 10 „Přepínej bez počítání“ rozšiřuje každou osnovu na pět známých not. Lekce 11 „Obě osnovy odspodu nahoru“ procvičuje devět not v každém klíči, stále jen uvnitř pětilinkových osnov kvůli čitelnosti v landscape.
+- V každém dvacetinotovém procvičování či zkoušce se střídá deset houslových a deset basových not; každá se kreslí výhradně do vlastní osnovy. Zkouška vybírá noty náhodně bez vážení podle slabin, procvičování nadále zvýhodňuje skutečné slabiny. Další lekce se odemkne po dvou bezchybných zkouškách.
+- Akademie si ukládá otevřenou kapitolu v dosavadním úložišti navigace. Výběr lekce i přechod na následující ji aktualizuje, po návratu na Akademii se rozbalí odpovídající kapitola a na telefonu se podle potřeby posune do zorného pole. Starší záznamy převezmou kapitolu podle poslední vybrané lekce.
+- Osm dosavadních dokončených lekcí a osobní trenér zůstávají beze ztráty dat; nový přehled je 8/11. Schválený vzhled, zvuk piana i Volný trénink jsou beze změny.
+
 ## 0.1.8.14 – Další tři lekce basového klíče 🎹
 
 - Lekce 6 „Střed basové osnovy“ přidává C3 a D3 ke třem již zvládnutým basovým notám. Lekce 7 „Celá basová osnova“ doplňuje E3, F3, G3 a A3 až po horní linku. Lekce 8 „Noty pod basovou osnovou“ učí rozlišovat F2, E2, D2 a C2 na pomocných linkách pod osnovou.
