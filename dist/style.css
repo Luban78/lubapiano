@@ -1390,12 +1390,30 @@ h1,h2,h3,p { margin: 0; }
   }
 }
 
-/* 0.1.8.12 – v portrait musí otevřená kapitola ukázat své lekce.
-   Landscape má nezávislý pravý panel a zůstává beze změny. */
+/* 0.1.8.13 – na výšku používá Akademie svislý flex seznam.
+   Mřížka s pevně omezenou výškou dokázala otevřenou kapitolu oříznout,
+   takže šipka ukazovala nahoru, ale karty lekcí byly schované.
+   Na šířku zůstávají kapitoly pevné v levém panelu. */
 @media (orientation: portrait) {
-  .app-shell[data-screen="academy"] #academyLessons .academy-chapter { height: auto; flex-shrink: 0; }
+  .app-shell[data-screen="academy"] #academyLessons {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-content: normal;
+    gap: 7px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .app-shell[data-screen="academy"] #academyLessons .academy-chapter {
+    display: block;
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+  }
   .app-shell[data-screen="academy"] #academyLessons .academy-chapter.is-open > .academy-chapter-content:not([hidden]) {
     display: block !important;
+    position: static;
+    height: auto;
   }
-  .app-shell[data-screen="academy"] #academyLessons { overflow-y: auto; overscroll-behavior: contain; }
 }

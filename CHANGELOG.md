@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.13 – Oprava skutečného rozbalování Akademie na výšku 🎓
+
+- Opraveno: verze 0.1.8.12 zobrazila šipku otevřené kapitoly, ale Android na výšku stále nezobrazil její lekce. Svislý seznam proto nyní místo mřížky používá sloupcový flex layout; otevřená kapitola si bere přirozenou výšku, ostatní kapitoly se posunou níže a seznam lze samostatně posouvat.
+- Automatický test nově simuluje skutečné klepnutí na basovou kapitolu, ověřuje odhalení Lekce 5, možnost jejího otevření a opětovné sbalení. Schválené krajinné rozložení a výuková data jsou beze změny.
+
 ## 0.1.8.12 – První basová lekce a dostupné lekce na výšku 🎹
 
 - Nová Lekce 5 „První tři basové noty“ v druhé kapitole: G2, A2, H2. Učitel vysvětluje polohu na basové osnově a aktivní výuková lekce automaticky používá basový klíč i správnou virtuální klaviaturu. Stávající trenér sleduje její skutečné výsledky a dvě bezchybné zkoušky stále odemykají další lekci.

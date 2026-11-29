@@ -1,4 +1,4 @@
-# LubaPiano 0.1.8.12
+# LubaPiano 0.1.8.13
 
 Offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -27,6 +27,8 @@ Od **0.1.8.10** má Nastavení na šířku schválený návrh A: vlevo čtyři n
 Od **0.1.8.11** jsou v Nastavení Akademie na šířku tři přehledné vodorovné řádky Režim, Tempo a Odpověď. Krátké popisky nahradily dlouhé věty a detaily v tlačítkách jen v landscape. Výběry i tempo po pěti zůstaly funkční a ovládací prvky dostatečně velké; na běžném telefonu se mají vejít bez posouvání. Při mimořádně malé výšce zůstává záložní scroll. Ostatní sekce Nastavení, Volný trénink a zobrazení na výšku jsou beze změny.
 
 Od **0.1.8.12** Akademie skutečně začíná druhou kapitolu: po čtyřech houslových lekcích následuje Lekce 5 „První tři basové noty“ (G2, A2, H2) s vlastním vysvětlením poloh na basové osnově, skutečnou basovou klaviaturou a dosavadním offline trenérem. Odemkne se až po zvládnutí Lekce 4 dvěma 100% zkouškami, všechna stará uložená data zůstávají kompatibilní. Zároveň je opraveno zobrazení rozbalených lekcí Akademie na výšku: lekce se uvnitř kapitoly skutečně ukážou, seznam zůstává posuvný. Landscape rozložení a ostatní obrazovky se nemění.
+
+Od **0.1.8.13** je opraven předchozí nedostatečný pokus o zobrazení lekcí na výšku: svislý seznam kapitol nyní používá flex místo mřížky, která na některých telefonech ořezávala rozbalený obsah. Otevřená kapitola má přirozenou výšku, ukazuje tlačítka lekcí a seznam má vlastní posouvání. Přibyl test skutečného kliknutí na basovou kapitolu, odkrytí Lekce 5, jejího spuštění a opětovného sbalení. Landscape a výukové chování se nemění.
 
 ## Rozsah v0.1
 

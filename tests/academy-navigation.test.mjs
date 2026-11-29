@@ -39,10 +39,64 @@ test("Basový klíč začíná pátou lekcí bez posunu původních čtyř", () 
   assert.match(js, /aria-expanded/);
 });
 
-test("Otevřená kapitola v portrait zobrazuje lekce a zůstává posuvná", () => {
-  assert.match(css, /@media \(orientation: portrait\) \{[\s\S]*?\.academy-chapter\.is-open > \.academy-chapter-content:not\(\[hidden\]\) \{\s*display: block !important;/);
-  assert.match(css, /#academyLessons \{ overflow-y: auto; overscroll-behavior: contain; \}/);
+test("Otevřená kapitola v portrait má vlastní výšku a dostupný svislý scroll", () => {
+  const portrait = css.split("/* 0.1.8.13 – na výšku používá Akademie svislý flex seznam.")[1];
+  assert.ok(portrait, "Chybí oprava Akademie pro zobrazení na výšku");
+  assert.match(portrait, /@media \(orientation: portrait\) \{/);
+  assert.match(portrait, /#academyLessons \{\s*display: flex;[\s\S]*?flex-direction: column;[\s\S]*?overflow-y: auto;/);
+  assert.match(portrait, /#academyLessons \.academy-chapter \{\s*display: block;\s*flex: 0 0 auto;\s*height: auto;/);
+  assert.match(portrait, /\.academy-chapter\.is-open > \.academy-chapter-content:not\(\[hidden\]\) \{\s*display: block !important;/);
   assert.match(js, /obsah\.hidden = !rozbalena;/);
+});
+
+test("Po kliknutí na basovou kapitolu se opravdu odkryje a spustí Lekce 5", () => {
+  const prvek = () => ({
+    children: [], events: {}, attrs: {}, hidden: false, className: "",
+    classList: {add() {}},
+    append(...deti) { this.children.push(...deti); },
+    replaceChildren() { this.children.length = 0; },
+    addEventListener(nazev, posluchac) { this.events[nazev] = posluchac; },
+    setAttribute(nazev, hodnota) { this.attrs[nazev] = hodnota; },
+    querySelector() { return null; },
+  });
+  const ui = {
+    academyLessons: prvek(), academyExpanded: prvek(), academyPreview: {hidden: false},
+    academyPreviewTitle: prvek(), academyPreviewAdvice: prvek(), lessonRecent: prvek(),
+  };
+  const otevrene = [];
+  const prostredi = {
+    ui, LEKCE, KAPITOLY,
+    postupAkademie: {zkousky: [2, 2, 2, 2, 0]},
+    vybranaLekce: 4,
+    navigaceAkademie: {oblibene: [], posledni: 4},
+    filtrLekci: "all", otevrenaKapitola: null,
+    slabeNotyTrenera: () => [], odpovidaFiltruLekce: () => true,
+    lekceOdemcena: () => true, lekceProPokracovani: () => 4,
+    vyberLekci: (cislo) => otevrene.push(cislo),
+    document: {createElement: prvek, querySelectorAll: () => []},
+    IKONY_KAPITOL: {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"},
+  };
+  prostredi.vytvorObsahKapitoly = funkce("vytvorObsahKapitoly", prostredi);
+  prostredi.vykresliSeznamLekci = funkce("vykresliSeznamLekci", prostredi);
+  prostredi.vykresliSeznamLekci();
+
+  let basovy = ui.academyLessons.children[1];
+  assert.equal(basovy.children[0].attrs["aria-expanded"], "false");
+  assert.equal(basovy.children[1].hidden, true);
+  basovy.children[0].events.click();
+
+  basovy = ui.academyLessons.children[1];
+  assert.match(basovy.className, /is-open/);
+  assert.equal(basovy.children[0].attrs["aria-expanded"], "true");
+  assert.equal(basovy.children[1].hidden, false, "Otevřená kapitola nesmí skrývat karty lekcí");
+  const karty = basovy.children[1].children[0].children;
+  assert.equal(karty.length, 1);
+  assert.equal(karty[0].children[0].disabled, false);
+  karty[0].children[0].events.click();
+  assert.deepEqual(otevrene, [4]);
+
+  ui.academyLessons.children[1].children[0].events.click();
+  assert.equal(ui.academyLessons.children[1].children[1].hidden, true, "Druhé klepnutí kapitolu opět sbalí");
 });
 
 test("Všechny čtyři zvládnuté lekce zůstávají otevřitelné i po dokončení Akademie", () => {

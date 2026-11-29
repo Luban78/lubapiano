@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.12. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.13. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
