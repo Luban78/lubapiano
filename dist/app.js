@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.8. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.9. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -1712,6 +1712,7 @@ function vykresliDomov() {
 
 function vykresliPokrok() {
   const hotovych = postupAkademie.zkousky.filter((n) => n === 2).length;
+  const procento = LEKCE.length ? Math.min(100, Math.round(hotovych / LEKCE.length * 100)) : 0;
   const serii = zaznamyTrenera.lekce.reduce((soucet, zaznam) => soucet + zaznam.pocet, 0);
   let rekord = null;
   try {
@@ -1719,13 +1720,27 @@ function vykresliPokrok() {
     if (Number.isFinite(data.best) && data.best >= 0 && data.best <= 100) rekord = data.best;
   } catch { /* Historické výsledky se nemění ani při poškozené cache. */ }
   ui.progressOverview.replaceChildren();
-  for (const [cislo, popis] of [[`${hotovych} / ${LEKCE.length}`, "Zvládnuté lekce"], [String(serii), "Série s trenérem"], [rekord === null ? "—" : `${rekord} %`, "Osobní rekord"]]) {
+  for (const [index, [cislo, popis]] of [[`${hotovych} / ${LEKCE.length}`, "Zvládnuté lekce"], [String(serii), "Série s trenérem"], [rekord === null ? "—" : `${rekord} %`, "Osobní rekord"]].entries()) {
     const polozka = document.createElement("div");
     const hodnota = document.createElement("strong");
     const popisek = document.createElement("span");
     hodnota.textContent = cislo;
     popisek.textContent = popis;
     polozka.append(hodnota, popisek);
+    if (index === 0) {
+      // Kruh ukazuje skutečný podíl zvládnutých existujících lekcí.
+      // Jakmile přibudou další kapitoly, název se změní na celou Akademii.
+      polozka.className = "progress-completion";
+      polozka.style.setProperty("--progress-percent", `${procento}%`);
+      const symbol = document.createElement("span");
+      symbol.className = "progress-ring-icon";
+      symbol.textContent = "𝄞";
+      symbol.setAttribute("aria-hidden", "true");
+      const kapitola = document.createElement("span");
+      kapitola.className = "progress-landscape-course";
+      kapitola.textContent = LEKCE.length === KAPITOLY[0].lekce.length ? "Houslový klíč" : "Akademie";
+      polozka.append(symbol, kapitola);
+    }
     ui.progressOverview.append(polozka);
   }
   ui.progressLessons.replaceChildren();
@@ -1734,6 +1749,7 @@ function vykresliPokrok() {
     radek.type = "button";
     radek.className = "progress-lesson";
     radek.disabled = !lekceOdemcena(i);
+    radek.dataset.progressState = postupAkademie.zkousky[i] === 2 ? "done" : radek.disabled ? "locked" : "active";
     const jmeno = document.createElement("strong");
     const stav = document.createElement("span");
     jmeno.textContent = `Lekce ${i + 1}: ${lekce.nazev}`;

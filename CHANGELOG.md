@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.9 – Můj pokrok podle návrhu C 🎼
+
+- Na šířku se vlevo zobrazuje hudební kruh dokončených lekcí, pod ním skutečný počet sérií s trenérem a skutečný osobní rekord. Kruh počítá procento ze současně dostupných lekcí, takže nezaměňuje první kapitolu za hotovou celou Akademii.
+- Vpravo je cesta existujícími lekcemi v pořadí výuky. Každá karta stále otevírá správnou lekci, stav ✓ / rozpracováno / 🔒 vychází z uloženého postupu a seznam má vlastní scroll pro budoucí rozšíření.
+- Čitelnější texty a větší cíle pro klepnutí. Zobrazení na výšku, ostatní obrazovky, MIDI, výuková logika, zvuk a uložené výsledky se nemění.
+
 ## 0.1.8.8 – Volný trénink podle návrhu B 🎹
 
 - Na šířku je vlevo stabilní seznam tří nastavení a vpravo velký panel pro konkrétní volby. Kliknutí na jinou položku mění jen pravý obsah; žádná nabídka nepřekrývá zbytek stránky.

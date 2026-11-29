@@ -99,7 +99,9 @@ test("Na šířku jsou běžné obrazovky kompaktní, herní soustředění zůs
   assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-setting\[data-free-setting="answer"\] > \.free-setting-toggle \{ grid-column: 1; grid-row: 3; \}/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-start \{[\s\S]*?justify-self: end;/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="lesson"\] #lessonPanel \{[\s\S]*?grid-template-columns: minmax\(0, 1\.5fr\) minmax\(0, 1fr\);/);
-  assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] #progressPanel \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] #progressPanel \{[\s\S]*?grid-template-columns: minmax\(215px, \.37fr\) minmax\(0, \.63fr\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] \.progress-overview \{[\s\S]*?grid-row: 1 \/ 3;[\s\S]*?overflow-y: auto;/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] \.progress-lessons \{[\s\S]*?overflow-y: auto;/);
   assert.doesNotMatch(rozlozeni, /\.app-shell\.focus/, "Hrací soustředění neměníme");
 });
 
@@ -192,6 +194,55 @@ test("Pokračovat z domova respektuje poslední lekci a po dokončení všech z�
   kontext.navigaceAkademie.posledni = null;
   kontext.postupAkademie.zkousky[2] = 0;
   assert.equal(pokracovat(), 2);
+});
+
+test("Hudební cesta zobrazuje skutečné dokončení, rekord a dostupnost lekcí", () => {
+  const uzel = (tag) => ({
+    tag, textContent: "", className: "", dataset: {}, disabled: false, children: [],
+    attrs: {}, events: {},
+    style: {values: {}, setProperty(k, v) { this.values[k] = v; }},
+    append(...prvky) { this.children.push(...prvky); },
+    setAttribute(k, v) { this.attrs[k] = v; },
+    addEventListener(k, fn) { this.events[k] = fn; },
+  });
+  const kontejner = () => ({
+    children: [], replaceChildren() { this.children = []; },
+    append(prvek) { this.children.push(prvek); },
+  });
+  const ui = {progressOverview: kontejner(), progressLessons: kontejner()};
+  const LEKCE = [
+    {nazev: "První tři noty"}, {nazev: "O dvě výš"},
+    {nazev: "Horní část osnovy"}, {nazev: "Noty pod osnovou"},
+  ];
+  const postupAkademie = {zkousky: [2, 0, 0, 2]};
+  const otevrene = [];
+  const kontext = {
+    ui, LEKCE, postupAkademie, KAPITOLY: [{lekce: [0, 1, 2, 3]}],
+    zaznamyTrenera: {lekce: [{pocet: 7}]},
+    localStorage: {getItem: () => '{"best":88}'},
+    document: {createElement: uzel},
+    lekceOdemcena: (i) => i !== 2,
+    prepniVyuku: (nazev) => otevrene.push(nazev),
+    vyberLekci: (i) => otevrene.push(i),
+  };
+  const vykresli = nactiFunkci("vykresliPokrok", kontext);
+  vykresli();
+  const [kruh, serie, rekord] = ui.progressOverview.children;
+  assert.equal(kruh.style.values["--progress-percent"], "50%");
+  assert.equal(kruh.className, "progress-completion");
+  assert.equal(kruh.children.at(-1).textContent, "Houslový klíč");
+  assert.equal(serie.children[0].textContent, "7");
+  assert.equal(rekord.children[0].textContent, "88 %");
+  assert.deepEqual(ui.progressLessons.children.map((x) => x.dataset.progressState), ["done", "active", "locked", "done"]);
+  assert.equal(ui.progressLessons.children[2].disabled, true);
+  ui.progressLessons.children[0].events.click();
+  assert.deepEqual(otevrene, ["academy", 0]);
+  // Po přidání další kapitoly kruh vychází ze všech skutečně vydaných lekcí.
+  LEKCE.push({nazev: "Pátá lekce"});
+  postupAkademie.zkousky.push(0);
+  vykresli();
+  assert.equal(ui.progressOverview.children[0].style.values["--progress-percent"], "40%");
+  assert.equal(ui.progressOverview.children[0].children.at(-1).textContent, "Akademie");
 });
 
 test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
