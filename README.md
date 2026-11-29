@@ -105,6 +105,18 @@ Všechno běží v prohlížeči bez externího API. Pouze testovací statistiky
 - Číslo verze měň v `dist/index.html`, `dist/sw.js`, `README.md` a `CHANGELOG.md`.
 - GitHub `main` slouží pro patche testované v SPCK. Soukromý nasazený web se aktualizuje samostatně, až jej budeme chtít nasadit.
 
+## Ruční nasazení na LubaServer
+
+Instalovaná PWA běží na `https://piano.lubanote.com` přes Cloudflare Tunnel a samostatný Caddy kontejner `lubapiano-https` na místním portu `9086`. Server má zdrojový klon v `/home/luban78/luba-server/lubapiano-src`, vydané verze v `lubapiano-web/releases` a aktivní symlink `lubapiano-web/current`. Caddy zpřístupňuje `/srv/current` jen pro čtení. Ostatní aplikace ani jejich kontejnery se nemění.
+
+Po prvním stažení nového skriptu na server (`git -C /home/luban78/luba-server/lubapiano-src pull --ff-only origin main`) lze jednorázově nainstalovat příkaz:
+
+```bash
+sudo install -m 755 /home/luban78/luba-server/lubapiano-src/deploy/lubapiano-deploy.sh /usr/local/bin/lubapiano-deploy
+```
+
+Po schválení nové verze v SPCK stačí na serveru `lubapiano-deploy`. Skript odmítne lokální úpravy a nesprávnou větev, stáhne pouze fast-forward GitHub `main`, případně spustí Node testy, sestaví novou nezměnitelnou složku verze a atomicky přepne `current`. Při neúspěšné HTTP kontrole nové verze vrátí předchozí odkaz. Starší vydání zůstanou pro případný návrat zachovaná.
+
 ## Více PWA na localhostu
 
 LubaPiano má vlastní manifest `id` a svůj cache prefix. Zůstává instalovatelnou PWA (`display: standalone`) s offline soubory. Pro skutečně oddělené aplikace **nestačí samotné `id`**: LubaWallet a LubaPiano musí používat odlišný origin (např. jiný localhost port) nebo neprolínající se rozsahy URL a service workerů. Pokud obě aplikace běží v kořeni stejného localhostu a portu, Android může stále otevřít adresu pod nainstalovanou LubaWallet. Nikdy kvůli tomu nemaž data LubaWallet.
