@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.6. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.7. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -109,9 +109,13 @@ const ui = {
   lessonRecent: document.getElementById("lessonRecent"),
   academyOverview: document.getElementById("academyOverview"),
   academyLessonTitle: document.getElementById("academyLessonTitle"),
+  lessonLandscapeTitle: document.getElementById("lessonLandscapeTitle"),
   academyCoach: document.getElementById("academyCoach"),
   academyMastered: document.getElementById("academyMastered"),
+  lessonMasteryCompact: document.getElementById("lessonMasteryCompact"),
   trainerSessions: document.getElementById("trainerSessions"),
+  lessonTrainerRuns: document.getElementById("lessonTrainerRuns"),
+  lessonTrainerAccuracy: document.getElementById("lessonTrainerAccuracy"),
   trainerAdvice: document.getElementById("trainerAdvice"),
   trainerFocus: document.getElementById("trainerFocus"),
   academyTempo: document.getElementById("academyTempo"),
@@ -553,6 +557,8 @@ function vykresliTrenera() {
   const zaznam = zaznamyTrenera.lekce[vybranaLekce];
   const slabiny = slabeNotyTrenera(vybranaLekce);
   ui.trainerSessions.textContent = `${zaznam.pocet} ${zaznam.pocet === 1 || (zaznam.pocet >= 2 && zaznam.pocet <= 4) ? "série" : "sérií"}`;
+  ui.lessonTrainerRuns.textContent = String(zaznam.pocet);
+  ui.lessonTrainerAccuracy.textContent = zaznam.posledni ? `${zaznam.posledni.presnost} %` : "—";
   if (!zaznam.pocet) {
     ui.trainerAdvice.textContent = "Nejdřív se spolu seznámíme s notami. Po prvním cvičení poznám, co ti jde a co si zopakujeme.";
   } else if (slabiny.length) {
@@ -565,6 +571,7 @@ function vykresliTrenera() {
   ui.trainerFocus.textContent = slabiny.length
     ? `🎯 Zaměření: ${slabiny.slice(0, 3).map(nazevNoty).join(", ")}. ${RADY_K_NOTAM[slabiny[0]] || "Sleduj hlavně polohu hlavičky vůči linkám."}`
     : zaznam.posledni ? `Poslední výsledek: ${zaznam.posledni.presnost} %. Pokračuj!` : "Zatím bez výsledků. Začneme prvními dvaceti notami.";
+  ui.trainerFocus.dataset.focusKind = slabiny.length ? "weak" : "general";
 }
 
 function lekceOdemcena(cislo) {
@@ -715,8 +722,12 @@ function vykresliAkademii() {
   const hotovych = postupAkademie.zkousky.filter((p) => p === 2).length;
   ui.academyOverview.textContent = `${hotovych} / ${LEKCE.length} lekcí`;
   ui.academyLessonTitle.textContent = `Lekce ${vybranaLekce + 1}: ${LEKCE[vybranaLekce].nazev}`;
+  ui.lessonLandscapeTitle.textContent = ui.academyLessonTitle.textContent;
   ui.academyMastered.textContent = postupAkademie.zkousky[vybranaLekce] === 2
     ? "✓ Lekce zvládnuta — můžeš se k ní kdykoli vrátit"
+    : `Bezchybné zkoušky: ${postupAkademie.zkousky[vybranaLekce]} / 2`;
+  ui.lessonMasteryCompact.textContent = postupAkademie.zkousky[vybranaLekce] === 2
+    ? "✓ Lekce zvládnuta"
     : `Bezchybné zkoušky: ${postupAkademie.zkousky[vybranaLekce]} / 2`;
   vykresliTrenera();
 }

@@ -388,9 +388,12 @@ h1,h2,h3,p { margin: 0; }
 .home-progress span:last-child { font-size: 27px; color: var(--accent); }
 .lesson-panel { max-width: 760px; margin-inline: auto; }
 .lesson-panel > .eyebrow { margin-bottom: 12px; }
+.lesson-landscape-title, .lesson-status-chip, .lesson-trainer-metrics { display: none; }
 .lesson-panel .academy-guide { margin: 0 0 12px; }
 .lesson-settings-link { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; width: 100%; min-height: 54px; text-align: left; color: #c6f4f4; background: #0a303d; border: 1px solid #317788; border-radius: 12px; margin-top: 12px; padding: 12px; font-weight: 750; }
 .lesson-settings-link span { color: #9cbdc5; font-size: 12px; font-weight: 500; }
+.lesson-settings-link .lesson-settings-label, .lesson-settings-link .lesson-settings-compact { color: inherit; font-size: inherit; font-weight: inherit; }
+.lesson-settings-compact { display: none; }
 .free-panel, .progress-panel { display: grid; gap: 15px; padding: clamp(16px, 3vw, 26px); max-width: 740px; margin: 0 auto; }
 .free-panel h2, .progress-panel h2 { font-size: clamp(23px, 5vw, 29px); }
 .free-intro { color: #bbd5db; font-size: 14px; line-height: 1.5; }
@@ -811,35 +814,119 @@ h1,h2,h3,p { margin: 0; }
     flex: none;
   }
 
-  /* Detail lekce a pokrok: informace do dvou sloupců, bez dlouhé stránky. */
+  /* 0.1.8.7: schválený návrh A – velký název, čitelný učitel, kompaktní trenér. */
   .app-shell[data-screen="lesson"] #lessonPanel {
-    height: auto;
+    height: 100%;
     min-height: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto auto;
-    align-content: start;
-    gap: 7px 10px;
-    padding-top: 4px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: clamp(8px, 1.8dvh, 16px) clamp(10px, 1.5vw, 22px);
+    padding: 5px 4px 8px;
   }
-  .app-shell[data-screen="lesson"] #lessonPanel > .eyebrow { grid-column: 1 / -1; }
+  .app-shell[data-screen="lesson"] #lessonPanel > .eyebrow { display: none; }
+  .app-shell[data-screen="lesson"] .lesson-landscape-title {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: clamp(24px, 3.15vw, 38px);
+    font-weight: 770;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+  }
   .app-shell[data-screen="lesson"] .academy-guide,
   .app-shell[data-screen="lesson"] .trainer-panel {
-    min-height: min-content;
-    overflow: visible;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     margin: 0;
-    padding: 10px;
+    padding: clamp(12px, 1.7vw, 24px);
+    border-radius: 15px;
+    scrollbar-color: #4d8999 #092b36;
   }
-  .app-shell[data-screen="lesson"] .academy-guide h3 { font-size: 17px; }
-  .app-shell[data-screen="lesson"] .academy-guide > p:not(.eyebrow),
-  .app-shell[data-screen="lesson"] .trainer-panel p { font-size: 12px; line-height: 1.35; }
-  .app-shell[data-screen="lesson"] .academy-mastered { font-size: 12px; margin-top: 6px; }
-  .app-shell[data-screen="lesson"] .trainer-headline strong { font-size: 14px; }
-  .app-shell[data-screen="lesson"] .trainer-small { font-size: 10px; margin-top: 5px; }
-  .app-shell[data-screen="lesson"] .academy-start { min-width: 0; }
-  .app-shell[data-screen="lesson"] .academy-start button { min-height: 42px; font-size: 12px; padding: 7px 9px; }
-  .app-shell[data-screen="lesson"] .lesson-settings-link { min-height: 42px; padding: 7px 10px; margin-top: 0; font-size: 12px; }
-  .app-shell[data-screen="lesson"] .lesson-settings-link span { font-size: 10px; }
+  .app-shell[data-screen="lesson"] .academy-guide {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: clamp(13px, 2.5dvh, 25px);
+    position: relative;
+    padding-top: clamp(15px, 2vw, 25px);
+  }
+  .app-shell[data-screen="lesson"] .academy-guide .eyebrow { margin: 0; font-size: clamp(12px, 1.25vw, 15px); }
+  .app-shell[data-screen="lesson"] .academy-guide h3,
+  .app-shell[data-screen="lesson"] .academy-mastered { display: none; }
+  .app-shell[data-screen="lesson"] .academy-guide > p:not(.eyebrow) {
+    font-size: clamp(16px, 2.1vw, 23px);
+    line-height: 1.45;
+    max-width: 62ch;
+  }
+  .app-shell[data-screen="lesson"] .lesson-status-chip {
+    display: inline-flex;
+    align-items: center;
+    position: absolute;
+    right: clamp(12px, 1.7vw, 24px);
+    top: clamp(12px, 1.7vw, 24px);
+    max-width: 53%;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #135548;
+    border: 1px solid #51b8a7;
+    color: #baf7e9;
+    font-size: clamp(12px, 1.5vw, 16px);
+    font-weight: 750;
+  }
+  .app-shell[data-screen="lesson"] .trainer-panel {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(7px, 1.3dvh, 12px);
+  }
+  .app-shell[data-screen="lesson"] .trainer-headline { margin: 0; }
+  .app-shell[data-screen="lesson"] .trainer-headline strong { font-size: clamp(18px, 2vw, 24px); }
+  .app-shell[data-screen="lesson"] .trainer-headline span { display: none; }
+  .app-shell[data-screen="lesson"] .lesson-trainer-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 6px 0 10px;
+    border-bottom: 1px solid #397682;
+  }
+  .app-shell[data-screen="lesson"] .lesson-trainer-metrics > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .app-shell[data-screen="lesson"] .lesson-trainer-metrics > div + div { padding-left: 11px; border-left: 1px solid #397682; }
+  .app-shell[data-screen="lesson"] .lesson-trainer-metrics small { color: #b3d3d8; font-size: clamp(11px, 1.2vw, 14px); }
+  .app-shell[data-screen="lesson"] .lesson-trainer-metrics strong { color: #f0fbfb; font-size: clamp(23px, 3vw, 34px); font-variant-numeric: tabular-nums; }
+  .app-shell[data-screen="lesson"] .trainer-panel p { font-size: clamp(12px, 1.43vw, 17px); line-height: 1.38; }
+  .app-shell[data-screen="lesson"] .trainer-focus { margin-top: 0; }
+  .app-shell[data-screen="lesson"] .trainer-focus[data-focus-kind="general"] { display: none; }
+  .app-shell[data-screen="lesson"] .trainer-small { display: none; }
+  .app-shell[data-screen="lesson"] .lesson-actions-row {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr) minmax(0, 1.05fr);
+    gap: clamp(8px, 1.1vw, 16px);
+  }
+  .app-shell[data-screen="lesson"] .academy-start { display: contents; }
+  .app-shell[data-screen="lesson"] .academy-start button { width: 100%; min-width: 0; min-height: 48px; padding: 10px; font-size: clamp(14px, 1.7vw, 19px); }
+  .app-shell[data-screen="lesson"] .lesson-settings-link {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px;
+    margin: 0;
+    justify-content: center;
+    font-size: clamp(12px, 1.45vw, 17px);
+    white-space: nowrap;
+  }
+  .app-shell[data-screen="lesson"] .lesson-settings-link span { display: none; }
+  .app-shell[data-screen="lesson"] .lesson-settings-link .lesson-settings-label { display: inline; }
+  @media (max-width: 820px) {
+    .app-shell[data-screen="lesson"] .academy-guide .eyebrow { padding-right: 46%; }
+    .app-shell[data-screen="lesson"] .lesson-settings-link .lesson-settings-label { display: none; }
+    .app-shell[data-screen="lesson"] .lesson-settings-link .lesson-settings-compact { display: inline; }
+  }
 
   .app-shell[data-screen="progress"] #progressPanel {
     height: 100%;

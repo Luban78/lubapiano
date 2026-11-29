@@ -96,9 +96,43 @@ test("Na šířku jsou běžné obrazovky kompaktní, herní soustředění zůs
   assert.match(rozlozeni, /\.app-shell\[data-screen="academy"\] \.academy-lessons \{[\s\S]*?grid-column: 1;[\s\S]*?display: flex;[\s\S]*?overflow-y: auto;/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-summary \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-setting-options \{[\s\S]*?position: absolute;/);
-  assert.match(rozlozeni, /\.app-shell\[data-screen="lesson"\] #lessonPanel \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="lesson"\] #lessonPanel \{[\s\S]*?grid-template-columns: minmax\(0, 1\.5fr\) minmax\(0, 1fr\);/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] #progressPanel \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   assert.doesNotMatch(rozlozeni, /\.app-shell\.focus/, "Hrací soustředění neměníme");
+});
+
+test("Schválený návrh A detailu lekce využije šířku a ponechá funkční tlačítka", () => {
+  assert.match(html, /id="lessonLandscapeTitle"/);
+  assert.match(html, /id="lessonMasteryCompact"/);
+  assert.match(html, /id="lessonTrainerRuns"/);
+  assert.match(html, /id="lessonTrainerAccuracy"/);
+  assert.match(html, /class="lesson-actions-row"[\s\S]*?id="lessonPractice"[\s\S]*?id="lessonExam"[\s\S]*?id="lessonSettingsButton"/);
+  assert.match(css, /\.lesson-landscape-title, \.lesson-status-chip, \.lesson-trainer-metrics \{ display: none; \}/, "na výšku zůstává původní rozložení");
+  assert.match(css, /\.app-shell\[data-screen="lesson"\] \.lesson-landscape-title \{[\s\S]*?display: block;/);
+  assert.match(css, /\.app-shell\[data-screen="lesson"\] \.lesson-actions-row \{[\s\S]*?grid-template-columns: minmax\(0, 1\.25fr\) minmax\(0, \.95fr\) minmax\(0, 1\.05fr\);/);
+  assert.match(css, /\.app-shell\[data-screen="lesson"\] \.academy-guide > p:not\(\.eyebrow\) \{[\s\S]*?font-size: clamp\(16px, 2\.1vw, 23px\)/);
+});
+
+test("Detail lekce ukazuje skutečný výsledek trenéra, nepředstírá 100 %", () => {
+  const prvek = () => ({textContent: "", dataset: {}});
+  const ui = {
+    trainerSessions: prvek(), lessonTrainerRuns: prvek(), lessonTrainerAccuracy: prvek(),
+    trainerAdvice: prvek(), trainerFocus: prvek(),
+  };
+  const data = {pocet: 4, posledni: {presnost: 75}};
+  const vykresli = nactiFunkci("vykresliTrenera", {
+    ui, zaznamyTrenera: {lekce: [data]}, vybranaLekce: 0, slabeNotyTrenera: () => [],
+  });
+  vykresli();
+  assert.equal(ui.lessonTrainerRuns.textContent, "4");
+  assert.equal(ui.lessonTrainerAccuracy.textContent, "75 %");
+  assert.equal(ui.trainerSessions.textContent, "4 série");
+  assert.equal(ui.trainerFocus.dataset.focusKind, "general");
+  data.pocet = 0;
+  data.posledni = null;
+  vykresli();
+  assert.equal(ui.lessonTrainerRuns.textContent, "0");
+  assert.equal(ui.lessonTrainerAccuracy.textContent, "—");
 });
 
 test("Volný trénink rozbalí pouze vybraný řádek a dalším kliknutím ho sbalí", () => {

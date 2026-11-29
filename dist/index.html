@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.6 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.7 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -19,7 +19,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.6</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.7</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -101,26 +101,34 @@
       </section>
       <section class="academy-panel lesson-panel" id="lessonPanel" aria-labelledby="academyLessonTitle" hidden>
         <p class="eyebrow">TVÁ VÝUKOVÁ LEKCE</p>
+        <h2 class="lesson-landscape-title" id="lessonLandscapeTitle">Lekce 1: První tři noty</h2>
         <div class="academy-guide" aria-live="polite">
           <p class="eyebrow">CO TI ŘÍKÁ UČITEL</p>
           <h3 id="academyLessonTitle">Lekce 1</h3>
           <p id="academyCoach">Začínáme od nuly.</p>
           <div class="academy-mastered" id="academyMastered">Bezchybné zkoušky: 0 / 2</div>
+          <span class="lesson-status-chip" id="lessonMasteryCompact">Bezchybné zkoušky: 0 / 2</span>
         </div>
         <div class="trainer-panel" aria-live="polite">
           <div class="trainer-headline">
             <strong>🧠 Tvůj trenér</strong>
             <span id="trainerSessions">0 cvičení</span>
           </div>
+          <div class="lesson-trainer-metrics">
+            <div><small>Počet sérií</small><strong id="lessonTrainerRuns">0</strong></div>
+            <div><small>Poslední výsledek</small><strong id="lessonTrainerAccuracy">—</strong></div>
+          </div>
           <p id="trainerAdvice">Po prvním cvičení poznám, které noty spolu zopakujeme.</p>
           <p class="trainer-focus" id="trainerFocus">Začínáme od první noty.</p>
           <span class="trainer-small">Funguje offline · Učí se z tvých prvních pokusů · Zkoušky zůstávají náhodné</span>
         </div>
-        <div class="academy-start">
-          <button type="button" id="lessonPractice" class="primary-button">Procvičovat 🎹</button>
-          <button type="button" id="lessonExam" class="secondary-button">Zkouška 🎓</button>
+        <div class="lesson-actions-row">
+          <div class="academy-start">
+            <button type="button" id="lessonPractice" class="primary-button">Procvičovat 🎹</button>
+            <button type="button" id="lessonExam" class="secondary-button">Zkouška 🎓</button>
+          </div>
+          <button type="button" class="lesson-settings-link" id="lessonSettingsButton"><span class="lesson-settings-label">⚙ Upravit nastavení cvičení</span><span class="lesson-settings-compact">⚙ Nastavení cvičení</span><span id="lessonSettingsSummary">Pohyb · 55 not/min · Klaviatura</span></button>
         </div>
-        <button type="button" class="lesson-settings-link" id="lessonSettingsButton">⚙ Upravit nastavení cvičení <span id="lessonSettingsSummary">Pohyb · 55 not/min · Klaviatura</span></button>
       </section>
       <section class="free-panel" id="freePanel" aria-labelledby="freeTitle" hidden>
         <p class="eyebrow">PŘIPRAV SI CVIČENÍ</p>

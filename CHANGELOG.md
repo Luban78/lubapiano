@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.7 – Detail lekce podle návrhu A 🎹
+
+- Na šířku má detail lekce velký nadpis, větší text učitele vlevo a kompaktnější přehled trenéra vpravo. Tři funkční tlačítka Procvičovat, Zkouška a Nastavení cvičení jsou v jedné spodní řadě.
+- Trenér ukazuje skutečný počet dokončených sérií a reálnou úspěšnost posledního pokusu, bez dat nenabízí falešné skóre. Stav zkoušky má krátké a čitelné označení.
+- Na menších displejích lze delší obsah posouvat v příslušném panelu, popisek nastavení se zkrátí. Zobrazení na výšku i ostatní obrazovky, noty, MIDI a piano se nemění.
+
 ## 0.1.8.6 – Akademie podle schváleného návrhu 🎓
 
 - Na šířku se Akademie skládá ze stálého seznamu kapitol vlevo a pravého panelu s nadpisem, filtry, pokračováním a obsahem.
