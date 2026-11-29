@@ -93,6 +93,7 @@ h1,h2,h3,p { margin: 0; }
 .play-actions { display: flex; gap: 10px; }
 /* Lekce 12: stejné ovládání v každém kroku – osnova, čtyři doby, poslech, hra. */
 .rhythm-beats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); padding: 8px clamp(12px, 4vw, 48px) 13px; max-width: 780px; margin: 0 auto; width: 100%; }
+.rhythm-beats[hidden] { display: none; }
 .rhythm-beats span { width: min(100%, 84px); aspect-ratio: 1; margin: 0 auto; border: 3px solid #52cddd; border-radius: 50%; display: grid; place-items: center; color: #baf6f8; font-size: clamp(25px, 3.5vw, 43px); font-weight: 750; font-variant-numeric: tabular-nums; background: #0b3542; transition: background-color .1s, color .1s, box-shadow .1s; }
 .rhythm-beats span.is-active { background: #62dce9; color: #082c35; box-shadow: 0 0 0 5px #62dce922; }
 .rhythm-beats span.is-correct { border-color: #79e5b2; background: #34875f; color: #f5fffa; box-shadow: none; }
@@ -130,6 +131,12 @@ h1,h2,h3,p { margin: 0; }
 .app-shell.rhythm-mode .score-topline { font-size: 15px; }
 .app-shell.rhythm-mode .play-instruction { font-size: 17px; padding-bottom: 9px; }
 .app-shell.duration-mode .play-instruction:not(.is-countdown) { font-size: 13px; line-height: 1.2; min-height: 0; padding: 2px 8px 5px; }
+.app-shell.hold-mode .music-sheet { height: clamp(140px, 21vh, 210px); }
+.app-shell.hold-mode .duration-guide { max-width: 760px; gap: 11px; padding: 12px 18px; }
+.app-shell.hold-mode .duration-guide-labels { font-size: clamp(14px, 2vw, 19px); align-items: center; }
+.app-shell.hold-mode .duration-guide-labels span:last-child { font-size: clamp(11px, 1.5vw, 15px); white-space: normal; text-align: right; }
+.app-shell.hold-mode .duration-guide-track { height: 20px; }
+.app-shell.hold-mode .play-instruction:not(.is-countdown) { font-size: clamp(15px, 2vw, 19px); line-height: 1.35; padding: 10px; }
 .app-shell.rhythm-mode .play-instruction.is-countdown { font-size: clamp(24px, 4vw, 33px); font-weight: 850; color: #72e7f0; }
 .app-shell.rhythm-mode .play-actions { display: none; }
 .app-shell.rhythm-mode .quick-tempo { display: none !important; }
@@ -320,6 +327,12 @@ h1,h2,h3,p { margin: 0; }
   .app-shell.duration-mode .duration-guide { padding: 0 12px 3px; gap: 4px; }
   .app-shell.duration-mode .duration-guide-track { height: 10px; }
   .app-shell.duration-mode .duration-guide-labels { font-size: 11px; }
+  .app-shell.hold-mode .music-sheet { height: clamp(125px, 19vh, 175px); }
+  .app-shell.hold-mode .duration-guide { gap: 8px; padding: 9px 12px; }
+  .app-shell.hold-mode .duration-guide-track { height: 18px; }
+  .app-shell.hold-mode .duration-guide-labels { font-size: 14px; }
+  .app-shell.hold-mode .duration-guide-labels span:last-child { font-size: 11px; }
+  .app-shell.hold-mode .play-instruction:not(.is-countdown) { font-size: 15px; padding: 6px 8px; }
   .app-shell.rhythm-mode .play-instruction { font-size: 15px; padding: 1px 8px 7px; min-height: 0; }
   .app-shell.rhythm-mode .feedback-row { margin: 7px 0; }
   .app-shell.rhythm-mode .rhythm-actions button { min-height: 42px; padding: 7px 12px; }

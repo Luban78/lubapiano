@@ -17,14 +17,15 @@ function ukazkoveCviceni() {
   return funkce("vygenerujDelkyNot", {CELKEM: 20, lekceRezim: "practice", Math})();
 }
 
-test("Lekce 13 navazuje na zvládnutou dvanáctou a používá její schválené prvky", () => {
+test("Lekce 13 učí nejdřív jednu čtvrťovou, smíšené délky zůstávají připravené pro další lekci", () => {
   const a = js.indexOf("const LEKCE = [");
   const b = js.indexOf("\n];", a) + 3;
   const lekce = vm.runInNewContext(`${js.slice(a, b)}\nLEKCE`);
   assert.equal(lekce.length, 13);
   assert.equal(lekce[11].typ, "pulse");
   assert.equal(lekce[12].typ, "duration");
-  assert.equal(lekce[12].nazev, "Čtvrťová a půlová nota");
+  assert.equal(lekce[12].nazev, "Čtvrťová nota");
+  assert.equal(lekce[12].krok, "quarter-only");
   assert.match(css, /\.rhythm-beats span\.is-half-start/);
   assert.match(css, /\.rhythm-note\.is-half \.rhythm-note-head/);
   assert.match(js, /ui\.rhythmTry\.textContent = "🎹 Zkusit"/);
@@ -67,6 +68,7 @@ function trvaniKontext(rezim = "exam") {
     DELKA_TOLERANCE_TRENING_MS: 450,
     performance: {now: () => cas},
     zpetnaVazba: (zprava) => zpravy.push(zprava),
+    jeLekceDrzeni: () => false,
     zmenaStatistik: () => {aktualizace++;},
     zmenZvyraznenouDobu: () => {}, aktualizujVoditkoDelky: () => {},
   };
@@ -125,6 +127,7 @@ test("Časová linka ukáže půlovou dobu přesně do poloviny a pozná dvě do
   const voditko = funkce("aktualizujVoditkoDelky", {
     ui, cviceni: t.cviceni, rytmusStav: t.stav,
     jeLekceDelek: () => true, RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4, CELKEM: 20,
+    jeLekceDrzeni: () => false,
     performance: {now: () => 7100},
   });
   voditko();

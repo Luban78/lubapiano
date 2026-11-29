@@ -32,7 +32,7 @@ test("výsledkový modal přesně ukáže úspěšnost, počet chyb i rekord", (
     resultAccuracy: make(), resultCorrect: make(), resultWrong: make(),
     resultRecord: make(), resultAgain: {focus: () => { focus += 1; }},
   };
-  const zobrazVysledky = nactiFunkci("zobrazVysledky", {ui, CELKEM: 20});
+  const zobrazVysledky = nactiFunkci("zobrazVysledky", {ui, CELKEM: 20, cviceni: Array(20)});
   zobrazVysledky(20, 100, true, 100);
   assert.equal(ui.resultOverlay.hidden, false);
   assert.equal(ui.resultAccuracy.textContent, "100 %");
