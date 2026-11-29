@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.8 – Volný trénink podle návrhu B 🎹
+
+- Na šířku je vlevo stabilní seznam tří nastavení a vpravo velký panel pro konkrétní volby. Kliknutí na jinou položku mění jen pravý obsah; žádná nabídka nepřekrývá zbytek stránky.
+- Notové klíče, režim Klid/Pohyb, tempo po pěti a odpověď klaviaturou či názvy not zůstávají funkční. Aktivní panel se po výběru možnosti nevypíná, tempo má pohodlná tlačítka a Start je vždy vpravo dole.
+- Kratší displeje mají v pravém panelu vlastní scroll. Obrazovka na výšku, Akademie, notová osnova, MIDI, zvuk i offline data se nemění.
+
 ## 0.1.8.7 – Detail lekce podle návrhu A 🎹
 
 - Na šířku má detail lekce velký nadpis, větší text učitele vlevo a kompaktnější přehled trenéra vpravo. Tři funkční tlačítka Procvičovat, Zkouška a Nastavení cvičení jsou v jedné spodní řadě.

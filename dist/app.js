@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.7. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.8. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -1652,14 +1652,27 @@ function aktualizujShrnutiNastaveni() {
 }
 
 const VOLNA_POLE = {clef: "freeClef", mode: "freeMode", answer: "freeAnswer"};
+function jeLandscapeVolnyTrenink() {
+  return window.innerWidth >= 600 && window.innerWidth > window.innerHeight && window.innerHeight <= 650;
+}
+
 function prepnoutVolnePole(jmeno) {
   if (!(jmeno in VOLNA_POLE)) return;
-  const otevrit = document.getElementById(`${VOLNA_POLE[jmeno]}Options`).hidden;
+  // V landscape se pravý editor nikdy nezavírá kliknutím na již vybranou položku.
+  // Na výšku zůstává původní rozbalování včetně možnosti sbalit řádek.
+  const otevrit = jeLandscapeVolnyTrenink() || document.getElementById(`${VOLNA_POLE[jmeno]}Options`).hidden;
   for (const [klic, zaklad] of Object.entries(VOLNA_POLE)) {
     const obsah = document.getElementById(`${zaklad}Options`);
     const tlacitko = document.getElementById(`${zaklad}Toggle`);
     obsah.hidden = !(klic === jmeno && otevrit);
     tlacitko.setAttribute("aria-expanded", String(!obsah.hidden));
+  }
+}
+
+function zajistiVolnePole() {
+  if (!jeLandscapeVolnyTrenink()) return;
+  if (Object.values(VOLNA_POLE).every((zaklad) => document.getElementById(`${zaklad}Options`).hidden)) {
+    prepnoutVolnePole("clef");
   }
 }
 
@@ -1756,6 +1769,7 @@ function zobrazObrazovku(obrazovka) {
   if (doma) vykresliDomov();
   if (obrazovka === "progress") vykresliPokrok();
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
+  if (obrazovka === "free") zajistiVolnePole();
   if (obrazovka !== "free") zavriVolnaPole();
   if (hra) requestAnimationFrame(() => { vykresliOsnovu(); vytvorKlaviaturu(); prepniOdpoved(); });
   window.scrollTo(0, 0);
@@ -1800,7 +1814,9 @@ function pripravOvladani() {
   for (const [jmeno, zaklad] of Object.entries(VOLNA_POLE)) {
     document.getElementById(`${zaklad}Toggle`).addEventListener("click", () => prepnoutVolnePole(jmeno));
     document.querySelectorAll(`#${zaklad}Options button[data-${jmeno === "mode" ? "mode" : jmeno}]`).forEach((tlacitko) => {
-      tlacitko.addEventListener("click", zavriVolnaPole);
+      tlacitko.addEventListener("click", () => {
+        if (!jeLandscapeVolnyTrenink()) zavriVolnaPole();
+      });
     });
   }
   ui.freeTempoMinus.addEventListener("click", () => nastavTempo(volba.tempo - 5));
@@ -1941,6 +1957,10 @@ function pripravOvladani() {
   });
   window.addEventListener("resize", () => {
     if (!jeLandscapeSoustredeni()) nastavPanelSoustredeni(false, false);
+    if (aktualniObrazovka === "free") {
+      if (jeLandscapeVolnyTrenink()) zajistiVolnePole();
+      else zavriVolnaPole();
+    }
     prelozTempo();
     // Před začátkem nové série vždy připrav vhodný rozsah pro aktuální
     // orientaci. Rozjeté cvičení při otočení nikdy nepřerušujeme.

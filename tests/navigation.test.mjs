@@ -94,8 +94,10 @@ test("Na šířku jsou běžné obrazovky kompaktní, herní soustředění zůs
   assert.match(rozlozeni, /\.app-shell\[data-screen="home"\] \.home-panel \{[\s\S]*?grid-template-areas:/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="home"\] \.home-continue \.primary-button \{[\s\S]*?width: 100%;/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="academy"\] \.academy-lessons \{[\s\S]*?grid-column: 1;[\s\S]*?display: flex;[\s\S]*?overflow-y: auto;/);
-  assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-summary \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
-  assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-setting-options \{[\s\S]*?position: absolute;/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-summary \{[\s\S]*?grid-template-columns: minmax\(210px, \.37fr\) minmax\(0, \.63fr\);/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-setting-options \{\s*position: static;[\s\S]*?grid-column: 2;[\s\S]*?overflow-y: auto;/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-setting\[data-free-setting="answer"\] > \.free-setting-toggle \{ grid-column: 1; grid-row: 3; \}/);
+  assert.match(rozlozeni, /\.app-shell\[data-screen="free"\] \.free-start \{[\s\S]*?justify-self: end;/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="lesson"\] #lessonPanel \{[\s\S]*?grid-template-columns: minmax\(0, 1\.5fr\) minmax\(0, 1fr\);/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] #progressPanel \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   assert.doesNotMatch(rozlozeni, /\.app-shell\.focus/, "Hrací soustředění neměníme");
@@ -135,7 +137,7 @@ test("Detail lekce ukazuje skutečný výsledek trenéra, nepředstírá 100 %",
   assert.equal(ui.lessonTrainerAccuracy.textContent, "—");
 });
 
-test("Volný trénink rozbalí pouze vybraný řádek a dalším kliknutím ho sbalí", () => {
+test("Volný trénink zachová accordion na výšku, na šířku pevný pravý editor", () => {
   const prvky = new Map();
   for (const zaklad of ["freeClef", "freeMode", "freeAnswer"]) {
     prvky.set(`${zaklad}Options`, {hidden: true});
@@ -144,7 +146,10 @@ test("Volný trénink rozbalí pouze vybraný řádek a dalším kliknutím ho s
   const kontext = {
     VOLNA_POLE: {clef: "freeClef", mode: "freeMode", answer: "freeAnswer"},
     document: {getElementById: (id) => prvky.get(id)},
+    window: {innerWidth: 375, innerHeight: 834},
+    jeLandscapeVolnyTrenink: null,
   };
+  kontext.jeLandscapeVolnyTrenink = nactiFunkci("jeLandscapeVolnyTrenink", kontext);
   const otevri = nactiFunkci("prepnoutVolnePole", kontext);
   const zavri = nactiFunkci("zavriVolnaPole", kontext);
   otevri("clef");
@@ -159,9 +164,23 @@ test("Volný trénink rozbalí pouze vybraný řádek a dalším kliknutím ho s
   zavri();
   assert.equal(prvky.get("freeModeOptions").hidden, true);
   assert.equal(prvky.get("freeModeToggle").values["aria-expanded"], "false");
+  kontext.window.innerWidth = 800;
+  kontext.window.innerHeight = 360;
+  assert.equal(kontext.jeLandscapeVolnyTrenink(), true);
+  const vychozi = nactiFunkci("zajistiVolnePole", {...kontext, prepnoutVolnePole: otevri});
+  vychozi();
+  assert.equal(prvky.get("freeClefOptions").hidden, false, "na šířku se otevře výchozí nabídka");
+  otevri("clef");
+  assert.equal(prvky.get("freeClefOptions").hidden, false, "stejné tlačítko pravý editor nezavře");
+  otevri("mode");
+  vychozi();
+  assert.equal(prvky.get("freeModeOptions").hidden, false, "přepnutí a změna orientace nesmějí resetovat výběr");
+  assert.equal(prvky.get("freeClefOptions").hidden, true);
   for (const jmeno of ["freeClefToggle", "freeModeToggle", "freeAnswerToggle"]) assert.match(html, new RegExp(`id="${jmeno}"`));
   assert.match(html, /id="freeTempoMinus"/);
   assert.match(html, /id="freeTempoPlus"/);
+  assert.match(html, /id="freeModeOptions" hidden>[\s\S]*?Režim a tempo/);
+  assert.match(css, /\.free-option-title, \.free-choice-placeholder \{ display: none; \}/);
 });
 
 test("Pokračovat z domova respektuje poslední lekci a po dokončení všech zůstane u poslední", () => {
@@ -192,7 +211,7 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
     ui, aktualniObrazovka: "home", bezi: true, spusteno: true,
     uvolniVsechnyZvuky: () => { zastavenychZvuku += 1; },
     vykresliDomov: () => {}, vykresliPokrok: () => {}, aktualizujShrnutiNastaveni: () => {},
-    zavriVolnaPole: () => {},
+    zavriVolnaPole: () => {}, zajistiVolnePole: () => {},
     vykresliOsnovu: () => {}, vytvorKlaviaturu: () => {}, prepniOdpoved: () => {},
     requestAnimationFrame: (fn) => fn(), window: {scrollTo: () => {}},
   };
