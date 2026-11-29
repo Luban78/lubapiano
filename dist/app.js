@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.9. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.10. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const NAZVY = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "B", "H"];
@@ -74,6 +74,8 @@ const ui = {
   settingsDone: document.getElementById("settingsDone"),
   settingsStatus: document.getElementById("settingsStatus"),
   settingsExercise: document.getElementById("settingsExercise"),
+  settingsTempoMinus: document.getElementById("settingsTempoMinus"),
+  settingsTempoPlus: document.getElementById("settingsTempoPlus"),
   settingsTrainingHost: document.getElementById("settingsTrainingHost"),
   academySettings: document.getElementById("academySettings"),
   freeSetup: document.getElementById("setupCard"),
@@ -1607,6 +1609,8 @@ function nastavTempo(tempo) {
   ui.academyTempoValue.textContent = String(volba.tempo);
   ui.tempoMinus.disabled = volba.tempo <= 20;
   ui.tempoPlus.disabled = volba.tempo >= 140;
+  ui.settingsTempoMinus.disabled = volba.tempo <= 20;
+  ui.settingsTempoPlus.disabled = volba.tempo >= 140;
   ui.academyTempoMinus.disabled = volba.tempo <= 20;
   ui.academyTempoPlus.disabled = volba.tempo >= 140;
   if (akademieAktivni) {
@@ -1798,11 +1802,22 @@ function jdiZpet() {
   else if (aktualniObrazovka !== "home") zobrazObrazovku("home");
 }
 
+function jeLandscapeNastaveni() {
+  return window.innerWidth >= 600 && window.innerWidth > window.innerHeight && window.innerHeight <= 650;
+}
+
+function vyberSekciNastaveni(vybrana) {
+  for (const sekce of ui.settingsOverlay.querySelectorAll(".settings-sections > .settings-group")) {
+    sekce.open = sekce === vybrana;
+  }
+}
+
 function otevriNastaveni() {
   if (!ui.settingsOverlay.hidden) return;
   if (aktualniObrazovka === "play" && bezi) pauza();
   ui.settingsOverlay.classList.toggle("settings-academy", akademieAktivni);
-  ui.settingsExercise.open = true;
+  if (jeLandscapeNastaveni()) vyberSekciNastaveni(ui.settingsExercise);
+  else ui.settingsExercise.open = true;
   ui.settingsStatus.hidden = true;
   ui.settingsOverlay.hidden = false;
   document.body.classList.add("modal-open");
@@ -1849,6 +1864,13 @@ function pripravOvladani() {
   ui.settingsButton.addEventListener("click", otevriNastaveni);
   ui.settingsClose.addEventListener("click", zavriNastaveni);
   ui.settingsDone.addEventListener("click", zavriNastaveni);
+  ui.settingsOverlay.querySelectorAll(".settings-sections > .settings-group > summary").forEach((souhrn) => {
+    souhrn.addEventListener("click", (event) => {
+      if (!jeLandscapeNastaveni()) return;
+      event.preventDefault();
+      vyberSekciNastaveni(souhrn.parentElement);
+    });
+  });
   ui.settingsOverlay.addEventListener("click", (event) => {
     if (event.target === ui.settingsOverlay) zavriNastaveni();
   });
@@ -1950,6 +1972,8 @@ function pripravOvladani() {
   ui.tempo.addEventListener("input", () => nastavTempo(Number(ui.tempo.value)));
   ui.tempoMinus.addEventListener("click", () => nastavTempo(volba.tempo - 5));
   ui.tempoPlus.addEventListener("click", () => nastavTempo(volba.tempo + 5));
+  ui.settingsTempoMinus.addEventListener("click", () => nastavTempo(volba.tempo - 5));
+  ui.settingsTempoPlus.addEventListener("click", () => nastavTempo(volba.tempo + 5));
   ui.academyTempoMinus.addEventListener("click", () => nastavTempo(volba.tempo - 5));
   ui.academyTempoPlus.addEventListener("click", () => nastavTempo(volba.tempo + 5));
   ui.preview.addEventListener("input", () => nastavNahled(Number(ui.preview.value)));
@@ -1972,6 +1996,11 @@ function pripravOvladani() {
     nastavSoustredeni(!ui.shell.classList.contains("focus"));
   });
   window.addEventListener("resize", () => {
+    if (!ui.settingsOverlay.hidden && jeLandscapeNastaveni()) {
+      const otevrena = [...ui.settingsOverlay.querySelectorAll(".settings-sections > .settings-group")]
+        .find((sekce) => sekce.open) || ui.settingsExercise;
+      vyberSekciNastaveni(otevrena);
+    }
     if (!jeLandscapeSoustredeni()) nastavPanelSoustredeni(false, false);
     if (aktualniObrazovka === "free") {
       if (jeLandscapeVolnyTrenink()) zajistiVolnePole();

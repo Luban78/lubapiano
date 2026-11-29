@@ -441,6 +441,9 @@ h1,h2,h3,p { margin: 0; }
 .settings-status { padding: 9px 12px; border: 1px solid #3c8292; background: #103947; border-radius: 10px; color: #c5f4f3; font-size: 13px; line-height: 1.4; }
 .settings-overlay.settings-academy #setupCard { display: none; }
 .settings-overlay:not(.settings-academy) #academySettings { display: none; }
+.settings-panel-title, .settings-tempo-steps, .settings-panel-academy { display: none; }
+.settings-overlay.settings-academy .settings-panel-free { display: none; }
+.settings-overlay.settings-academy .settings-panel-academy { display: inline; }
 .settings-done { display: block; width: 100%; margin-top: 13px; }
 .app-shell.focus .settings-button { display: none; }
 
@@ -459,6 +462,109 @@ h1,h2,h3,p { margin: 0; }
 .app-shell[data-screen="progress"] #progressPanel {
   width: 100%; max-width: 100%; border: 0; border-radius: 0; background: transparent;
   box-shadow: none; padding: 10px 4px 0; margin: 0;
+}
+
+/* 0.1.8.10 – Nastavení na šířku podle návrhu A: stálé sekce vlevo,
+   právě jeden samostatně posuvný panel vpravo. Portrait zůstává accordion. */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 650px) {
+  .settings-overlay { padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  .settings-dialog {
+    width: min(1100px, 100%);
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    overflow: hidden;
+    padding: 9px 12px;
+    border: 1px solid #4c9eae;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #0f3e4b, #072733);
+    box-shadow: 0 16px 65px #000b;
+  }
+  .settings-dialog-header { min-height: 43px; padding: 0 2px 8px; }
+  .settings-dialog-header .eyebrow { display: none; }
+  .settings-dialog-header h2 { font-size: clamp(21px, 2.6vw, 28px); }
+  .settings-dialog-header .icon-button { min-width: 44px; min-height: 40px; padding: 5px; font-size: 22px; }
+  .settings-sections {
+    --settings-nav: 35%;
+    --settings-gap: 12px;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--settings-nav) minmax(0, 1fr);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 8px var(--settings-gap);
+    min-height: 0;
+  }
+  .settings-sections > .settings-group {
+    grid-column: 1;
+    min-height: 0;
+    margin: 0;
+    overflow: visible;
+    border: 1px solid #397583;
+    border-radius: 12px;
+    background: #103a47;
+  }
+  .settings-sections > .settings-group > summary {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 7px clamp(10px, 1.7vw, 21px);
+    color: #e5f8fa;
+    font-size: clamp(16px, 2.1vw, 22px);
+    line-height: 1.2;
+    border: 0;
+    border-radius: 11px;
+  }
+  .settings-sections > .settings-group > summary > span { display: none; }
+  .settings-sections > .settings-group[open] { border: 2px solid #6fe4ec; background: #57d9e6; }
+  .settings-sections > .settings-group[open] > summary { background: #57d9e6; color: #07333d; padding-left: calc(clamp(10px, 1.7vw, 21px) - 1px); }
+  .settings-sections > .settings-group > .settings-group-content {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: calc(var(--settings-nav) + var(--settings-gap));
+    display: grid;
+    grid-auto-rows: max-content;
+    align-content: start;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(10px, 1.7vw, 18px);
+    gap: 12px;
+    border: 1px solid #3b7b89;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #103d4a, #082c38);
+    scrollbar-color: #5bb9c5 #092b36;
+  }
+  .settings-panel-title { display: block; font-size: clamp(19px, 2.4vw, 25px); color: #edfbfc; line-height: 1.2; }
+  .settings-group-content > p, .settings-group-content > .settings-note { font-size: clamp(14px, 1.65vw, 17px); }
+  .settings-group-content > .settings-caption { font-size: clamp(16px, 1.9vw, 20px); color: #d6eef2; }
+  .settings-group-content .setup-grid { gap: 12px; }
+  .settings-group-content .control-group legend { font-size: clamp(15px, 1.65vw, 18px); color: #d4edf1; margin-bottom: 7px; }
+  .settings-group-content .segmented { padding: 3px; }
+  .settings-group-content .segment { min-height: 44px; padding: 7px; font-size: clamp(14px, 1.65vw, 18px); line-height: 1.2; }
+  .settings-group-content .settings-row { margin-top: 7px; padding-top: 12px; }
+  .settings-group-content .tempo-control label { font-size: clamp(15px, 1.7vw, 18px); }
+  .settings-group-content .tempo-control input { height: 28px; }
+  .settings-tempo-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .settings-tempo-steps { display: flex; gap: 7px; }
+  .settings-tempo-steps button { min-width: 44px; min-height: 44px; border: 1px solid #458795; border-radius: 10px; background: #184b59; color: #e7fbfc; font-size: 27px; }
+  .settings-group-content .academy-motion, .settings-group-content .academy-answer, .settings-group-content .academy-tempo { font-size: clamp(15px, 1.7vw, 18px); }
+  .settings-group-content .academy-motion .segmented, .settings-group-content .academy-answer .segmented { max-width: none; }
+  .settings-group-content .academy-tempo-control button { min-width: 44px; min-height: 44px; }
+  .settings-group-content .extra-settings > summary { min-height: 44px; display: flex; align-items: center; font-size: 15px; }
+  .settings-group-content .sound-button { min-height: 48px; padding-inline: 18px; font-size: 17px; }
+  .settings-group-content .midi-strip { flex-wrap: wrap; gap: 13px; }
+  .settings-group-content .midi-identity strong { font-size: 17px; }
+  .settings-group-content .midi-identity span { font-size: 14px; }
+  .settings-group-content .midi-button { min-height: 46px; font-size: 16px; }
+  .settings-status { margin-top: 7px; font-size: 14px; }
+  .settings-done { justify-self: end; width: min(195px, 42%); min-height: 46px; flex: none; margin-top: 9px; font-size: 18px; }
 }
 .app-shell[data-screen="free"] #freePanel { gap: 17px; align-content: start; }
 .app-shell[data-screen="free"] #freePanel h2 { font-size: clamp(22px, 4vw, 27px); }

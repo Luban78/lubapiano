@@ -1,4 +1,4 @@
-# LubaPiano 0.1.8.9
+# LubaPiano 0.1.8.10
 
 Offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -21,6 +21,8 @@ Od **0.1.8.7** má detail vybrané lekce v landscape schválený návrh A: velk�
 Od **0.1.8.8** má Volný trénink na šířku schválený návrh B: vlevo tři pevné položky (klíč, režim/tempo, odpověď), vpravo vždy právě jeden panel s velkými volbami. Rozbalení nic nepřekrývá ani neposouvá, pravý panel se při nedostatku výšky posouvá samostatně a Začít trénink zůstává vpravo dole. Výchozí otevřenou položkou je Notový klíč; kliknutí na volbu nevypíná pravý panel. Na výšku zůstává původní accordion a volby se po výběru zavírají. Výuková logika, MIDI a herní prostředí jsou beze změny.
 
 Od **0.1.8.9** má Můj pokrok na šířku schválený návrh C – Hudební cesta: vlevo kruh se skutečným procentem dokončených vydaných lekcí a dvě další uložené statistiky, vpravo čitelná cesta jednotlivými lekcemi v pořadí výuky, do kterých lze klepnout. Dokončené, aktuální a zamčené lekce mají odlišný stav. Když později přibudou další kapitoly, kruh přejde z názvu houslového klíče na „Akademie“ a započítá všechny existující lekce; nejde o předstíraný postup celou budoucí výukou. Obě části se na nízkém displeji posouvají samostatně. Portrait, MIDI i ukládaná data zůstávají stejné.
+
+Od **0.1.8.10** má Nastavení na šířku schválený návrh A: vlevo čtyři neměnné sekce Cvičení, Zvuk piana, MIDI zařízení a Zobrazení; vpravo se zobrazuje vždy právě jedna. Detail se při delším obsahu posouvá samostatně, tlačítko Hotovo zůstává dole a ovládání je čitelnější. Nastavení Cvičení ukazuje skutečné volby Akademie nebo Volného tréninku podle kontextu; tempo má také přesná tlačítka −/+ po pěti. Portrait zachovává původní rozbalovací sekce a výuková, MIDI ani zvuková logika se nemění.
 
 ## Rozsah v0.1
 

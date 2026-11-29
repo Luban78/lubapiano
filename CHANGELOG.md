@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.10 – Nastavení podle návrhu A ⚙️
+
+- Na šířku čtyři pevné volby vlevo přepínají jediný obsahový panel vpravo. Opětovné klepnutí na vybranou sekci ji nesbalí, takže rozložení zůstává stabilní. Pravý panel má vlastní posouvání, Hotovo je stále dostupné.
+- Cvičení zachovává odlišné funkční volby pro Akademii a Volný trénink. Přibyla pohodlná tlačítka tempa −/+ po pěti; stejná nastavení i ukládání zůstávají zachované. Zvuk piana, připojení MIDI a orientace telefonu nadále používají původní ovládací logiku.
+- Zobrazení na výšku zůstává původním accordionem. Ostatní obrazovky, režim soustředění, noty, výukový postup, statistiky a offline zvuky se nemění.
+
 ## 0.1.8.9 – Můj pokrok podle návrhu C 🎼
 
 - Na šířku se vlevo zobrazuje hudební kruh dokončených lekcí, pod ním skutečný počet sérií s trenérem a skutečný osobní rekord. Kruh počítá procento ze současně dostupných lekcí, takže nezaměňuje první kapitolu za hotovou celou Akademii.

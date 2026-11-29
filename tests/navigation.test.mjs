@@ -68,6 +68,29 @@ test("Nastavení je v jediném modalu, mimo hrací plochu", () => {
   assert.equal((html.match(/id="soundButton"/g) || []).length, 1);
 });
 
+test("Nastavení A na šířku drží stabilní čtyři sekce a jediný pravý panel", () => {
+  for (const id of ["settingsExercise", "settingsSound", "settingsMidi", "settingsDisplay"]) {
+    assert.equal((html.match(new RegExp(`id="${id}"`, "g")) || []).length, 1);
+  }
+  assert.match(css, /\.settings-sections \{[\s\S]*?grid-template-columns: var\(--settings-nav\) minmax\(0, 1fr\);/);
+  assert.match(css, /\.settings-sections > \.settings-group > \.settings-group-content \{[\s\S]*?position: absolute;[\s\S]*?overflow-y: auto;/);
+  assert.match(css, /\.settings-panel-title, \.settings-tempo-steps, \.settings-panel-academy \{ display: none; \}/, "portrait ponechá původní accordion");
+  assert.match(js, /if \(!jeLandscapeNastaveni\(\)\) return;\s*event\.preventDefault\(\);/);
+
+  const krajni = nactiFunkci("jeLandscapeNastaveni", {window: {innerWidth: 768, innerHeight: 345}});
+  assert.equal(krajni(), true);
+  const vyska = nactiFunkci("jeLandscapeNastaveni", {window: {innerWidth: 390, innerHeight: 844}});
+  assert.equal(vyska(), false);
+
+  const sekce = ["settingsExercise", "settingsSound", "settingsMidi", "settingsDisplay"].map((id) => ({id, open: false}));
+  const vyber = nactiFunkci("vyberSekciNastaveni", {ui: {settingsOverlay: {querySelectorAll: () => sekce}}});
+  vyber(sekce[0]);
+  assert.deepEqual(sekce.filter((x) => x.open).map((x) => x.id), ["settingsExercise"]);
+  vyber(sekce[2]);
+  vyber(sekce[2]);
+  assert.deepEqual(sekce.filter((x) => x.open).map((x) => x.id), ["settingsMidi"], "opětovná volba aktivní sekce ji nesbalí");
+});
+
 test("Bez spodní hlášky, Akademie vyplňuje obrazovku a otočení je dostupné i na Domů", () => {
   assert.doesNotMatch(html, /<footer\b/i);
   assert.match(css, /\.app-shell\[data-screen="academy"\] \{ height: 100dvh;/);

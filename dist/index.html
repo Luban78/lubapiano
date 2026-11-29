@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.9 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.10 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -19,7 +19,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.9</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.10</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -246,7 +246,13 @@
 
         <div class="settings-row">
           <div class="tempo-control">
-            <label for="tempoRange">Tempo <strong id="tempoValue">55</strong> <span>not/min</span></label>
+            <div class="settings-tempo-heading">
+              <label for="tempoRange">Tempo <strong id="tempoValue">55</strong> <span>not/min</span></label>
+              <div class="settings-tempo-steps">
+                <button type="button" id="settingsTempoMinus" aria-label="Zpomalit o pět not za minutu">−</button>
+                <button type="button" id="settingsTempoPlus" aria-label="Zrychlit o pět not za minutu">+</button>
+              </div>
+            </div>
             <input type="range" id="tempoRange" min="20" max="140" step="5" value="55" />
             <div class="tempo-marks"><span>20</span><span>140</span></div>
           </div>
@@ -346,33 +352,41 @@
         <div><p class="eyebrow">VŠE NA JEDNOM MÍSTĚ</p><h2 id="settingsTitle">⚙ Nastavení</h2></div>
         <button id="settingsClose" class="icon-button" type="button" aria-label="Zavřít nastavení">✕</button>
       </header>
-      <details class="settings-group" id="settingsExercise" open>
-        <summary>🎼 Cvičení <span aria-hidden="true">⌄</span></summary>
-        <div id="settingsTrainingHost" class="settings-group-content"></div>
-      </details>
-      <details class="settings-group">
-        <summary>🎹 Zvuk piana <span aria-hidden="true">⌄</span></summary>
-        <div class="settings-group-content">
-          <p>Skutečné nahrávky piana a jejich přirozené doznívání.</p>
-          <div id="settingsSoundHost"><button id="soundButton" class="sound-button" type="button" aria-pressed="true" aria-label="Vypnout zvuk virtuální klaviatury">🎹 Piano</button></div>
-        </div>
-      </details>
-      <details class="settings-group">
-        <summary>🔌 MIDI zařízení <span aria-hidden="true">⌄</span></summary>
-        <div class="settings-group-content" id="settingsMidiHost"></div>
-      </details>
-      <details class="settings-group">
-        <summary>📱 Zobrazení <span aria-hidden="true">⌄</span></summary>
-        <div class="settings-group-content">
-          <span class="settings-caption">Orientace telefonu</span>
-          <div class="segmented" role="group" aria-label="Orientace telefonu">
-            <button type="button" class="segment" data-orientation="auto" aria-pressed="true">Auto</button>
-            <button type="button" class="segment" data-orientation="portrait" aria-pressed="false">Výška</button>
-            <button type="button" class="segment" data-orientation="landscape" aria-pressed="false">Šířka</button>
+      <div class="settings-sections">
+        <details class="settings-group" id="settingsExercise" open>
+          <summary>🎼 Cvičení <span aria-hidden="true">⌄</span></summary>
+          <div id="settingsTrainingHost" class="settings-group-content">
+            <h3 class="settings-panel-title"><span class="settings-panel-free">Cvičení — Volný trénink</span><span class="settings-panel-academy">Cvičení — Akademie</span></h3>
           </div>
-          <p class="settings-note">Pokud telefon otočení nedovolí, otoč jej ručně. Hra se vždy přizpůsobí.</p>
-        </div>
-      </details>
+        </details>
+        <details class="settings-group" id="settingsSound">
+          <summary>🎹 Zvuk piana <span aria-hidden="true">⌄</span></summary>
+          <div class="settings-group-content">
+            <h3 class="settings-panel-title">Zvuk piana</h3>
+            <p>Skutečné nahrávky piana a jejich přirozené doznívání.</p>
+            <div id="settingsSoundHost"><button id="soundButton" class="sound-button" type="button" aria-pressed="true" aria-label="Vypnout zvuk virtuální klaviatury">🎹 Piano</button></div>
+          </div>
+        </details>
+        <details class="settings-group" id="settingsMidi">
+          <summary>🔌 MIDI zařízení <span aria-hidden="true">⌄</span></summary>
+          <div class="settings-group-content" id="settingsMidiHost">
+            <h3 class="settings-panel-title">MIDI zařízení</h3>
+          </div>
+        </details>
+        <details class="settings-group" id="settingsDisplay">
+          <summary>📱 Zobrazení <span aria-hidden="true">⌄</span></summary>
+          <div class="settings-group-content">
+            <h3 class="settings-panel-title">Zobrazení</h3>
+            <span class="settings-caption">Orientace telefonu</span>
+            <div class="segmented" role="group" aria-label="Orientace telefonu">
+              <button type="button" class="segment" data-orientation="auto" aria-pressed="true">Auto</button>
+              <button type="button" class="segment" data-orientation="portrait" aria-pressed="false">Výška</button>
+              <button type="button" class="segment" data-orientation="landscape" aria-pressed="false">Šířka</button>
+            </div>
+            <p class="settings-note">Pokud telefon otočení nedovolí, otoč jej ručně. Hra se vždy přizpůsobí.</p>
+          </div>
+        </details>
+      </div>
       <p id="settingsStatus" class="settings-status" role="status" aria-live="polite" hidden></p>
       <button type="button" id="settingsDone" class="primary-button settings-done">Hotovo ✓</button>
     </section>
