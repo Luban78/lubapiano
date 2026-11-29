@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.22 – Otočení bez opakované systémové hlášky ❤️
+
+- Nainstalovaná PWA se skutečným manifestovým fullscreen už při kliknutí na Na šířku / Na výšku znovu nevolá Fullscreen API. Přepínač pouze požádá o změnu orientace, takže nevyvolává opakovaně dlouhé systémové poučení Androidu o opuštění celé obrazovky.
+- Ve SPCK a běžném Chromu zůstává původní pomocný fullscreen pro zamknutí orientace zachovaný. Délku případného upozornění při samotném vstupu do fullscreen ovládá Android/Chrome, nikoliv aplikace.
+- Výuka, MIDI, zvuk, výsledky, rozložení obrazovek a uložený postup zůstávají beze změny.
+
 ## 0.1.8.21 – Odpočet před rytmem a fullscreen PWA na výšku ❤️
 
 - Před spuštěním Lekce 12 je nově vidět velký tichý odpočet **3–2–1**. Až pak začnou čtyři úvodní doby metronomu, které připraví hráče na původních dvacet hodnocených úderů. Odpočet se nehodnotí, jeho pozastavení posouvá správně start a metronom se po otevření série nerozeběhne okamžitě.

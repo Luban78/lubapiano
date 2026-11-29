@@ -151,8 +151,10 @@ test("ručně pozastavené cvičení se při zavření panelu nerozběhne samo",
   assert.equal(context.bezi, false);
 });
 
-test("otočení tlačítkem vyžádá fullscreen před zamknutím orientace", async () => {
+test("otočení vyžádá fullscreen v náhledu, ale ne v již fullscreen PWA", async () => {
   const volani = [];
+  const rezimy = new Set();
+  const window = {matchMedia: (dotaz) => ({matches: rezimy.has(dotaz)})};
   const document = {
     fullscreenElement: null,
     documentElement: {requestFullscreen: async () => {
@@ -164,6 +166,7 @@ test("otočení tlačítkem vyžádá fullscreen před zamknutím orientace", as
   const nastav = funkce("nastavOrientaci", {
     screen: {orientation: {lock: async (orientace) => volani.push(`lock:${orientace}`), unlock: () => {}}},
     document,
+    window,
     volba: stav,
     bezi: false,
     fullscreenKvuliOtoceni: false,
@@ -179,6 +182,13 @@ test("otočení tlačítkem vyžádá fullscreen před zamknutím orientace", as
   await nastav("landscape", true);
   assert.deepEqual(volani, ["fullscreen", "lock:landscape"]);
   assert.equal(stav.orientation, "landscape");
+
+  rezimy.add("(display-mode: fullscreen)");
+  document.fullscreenElement = null;
+  volani.length = 0;
+  await nastav("portrait", true);
+  assert.deepEqual(volani, ["lock:portrait"], "nainstalovaná fullscreen PWA nesmí znovu spouštět systémové upozornění");
+  assert.equal(stav.orientation, "portrait");
 });
 
 test("zamítnuté otočení vrátí aplikaci z fullscreen a neschová chybu", async () => {
@@ -193,6 +203,7 @@ test("zamítnuté otočení vrátí aplikaci z fullscreen a neschová chybu", as
   const nastav = funkce("nastavOrientaci", {
     screen: {orientation: {lock: async () => { throw new Error("denied"); }, unlock: () => {}}},
     document,
+    window: {matchMedia: () => ({matches: false})},
     volba: stav,
     bezi: false,
     fullscreenKvuliOtoceni: false,

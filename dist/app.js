@@ -1844,8 +1844,11 @@ async function nastavOrientaci(orientace, zTlacitka = false) {
       }
     } else {
       // V běžném Chromu může zámek orientace fungovat až na celé obrazovce.
-      // Fullscreen požadujeme výhradně po vědomém stisku tlačítka.
-      if (zTlacitka && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+      // Instalovaná PWA s manifestovým fullscreen už celou obrazovku má:
+      // opakovaný requestFullscreen by vyvolal dlouhou systémovou hlášku.
+      if (zTlacitka && !document.fullscreenElement
+        && !window.matchMedia?.("(display-mode: fullscreen)")?.matches
+        && document.documentElement.requestFullscreen) {
         try {
           await document.documentElement.requestFullscreen();
           novyFullscreen = true;

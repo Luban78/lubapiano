@@ -1,4 +1,4 @@
-# LubaPiano 0.1.8.21
+# LubaPiano 0.1.8.22
 
 Offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -44,7 +44,7 @@ Od **0.1.8.19** začíná čtvrtá kapitola skutečnou Lekcí 12 **Co je doba?**
 
 Od **0.1.8.20** zobrazuje Lekce 12 na houslové osnově **čtyři čtvrťové noty**. Právě hraná nota se rozsvítí společně se svým kolečkem 1–4; při otočení telefonu se zvýraznění samo synchronizuje podle probíhající doby. Na krátkých a úzkých displejích mají noty vlastní přizpůsobené rozestupy, aby se nepřekrývaly s klíčem. Jde jen o názornější grafické vysvětlení čtyř stejných dob; metronom, hodnocení, uložený postup i ostatní obrazovky fungují dál beze změn.
 
-Od **0.1.8.21** má spuštění rytmické série viditelný **třísekundový odpočet 3–2–1 bez zvuku a bez hodnocení**, potom původní čtyři úvodní metronomové doby a dvacet hodnocených úderů. Na první kliknutí už metronom nespustí. Manifest nyní požaduje **fullscreen** pro nainstalované PWA místo původního `standalone`. Pro již nainstalované PWA, které si mohou starý režim podržet, a pro místní mobilní náhled je připraven bezpečný pokus o fullscreen až při **prvním dotyku** (Fullscreen API vyžaduje gesto uživatele). Běžná PC a landscape zobrazení, fungování otočení tlačítkem, uložený postup, zvuk a lekce čtení not zůstávají zachované.
+Od **0.1.8.21** má spuštění rytmické série viditelný **třísekundový odpočet 3–2–1 bez zvuku a bez hodnocení**, potom původní čtyři úvodní metronomové doby a dvacet hodnocených úderů. Na první kliknutí už metronom nespustí. Manifest nyní požaduje **fullscreen** pro nainstalované PWA místo původního `standalone`. Pro již nainstalované PWA, které si mohou starý režim podržet, a pro místní mobilní náhled je připraven bezpečný pokus o fullscreen až při **prvním dotyku** (Fullscreen API vyžaduje gesto uživatele). Od **0.1.8.22** již tlačítko otočení u nainstalované fullscreen PWA znovu nevyvolává Fullscreen API, takže nemá opakovaně otevírat systémové poučení o opuštění celé obrazovky. U lokálního náhledu a běžného Chromu zůstává pomocný fullscreen zachován. Uložený postup, zvuk a lekce čtení not zůstávají zachované.
 
 ## Rozsah v0.1
 
