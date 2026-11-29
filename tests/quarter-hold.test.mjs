@@ -13,16 +13,17 @@ function funkce(jmeno, kontext = {}) {
   return vm.runInNewContext(`(${js.slice(start, end)})`, kontext);
 }
 
-function priprav(rezim = "practice") {
+function priprav(rezim = "practice", pocetDob = 1) {
   const cviceni = Array.from({length: 10}, (_, i) => ({midi: 64, stav: null,
-    delkaDoby: 1, zacatekNoty: i, odchylkaDelky: null}));
+    delkaDoby: pocetDob, zacatekNoty: i, odchylkaDelky: null}));
   const stav = {typ: "run", zacatek: 0, posledniTik: -1};
   let ted = 0;
   let dokonceni = 0;
   const zpravy = [];
   const ctx = {
     cviceni, rytmusStav: stav, index: 0, bezi: true, hotovo: false, rucnePozastaveno: false,
-    jeLekceDrzeni: () => true, RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4,
+    jeLekceDrzeni: () => true, pocetDobDrzeni: () => pocetDob,
+    RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4,
     DELKA_TOLERANCE_MS: 320, DELKA_TOLERANCE_TRENING_MS: 450,
     performance: {now: () => ted}, zpetnaVazba: (zprava) => zpravy.push(zprava),
     zmenaStatistik: () => {}, aktualizujVoditkoDelky: () => {},
@@ -37,21 +38,88 @@ function priprav(rezim = "practice") {
     dokonceni: () => dokonceni};
 }
 
-test("Zachováme jedenáct hotových čtenářských lekcí i lekci 12, učíme jednu čtvrťovou", () => {
+test("Zachováme 12 předchozích lekcí a navážeme půlovou notou po čtvrťové", () => {
   const a = js.indexOf("const LEKCE = [");
   const b = js.indexOf("\n];", a) + 3;
   const lekce = vm.runInNewContext(`${js.slice(a, b)}\nLEKCE`);
-  assert.equal(lekce.length, 13);
+  assert.equal(lekce.length, 14);
   assert.equal(lekce[11].nazev, "Co je doba?");
   assert.equal(lekce[11].typ, "pulse");
   assert.equal(lekce[12].nazev, "Čtvrťová nota");
   assert.equal(lekce[12].krok, "quarter-only");
+  assert.equal(lekce[13].nazev, "Půlová nota");
+  assert.equal(lekce[13].krok, "half-only");
   const generator = funkce("vygenerujCviceni", {
-    jeLekceDrzeni: () => true, CELKEM_DRZENI: 10,
+    jeLekceDrzeni: () => true, pocetDobDrzeni: () => 1, CELKEM_DRZENI: 10,
   });
   const serie = generator();
   assert.equal(serie.length, 10);
   assert.ok(serie.every((nota) => nota.delkaDoby === 1 && nota.stav === null));
+});
+
+test("Lekce 14 vytváří deset dvoudobých půlových not a zachová rytmickou kapitolu", () => {
+  const generator = funkce("vygenerujCviceni", {
+    jeLekceDrzeni: () => true, pocetDobDrzeni: () => 2, CELKEM_DRZENI: 10,
+  });
+  const serie = generator();
+  assert.equal(serie.length, 10);
+  assert.ok(serie.every((nota) => nota.delkaDoby === 2 && nota.stav === null));
+  assert.match(js, /lekce: \[11, 12, 13\]/);
+  assert.match(css, /\.rhythm-note\.is-half \.rhythm-note-head/);
+});
+
+test("Půlová má prázdnou hlavičku a vodítko se značkou jedné ze dvou dob", () => {
+  const uzly = [];
+  const vytvor = (tag, attrs = {}, text = "") => ({tag, attrs, text, children: [],
+    append(...potomci) {this.children.push(...potomci);}});
+  const osnova = {getBoundingClientRect: () => ({width: 390, height: 138}),
+    setAttribute: () => {}, replaceChildren: () => {uzly.length = 0;}, append: (u) => uzly.push(u)};
+  const kresli = funkce("vykresliOsnovuRytmu", {ui: {svg: osnova}, svg: vytvor,
+    jeLekceDelek: () => true, jeLekceDrzeni: () => true, pocetDobDrzeni: () => 2, index: 0});
+  kresli();
+  assert.equal(uzly.filter((u) => u.attrs.class === "rhythm-note is-half").length, 1);
+  const tridy = new Set();
+  const voditko = {hidden: false, classList: {toggle: (trida, ano) => ano ? tridy.add(trida) : tridy.delete(trida)}};
+  const ui = {durationGuide: voditko, durationGuideMid: {hidden: true}, durationGuideLabel: {textContent: ""},
+    durationGuideFill: {style: {width: ""}}, durationGuideTarget: {textContent: ""},
+    svg: {querySelector: () => ({classList: {toggle: () => {}}})}};
+  const rytmusStav = {typ: "run", drzeno: {casStart: 5000}};
+  const aktualizuj = funkce("aktualizujVoditkoDelky", {ui,
+    jeLekceDelek: () => true, jeLekceDrzeni: () => true, pocetDobDrzeni: () => 2,
+    rytmusStav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450});
+  aktualizuj(6000);
+  assert.equal(ui.durationGuideMid.hidden, false);
+  assert.equal(ui.durationGuideFill.style.width, "50%");
+  assert.match(ui.durationGuideLabel.textContent, /Půlová · 2 doby/);
+  assert.match(ui.durationGuideTarget.textContent, /KONCI/);
+  aktualizuj(7000);
+  assert.equal(ui.durationGuideFill.style.width, "100%");
+});
+
+test("Půlová se pustí až po dvou dobách; začátek i pauza mezi tóny jsou volné", () => {
+  const t = priprav("practice", 2);
+  t.nastav(21000); t.stisk("midi:0:64");
+  t.nastav(22000); t.pust("midi:0:64");
+  assert.equal(t.cviceni[0].stav, "bad", "jedna doba je u půlové krátká");
+  assert.equal(t.cviceni[0].odchylkaDelky, -1000);
+  t.nastav(50000); t.stisk("midi:0:64");
+  t.nastav(52000); t.pust("midi:0:64");
+  assert.equal(t.cviceni[1].stav, "ok");
+  assert.equal(t.cviceni[1].odchylkaDelky, 0);
+  t.nastav(60000); t.stisk("midi:0:64");
+  t.nastav(62500); t.pust("midi:0:64");
+  assert.equal(t.cviceni[2].stav, "bad", "příliš dlouhé držení nesmí projít");
+});
+
+test("Deset přesných půlových dokončí zkoušku, žádná se nezapočte dvakrát", () => {
+  const t = priprav("exam", 2);
+  for (let i = 0; i < 10; i += 1) {
+    t.nastav(12000 + i * 9000); t.stisk(`dotyk:${i}`);
+    t.nastav(14000 + i * 9000); t.pust(`dotyk:${i}`);
+  }
+  assert.equal(t.ctx.index, 10);
+  assert.equal(t.dokonceni(), 1);
+  assert.equal(t.cviceni.filter((nota) => nota.stav === "ok").length, 10);
 });
 
 test("Začátek je volný, hodnotí se pouze délka držení čtvrťové", () => {

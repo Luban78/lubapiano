@@ -21,7 +21,7 @@ test("Lekce 13 učí nejdřív jednu čtvrťovou, smíšené délky zůstávají
   const a = js.indexOf("const LEKCE = [");
   const b = js.indexOf("\n];", a) + 3;
   const lekce = vm.runInNewContext(`${js.slice(a, b)}\nLEKCE`);
-  assert.equal(lekce.length, 13);
+  assert.equal(lekce.length, 14);
   assert.equal(lekce[11].typ, "pulse");
   assert.equal(lekce[12].typ, "duration");
   assert.equal(lekce[12].nazev, "Čtvrťová nota");

@@ -18,7 +18,7 @@ function funkce(jmeno, kontext = {}) {
 }
 
 test("Lekce 12 je první opravdová rytmická lekce za 11 dokončenými lekcemi", () => {
-  assert.equal(LEKCE.length, 13);
+  assert.equal(LEKCE.length, 14);
   assert.equal(LEKCE[11].nazev, "Co je doba?");
   assert.equal(LEKCE[11].typ, "pulse");
   assert.ok(LEKCE.slice(0, 11).every((lekce) => lekce.typ !== "pulse"));
@@ -79,6 +79,38 @@ test("Zvýraznění noty se vždy shoduje s odpovídajícím kolečkem 1–4", (
   }
   zvyrazni();
   assert.ok([...kruhy, ...noty].every((n) => !n.classList.contains("is-active")), "po zastavení oba řádky zhasnou");
+});
+
+test("Lekce 12 po čtyřech dobách zhasne staré výsledky a začne barvit další čtveřici", () => {
+  const vytvorPrvek = (i, klic) => {
+    const tridy = new Set();
+    return {dataset: {[klic]: String(i)}, classList: {
+      toggle(nazev, zapnuto) {if (zapnuto) tridy.add(nazev); else tridy.delete(nazev);},
+      contains: (nazev) => tridy.has(nazev),
+    }};
+  };
+  const kruhy = Array.from({length: 4}, (_, i) => vytvorPrvek(i, "rhythmBeat"));
+  const noty = Array.from({length: 4}, (_, i) => vytvorPrvek(i, "rhythmNote"));
+  const cviceni = Array.from({length: 20}, (_, i) => ({stav: i < 4 ? "ok" : null}));
+  const stav = {typ: "run", posledniTik: 7};
+  const svg = {dataset: {rhythmBar: "0"}, querySelectorAll: () => noty};
+  const zvyrazni = funkce("zmenZvyraznenouDobu", {
+    jeLekceDrzeni: () => false, jeLekceDelek: () => false,
+    RYTMUS_ROZBEH: 4, rytmusStav: stav, cviceni,
+    ui: {svg, rhythmBeats: {children: kruhy}},
+  });
+  zvyrazni(3);
+  assert.ok(kruhy.every((prvek) => prvek.classList.contains("is-correct")));
+  stav.posledniTik = 8;
+  zvyrazni(0);
+  assert.equal(svg.dataset.rhythmBar, "1");
+  assert.ok(kruhy.every((prvek) => !prvek.classList.contains("is-correct")), "nová čtveřice musí zhasnout");
+  assert.ok(noty.every((prvek) => !prvek.classList.contains("is-correct")));
+  cviceni[4].stav = "ok";
+  zvyrazni(0);
+  assert.ok(kruhy[0].classList.contains("is-correct"));
+  assert.ok(noty[0].classList.contains("is-correct"));
+  assert.ok(kruhy.slice(1).every((prvek) => !prvek.classList.contains("is-correct")));
 });
 
 test("Rytmická série má 20 skutečně hodnocených dob, ostatní generátory zůstávají", () => {
