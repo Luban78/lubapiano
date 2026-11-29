@@ -32,6 +32,12 @@ test("Dotyk klávesy používá pointerdown/pointerup, MIDI zvuk nedvojí", () =
   assert.match(css, /\.app-shell\.focus \.input-header, \.app-shell\.focus \.input-hint/);
 });
 
+test("Klaviatura má vyhrazené dotyky a prohlížeč nesmí převzít akord jako gesto", () => {
+  assert.match(css, /\.virtual-keyboard \{[^}]*touch-action: none/);
+  assert.match(css, /\.piano-key \{[^}]*touch-action: none/);
+  assert.match(css, /button \{[^}]*touch-action: manipulation/, "běžná tlačítka fungují dál");
+});
+
 test("Web Audio přehraje harmonické, ukončí uzly a při vypnutí zůstane zticha", () => {
   const oscilatory = [];
   const obalky = [];

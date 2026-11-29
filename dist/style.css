@@ -102,8 +102,8 @@ h1,h2,h3,p { margin: 0; }
 .input-tools { display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
 .sound-button { min-height: 38px; padding: 6px 10px; flex-shrink: 0; border: 1px solid #3a8290; border-radius: 10px; background: #164957; color: #dff9fa; font-weight: 700; font-size: 12px; white-space: nowrap; }
 .sound-button[aria-pressed="false"] { color: #acc2c9; background: #16323c; border-color: #315c68; }
-.virtual-keyboard { position: relative; height: 152px; overflow: hidden; border-radius: 11px; background: #0b2732; border: 1px solid #365c67; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-.piano-key { position: absolute; top: 0; border: 1px solid #7b9299; padding: 0; }
+.virtual-keyboard { position: relative; height: 152px; overflow: hidden; border-radius: 11px; background: #0b2732; border: 1px solid #365c67; user-select: none; -webkit-user-select: none; touch-action: none; }
+.piano-key { position: absolute; top: 0; border: 1px solid #7b9299; padding: 0; touch-action: none; }
 .piano-key.white { height: 149px; background: linear-gradient(#fff, #e3edef); border-radius: 0 0 6px 6px; color: #455761; z-index: 1; }
 .piano-key.black { height: 91px; background: linear-gradient(#3a484f, #10191d); border: 1px solid #1c2d34; border-radius: 0 0 5px 5px; z-index: 2; box-shadow: 2px 3px 5px #0006; color: #edf7f8; }
 .piano-key:active, .piano-key.active { background: linear-gradient(#9bf8fa, #49bdd5); color: #062b37; }

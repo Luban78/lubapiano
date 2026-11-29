@@ -1,4 +1,4 @@
-# LubaPiano 0.1.8.17
+# LubaPiano 0.1.8.18
 
 Offline-first PWA pro trénink poznávání not s volitelným USB MIDI vstupem z Kurzweil M90.
 
@@ -37,6 +37,8 @@ Od **0.1.8.15** pokračuje Akademie třemi lekcemi střídání obou klíčů: L
 Od **0.1.8.16** už hrací obrazovka nenabízí tlačítko **Nové noty**, které dříve umožňovalo předčasně zahodit nepovedenou sérii. Zůstává **Začít** a **Pauza/Pokračovat**. Pokud při nedokončeném procvičování nebo zkoušce v Akademii odejdeš tlačítkem **Zpět**, trenér si uloží už zaznamenané chyby a zmeškané noty a příště je častěji procvičí; nedokončený pokus přitom nezvyšuje počet sérií ani nezapočítává úspěšnou zkoušku. Dosavadní výsledky zůstávají uložené.
 
 Od **0.1.8.17** umí dotyková klaviatura zobrazit všechny současně držené tóny akordu: každá stisknutá klávesa zůstane rozsvícená až do uvolnění svého prstu. Zvuk, MIDI a současné hodnocení jediné noty se nemění. Systémové **Zpět** na Androidu se díky ochrannému záznamu v historii vrací uvnitř aplikace, nejprve zavře otevřené dialogy a na úvodní obrazovce zobrazí potvrzení **Zůstat / Ukončit**. Potvrzené ukončení přenechává prohlížeči nebo systému. Vzhled dialogu vychází z existujících výsledků a zachovává jednoduchost.
+
+Od **0.1.8.18** má pouze virtuální piano (podklad i jednotlivé klávesy) nastaveno `touch-action: none`. Prohlížeč tak nemá převzít více současných prstů pro posun nebo přiblížení stránky, což může na Androidu předčasně ukončovat tóny při akordech. Dotyky na ostatních obrazovkách se nemění. Je potřeba ověřit skutečné chování tří prstů na telefonu; systémová gesta mimo prohlížeč nemusí CSS ovlivnit.
 
 ## Rozsah v0.1
 

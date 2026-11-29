@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.18 – Ochrana vícedotykové klaviatury před gesty prohlížeče 🎹
+
+- Virtuální klaviatura a její klávesy nyní používají `touch-action: none`, aby se souběžný dotyk tří prstů neinterpretoval jako gesto posunu či přiblížení stránky. Mimo klaviaturu zůstává běžné ovládání telefonu stejné.
+- Oprava cílí na předčasné uvolnění tónů při akordu po přiložení třetího prstu. Zvuk, MIDI, vyhodnocování not a stávající vzhled se nemění; skutečný výsledek na Androidu je třeba ověřit.
+
 ## 0.1.8.17 – Viditelné akordy a bezpečné systémové Zpět 🎹
 
 - Při současném dotyku více kláves se nyní rozsvítí všechny držené tóny; uvolnění jednoho prstu zhasne pouze příslušnou klávesu. Dosavadní polyfonní zvuk a MIDI zůstávají beze změny. Připraveno pro budoucí výuku akordů, nyní se stále hodnotí pouze jedna nota.
