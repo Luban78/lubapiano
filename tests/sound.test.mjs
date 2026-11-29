@@ -147,7 +147,7 @@ test("Dotyk se započítá už při stisku, uvolnění a následný click jej ne
   const c4 = klavesy.find((k) => k.dataset.midi === "60");
   assert.ok(c4);
   c4.handlery.pointerdown({pointerId: 10, pointerType: "touch", button: 0});
-  assert.deepEqual(odpovedi, [[60, true]]);
+  assert.deepEqual(odpovedi, [[60, true, "dotyk:10"]]);
   assert.equal(zapnute.length, 1);
   assert.equal(zapnute[0].drzet, true);
   c4.handlery.pointerup({pointerId: 10});

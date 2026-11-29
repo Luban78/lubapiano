@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.23 – Lekce 13: Čtvrťová a půlová nota 🎹❤️
+
+- Druhá skutečná rytmická lekce navazuje na všech 12 stávajících. Její zobrazení vychází beze změny rozložení ze schválené Lekce 12: stejná osnova, čtyři kolečka, poslech, hra, odpočet i klaviatura. Půlové noty mají prázdnou hlavičku, zabírají dvě doby a obě kolečka ukazují jedno souvislé držení.
+- Pět čtyřdobých taktů tvoří dvacet hodnocených dob; čtvrťové i půlové noty se v taktech skutečně střídají. V první ukázce zní 1 + 1 + 2 doby, takže i tři noty mohou přesně zaplnit čtyři doby.
+- Při stisku a uvolnění libovolné dotykové klávesy či MIDI tónu se hodnotí začátek i délka držení s tolerancí ±320 ms. Dvě samostatné bezchybné zkoušky zůstávají podmínkou pro další lekci; chybný tón nelze okamžitě zopakovat jako nový pokus.
+- Trenér si pamatuje krátké, dlouhé, předčasné, opožděné a vynechané tóny. Předchozí uložené výsledky se nerozbíjejí; PC a tabletové rozložení zůstává podle dohody na později. Přidány testy délky, uvolnění, vynechaných tónů a MIDI událostí.
+
 ## 0.1.8.22 – Otočení bez opakované systémové hlášky ❤️
 
 - Nainstalovaná PWA se skutečným manifestovým fullscreen už při kliknutí na Na šířku / Na výšku znovu nevolá Fullscreen API. Přepínač pouze požádá o změnu orientace, takže nevyvolává opakovaně dlouhé systémové poučení Androidu o opuštění celé obrazovky.
