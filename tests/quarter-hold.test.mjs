@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const js = readFileSync(new URL("../dist/app.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../dist/style.css", import.meta.url), "utf8");
+const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
 
 function funkce(jmeno, kontext = {}) {
   const start = js.indexOf(`function ${jmeno}(`);
@@ -82,11 +83,8 @@ test("Půlová má prázdnou hlavičku a vodítko se značkou jedné ze dvou dob
   kresli();
   assert.equal(uzly.filter((u) => u.attrs.class === "rhythm-note is-half").length, 1);
   const tridy = new Set();
-  const rytmickeZnacky = new Set();
   const voditko = {hidden: false, classList: {toggle: (trida, ano) => ano ? tridy.add(trida) : tridy.delete(trida)}};
   const ui = {durationGuide: voditko, durationGuideMid: {hidden: true}, durationGuideLabel: {textContent: ""},
-    durationGuideClock: {hidden: true, textContent: ""},
-    durationGuideBeats: {hidden: true, classList: {toggle: (trida, ano) => ano ? rytmickeZnacky.add(trida) : rytmickeZnacky.delete(trida)}},
     durationGuideFill: {style: {width: ""}}, durationGuideTarget: {textContent: ""},
     svg: {querySelector: () => ({classList: {toggle: () => {}}})}};
   const rytmusStav = {typ: "run", drzeno: {casStart: 5000}};
@@ -96,24 +94,17 @@ test("Půlová má prázdnou hlavičku a vodítko se značkou jedné ze dvou dob
   aktualizuj(6000);
   assert.equal(ui.durationGuideMid.hidden, false);
   assert.equal(ui.durationGuideFill.style.width, "50%");
-  assert.equal(ui.durationGuideClock.textContent, "1,00 / 2,00 s");
-  assert.equal(ui.durationGuideClock.hidden, false);
-  assert.equal(ui.durationGuideBeats.hidden, false);
-  assert.ok(!rytmickeZnacky.has("is-quarter"));
   assert.match(ui.durationGuideLabel.textContent, /Půlová · 2 doby/);
   assert.match(ui.durationGuideTarget.textContent, /KONCI/);
   aktualizuj(7000);
   assert.equal(ui.durationGuideFill.style.width, "100%");
-  assert.equal(ui.durationGuideClock.textContent, "2,00 / 2,00 s");
   rytmusStav.drzeno = null;
   rytmusStav.vysledekVoditka = {cas: 7000, delkaDrzeni: 2000, spravne: true};
   aktualizuj(7001);
   assert.equal(ui.durationGuideFill.style.width, "0%", "půlová po uvolnění nesmí ukazovat dalších 850 ms jako trvání noty");
-  assert.equal(ui.durationGuideClock.textContent, "2,00 / 2,00 s", "naměřený čas zůstane na okamžik čitelný vedle hodnocení");
   assert.equal(ui.durationGuideTarget.textContent, "✓ SPRÁVNĚ", "výsledek je vidět odděleně");
   assert.ok(tridy.has("is-correct"));
   aktualizuj(7851);
-  assert.equal(ui.durationGuideClock.textContent, "0,00 / 2,00 s");
   assert.equal(ui.durationGuideTarget.textContent, "STISKNI LIBOVOLNOU KLÁVESU");
   assert.ok(!tridy.has("is-correct"));
   assert.match(css, /\.duration-guide\.is-correct #durationGuideTarget/);
@@ -123,8 +114,6 @@ test("Také čtvrťová ukončí linku při uvolnění, ale chybné hodnocení z
   const tridy = new Set();
   const ui = {durationGuide: {classList: {toggle: (trida, ano) => ano ? tridy.add(trida) : tridy.delete(trida)}},
     durationGuideMid: {hidden: true}, durationGuideLabel: {textContent: ""},
-    durationGuideClock: {hidden: true, textContent: ""},
-    durationGuideBeats: {hidden: true, classList: {toggle: () => {}}},
     durationGuideFill: {style: {width: ""}}, durationGuideTarget: {textContent: ""},
     svg: {querySelector: () => null}};
   const rytmusStav = {typ: "run", drzeno: {casStart: 3000}};
@@ -133,12 +122,10 @@ test("Také čtvrťová ukončí linku při uvolnění, ale chybné hodnocení z
     rytmusStav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450});
   aktualizuj(3500);
   assert.equal(ui.durationGuideFill.style.width, "50%");
-  assert.equal(ui.durationGuideClock.textContent, "0,50 / 1,00 s");
   rytmusStav.drzeno = null;
   rytmusStav.vysledekVoditka = {cas: 3500, delkaDrzeni: 500, spravne: false};
   aktualizuj(3501);
   assert.equal(ui.durationGuideFill.style.width, "0%");
-  assert.equal(ui.durationGuideClock.textContent, "0,50 / 1,00 s");
   assert.equal(ui.durationGuideTarget.textContent, "✕ PŘÍŠTÍ NOTA");
   assert.ok(tridy.has("is-incorrect"));
 });
@@ -172,12 +159,10 @@ test("Ukázka čtvrťové označí jedinou dobu a nedělá další úder po seku
   assert.deepEqual(kliky, [true]);
 });
 
-test("Živé stopky v ukázce postupují od nuly přes 1 s do 2 s a Debug Hub zaznamená oba milníky", () => {
+test("Kompaktní čára bez stopek zachová Debug Hub a přesně zaznamená oba milníky", () => {
   const debug = [];
   const ui = {durationGuide: {classList: {toggle: () => {}}},
     durationGuideMid: {hidden: false}, durationGuideLabel: {textContent: ""},
-    durationGuideClock: {hidden: true, textContent: ""},
-    durationGuideBeats: {hidden: true, classList: {toggle: () => {}}},
     durationGuideFill: {style: {width: ""}}, durationGuideTarget: {textContent: ""},
     svg: {querySelector: () => null}};
   const stav = {typ: "demo", zacatek: 10000};
@@ -186,16 +171,16 @@ test("Živé stopky v ukázce postupují od nuly přes 1 s do 2 s a Debug Hub za
     rytmusStav: stav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450,
     zapisDebug: (typ, popis) => debug.push(`${typ}: ${popis}`), formatDebugMs: funkce("formatDebugMs")});
   aktualizuj(10000);
-  assert.equal(ui.durationGuideClock.textContent, "0,00 / 2,00 s");
+  assert.equal(ui.durationGuideFill.style.width, "0%");
   aktualizuj(11004);
   assert.equal(ui.durationGuideFill.style.width, "50%");
-  assert.equal(ui.durationGuideClock.textContent, "1,00 / 2,00 s");
   aktualizuj(12008);
   assert.equal(ui.durationGuideFill.style.width, "100%");
-  assert.equal(ui.durationGuideClock.textContent, "2,01 / 2,00 s");
   assert.equal(debug.filter((radek) => radek.startsWith("LINKA:")).length, 2);
   assert.match(debug[0], /50 % · po 1004,0 ms/);
   assert.match(debug[1], /100 % · po 2008,0 ms/);
+  assert.doesNotMatch(html, /id="durationGuideClock"|id="durationGuideBeats"/, "diagnostické řádky nesmí zvyšovat výšku mobilního cvičení");
+  assert.doesNotMatch(css, /\.duration-guide-clock|\.duration-guide-beats/);
 });
 
 test("Debug Hub oddělí pauzu mezi půlovými notami od skutečné délky držení", () => {

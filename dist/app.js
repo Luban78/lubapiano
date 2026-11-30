@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.29. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.30. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -185,11 +185,9 @@ const ui = {
   instructions: document.getElementById("playInstruction"),
   durationGuide: document.getElementById("durationGuide"),
   durationGuideLabel: document.getElementById("durationGuideLabel"),
-  durationGuideClock: document.getElementById("durationGuideClock"),
   durationGuideTarget: document.getElementById("durationGuideTarget"),
   durationGuideFill: document.getElementById("durationGuideFill"),
   durationGuideMid: document.getElementById("durationGuideMid"),
-  durationGuideBeats: document.getElementById("durationGuideBeats"),
   start: document.getElementById("startButton"),
   pause: document.getElementById("pauseButton"),
   focus: document.getElementById("focusButton"),
@@ -272,7 +270,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.29";
+const DEBUG_VERZE = "0.1.8.30";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1452,15 +1450,6 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     // Jinak by 2 s držení + 850 ms výsledku vypadalo jako téměř 3 s.
     const drzeneMs = stav?.drzeno ? cas - stav.drzeno.casStart
       : ukazka ? cas - stav.zacatek : 0;
-    const stopkyMs = stav?.drzeno || ukazka ? drzeneMs : vysledek ? vysledek.delkaDrzeni : 0;
-    if (ui.durationGuideClock) {
-      ui.durationGuideClock.hidden = false;
-      ui.durationGuideClock.textContent = `${(Math.max(0, stopkyMs) / 1000).toFixed(2).replace(".", ",")} / ${(cilMs / 1000).toFixed(2).replace(".", ",")} s`;
-    }
-    if (ui.durationGuideBeats) {
-      ui.durationGuideBeats.hidden = false;
-      ui.durationGuideBeats.classList.toggle("is-quarter", pocetDob === 1);
-    }
     // Značky 50 % a 100 % zaznamenají také skutečný okamžik vykreslovacího
     // snímku. V Debug Hubu pak odlišíme měření klávesy od vykreslení linky.
     const postup = ukazka ? stav : stav?.drzeno;
@@ -1486,8 +1475,6 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     nota?.classList.toggle("is-incorrect", Boolean(vysledek && !vysledek.spravne));
     return;
   }
-  if (ui.durationGuideClock) ui.durationGuideClock.hidden = true;
-  if (ui.durationGuideBeats) ui.durationGuideBeats.hidden = true;
   const dobaMs = 60000 / RYTMUS_TEMPO;
   const beziUkazka = stav?.typ === "demo";
   const beziCviceni = stav?.typ === "run" && cas >= stav.zacatek + RYTMUS_ROZBEH * dobaMs;
