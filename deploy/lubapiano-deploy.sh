@@ -37,6 +37,8 @@ NOVA="$VERZE/$SHA"
 for soubor in index.html app.js style.css sw.js manifest.webmanifest icons/lubapiano-192.png icons/lubapiano-512.png; do
   [[ -s "$ZDROJ/dist/$soubor" ]] || chyba "Chybí soubor dist/$soubor; aktuální web zůstává beze změny."
 done
+CISLO_VERZE="$(sed -nE 's/.*class="brand-version">([0-9]+([.][0-9]+){3})<.*/\1/p' "$ZDROJ/dist/index.html" | head -n 1)"
+[[ -n "$CISLO_VERZE" ]] || chyba "V HTML chybí číslo verze; aktuální nasazení zůstává beze změny."
 
 if [[ ! -d "$NOVA" ]]; then
   DOCASNA="$(mktemp -d "$VERZE/.priprava-$SHA.XXXXXX")"
@@ -58,3 +60,4 @@ fi
 
 printf 'Hotovo: LubaPiano běží z commitu %.7s\n' "$SHA"
 printf 'Otevři https://piano.lubanote.com a potvrď případnou aktualizaci PWA.\n'
+printf 'Verze: %s\n' "$CISLO_VERZE"

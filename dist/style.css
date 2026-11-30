@@ -1521,3 +1521,25 @@ h1,h2,h3,p { margin: 0; }
     height: auto;
   }
 }
+
+/* Lekce čtvrťové a půlové noty na mobilu: celá klaviatura musí zůstat
+   na displeji i bez scrollu. Nápovědu ponechává dolní zpětná vazba;
+   stejnou větu proto neopakujeme nad osnovou a pod pianem. */
+@media (orientation: portrait) and (max-width: 520px) {
+  .app-shell[data-screen="play"].hold-mode:not(.focus) { padding-top: max(7px, env(safe-area-inset-top)); padding-bottom: max(7px, env(safe-area-inset-bottom)); }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .topbar { padding-bottom: 6px; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .practice-area { padding: 9px; margin-bottom: 8px; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .practice-heading .eyebrow { display: none; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .progress-track { margin: 6px 0 8px; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .score-topline { padding: 8px 12px 0; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .music-sheet { height: clamp(105px, 13dvh, 118px); }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .duration-guide { gap: 6px; padding: 6px 12px 10px; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .play-instruction { display: none; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .feedback-row { margin: 8px 0; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .rhythm-actions button { min-height: 44px; padding: 8px 4px; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .input-card { padding: 6px; margin-bottom: 0; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .input-hint { display: none; }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .virtual-keyboard { height: clamp(115px, 19dvh, 145px); }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .piano-key.white { height: calc(100% - 2px); }
+  .app-shell[data-screen="play"].hold-mode:not(.focus) .piano-key.black { height: 61%; }
+}
