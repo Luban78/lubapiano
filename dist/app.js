@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.37. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.38. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -272,7 +272,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.37";
+const DEBUG_VERZE = "0.1.8.38";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1324,7 +1324,7 @@ function vykresliOsnovu() {
   if (!dvojita) podklad.append(svg("text", {x: 33, y: 185, "text-anchor": "middle", "font-size": 11, "font-weight": "700", fill: "#9abdc5"}, volba.clef === "treble" ? "G" : "F"));
   ui.svg.append(podklad);
 
-  const skupinaNot = svg("g");
+  const skupinaNot = svg("g", {class: "score-notes"});
   for (let i = 0; i < cviceni.length; i += 1) {
     const skupina = vytvorNotu(cviceni[i], rozvrh);
     // Každá nota zůstane na pevné místní souřadnici. V každém snímku

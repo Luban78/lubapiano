@@ -158,7 +158,7 @@ test("ručně pozastavené cvičení se při zavření panelu nerozběhne samo",
 test("Návrh C sjednotí panel rytmu i not: otočení, zavření a stejně vysoká tlačítka", () => {
   assert.match(html, /id="focusPanelClose"[^>]*aria-label="Zavřít ovládací panel/);
   assert.match(zdroj, /ui\.focusPanelClose\.addEventListener\("click", \(\) => nastavPanelSoustredeni\(false\)\)/);
-  const panel = css.split("/* Návrh C:")[1];
+  const panel = css.split("/* Návrh C:")[1]?.split("/* Návrh D1:")[0];
   assert.ok(panel, "Návrh C musí mít samostatná pravidla");
   assert.match(panel, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
   assert.match(panel, /\.app-shell\.focus\.controls-open \.topbar \{[\s\S]*?background: #0b303e;/);
@@ -174,13 +174,17 @@ test("Návrh C sjednotí panel rytmu i not: otočení, zavření a stejně vysok
   assert.doesNotMatch(panel, /\.virtual-keyboard|\.piano-key|\.music-sheet|\.rhythm-beats/);
 });
 
-test("Návrh D1 zakryje noty při otevřeném panelu bez posunu klaviatury", () => {
+test("Návrh D1 skryje jen noty, nikoliv osnovu a klíče, bez další hlášky", () => {
   const zakryti = css.split("/* Návrh D1:")[1];
   assert.ok(zakryti, "D1 musí být samostatná úprava panelu");
   assert.match(zakryti, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
   assert.match(zakryti, /\.app-shell\.focus\.controls-open \.topbar \{\s*border: 2px solid #7ce5ed;/);
-  assert.match(zakryti, /\.app-shell\.focus\.controls-open \.sheet-holder \{\s*visibility: hidden;/);
-  assert.match(zakryti, /\.app-shell\.focus\.controls-open \.score-card::after \{\s*content: "Noty jsou skryté/);
+  assert.match(zdroj, /const skupinaNot = svg\("g", \{class: "score-notes"\}\);/);
+  assert.match(zakryti, /\.app-shell\.focus\.controls-open \.music-sheet \.score-notes,\s*\.app-shell\.focus\.controls-open \.music-sheet \.rhythm-note \{\s*display: none !important;/);
+  assert.doesNotMatch(zakryti, /visibility: hidden|\.sheet-holder|\.score-card::after|Noty jsou skryté/);
+  const vykresli = zdroj.split("function vykresliOsnovu() {")[1].split("\n}")[0];
+  assert.match(vykresli, /ui\.svg\.append\(podklad\);\s*const skupinaNot = svg/,
+    "Osnovy a klíče zůstávají samostatně vykreslené před notami");
   assert.doesNotMatch(zakryti, /\.virtual-keyboard|\.piano-key|\.input-card|\.rhythm-controls-row|\.duration-guide/);
 });
 
