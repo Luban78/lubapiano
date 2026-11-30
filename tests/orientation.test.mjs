@@ -174,6 +174,16 @@ test("Návrh C sjednotí panel rytmu i not: otočení, zavření a stejně vysok
   assert.doesNotMatch(panel, /\.virtual-keyboard|\.piano-key|\.music-sheet|\.rhythm-beats/);
 });
 
+test("Návrh D1 zakryje noty při otevřeném panelu bez posunu klaviatury", () => {
+  const zakryti = css.split("/* Návrh D1:")[1];
+  assert.ok(zakryti, "D1 musí být samostatná úprava panelu");
+  assert.match(zakryti, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
+  assert.match(zakryti, /\.app-shell\.focus\.controls-open \.topbar \{\s*border: 2px solid #7ce5ed;/);
+  assert.match(zakryti, /\.app-shell\.focus\.controls-open \.sheet-holder \{\s*visibility: hidden;/);
+  assert.match(zakryti, /\.app-shell\.focus\.controls-open \.score-card::after \{\s*content: "Noty jsou skryté/);
+  assert.doesNotMatch(zakryti, /\.virtual-keyboard|\.piano-key|\.input-card|\.rhythm-controls-row|\.duration-guide/);
+});
+
 test("otočení vyžádá fullscreen v náhledu, ale ne v již fullscreen PWA", async () => {
   const volani = [];
   const rezimy = new Set();
