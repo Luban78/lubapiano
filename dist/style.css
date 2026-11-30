@@ -59,6 +59,7 @@ h1,h2,h3,p { margin: 0; }
 .brand-version { display: inline-block; vertical-align: baseline; margin-left: 9px; font-size: 13px; font-weight: 700; letter-spacing: 0; color: #a9e8ef; }
 .brand p { color: var(--subtle); font-size: 12px; margin-top: 3px; }
 .top-actions { display: flex; align-items: center; gap: 8px; }
+.focus-panel-close { display: none; }
 .update-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; border: 1px solid #429a9d; background: #13424c; border-radius: 12px; padding: 10px 13px; color: #ddfbfb; font-size: 14px; }
 .update-notice[hidden] { display: none; }
 .update-notice button { border: 0; border-radius: 9px; padding: 9px 12px; background: var(--accent); color: #083441; font-weight: 750; }
@@ -1616,5 +1617,74 @@ h1,h2,h3,p { margin: 0; }
   }
   .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row #rhythmTry {
     grid-column: 2;
+  }
+}
+
+/* Návrh B: čtení not má po klepnutí do osnovy jednu souvislou,
+   neprůhlednou horní lištu. Druhý pruh nesmí překrýt noty. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 650px) {
+  .app-shell.focus.controls-open:not(.rhythm-mode) .topbar {
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 1.2vw, 12px);
+    min-height: 56px;
+    padding: 6px 10px;
+    background: #0b303e;
+    border: 1px solid #5da6b3;
+    box-shadow: 0 6px 18px #0217209c;
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .page-heading,
+  .app-shell.focus.controls-open:not(.rhythm-mode) #rotateButton,
+  .app-shell.focus.controls-open:not(.rhythm-mode) #settingsButton,
+  .app-shell.focus.controls-open:not(.rhythm-mode) #focusButton {
+    display: none !important;
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .page-back {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 6px 12px;
+    white-space: nowrap;
+    font-size: clamp(13px, 1.6vw, 16px);
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    gap: clamp(5px, 1.1vw, 11px);
+    min-width: 0;
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .play-actions {
+    flex: 0 1 210px;
+    justify-content: flex-end;
+    max-width: 230px;
+    min-width: 0;
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .play-actions button {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 42px;
+    padding: 5px 9px;
+    font-size: 0;
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .play-actions button::after {
+    content: attr(data-panel-text);
+    font-size: clamp(13px, 1.8vw, 16px);
+    white-space: nowrap;
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .play-actions button:disabled {
+    display: none;
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .topbar .quick-tempo {
+    flex: 0 0 auto;
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .focus-panel-close {
+    display: block;
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 6px 12px;
+    font-size: clamp(13px, 1.6vw, 16px);
+    white-space: nowrap;
+  }
+  .app-shell.focus.controls-open:not(.rhythm-mode) .feedback-row {
+    display: none;
   }
 }

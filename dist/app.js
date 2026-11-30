@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.34. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.35. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -192,6 +192,7 @@ const ui = {
   start: document.getElementById("startButton"),
   pause: document.getElementById("pauseButton"),
   focus: document.getElementById("focusButton"),
+  focusPanelClose: document.getElementById("focusPanelClose"),
   rotate: document.getElementById("rotateButton"),
   rotateLabel: document.getElementById("rotateLabel"),
   keyboard: document.getElementById("virtualKeyboard"),
@@ -271,7 +272,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.34";
+const DEBUG_VERZE = "0.1.8.35";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -2543,6 +2544,12 @@ function nastavPanelSoustredeni(otevrit, obnovitHru = true) {
     if (obnovitHru && rucnePozastaveno && spusteno && !hotovo && !cekamNaOpravu) pauza();
     panelPozastavilHru = false;
   }
+  if (zobrazit) {
+    // Dlouhé názvy zůstávají přístupné čtečkám; v úzké liště použijeme
+    // stručné viditelné popisky, které se nebudou scvrkávat.
+    ui.start.dataset.panelText = hotovo ? "↻ Znovu" : lekceRezim === "exam" ? "▶ Zkouška" : "▶ Začít";
+    ui.pause.dataset.panelText = ui.pause.textContent === "Pokračovat" ? "▶ Pokračovat" : "Ⅱ Pauza";
+  }
   ui.shell.classList.toggle("controls-open", zobrazit);
   ui.scoreControlsButton.setAttribute("aria-expanded", String(zobrazit));
   ui.scoreControlsButton.setAttribute("aria-label", zobrazit ? "Skrýt ovládání a pokračovat" : "Zobrazit ovládání cvičení");
@@ -3094,6 +3101,7 @@ function pripravOvladani() {
   ui.scoreControlsButton.addEventListener("click", () => {
     nastavPanelSoustredeni(!ui.shell.classList.contains("controls-open"));
   });
+  ui.focusPanelClose.addEventListener("click", () => nastavPanelSoustredeni(false));
   ui.midi.addEventListener("click", () => void pripojMidi());
   ui.focus.addEventListener("click", () => {
     soustredeniRucne = true;

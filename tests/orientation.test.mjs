@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const zdroj = readFileSync(new URL("../dist/app.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../dist/style.css", import.meta.url), "utf8");
+const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
 function funkce(jmeno, context = {}) {
   const podpis = jmeno === "nastavOrientaci" ? `async function ${jmeno}(` : `function ${jmeno}(`;
   const zacatek = zdroj.indexOf(podpis);
@@ -116,8 +117,10 @@ test("klepnutí do osnovy otevře ovládání a bezpečně pozastaví pohyb", ()
         toggle: (jmeno, zapnout) => { if (zapnout) tridy.add(jmeno); else tridy.delete(jmeno); },
       }},
       scoreControlsButton: {setAttribute: (jmeno, hodnota) => { atributy[jmeno] = hodnota; }},
+      start: {dataset: {}},
+      pause: {dataset: {}, textContent: "Pokračovat"},
     },
-    volba: {mode: "moving"},
+    volba: {mode: "moving"}, lekceRezim: "practice",
     jeLandscapeSoustredeni: () => true,
     bezi: true, rucnePozastaveno: false, spusteno: true,
     hotovo: false, cekamNaOpravu: false, panelPozastavilHru: false,
@@ -131,6 +134,7 @@ test("klepnutí do osnovy otevře ovládání a bezpečně pozastaví pohyb", ()
   assert.equal(tridy.has("controls-open"), true);
   assert.equal(context.bezi, false);
   assert.equal(atributy["aria-expanded"], "true");
+  assert.equal(context.ui.pause.dataset.panelText, "▶ Pokračovat");
   panel(false);
   assert.equal(tridy.has("controls-open"), false);
   assert.equal(context.bezi, true);
@@ -139,8 +143,8 @@ test("klepnutí do osnovy otevře ovládání a bezpečně pozastaví pohyb", ()
 
 test("ručně pozastavené cvičení se při zavření panelu nerozběhne samo", () => {
   const context = {
-    ui: {shell: {classList: {contains: () => false, toggle: () => {}}}, scoreControlsButton: {setAttribute: () => {}}},
-    volba: {mode: "moving"}, jeLandscapeSoustredeni: () => true,
+    ui: {shell: {classList: {contains: () => false, toggle: () => {}}}, scoreControlsButton: {setAttribute: () => {}}, start: {dataset: {}}, pause: {dataset: {}, textContent: "Pokračovat"}},
+    volba: {mode: "moving"}, lekceRezim: "practice", jeLandscapeSoustredeni: () => true,
     bezi: false, rucnePozastaveno: true, spusteno: true,
     hotovo: false, cekamNaOpravu: false, panelPozastavilHru: false,
     pauza: () => { throw Error("Ruční pauza se nesmí automaticky zrušit"); },
@@ -149,6 +153,20 @@ test("ručně pozastavené cvičení se při zavření panelu nerozběhne samo",
   panel(true);
   panel(false);
   assert.equal(context.bezi, false);
+});
+
+test("Návrh B má jedinou čitelnou neprůhlednou lištu bez druhého překryvu osnovy", () => {
+  assert.match(html, /id="focusPanelClose"[^>]*aria-label="Zavřít ovládací panel/);
+  assert.match(zdroj, /ui\.focusPanelClose\.addEventListener\("click", \(\) => nastavPanelSoustredeni\(false\)\)/);
+  const panel = css.split("/* Návrh B:")[1];
+  assert.ok(panel, "Návrh B musí mít samostatná pravidla");
+  assert.match(panel, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
+  assert.match(panel, /\.app-shell\.focus\.controls-open:not\(\.rhythm-mode\) \.topbar \{[\s\S]*?background: #0b303e;/);
+  assert.match(panel, /\.app-shell\.focus\.controls-open:not\(\.rhythm-mode\) \.top-actions \.focus-panel-close \{\s*display: block;/);
+  assert.match(panel, /\.app-shell\.focus\.controls-open:not\(\.rhythm-mode\) \.feedback-row \{\s*display: none;/);
+  assert.match(panel, /\.play-actions button::after \{\s*content: attr\(data-panel-text\);/);
+  assert.match(panel, /\.play-actions button:disabled \{\s*display: none;/);
+  assert.doesNotMatch(panel, /\.virtual-keyboard|\.piano-key|\.music-sheet|\.rhythm-beats/);
 });
 
 test("otočení vyžádá fullscreen v náhledu, ale ne v již fullscreen PWA", async () => {
