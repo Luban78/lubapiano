@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 
 const js = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../dist/style.css', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 
 test('Rytmické lekce použijí pevné soustředění už při otevření na mobilu', () => {
   const spusteni = js.split('function spustLekci(rezim) {')[1].split('\n}')[0];
@@ -25,4 +26,46 @@ test('Klaviatura se v rytmu řídí stejným focus rozložením jako v lekcích 
 test('Odpočet zůstává viditelný bez posouvání, otočení nepřepíše hodnocení', () => {
   assert.match(css, /\.app-shell\.focus\.rhythm-mode \.play-instruction\.is-countdown \{[^}]*position: absolute;/);
   assert.doesNotMatch(js, /zpetnaVazba\(orientace === "auto" \? "Automatická orientace je zapnutá\." : `Zobrazení přepnuto/);
+});
+
+test('Návrh A přesune původní tlačítka jen ve focus landscape a vrátí je na výšku', () => {
+  const source = js.split('function rozmistniRytmickaTlacitka() {')[1]?.split('\n}')[0];
+  assert.ok(source);
+  const presun = new Function('ui', 'window', 'jeRytmickaLekce', source);
+  const vytvor = () => {
+    const practiceArea = {append(prvek) { prvek.parentElement = this; }};
+    const rhythmControlsRow = {append(prvek) { prvek.parentElement = this; }};
+    const rhythmActions = {parentElement: practiceArea};
+    const ui = {practiceArea, rhythmControlsRow, rhythmActions, shell: {classList: {contains: () => true}}};
+    return ui;
+  };
+  const ui = vytvor();
+  const window = {innerWidth: 844, innerHeight: 390};
+  presun(ui, window, () => true);
+  assert.equal(ui.rhythmActions.parentElement, ui.rhythmControlsRow);
+  window.innerWidth = 390;
+  window.innerHeight = 844;
+  presun(ui, window, () => true);
+  assert.equal(ui.rhythmActions.parentElement, ui.practiceArea);
+  window.innerWidth = 844;
+  window.innerHeight = 390;
+  presun(ui, window, () => false);
+  assert.equal(ui.rhythmActions.parentElement, ui.practiceArea);
+  ui.shell.classList.contains = () => false;
+  presun(ui, window, () => true);
+  assert.equal(ui.rhythmActions.parentElement, ui.practiceArea);
+  assert.match(js, /ui\.rhythmActions\.hidden = !rytmus;\s*ui\.durationGuide\.hidden = !delky;\s*rozmistniRytmickaTlacitka\(\)/);
+  assert.match(js, /prelozTempo\(\);\s*rozmistniRytmickaTlacitka\(\);/);
+});
+
+test('Návrh A drží čtyři doby uprostřed a kliknutelná tlačítka po stranách bez změny klaviatury', () => {
+  assert.match(html, /<div class="rhythm-controls-row" id="rhythmControlsRow">\s*<div class="rhythm-beats" id="rhythmBeats"/);
+  assert.match(css, /\.rhythm-controls-row \{ display: contents; \}/);
+  const design = css.split('/* Návrh A:')[1];
+  assert.ok(design);
+  assert.match(design, /grid-template-columns: minmax\(0, 1fr\) minmax\(160px, 220px\) minmax\(0, 1fr\);/);
+  assert.match(design, /\.rhythm-controls-row #rhythmListen \{\s*grid-column: 1;/);
+  assert.match(design, /\.rhythm-controls-row #rhythmTry \{\s*grid-column: 3;/);
+  assert.match(design, /z-index: 4;/);
+  assert.doesNotMatch(design, /\.virtual-keyboard|\.piano-key|\.input-card/);
 });

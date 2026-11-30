@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.33. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.34. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -159,6 +159,7 @@ const ui = {
   lessonExam: document.getElementById("lessonExam"),
   svg: document.getElementById("musicSheet"),
   rhythmBeats: document.getElementById("rhythmBeats"),
+  rhythmControlsRow: document.getElementById("rhythmControlsRow"),
   rhythmListen: document.getElementById("rhythmListen"),
   rhythmTry: document.getElementById("rhythmTry"),
   rhythmActions: document.getElementById("rhythmActions"),
@@ -270,7 +271,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.33";
+const DEBUG_VERZE = "0.1.8.34";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -2038,6 +2039,7 @@ function pripravCviceni() {
   ui.rhythmBeats.hidden = !rytmus || drzeni;
   ui.rhythmActions.hidden = !rytmus;
   ui.durationGuide.hidden = !delky;
+  rozmistniRytmickaTlacitka();
   if (rytmus) {
     ui.clefCaption.textContent = drzeni ? (pocetDobDrzeni() === 2 ? "𝅗𝅥 = 2 doby" : "♩ = 1 doba") : jeLekceDelek() ? "♩ = 1 doba · 𝅗𝅥 = 2 doby" : "♩ = 1 doba";
     ui.modeCaption.textContent = `${RYTMUS_TEMPO} dob/min`;
@@ -2553,12 +2555,25 @@ function nastavSoustredeni(aktivni) {
   ui.focus.title = aktivni ? "Zobrazit celé ovládání" : "Soustředěný režim";
   ui.focus.innerHTML = aktivni ? "⊟ <span class=\"focus-label\">Zpět</span>" : "⛶ <span class=\"focus-label\">Soustředění</span>";
   prelozTempo();
+  rozmistniRytmickaTlacitka();
   if (aktivni && jeKompaktniDisplej(window.innerWidth, window.innerHeight)) window.scrollTo(0, 0);
   requestAnimationFrame(() => {
     vykresliOsnovu();
     vytvorKlaviaturu();
     prepniOdpoved();
   });
+}
+
+function rozmistniRytmickaTlacitka() {
+  // Schválený návrh A: v mobilním landscape patří tlačítka vedle čtyř dob.
+  // Stejné DOM prvky se při návratu na výšku vrátí pod noty; klaviatura se nemění.
+  const vRadku = jeRytmickaLekce()
+    && ui.shell.classList.contains("focus")
+    && window.innerWidth >= 560
+    && window.innerWidth > window.innerHeight
+    && window.innerHeight <= 650;
+  const cil = vRadku ? ui.rhythmControlsRow : ui.practiceArea;
+  if (ui.rhythmActions.parentElement !== cil) cil.append(ui.rhythmActions);
 }
 
 function prelozTempo() {
@@ -3097,6 +3112,7 @@ function pripravOvladani() {
       else zavriVolnaPole();
     }
     prelozTempo();
+    rozmistniRytmickaTlacitka();
     // Před začátkem nové série vždy připrav vhodný rozsah pro aktuální
     // orientaci. Rozjeté cvičení při otočení nikdy nepřerušujeme.
     const naSirku = window.innerWidth > window.innerHeight;
