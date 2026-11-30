@@ -60,13 +60,21 @@ test("Celá má správnou prázdnou hlavičku bez nožičky, půlová má oprave
   assert.equal(cela.attrs.class, "rhythm-note is-whole");
   assert.equal(cela.children.length, 1, "celá nota nemá nožičku");
   assert.equal(cela.children[0].tag, "ellipse");
-  assert.equal(cela.children[0].attrs.rx, 17);
+  assert.equal(cela.children[0].attrs.rx, 14, "celá nota má stejnou velikost jako půlová");
+  assert.equal(cela.children[0].attrs.ry, 8.5);
   assert.match(css, /\.rhythm-note\.is-whole \.rhythm-note-head \{ fill: #0e3541; stroke: #f4fafb;/);
   const pulova = nakresli(2);
   assert.equal(pulova.attrs.class, "rhythm-note is-half");
-  assert.equal(pulova.children[1].tag, "line");
-  assert.ok(pulova.children[1].attrs.y1 < pulova.children[0].attrs.cy, "nožička už nevychází ze středu hlavičky");
-  assert.ok(pulova.children[1].attrs.x1 > pulova.children[0].attrs.cx + 12, "nožička se připojí na pravém okraji");
+  assert.equal(pulova.children[0].tag, "line", "nožička musí ležet pod hlavičkou");
+  assert.equal(pulova.children[1].tag, "ellipse", "hlavička překryje spoj a zabrání viditelné mezeře");
+  assert.equal(pulova.children[1].attrs.rx, cela.children[0].attrs.rx);
+  assert.equal(pulova.children[1].attrs.ry, cela.children[0].attrs.ry);
+  assert.ok(pulova.children[0].attrs.y1 < pulova.children[1].attrs.cy, "nožička už nevychází ze středu hlavičky");
+  assert.ok(pulova.children[0].attrs.x1 > pulova.children[1].attrs.cx + 12, "nožička se připojí na pravém okraji");
+  assert.ok(pulova.children[0].attrs.y1 > pulova.children[1].attrs.cy - 5.2, "začátek leží uvnitř obvodu a nepřeruší se při vykreslení");
+  const ctvrtova = nakresli(1);
+  assert.equal(ctvrtova.children[1].attrs.rx, cela.children[0].attrs.rx);
+  assert.equal(ctvrtova.children[1].attrs.ry, cela.children[0].attrs.ry);
 });
 
 test("Nožičky houslové i basové noty začínají na okraji hlavičky v obou směrech", () => {

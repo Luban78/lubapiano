@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.42. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.43. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -277,7 +277,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.42";
+const DEBUG_VERZE = "0.1.8.43";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1398,10 +1398,13 @@ function vykresliOsnovuRytmu() {
     const x = sirka * .55;
     const doby = pocetDobDrzeni();
     const nota = svg("g", {class: doby === 4 ? "rhythm-note is-whole" : doby === 2 ? "rhythm-note is-half" : "rhythm-note", "data-rhythm-note": index});
-    nota.append(svg("ellipse", {class: "rhythm-note-head", cx: x, cy: y, rx: doby === 4 ? 17 : 14, ry: doby === 4 ? 9.5 : 8.5, transform: `rotate(-22 ${x} ${y})`}));
-    // Nožička začíná až na pravém horním okraji nakloněné hlavičky.
-    // Dříve začínala v jejím středu a půlovou i čtvrťovou opticky deformovala.
-    if (doby !== 4) nota.append(svg("line", {class: "rhythm-note-stem", x1: x + 13, x2: x + 13, y1: y - 5.2, y2: y - Math.min(43, roztec * 2.9), "stroke-width": 3, "stroke-linecap": "round"}));
+    // Všechny tři délky mají stejně velkou hlavičku. Celou poznáme
+    // podle chybějící nožičky, ne podle přehnané velikosti.
+    const hlavicka = svg("ellipse", {class: "rhythm-note-head", cx: x, cy: y, rx: 14, ry: 8.5, transform: `rotate(-22 ${x} ${y})`});
+    // Nožičku vykreslíme pod hlavičku. Začíná malý kousek uvnitř oválu,
+    // takže nevznikne ani pixelová mezera, ani viditelný přesah do hlavičky.
+    if (doby !== 4) nota.append(svg("line", {class: "rhythm-note-stem", x1: x + 13, x2: x + 13, y1: y - 4.6, y2: y - Math.min(43, roztec * 2.9), "stroke-width": 3, "stroke-linecap": "round"}));
+    nota.append(hlavicka);
     ui.svg.append(nota);
     stavSvg = null;
     return;
