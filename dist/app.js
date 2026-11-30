@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.27. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.28. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -270,7 +270,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.27";
+const DEBUG_VERZE = "0.1.8.28";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1445,8 +1445,11 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     const ukazka = stav?.typ === "demo";
     const vysledek = stav?.vysledekVoditka && !stav.drzeno && cas - stav.vysledekVoditka.cas < 850
       ? stav.vysledekVoditka : null;
+    // Délková linka zobrazuje výhradně probíhající tón. Po puštění se
+    // ihned vynuluje; ✓/✕ a barva noty zůstanou samostatně 850 ms.
+    // Jinak by 2 s držení + 850 ms výsledku vypadalo jako téměř 3 s.
     const drzeneMs = stav?.drzeno ? cas - stav.drzeno.casStart
-      : vysledek ? vysledek.delkaDrzeni : ukazka ? cas - stav.zacatek : 0;
+      : ukazka ? cas - stav.zacatek : 0;
     ui.durationGuideMid.hidden = pocetDob !== 2;
     ui.durationGuideLabel.textContent = pocetDob === 2 ? "𝅗𝅥 Půlová · 2 doby" : "♩ Čtvrťová · 1 doba";
     ui.durationGuideFill.style.width = `${Math.round(Math.max(0, Math.min(1, drzeneMs / cilMs)) * 100)}%`;

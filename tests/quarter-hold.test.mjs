@@ -95,6 +95,36 @@ test("Půlová má prázdnou hlavičku a vodítko se značkou jedné ze dvou dob
   assert.match(ui.durationGuideTarget.textContent, /KONCI/);
   aktualizuj(7000);
   assert.equal(ui.durationGuideFill.style.width, "100%");
+  rytmusStav.drzeno = null;
+  rytmusStav.vysledekVoditka = {cas: 7000, delkaDrzeni: 2000, spravne: true};
+  aktualizuj(7001);
+  assert.equal(ui.durationGuideFill.style.width, "0%", "půlová po uvolnění nesmí ukazovat dalších 850 ms jako trvání noty");
+  assert.equal(ui.durationGuideTarget.textContent, "✓ SPRÁVNĚ", "výsledek je vidět odděleně");
+  assert.ok(tridy.has("is-correct"));
+  aktualizuj(7851);
+  assert.equal(ui.durationGuideTarget.textContent, "STISKNI LIBOVOLNOU KLÁVESU");
+  assert.ok(!tridy.has("is-correct"));
+  assert.match(css, /\.duration-guide\.is-correct #durationGuideTarget/);
+});
+
+test("Také čtvrťová ukončí linku při uvolnění, ale chybné hodnocení zůstane červené", () => {
+  const tridy = new Set();
+  const ui = {durationGuide: {classList: {toggle: (trida, ano) => ano ? tridy.add(trida) : tridy.delete(trida)}},
+    durationGuideMid: {hidden: true}, durationGuideLabel: {textContent: ""},
+    durationGuideFill: {style: {width: ""}}, durationGuideTarget: {textContent: ""},
+    svg: {querySelector: () => null}};
+  const rytmusStav = {typ: "run", drzeno: {casStart: 3000}};
+  const aktualizuj = funkce("aktualizujVoditkoDelky", {ui,
+    jeLekceDelek: () => true, jeLekceDrzeni: () => true, pocetDobDrzeni: () => 1,
+    rytmusStav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450});
+  aktualizuj(3500);
+  assert.equal(ui.durationGuideFill.style.width, "50%");
+  rytmusStav.drzeno = null;
+  rytmusStav.vysledekVoditka = {cas: 3500, delkaDrzeni: 500, spravne: false};
+  aktualizuj(3501);
+  assert.equal(ui.durationGuideFill.style.width, "0%");
+  assert.equal(ui.durationGuideTarget.textContent, "✕ PŘÍŠTÍ NOTA");
+  assert.ok(tridy.has("is-incorrect"));
 });
 
 test("Půlová se pustí až po dvou dobách; začátek i pauza mezi tóny jsou volné", () => {

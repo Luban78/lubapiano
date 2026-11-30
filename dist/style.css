@@ -148,6 +148,8 @@ h1,h2,h3,p { margin: 0; }
 .duration-guide-end { position: absolute; right: 0; top: -6px; bottom: -6px; width: 4px; border-radius: 4px; background: #f0fdfd; }
 .duration-guide.is-correct .duration-guide-fill { background: #79e5b2; }
 .duration-guide.is-incorrect .duration-guide-fill { background: #ff9e9e; }
+.duration-guide.is-correct #durationGuideTarget { color: #79e5b2; font-weight: 800; }
+.duration-guide.is-incorrect #durationGuideTarget { color: #ff9e9e; font-weight: 800; }
 .rhythm-actions { display: flex; justify-content: center; gap: 12px; }
 .rhythm-actions button { min-width: min(45%, 260px); font-size: 17px; }
 .app-shell.rhythm-mode .music-sheet { height: 138px; }
