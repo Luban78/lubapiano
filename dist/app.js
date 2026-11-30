@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.28. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.29. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -185,9 +185,11 @@ const ui = {
   instructions: document.getElementById("playInstruction"),
   durationGuide: document.getElementById("durationGuide"),
   durationGuideLabel: document.getElementById("durationGuideLabel"),
+  durationGuideClock: document.getElementById("durationGuideClock"),
   durationGuideTarget: document.getElementById("durationGuideTarget"),
   durationGuideFill: document.getElementById("durationGuideFill"),
   durationGuideMid: document.getElementById("durationGuideMid"),
+  durationGuideBeats: document.getElementById("durationGuideBeats"),
   start: document.getElementById("startButton"),
   pause: document.getElementById("pauseButton"),
   focus: document.getElementById("focusButton"),
@@ -270,7 +272,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.28";
+const DEBUG_VERZE = "0.1.8.29";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1450,6 +1452,25 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     // Jinak by 2 s držení + 850 ms výsledku vypadalo jako téměř 3 s.
     const drzeneMs = stav?.drzeno ? cas - stav.drzeno.casStart
       : ukazka ? cas - stav.zacatek : 0;
+    const stopkyMs = stav?.drzeno || ukazka ? drzeneMs : vysledek ? vysledek.delkaDrzeni : 0;
+    if (ui.durationGuideClock) {
+      ui.durationGuideClock.hidden = false;
+      ui.durationGuideClock.textContent = `${(Math.max(0, stopkyMs) / 1000).toFixed(2).replace(".", ",")} / ${(cilMs / 1000).toFixed(2).replace(".", ",")} s`;
+    }
+    if (ui.durationGuideBeats) {
+      ui.durationGuideBeats.hidden = false;
+      ui.durationGuideBeats.classList.toggle("is-quarter", pocetDob === 1);
+    }
+    // Značky 50 % a 100 % zaznamenají také skutečný okamžik vykreslovacího
+    // snímku. V Debug Hubu pak odlišíme měření klávesy od vykreslení linky.
+    const postup = ukazka ? stav : stav?.drzeno;
+    if (postup) {
+      const vyplneno = drzeneMs >= cilMs ? 2 : drzeneMs >= cilMs / 2 ? 1 : 0;
+      for (let znacka = (postup.zaznamenaneZnacky || 0) + 1; znacka <= vyplneno; znacka += 1) {
+        if (typeof zapisDebug === "function") zapisDebug("LINKA", `${ukazka ? "ukázka" : "držení"} · ${znacka * 50} % · po ${formatDebugMs(drzeneMs)} · cíl ${formatDebugMs(cilMs)}`);
+      }
+      postup.zaznamenaneZnacky = Math.max(postup.zaznamenaneZnacky || 0, vyplneno);
+    }
     ui.durationGuideMid.hidden = pocetDob !== 2;
     ui.durationGuideLabel.textContent = pocetDob === 2 ? "𝅗𝅥 Půlová · 2 doby" : "♩ Čtvrťová · 1 doba";
     ui.durationGuideFill.style.width = `${Math.round(Math.max(0, Math.min(1, drzeneMs / cilMs)) * 100)}%`;
@@ -1465,6 +1486,8 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     nota?.classList.toggle("is-incorrect", Boolean(vysledek && !vysledek.spravne));
     return;
   }
+  if (ui.durationGuideClock) ui.durationGuideClock.hidden = true;
+  if (ui.durationGuideBeats) ui.durationGuideBeats.hidden = true;
   const dobaMs = 60000 / RYTMUS_TEMPO;
   const beziUkazka = stav?.typ === "demo";
   const beziCviceni = stav?.typ === "run" && cas >= stav.zacatek + RYTMUS_ROZBEH * dobaMs;
@@ -1549,7 +1572,8 @@ function odpovezNaDelkuZacatek(identifikator, casStisku = performance.now(), typ
     stav.vysledekVoditka = null;
     stav.drzeno = {identifikator, cislo: index, casStart: cas};
     const zpozdeni = Math.max(0, performance.now() - cas);
-    if (typeof zapisDebug === "function") zapisDebug("STISK", `nota ${index + 1}/${cviceni.length} · ${typUdalosti} · ${identifikator.startsWith("midi:") ? "MIDI" : "dotyk"} · zpoždění obsluhy ${formatDebugMs(zpozdeni)}`);
+    const pauzaMs = Number.isFinite(stav.posledniUvolneniCas) ? cas - stav.posledniUvolneniCas : null;
+    if (typeof zapisDebug === "function") zapisDebug("STISK", `nota ${index + 1}/${cviceni.length} · ${typUdalosti} · ${identifikator.startsWith("midi:") ? "MIDI" : "dotyk"} · zpoždění obsluhy ${formatDebugMs(zpozdeni)}${pauzaMs === null ? "" : ` · pauza od předchozí noty ${formatDebugMs(pauzaMs)}`}`);
     aktualizujVoditkoDelky(cas);
     zpetnaVazba(`Drž klávesu ${pocetDobDrzeni() === 2 ? "dvě doby. V polovině nepouštěj" : "jednu dobu"}. Sleduj linku a uvolni ji na konci. 🎵`);
     return;
@@ -1595,6 +1619,7 @@ function odpovezNaDelkuKonec(identifikator, casUvolneni = performance.now(), typ
     nota.stav = spravne ? "ok" : "bad";
     index += 1;
     stav.vysledekVoditka = {cas, cislo: drzeno.cislo, delkaDrzeni, spravne};
+    stav.posledniUvolneniCas = cas;
     posledniMereniDrzeni = {cilMs, drzeneMs: delkaDrzeni, odchylkaMs: odchylkaPresne,
       spravne, zdroj: identifikator.startsWith("midi:") ? "MIDI" : "dotyk",
       rezim: lekceRezim === "exam" ? "zkouška" : "trénink", toleranceMs: toleranceDelky()};
@@ -1638,11 +1663,23 @@ function zahrajUkazkuDelky(tik, stav) {
   }, nota.delkaDoby * 60000 / RYTMUS_TEMPO);
 }
 
+function oznamDobyUkazkyDrzeni(stav, cas) {
+  const dobaMs = 60000 / RYTMUS_TEMPO;
+  const celkem = pocetDobDrzeni();
+  while ((stav.odehraneDoby || 0) < celkem && cas - stav.zacatek >= (stav.odehraneDoby || 0) * dobaMs) {
+    const poradi = stav.odehraneDoby || 0;
+    zahrajKlikRytmu(poradi === 0);
+    if (typeof zapisDebug === "function") zapisDebug("DOBA", `ukázka · ${poradi + 1}/${celkem} · po ${formatDebugMs(cas - stav.zacatek)}`);
+    stav.odehraneDoby = poradi + 1;
+  }
+}
+
 function aktualizujRytmus(cas, token) {
   const stav = rytmusStav;
   if (token !== rytmusToken || !stav || hotovo) return;
   if (rucnePozastaveno) { requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token)); return; }
   if (jeLekceDrzeni()) {
+    if (stav.typ === "demo") oznamDobyUkazkyDrzeni(stav, cas);
     aktualizujVoditkoDelky(cas);
     if (stav.typ === "demo" && cas - stav.zacatek >= pocetDobDrzeni() * 60000 / RYTMUS_TEMPO) {
       zapisDebug("UKÁZKA", `cíl ${formatDebugMs(pocetDobDrzeni() * 60000 / RYTMUS_TEMPO)} · ukončení ${formatDebugMs(cas - stav.zacatek)} · krátký dozvuk 100 ms`);
