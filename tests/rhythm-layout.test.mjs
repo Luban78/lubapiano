@@ -87,6 +87,8 @@ test('Návrh D2 dává kompaktní časovou linku doprostřed mezi obě tlačítk
   assert.match(d2, /\.app-shell\.focus\.rhythm-mode\.hold-mode \.rhythm-controls-row \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(185px, 300px\) minmax\(0, 1fr\);/);
   assert.match(d2, /\.rhythm-controls-row \.duration-guide \{\s*grid-column: 2;\s*grid-row: 1;/);
   assert.match(d2, /\.rhythm-controls-row #rhythmTry \{\s*grid-column: 3;/);
-  assert.match(d2, /\.rhythm-controls-row \.duration-guide-track \{\s*height: 12px;/);
+  assert.match(d2, /\.rhythm-controls-row \.duration-guide-track \{\s*height: 22px;/);
+  assert.match(d2, /\.rhythm-controls-row \.duration-guide \{[\s\S]*?align-self: center;[\s\S]*?display: block;/);
+  assert.match(d2, /\.rhythm-controls-row \.duration-guide-labels \{\s*position: absolute;[\s\S]*?bottom: calc\(100% \+ 7px\);/);
   assert.doesNotMatch(d2, /\.virtual-keyboard|\.piano-key|\.music-sheet|\.sheet-holder/);
 });

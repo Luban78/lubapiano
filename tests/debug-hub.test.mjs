@@ -46,6 +46,7 @@ test("Výpis půlové ukazuje 2 000 ms, skutečný čas, odchylku i způsob vstu
   const ctx = {
     cviceni, rytmusStav: stav, index: 0, bezi: true, rucnePozastaveno: false, hotovo: false,
     jeLekceDrzeni: () => true, pocetDobDrzeni: () => 2, lekceRezim: "exam",
+    dobyDrzeniSlovy: () => "dvě doby",
     RYTMUS_TEMPO: 60, toleranceDelky: () => 320,
     performance: {now: () => ted}, zpetnaVazba: (zprava) => zpravy.push(zprava),
     zapisDebug: (druh, popis) => zapis.push(`${druh}: ${popis}`),

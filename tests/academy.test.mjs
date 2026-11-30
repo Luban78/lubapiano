@@ -17,8 +17,8 @@ function funkce(jmeno, context = {}) {
   return vm.runInNewContext(`(${js.slice(zac, kon)})`, context);
 }
 
-test("Akademie má 11 lekcí čtení not a tři navazující rytmické lekce", () => {
-  assert.equal(LEKCE.length, 14);
+test("Akademie má 11 lekcí čtení not a čtyři navazující rytmické lekce", () => {
+  assert.equal(LEKCE.length, 15);
   assert.deepEqual(Array.from(LEKCE[0].noty), [64, 65, 67]);
   assert.ok(LEKCE[1].noty.length > LEKCE[0].noty.length);
   assert.equal(LEKCE[4].klic, "bass");
@@ -52,12 +52,12 @@ test("Postup Akademie ignoruje poškozená data a drží se nejvýše dvou zkou�
     localStorage: {getItem: () => JSON.stringify(ulozene)},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   const chyba = funkce("nactiPostupAkademie", {
     localStorage: {getItem: () => "{bad json"},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(chyba().zkousky), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(Array.from(chyba().zkousky), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klíče", () => {
@@ -100,7 +100,7 @@ test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen 
     AKADEMIE_KLIC: "test", LEKCE,
   });
   const postup = nacti();
-  assert.deepEqual(Array.from(postup.zkousky), [2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(Array.from(postup.zkousky), [2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0]);
   const odemcena = funkce("lekceOdemcena", {postupAkademie: postup});
   assert.equal(odemcena(4), true);
   assert.equal(odemcena(5), true);
@@ -112,7 +112,7 @@ test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen 
     localStorage: {getItem: () => JSON.stringify(staraData)}, TRENER_KLIC: "test",
     LEKCE, bezpecnyPocet: funkce("bezpecnyPocet"),
   })();
-  assert.equal(trener.lekce.length, 14);
+  assert.equal(trener.lekce.length, 15);
   assert.equal(trener.lekce[0].pocet, 3);
   assert.equal(trener.lekce[4].pocet, 3);
   assert.equal(trener.lekce[7].pocet, 3);

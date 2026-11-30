@@ -25,6 +25,7 @@ function priprav(rezim = "practice", pocetDob = 1) {
   const ctx = {
     cviceni, rytmusStav: stav, index: 0, bezi: true, hotovo: false, rucnePozastaveno: false,
     jeLekceDrzeni: () => true, pocetDobDrzeni: () => pocetDob, lekceRezim: rezim,
+    dobyDrzeniSlovy: () => pocetDob === 2 ? "dvě doby" : "jednu dobu",
     RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4,
     DELKA_TOLERANCE_MS: 320, DELKA_TOLERANCE_TRENING_MS: 450,
     formatDebugMs: funkce("formatDebugMs"), posledniMereniDrzeni: null,
@@ -46,7 +47,7 @@ test("Zachováme 12 předchozích lekcí a navážeme půlovou notou po čtvrťo
   const a = js.indexOf("const LEKCE = [");
   const b = js.indexOf("\n];", a) + 3;
   const lekce = vm.runInNewContext(`${js.slice(a, b)}\nLEKCE`);
-  assert.equal(lekce.length, 14);
+  assert.equal(lekce.length, 15);
   assert.equal(lekce[11].nazev, "Co je doba?");
   assert.equal(lekce[11].typ, "pulse");
   assert.equal(lekce[12].nazev, "Čtvrťová nota");
@@ -68,7 +69,7 @@ test("Lekce 14 vytváří deset dvoudobých půlových not a zachová rytmickou 
   const serie = generator();
   assert.equal(serie.length, 10);
   assert.ok(serie.every((nota) => nota.delkaDoby === 2 && nota.stav === null));
-  assert.match(js, /lekce: \[11, 12, 13\]/);
+  assert.match(js, /lekce: \[11, 12, 13, 14\]/);
   assert.match(css, /\.rhythm-note\.is-half \.rhythm-note-head/);
 });
 
