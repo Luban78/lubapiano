@@ -219,6 +219,7 @@ test("MIDI Note On a Note Off předají délce stejný identifikátor", () => {
   const stisky = [], konce = [];
   const midi = funkce("prijmiMidi", {
     midiAktivni: akty, obarviMidiKlavesu: () => {},
+    casVstupu: () => 1234,
     jeLekceDelek: () => true,
     odpovez: (...args) => stisky.push(args),
     odpovezNaDelkuKonec: (id) => konce.push(id),
@@ -226,6 +227,6 @@ test("MIDI Note On a Note Off předají délce stejný identifikátor", () => {
   midi({data: [0x92, 64, 80]});
   midi({data: [0x92, 64, 80]});
   midi({data: [0x82, 64, 0]});
-  assert.deepEqual(stisky, [[64, false, "midi:2:64"]]);
+  assert.deepEqual(stisky, [[64, false, "midi:2:64", 1234, "MIDI note-on"]]);
   assert.deepEqual(konce, ["midi:2:64"]);
 });

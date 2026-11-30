@@ -22,9 +22,10 @@ function priprav(rezim = "practice", pocetDob = 1) {
   const zpravy = [];
   const ctx = {
     cviceni, rytmusStav: stav, index: 0, bezi: true, hotovo: false, rucnePozastaveno: false,
-    jeLekceDrzeni: () => true, pocetDobDrzeni: () => pocetDob,
+    jeLekceDrzeni: () => true, pocetDobDrzeni: () => pocetDob, lekceRezim: rezim,
     RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4,
     DELKA_TOLERANCE_MS: 320, DELKA_TOLERANCE_TRENING_MS: 450,
+    formatDebugMs: funkce("formatDebugMs"), posledniMereniDrzeni: null,
     performance: {now: () => ted}, zpetnaVazba: (zprava) => zpravy.push(zprava),
     zmenaStatistik: () => {}, aktualizujVoditkoDelky: () => {},
     konciCviceni: () => { dokonceni += 1; },

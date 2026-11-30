@@ -119,6 +119,23 @@ test("Držený tón nepřestane po sekundě; končí teprve při uvolnění", ()
   assert.equal(kontext.drzeneZvuky.size, 0, "při opuštění obrazovky se zvuky vypnou");
 });
 
+test("Výuka délek ukončí zvuk rychle, ale běžné piano zachová 0,8 s dozvuk", () => {
+  const uvolni = vm.runInNewContext(`(${kodFunkce("ukonciDrzenyZvuk")})`, {drzeneZvuky: new Set()});
+  const hlas = () => {
+    const zdroj = {stop(cas) {this.konec = cas;}};
+    const objekt = {hotovo: false, vzorek: true, ctx: {currentTime: 10},
+      obalka: {gain: {value: 0.4, cancelScheduledValues() {}, setValueAtTime() {}, exponentialRampToValueAtTime() {}}},
+      oscilatory: [zdroj]};
+    return {objekt, zdroj};
+  };
+  const bezne = hlas();
+  uvolni(bezne.objekt);
+  assert.ok(Math.abs(bezne.zdroj.konec - 10.82) < .001);
+  const rytmus = hlas();
+  uvolni(rytmus.objekt, true);
+  assert.ok(Math.abs(rytmus.zdroj.konec - 10.12) < .001, "půlová nesmí po dvou sekundách ještě dlouho znít");
+});
+
 test("Dotyk se započítá už při stisku, uvolnění a následný click jej nezapočítají podruhé", () => {
   const klavesy = [];
   const odpovedi = [];
@@ -142,12 +159,14 @@ test("Dotyk se započítá už při stisku, uvolnění a následný click jej ne
     ukonciDrzenyZvuk: (hlas) => { if (hlas) vypnute.push(hlas); },
     zahrajZvukNoty: (midi) => { zapnute.push({midi, drzet: false}); },
     odpovez: (...data) => odpovedi.push(data),
+    casVstupu: () => 1234,
+    jeLekceDrzeni: () => false,
   };
   vm.runInNewContext(`(${kodFunkce("vytvorKlaviaturu")})`, kontext)();
   const c4 = klavesy.find((k) => k.dataset.midi === "60");
   assert.ok(c4);
   c4.handlery.pointerdown({pointerId: 10, pointerType: "touch", button: 0});
-  assert.deepEqual(odpovedi, [[60, true, "dotyk:10"]]);
+  assert.deepEqual(odpovedi, [[60, true, "dotyk:10", 1234, "pointerdown"]]);
   assert.equal(zapnute.length, 1);
   assert.equal(zapnute[0].drzet, true);
   c4.handlery.pointerup({pointerId: 10});
@@ -182,6 +201,8 @@ test("Na široké dotykové klaviatuře při akordu svítí všechny tři kláve
     uvolniVsechnyZvuky() {}, pripravVzorkyKlaviatury() {},
     vytvorZvukovyHlas: (midi) => ({midi}), ukonciDrzenyZvuk() {},
     odpovez: (midi) => odpovedi.push(midi),
+    casVstupu: () => 1234,
+    jeLekceDrzeni: () => false,
   };
   vm.runInNewContext(`(${kodFunkce("vytvorKlaviaturu")})`, kontext)();
   const akord = [60, 64, 67].map((midi) => klavesy.find((k) => Number(k.dataset.midi) === midi));

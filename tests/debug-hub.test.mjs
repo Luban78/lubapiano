@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {test} from "node:test";
+import vm from "node:vm";
+
+const js = readFileSync(new URL("../dist/app.js", import.meta.url), "utf8");
+const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+const css = readFileSync(new URL("../dist/style.css", import.meta.url), "utf8");
+
+function funkce(jmeno, kontext = {}) {
+  const zacatek = js.indexOf(`function ${jmeno}(`);
+  const konec = js.indexOf("\n}", zacatek) + 2;
+  assert.ok(zacatek >= 0 && konec > zacatek, `Existuje ${jmeno}`);
+  return vm.runInNewContext(`(${js.slice(zacatek, konec)})`, kontext);
+}
+
+test("Skutečný čas vstupu má přednost před opožděným zpracováním dotyku", () => {
+  const cas = funkce("casVstupu", {performance: {now: () => 5000}});
+  assert.equal(cas({timeStamp: 4917.25}), 4917.25);
+  assert.equal(cas({timeStamp: 2100}), 2100, "pozdní obsluha o 2,9 s nemění délku stisku");
+  assert.equal(cas({timeStamp: 1760000000000}), 5000, "starý formát časového razítka bezpečně přepne na performance.now");
+  assert.equal(cas({}), 5000);
+});
+
+test("Debug Hub se otevře právě po třech rychlých klepnutích na název", () => {
+  let otevreno = 0;
+  const tri = funkce("vytvorTrojiKlepnuti")(() => {otevreno += 1;});
+  assert.equal(tri(1000), false);
+  assert.equal(tri(1200), false);
+  assert.equal(tri(1500), true);
+  assert.equal(otevreno, 1);
+  tri(3000); tri(3500); tri(4300);
+  assert.equal(otevreno, 1, "pomalý třetí klep není otevření");
+  tri(4400); tri(4500);
+  assert.equal(otevreno, 2);
+  assert.match(js, /\.brand"\), ui\.pageHeading/);
+});
+
+test("Výpis půlové ukazuje 2 000 ms, skutečný čas, odchylku i způsob vstupu", () => {
+  const cviceni = [{midi: 64, stav: null, delkaDoby: 2, odchylkaDelky: null}];
+  const zapis = [];
+  const zpravy = [];
+  const stav = {typ: "run", posledniTik: -1};
+  let ted = 1400;
+  let dokonceno = 0;
+  const ctx = {
+    cviceni, rytmusStav: stav, index: 0, bezi: true, rucnePozastaveno: false, hotovo: false,
+    jeLekceDrzeni: () => true, pocetDobDrzeni: () => 2, lekceRezim: "exam",
+    RYTMUS_TEMPO: 60, toleranceDelky: () => 320,
+    performance: {now: () => ted}, zpetnaVazba: (zprava) => zpravy.push(zprava),
+    zapisDebug: (druh, popis) => zapis.push(`${druh}: ${popis}`),
+    formatDebugMs: funkce("formatDebugMs"),
+    zmenaStatistik: () => {}, aktualizujVoditkoDelky: () => {},
+    konciCviceni: () => {dokonceno += 1;}, posledniMereniDrzeni: null,
+  };
+  const stisk = funkce("odpovezNaDelkuZacatek", ctx);
+  const pust = funkce("odpovezNaDelkuKonec", ctx);
+  stisk("dotyk:7", 1000, "pointerdown");
+  ted = 4200; // JavaScript se k pointerup dostal až za 2 800 ms!
+  pust("dotyk:7", 3000, "pointerup"); // Skutečný stisk ale trval přesně 2 s.
+  assert.equal(cviceni[0].stav, "ok");
+  assert.equal(cviceni[0].odchylkaDelky, 0);
+  assert.equal(dokonceno, 1);
+  assert.equal(ctx.posledniMereniDrzeni.cilMs, 2000);
+  assert.equal(ctx.posledniMereniDrzeni.drzeneMs, 2000);
+  assert.equal(ctx.posledniMereniDrzeni.zdroj, "dotyk");
+  assert.ok(zapis.some((radek) => radek.includes("DÉLKA:") && radek.includes("2000,0 ms")));
+  assert.match(zpravy.at(-1), /2,000 s \(cíl 2,000 s, \+0,0 ms\)/);
+});
+
+test("Debug Hub je skrytý modal, lze zkopírovat výpis a systémové Zpět jej zavře jako první", () => {
+  for (const id of ["debugOverlay", "debugClose", "debugCopy", "debugClear", "debugTarget", "debugMeasured", "debugDelta", "debugLog"]) {
+    assert.ok(html.includes(`id="${id}"`), `HTML obsahuje ${id}`);
+  }
+  assert.match(css, /\.debug-overlay \{/);
+  assert.match(js, /navigator\.clipboard\.writeText\(obsahDebugVypisu\(\)\)/);
+  let zavreno = 0;
+  const zpet = funkce("zpracujSystemoveZpet", {ui: {debugOverlay: {hidden: false}},
+    zavriDebugHub: () => {zavreno += 1;}, jdiZpet: () => {throw Error("Debug musí mít přednost");}});
+  zpet();
+  assert.equal(zavreno, 1);
+});

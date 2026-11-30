@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.26. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.27. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -214,6 +214,17 @@ const ui = {
   exitOverlay: document.getElementById("exitOverlay"),
   exitStay: document.getElementById("exitStay"),
   exitConfirm: document.getElementById("exitConfirm"),
+  debugOverlay: document.getElementById("debugOverlay"),
+  debugClose: document.getElementById("debugClose"),
+  debugCopy: document.getElementById("debugCopy"),
+  debugClear: document.getElementById("debugClear"),
+  debugContext: document.getElementById("debugContext"),
+  debugTarget: document.getElementById("debugTarget"),
+  debugMeasured: document.getElementById("debugMeasured"),
+  debugDelta: document.getElementById("debugDelta"),
+  debugOutcome: document.getElementById("debugOutcome"),
+  debugLog: document.getElementById("debugLog"),
+  debugStatus: document.getElementById("debugStatus"),
 };
 
 const volba = {mode: "moving", clef: "treble", answer: "keyboard", error: "continue", tempo: 55, preview: 3, orientation: "auto"};
@@ -254,10 +265,104 @@ let aktualniObrazovka = "home";
 let navratPoHrani = "free";
 let navratFocusNastaveni = null;
 let navratFocusUkonceni = null;
+let navratFocusDebug = null;
 let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
+const DEBUG_VERZE = "0.1.8.27";
+const DEBUG_MAX_RADKU = 40;
+const debugRadky = [];
+let posledniMereniDrzeni = null;
+
+function casVstupu(event) {
+  // PointerEvent i MIDIMessageEvent dávají monotónní čas události.
+  // Když Android zpracuje událost pozdě, bereme čas skutečného vstupu,
+  // nikoli dobu, kdy se JavaScript dostal k obsluze události.
+  const ted = performance.now();
+  const cas = Number(event?.timeStamp);
+  return Number.isFinite(cas) && cas > 0 && Math.abs(ted - cas) < 60000 ? cas : ted;
+}
+
+function formatDebugMs(cas, znamenko = false) {
+  if (!Number.isFinite(cas)) return "—";
+  return `${znamenko && cas >= 0 ? "+" : ""}${cas.toFixed(1).replace(".", ",")} ms`;
+}
+
+function vytvorTrojiKlepnuti(otevri) {
+  let pocet = 0;
+  let predchozi = -Infinity;
+  return (cas = performance.now()) => {
+    pocet = cas - predchozi <= 650 && cas >= predchozi ? pocet + 1 : 1;
+    predchozi = cas;
+    if (pocet !== 3) return false;
+    pocet = 0;
+    predchozi = -Infinity;
+    otevri();
+    return true;
+  };
+}
+
+function obsahDebugVypisu() {
+  const kontext = akademieAktivni ? `Lekce ${vybranaLekce + 1}: ${LEKCE[vybranaLekce]?.nazev} (${lekceRezim})` : "Volný trénink";
+  return [`LUBAPIANO DEBUG HUB ${DEBUG_VERZE}`,
+    `Čas: ${new Date().toISOString()}`,
+    `Obrazovka: ${aktualniObrazovka} · ${kontext}`,
+    `Displej: ${window.innerWidth} × ${window.innerHeight} · DPR ${window.devicePixelRatio || 1}`,
+    `Prohlížeč: ${navigator.userAgent}`,
+    `Metronom: ${RYTMUS_TEMPO} dob/min · tolerance: trénink ±${DELKA_TOLERANCE_TRENING_MS} ms, zkouška ±${DELKA_TOLERANCE_MS} ms`,
+    "--- POSLEDNÍ UDÁLOSTI (nejnovější dole) ---", ...debugRadky].join("\n");
+}
+
+function obnovDebugHub() {
+  if (ui.debugOverlay.hidden) return;
+  const m = posledniMereniDrzeni;
+  ui.debugTarget.textContent = m ? formatDebugMs(m.cilMs) : "—";
+  ui.debugMeasured.textContent = m ? formatDebugMs(m.drzeneMs) : "—";
+  ui.debugDelta.textContent = m ? formatDebugMs(m.odchylkaMs, true) : "—";
+  ui.debugOutcome.textContent = m ? `${m.spravne ? "✓ Správně" : "✕ Mimo toleranci"} · ${m.zdroj} · ${m.rezim} (±${m.toleranceMs} ms)` : "Zatím žádný stisk.";
+  ui.debugOutcome.dataset.state = m ? (m.spravne ? "ok" : "bad") : "";
+  ui.debugContext.textContent = akademieAktivni ? `Lekce ${vybranaLekce + 1}: ${LEKCE[vybranaLekce]?.nazev} · ${lekceRezim === "exam" ? "zkouška" : "procvičování"}` : "Volný trénink";
+  ui.debugLog.textContent = obsahDebugVypisu();
+  ui.debugLog.scrollTop = ui.debugLog.scrollHeight;
+}
+
+function zapisDebug(druh, popis) {
+  const cas = new Date().toLocaleTimeString("cs-CZ", {hour12: false});
+  debugRadky.push(`${cas} | ${druh} | ${popis}`);
+  if (debugRadky.length > DEBUG_MAX_RADKU) debugRadky.shift();
+  obnovDebugHub();
+}
+
+function otevriDebugHub() {
+  if (!ui.debugOverlay.hidden) return;
+  if (aktualniObrazovka === "play" && bezi) pauza();
+  navratFocusDebug = document.activeElement;
+  ui.debugOverlay.hidden = false;
+  ui.debugStatus.hidden = true;
+  document.body.classList.add("modal-open");
+  obnovDebugHub();
+  ui.debugClose.focus({preventScroll: true});
+}
+
+function zavriDebugHub() {
+  if (ui.debugOverlay.hidden) return;
+  ui.debugOverlay.hidden = true;
+  if (ui.settingsOverlay.hidden && ui.resultOverlay.hidden && ui.exitOverlay.hidden) document.body.classList.remove("modal-open");
+  navratFocusDebug?.focus?.({preventScroll: true});
+  navratFocusDebug = null;
+}
+
+async function kopirujDebugHub() {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
+    await navigator.clipboard.writeText(obsahDebugVypisu());
+    ui.debugStatus.textContent = "Výpis zkopírován. Můžeš ho vložit do našeho chatu. ❤️";
+  } catch {
+    ui.debugStatus.textContent = "Kopírování prohlížeč nepovolil. Podrž prst na výpisu a vyber Kopírovat.";
+  }
+  ui.debugStatus.hidden = false;
+}
 const drzeneZvuky = new Set();
 const klavirniVzorky = new Map();
 const rozpracovaneVzorky = new Map();
@@ -437,7 +542,7 @@ function vytvorZvukovyHlas(midi, drzet = false) {
   } catch { return null; }
 }
 
-function ukonciDrzenyZvuk(hlas) {
+function ukonciDrzenyZvuk(hlas, presneUkonceni = false) {
   if (!hlas || hlas.hotovo) return;
   hlas.hotovo = true;
   drzeneZvuky.delete(hlas);
@@ -445,7 +550,10 @@ function ukonciDrzenyZvuk(hlas) {
   const hlasitost = hlas.obalka.gain;
   hlasitost.cancelScheduledValues(ted);
   hlasitost.setValueAtTime(Math.max(0.0001, hlasitost.value), ted);
-  const dozvuk = hlas.vzorek ? 0.8 : 0.14;
+  // U hodnocení délek musí být konec opravdu slyšet: dlouhý vzorkový
+  // release 0,8 s by z dvousekundové půlové dělal skoro třísekundový tón.
+  // V běžném volném hraní zachováme původní přirozený dozvuk piana.
+  const dozvuk = hlas.vzorek ? (presneUkonceni ? 0.10 : 0.8) : 0.14;
   hlasitost.exponentialRampToValueAtTime(0.0001, ted + dozvuk);
   for (const oscilator of hlas.oscilatory) oscilator.stop(ted + dozvuk + 0.02);
 }
@@ -1400,7 +1508,7 @@ function zahrajKlikRytmu(duraz) {
 function zastavRytmus() {
   rytmusToken += 1;
   if (rytmusStav?.ukazkovyCasovac) clearTimeout(rytmusStav.ukazkovyCasovac);
-  if (rytmusStav?.ukazkovyHlas) ukonciDrzenyZvuk(rytmusStav.ukazkovyHlas);
+  if (rytmusStav?.ukazkovyHlas) ukonciDrzenyZvuk(rytmusStav.ukazkovyHlas, jeLekceDrzeni());
   rytmusStav = null;
   ui.instructions?.classList.remove("is-countdown");
   if (ui.rhythmBeats) zmenZvyraznenouDobu();
@@ -1425,10 +1533,10 @@ function oznacDelkuNoty(cislo, stav, odchylkaRytmu = null, odchylkaDelky = null)
   return true;
 }
 
-function odpovezNaDelkuZacatek(identifikator) {
+function odpovezNaDelkuZacatek(identifikator, casStisku = performance.now(), typUdalosti = "stisk") {
   const stav = rytmusStav;
   if (!stav || stav.typ !== "run" || !bezi || rucnePozastaveno || hotovo) return;
-  const cas = performance.now();
+  const cas = casStisku;
   if (jeLekceDrzeni()) {
     if (stav.drzeno) {
       zpetnaVazba("Nejdřív uvolni jednu klávesu. Pro délku stačí jediný tón.");
@@ -1437,6 +1545,8 @@ function odpovezNaDelkuZacatek(identifikator) {
     if (index >= cviceni.length) return;
     stav.vysledekVoditka = null;
     stav.drzeno = {identifikator, cislo: index, casStart: cas};
+    const zpozdeni = Math.max(0, performance.now() - cas);
+    if (typeof zapisDebug === "function") zapisDebug("STISK", `nota ${index + 1}/${cviceni.length} · ${typUdalosti} · ${identifikator.startsWith("midi:") ? "MIDI" : "dotyk"} · zpoždění obsluhy ${formatDebugMs(zpozdeni)}`);
     aktualizujVoditkoDelky(cas);
     zpetnaVazba(`Drž klávesu ${pocetDobDrzeni() === 2 ? "dvě doby. V polovině nepouštěj" : "jednu dobu"}. Sleduj linku a uvolni ji na konci. 🎵`);
     return;
@@ -1463,7 +1573,7 @@ function odpovezNaDelkuZacatek(identifikator) {
   zpetnaVazba(nota.delkaDoby === 2 ? "Drž dvě doby… nepouštěj na druhém kolečku. 🎵" : "Drž jednu dobu… 🎵");
 }
 
-function odpovezNaDelkuKonec(identifikator) {
+function odpovezNaDelkuKonec(identifikator, casUvolneni = performance.now(), typUdalosti = "uvolnění") {
   const stav = rytmusStav;
   if (!stav || stav.typ !== "run" || !stav.drzeno || stav.drzeno.identifikator !== identifikator) return;
   const drzeno = stav.drzeno;
@@ -1472,19 +1582,26 @@ function odpovezNaDelkuKonec(identifikator) {
   const nota = cviceni[drzeno.cislo];
   if (!nota || nota.stav) return;
   if (jeLekceDrzeni()) {
-    const cas = performance.now();
+    const cas = casUvolneni;
     const delkaDrzeni = cas - drzeno.casStart;
-    const odchylka = Math.round(delkaDrzeni - pocetDobDrzeni() * 60000 / RYTMUS_TEMPO);
+    const cilMs = pocetDobDrzeni() * 60000 / RYTMUS_TEMPO;
+    const odchylkaPresne = delkaDrzeni - cilMs;
+    const odchylka = Math.round(odchylkaPresne);
     const spravne = Math.abs(odchylka) <= toleranceDelky();
     nota.odchylkaDelky = odchylka;
     nota.stav = spravne ? "ok" : "bad";
     index += 1;
     stav.vysledekVoditka = {cas, cislo: drzeno.cislo, delkaDrzeni, spravne};
+    posledniMereniDrzeni = {cilMs, drzeneMs: delkaDrzeni, odchylkaMs: odchylkaPresne,
+      spravne, zdroj: identifikator.startsWith("midi:") ? "MIDI" : "dotyk",
+      rezim: lekceRezim === "exam" ? "zkouška" : "trénink", toleranceMs: toleranceDelky()};
+    if (typeof zapisDebug === "function") zapisDebug("DÉLKA", `nota ${index}/${cviceni.length} · ${typUdalosti} · cíl ${formatDebugMs(cilMs)} · skutečně ${formatDebugMs(delkaDrzeni)} · odchylka ${formatDebugMs(odchylkaPresne, true)} · ${spravne ? "OK" : "CHYBA"} · zpoždění uvolnění ${formatDebugMs(Math.max(0, performance.now() - cas))}`);
     zmenaStatistik();
     aktualizujVoditkoDelky(cas);
-    zpetnaVazba(spravne ? `Správně! Držel jsi ${((delkaDrzeni) / 1000).toFixed(1)} s. ✓`
-      : odchylka < 0 ? `Příliš krátce (${(delkaDrzeni / 1000).toFixed(1)} s). Počkej na konec linky.`
-        : `Příliš dlouho (${(delkaDrzeni / 1000).toFixed(1)} s). Pusť na konci linky.`, spravne ? "good" : "bad");
+    const mereni = `${(delkaDrzeni / 1000).toFixed(3).replace(".", ",")} s (cíl ${(cilMs / 1000).toFixed(3).replace(".", ",")} s, ${formatDebugMs(odchylkaPresne, true)})`;
+    zpetnaVazba(spravne ? `Správně! ${mereni} ✓`
+      : odchylka < 0 ? `Příliš krátce: ${mereni}. Počkej na konec linky.`
+        : `Příliš dlouho: ${mereni}. Pusť na konci linky.`, spravne ? "good" : "bad");
     if (index >= cviceni.length) konciCviceni();
     return;
   }
@@ -1525,6 +1642,7 @@ function aktualizujRytmus(cas, token) {
   if (jeLekceDrzeni()) {
     aktualizujVoditkoDelky(cas);
     if (stav.typ === "demo" && cas - stav.zacatek >= pocetDobDrzeni() * 60000 / RYTMUS_TEMPO) {
+      zapisDebug("UKÁZKA", `cíl ${formatDebugMs(pocetDobDrzeni() * 60000 / RYTMUS_TEMPO)} · ukončení ${formatDebugMs(cas - stav.zacatek)} · krátký dozvuk 100 ms`);
       zastavRytmus();
       aktualizujVoditkoDelky(cas);
       zpetnaVazba(`Slyšel jsi ${pocetDobDrzeni() === 2 ? "půlovou notu dlouhou dvě doby" : "čtvrťovou notu dlouhou jednu dobu"}. Až budeš připravený, zkus ji podržet. ❤️`, "good");
@@ -1609,6 +1727,7 @@ function spustRytmus(typ) {
   if (!jeRytmickaLekce() || aktualniObrazovka !== "play") return;
   zastavRytmus();
   if (jeLekceDrzeni()) {
+    zapisDebug("CÍL", `lekce ${vybranaLekce + 1} · ${typ === "demo" ? "ukázka" : lekceRezim === "exam" ? "zkouška" : "trénink"} · ${pocetDobDrzeni()} ${pocetDobDrzeni() === 1 ? "doba" : "doby"} = ${formatDebugMs(pocetDobDrzeni() * 60000 / RYTMUS_TEMPO)} · tolerance ±${toleranceDelky()} ms`);
     if (typ === "run") {
       if (spusteno || hotovo) pripravCviceni();
       spusteno = true;
@@ -1631,7 +1750,7 @@ function spustRytmus(typ) {
       rytmusStav.ukazkovyHlas = hlas;
       rytmusStav.ukazkovyCasovac = setTimeout(() => {
         if (rytmusStav?.ukazkovyHlas === hlas) {
-          ukonciDrzenyZvuk(hlas);
+          ukonciDrzenyZvuk(hlas, true);
           rytmusStav.ukazkovyHlas = null;
         }
       }, pocetDobDrzeni() * 60000 / RYTMUS_TEMPO);
@@ -2022,9 +2141,9 @@ function spustAnimaci() {
   requestAnimationFrame(animacniSmycka);
 }
 
-function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`) {
+function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casStisku = null, typUdalosti = "stisk") {
   if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) {
-    if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuZacatek(identifikator);
+    if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuZacatek(identifikator, casStisku ?? performance.now(), typUdalosti);
     else odpovezNaDobu();
     return;
   }
@@ -2136,12 +2255,12 @@ function vytvorKlaviaturu() {
       odpovezenoPointerem = true;
       try { klavesa.setPointerCapture?.(event.pointerId); }
       catch { /* Starší WebView může pointer capture odmítnout. */ }
-      odpovez(midi, !presnaOktava, `dotyk:${event.pointerId}`);
+      odpovez(midi, !presnaOktava, `dotyk:${event.pointerId}`, casVstupu(event), "pointerdown");
     });
     const uvolniKlavesu = (event) => {
       if (!drzeneKlavesy.has(event.pointerId)) return;
-      if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuKonec(`dotyk:${event.pointerId}`);
-      ukonciDrzenyZvuk(drzeneKlavesy.get(event.pointerId));
+      if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuKonec(`dotyk:${event.pointerId}`, casVstupu(event), event.type);
+      ukonciDrzenyZvuk(drzeneKlavesy.get(event.pointerId), jeLekceDrzeni());
       drzeneKlavesy.delete(event.pointerId);
       if (!drzeneKlavesy.size) klavesa.classList.remove("active");
     };
@@ -2317,9 +2436,9 @@ function prijmiMidi(event) {
     if (midiAktivni.has(identifikator)) return;
     midiAktivni.add(identifikator);
     obarviMidiKlavesu(cislo, true);
-    odpovez(cislo, false, `midi:${identifikator}`);
+    odpovez(cislo, false, `midi:${identifikator}`, casVstupu(event), "MIDI note-on");
   } else if (typ === 0x80 || (typ === 0x90 && rychlost === 0)) {
-    if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuKonec(`midi:${identifikator}`);
+    if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuKonec(`midi:${identifikator}`, casVstupu(event), "MIDI note-off");
     midiAktivni.delete(identifikator);
     const drziJinyKanal = [...midiAktivni].some((id) => id.endsWith(`:${cislo}`));
     if (!drziJinyKanal) obarviMidiKlavesu(cislo, false);
@@ -2656,6 +2775,7 @@ function zavriPotvrzeniUkonceni() {
 }
 
 function zpracujSystemoveZpet() {
+  if (ui.debugOverlay?.hidden === false) { zavriDebugHub(); return; }
   if (!ui.exitOverlay.hidden) { zavriPotvrzeniUkonceni(); return; }
   if (!ui.resultOverlay.hidden) { ui.resultClose.click(); return; }
   if (!ui.settingsOverlay.hidden) { zavriNastaveni(); return; }
@@ -2726,6 +2846,32 @@ function zavriNastaveni() {
 
 function pripravOvladani() {
   ui.back.addEventListener("click", jdiZpet);
+  // Trojí klepnutí na nadpis/branding otevře skryté měření, bez tlačítka
+  // v běžném rozhraní. Funguje na Domů i uvnitř Akademie a cvičení.
+  const trojiKlepnuti = vytvorTrojiKlepnuti(otevriDebugHub);
+  for (const nadpis of [document.querySelector(".brand"), ui.pageHeading]) {
+    nadpis?.addEventListener("click", (event) => trojiKlepnuti(casVstupu(event)));
+  }
+  ui.debugClose.addEventListener("click", zavriDebugHub);
+  ui.debugCopy.addEventListener("click", () => void kopirujDebugHub());
+  ui.debugClear.addEventListener("click", () => {
+    debugRadky.length = 0;
+    posledniMereniDrzeni = null;
+    ui.debugStatus.hidden = true;
+    obnovDebugHub();
+  });
+  ui.debugOverlay.addEventListener("click", (event) => {
+    if (event.target === ui.debugOverlay) zavriDebugHub();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (ui.debugOverlay.hidden) return;
+    if (event.key === "Escape") { event.preventDefault(); zavriDebugHub(); }
+    if (event.key !== "Tab") return;
+    const prvky = [ui.debugClose, ui.debugCopy, ui.debugClear];
+    const aktualni = prvky.indexOf(document.activeElement);
+    if (event.shiftKey && aktualni <= 0) { event.preventDefault(); prvky.at(-1).focus(); }
+    else if (!event.shiftKey && aktualni === prvky.length - 1) { event.preventDefault(); prvky[0].focus(); }
+  });
   ui.exitStay.addEventListener("click", zavriPotvrzeniUkonceni);
   ui.exitConfirm.addEventListener("click", potvrditUkonceni);
   ui.exitOverlay.addEventListener("click", (event) => {
