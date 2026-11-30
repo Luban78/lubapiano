@@ -175,7 +175,7 @@ test("Návrh C sjednotí panel rytmu i not: otočení, zavření a stejně vysok
 });
 
 test("Návrh D1 skryje jen noty, nikoliv osnovu a klíče, bez další hlášky", () => {
-  const zakryti = css.split("/* Návrh D1:")[1];
+  const zakryti = css.split("/* Návrh D1:")[1]?.split("/* Návrh D2:")[0];
   assert.ok(zakryti, "D1 musí být samostatná úprava panelu");
   assert.match(zakryti, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
   assert.match(zakryti, /\.app-shell\.focus\.controls-open \.topbar \{\s*border: 2px solid #7ce5ed;/);

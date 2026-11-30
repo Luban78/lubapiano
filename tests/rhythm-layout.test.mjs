@@ -69,3 +69,24 @@ test('Návrh A drží čtyři doby uprostřed a kliknutelná tlačítka po stran
   assert.match(design, /z-index: 4;/);
   assert.doesNotMatch(design, /\.virtual-keyboard|\.piano-key|\.input-card/);
 });
+
+test('Návrh D2 sdílí řádek tlačítek s délkovou linkou, na výšku zachová původní tok', () => {
+  const radek = html.split('<div class="rhythm-controls-row" id="rhythmControlsRow">')[1]
+    ?.split('<p class="play-instruction"')[0];
+  assert.ok(radek);
+  assert.match(radek, /<div class="rhythm-beats" id="rhythmBeats"[\s\S]*?<div class="duration-guide" id="durationGuide"/);
+  assert.match(radek, /<span class="duration-guide-end"[^>]*><\/span>\s*<\/div>\s*<\/div>\s*<\/div>\s*$/);
+  assert.match(css, /\.rhythm-controls-row \{ display: contents; \}/);
+  assert.match(js, /const cil = vRadku \? ui\.rhythmControlsRow : ui\.practiceArea;/);
+});
+
+test('Návrh D2 dává kompaktní časovou linku doprostřed mezi obě tlačítka', () => {
+  const d2 = css.split('/* Návrh D2:')[1];
+  assert.ok(d2);
+  assert.match(d2, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
+  assert.match(d2, /\.app-shell\.focus\.rhythm-mode\.hold-mode \.rhythm-controls-row \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(185px, 300px\) minmax\(0, 1fr\);/);
+  assert.match(d2, /\.rhythm-controls-row \.duration-guide \{\s*grid-column: 2;\s*grid-row: 1;/);
+  assert.match(d2, /\.rhythm-controls-row #rhythmTry \{\s*grid-column: 3;/);
+  assert.match(d2, /\.rhythm-controls-row \.duration-guide-track \{\s*height: 12px;/);
+  assert.doesNotMatch(d2, /\.virtual-keyboard|\.piano-key|\.music-sheet|\.sheet-holder/);
+});

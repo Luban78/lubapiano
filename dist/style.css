@@ -1608,15 +1608,6 @@ h1,h2,h3,p { margin: 0; }
     grid-row: 1;
     justify-self: start;
   }
-  /* U lekcí držení místo koleček zůstává celá délková linka. */
-  .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 390px;
-    margin-inline: auto;
-  }
-  .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row #rhythmTry {
-    grid-column: 2;
-  }
 }
 
 /* Návrh C: všechny lekce mají tutéž neprůhlednou lištu v soustředění.
@@ -1717,5 +1708,48 @@ h1,h2,h3,p { margin: 0; }
   .app-shell.focus.controls-open .music-sheet .score-notes,
   .app-shell.focus.controls-open .music-sheet .rhythm-note {
     display: none !important;
+  }
+}
+
+/* Návrh D2: čtvrťová a půlová na mobilu na šířku.
+   Délková linka sedí mezi Poslechnout a Zkusit v jediném řádku.
+   Klaviaturu, notovou osnovu, logiku měření a portrait neměníme. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 650px) {
+  .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row {
+    grid-template-columns: minmax(0, 1fr) minmax(185px, 300px) minmax(0, 1fr);
+    width: 100%;
+    max-width: 860px;
+    margin-inline: auto;
+    gap: clamp(6px, 1.3vw, 16px);
+  }
+  .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row .duration-guide {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    width: 100%;
+    max-width: 300px;
+    margin: 0;
+    padding: 0;
+    gap: 5px;
+  }
+  .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row .duration-guide-labels {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 12px;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row .duration-guide-labels span:last-child {
+    font-size: 11px;
+    white-space: normal;
+    text-align: center;
+  }
+  .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row .duration-guide-track {
+    height: 12px;
+  }
+  .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row #rhythmTry {
+    grid-column: 3;
   }
 }
