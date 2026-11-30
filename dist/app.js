@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.32. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.33. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -270,7 +270,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.32";
+const DEBUG_VERZE = "0.1.8.33";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1073,11 +1073,13 @@ function prepniVyuku(rezim) {
 function spustLekci(rezim) {
   if (!akademieAktivni) return;
   lekceRezim = rezim;
-  if (jeRytmickaLekce() && ui.shell.classList.contains("focus")) nastavSoustredeni(false);
   pripravCviceni();
   soustredeniRucne = false;
   navratPoHrani = "lesson";
   zobrazObrazovku("play");
+  // Rytmus používá stejnou pevnou hrací plochu jako čtení not.
+  // Klaviatura zůstává dole i během poslechu a před prvním pokusem.
+  if (jeRytmickaLekce() && jeKompaktniDisplej(window.innerWidth, window.innerHeight)) nastavSoustredeni(true);
   // Rytmus začíná didaktickým poslechem; hráč si sám spustí čtyři doby.
   if (!jeRytmickaLekce()) spustCviceni();
 }
@@ -2030,7 +2032,6 @@ function pripravCviceni() {
   const rytmus = jeRytmickaLekce();
   const delky = jeLekceDelek();
   const drzeni = jeLekceDrzeni();
-  if (rytmus && ui.shell.classList.contains("focus")) nastavSoustredeni(false);
   ui.shell.classList.toggle("rhythm-mode", rytmus);
   ui.shell.classList.toggle("duration-mode", delky);
   ui.shell.classList.toggle("hold-mode", drzeni);
@@ -2426,7 +2427,8 @@ async function nastavOrientaci(orientace, zTlacitka = false) {
     }
     volba.orientation = orientace;
     vyberTlacitko("orientation", orientace);
-    zpetnaVazba(orientace === "auto" ? "Automatická orientace je zapnutá." : `Zobrazení přepnuto ${orientace === "landscape" ? "na šířku" : "na výšku"}. 🎹`, "good");
+    // Otočení je viditelné samo. Nezakrývej jím hodnocení rozhraní cvičení.
+    if (orientace === "auto") zpetnaVazba("Automatická orientace je zapnutá.", "good");
   } catch {
     if (novyFullscreen && document.fullscreenElement && document.exitFullscreen) {
       try { await document.exitFullscreen(); } catch { /* Vracíme se do původního stavu, pokud to jde. */ }

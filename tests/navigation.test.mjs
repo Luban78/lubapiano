@@ -143,7 +143,9 @@ test("Na šířku jsou běžné obrazovky kompaktní, herní soustředění zůs
   assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] #progressPanel \{[\s\S]*?grid-template-columns: minmax\(215px, \.37fr\) minmax\(0, \.63fr\);/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] \.progress-overview \{[\s\S]*?grid-row: 1 \/ 3;[\s\S]*?overflow-y: auto;/);
   assert.match(rozlozeni, /\.app-shell\[data-screen="progress"\] \.progress-lessons \{[\s\S]*?overflow-y: auto;/);
-  assert.doesNotMatch(rozlozeni, /\.app-shell\.focus/, "Hrací soustředění neměníme");
+  // Další, samostatná sekce smí doplňovat jen rytmické lekce ve focus.
+  const bezOpravyRytmu = rozlozeni.split("/* Rytmus používá již schválenou pevnou hrací plochu")[0];
+  assert.doesNotMatch(bezOpravyRytmu, /\.app-shell\.focus/, "Původní herní soustředění neměníme");
 });
 
 test("Schválený návrh A detailu lekce využije šířku a ponechá funkční tlačítka", () => {
