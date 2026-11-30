@@ -155,15 +155,20 @@ test("ručně pozastavené cvičení se při zavření panelu nerozběhne samo",
   assert.equal(context.bezi, false);
 });
 
-test("Návrh B má jedinou čitelnou neprůhlednou lištu bez druhého překryvu osnovy", () => {
+test("Návrh C sjednotí panel rytmu i not: otočení, zavření a stejně vysoká tlačítka", () => {
   assert.match(html, /id="focusPanelClose"[^>]*aria-label="Zavřít ovládací panel/);
   assert.match(zdroj, /ui\.focusPanelClose\.addEventListener\("click", \(\) => nastavPanelSoustredeni\(false\)\)/);
-  const panel = css.split("/* Návrh B:")[1];
-  assert.ok(panel, "Návrh B musí mít samostatná pravidla");
+  const panel = css.split("/* Návrh C:")[1];
+  assert.ok(panel, "Návrh C musí mít samostatná pravidla");
   assert.match(panel, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
-  assert.match(panel, /\.app-shell\.focus\.controls-open:not\(\.rhythm-mode\) \.topbar \{[\s\S]*?background: #0b303e;/);
-  assert.match(panel, /\.app-shell\.focus\.controls-open:not\(\.rhythm-mode\) \.top-actions \.focus-panel-close \{\s*display: block;/);
-  assert.match(panel, /\.app-shell\.focus\.controls-open:not\(\.rhythm-mode\) \.feedback-row \{\s*display: none;/);
+  assert.match(panel, /\.app-shell\.focus\.controls-open \.topbar \{[\s\S]*?background: #0b303e;/);
+  assert.match(panel, /\.app-shell\.focus\.controls-open \.top-actions #rotateButton \{\s*order: 0;[\s\S]*?display: block;[\s\S]*?min-height: 44px;/);
+  assert.match(panel, /\.app-shell\.focus\.controls-open \.top-actions \.play-actions \{\s*order: 1;/);
+  assert.match(panel, /\.app-shell\.focus\.controls-open \.topbar \.quick-tempo \{\s*order: 2;/);
+  assert.match(panel, /\.app-shell\.focus\.controls-open \.top-actions \.focus-panel-close \{\s*order: 3;\s*display: block;[\s\S]*?min-height: 44px;/);
+  assert.match(panel, /\.app-shell\.focus\.controls-open \.feedback-row \{\s*display: none;/);
+  assert.doesNotMatch(css, /\.app-shell\.focus\.controls-open \.feedback-row \{ display: flex;/);
+  assert.doesNotMatch(panel, /:not\(\.rhythm-mode\)/, "Stejný panel se použije pro rytmus i čtení not");
   assert.match(panel, /\.play-actions button::after \{\s*content: attr\(data-panel-text\);/);
   assert.match(panel, /\.play-actions button:disabled \{\s*display: none;/);
   assert.doesNotMatch(panel, /\.virtual-keyboard|\.piano-key|\.music-sheet|\.rhythm-beats/);

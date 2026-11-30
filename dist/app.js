@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.35. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.36. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -272,7 +272,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.35";
+const DEBUG_VERZE = "0.1.8.36";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;

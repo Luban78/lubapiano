@@ -431,9 +431,8 @@ h1,h2,h3,p { margin: 0; }
   .app-shell.focus .progress-track { display: none; }
   .app-shell.focus .score-card { display: flex; flex: 1 1 auto; width: 100%; min-height: 0; }
   .app-shell.focus .score-topline { display: none; }
-  /* Stav je v samostatném proužku POD osnovami, nezakrývá linky ani noty. */
+  /* V soustředění se stav nevrství přes osnovu: vidět je jen horní panel. */
   .app-shell.focus .feedback-row { display: none; }
-  .app-shell.focus.controls-open .feedback-row { display: flex; position: absolute; top: 49px; left: 6px; right: 6px; width: auto; height: 29px; min-height: 0; max-height: none; margin: 0; padding: 3px 9px; border-radius: 8px; background: rgba(5, 29, 38, .93); z-index: 5; pointer-events: none; }
   .app-shell.focus .feedback { white-space: nowrap; text-overflow: ellipsis; max-height: 27px; }
   .app-shell.focus .session-stats strong { font-size: 13px; }
   .app-shell.focus .session-stats span { font-size: 9px; }
@@ -1620,71 +1619,88 @@ h1,h2,h3,p { margin: 0; }
   }
 }
 
-/* Návrh B: čtení not má po klepnutí do osnovy jednu souvislou,
-   neprůhlednou horní lištu. Druhý pruh nesmí překrýt noty. */
+/* Návrh C: všechny lekce mají tutéž neprůhlednou lištu v soustředění.
+   Zpět, Na výšku a Zavřít zůstávají na stejných místech a ve stejné výšce.
+   Rytmus si ponechává Poslechnout/Zkusit u koleček, čtení not tempo a pauzu. */
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 650px) {
-  .app-shell.focus.controls-open:not(.rhythm-mode) .topbar {
+  .app-shell.focus.controls-open .topbar {
     display: flex;
     align-items: center;
-    gap: clamp(6px, 1.2vw, 12px);
-    min-height: 56px;
-    padding: 6px 10px;
+    gap: clamp(4px, 1vw, 10px);
+    min-height: 58px;
+    padding: 6px 8px;
     background: #0b303e;
     border: 1px solid #5da6b3;
     box-shadow: 0 6px 18px #0217209c;
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .page-heading,
-  .app-shell.focus.controls-open:not(.rhythm-mode) #rotateButton,
-  .app-shell.focus.controls-open:not(.rhythm-mode) #settingsButton,
-  .app-shell.focus.controls-open:not(.rhythm-mode) #focusButton {
+  .app-shell.focus.controls-open .page-heading,
+  .app-shell.focus.controls-open #settingsButton,
+  .app-shell.focus.controls-open #focusButton {
     display: none !important;
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .page-back {
+  .app-shell.focus.controls-open .page-back {
     flex: 0 0 auto;
-    min-height: 42px;
-    padding: 6px 12px;
+    min-height: 44px;
+    padding: 7px clamp(7px, 1.2vw, 12px);
     white-space: nowrap;
     font-size: clamp(13px, 1.6vw, 16px);
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions {
+  .app-shell.focus.controls-open .top-actions {
     flex: 1 1 auto;
     justify-content: flex-end;
-    gap: clamp(5px, 1.1vw, 11px);
+    gap: clamp(4px, .9vw, 10px);
     min-width: 0;
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .play-actions {
-    flex: 0 1 210px;
+  .app-shell.focus.controls-open .top-actions #rotateButton {
+    order: 0;
+    flex: 0 0 auto;
+    display: block;
+    min-height: 44px;
+    padding: 7px clamp(6px, 1vw, 10px);
+    font-size: clamp(13px, 1.6vw, 16px);
+    white-space: nowrap;
+  }
+  .app-shell.focus.controls-open .top-actions .play-actions {
+    order: 1;
+    flex: 1 1 165px;
     justify-content: flex-end;
     max-width: 230px;
     min-width: 0;
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .play-actions button {
+  .app-shell.focus.controls-open .top-actions .play-actions button {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 42px;
-    padding: 5px 9px;
+    min-height: 44px;
+    padding: 6px 8px;
     font-size: 0;
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .play-actions button::after {
+  .app-shell.focus.controls-open .top-actions .play-actions button::after {
     content: attr(data-panel-text);
-    font-size: clamp(13px, 1.8vw, 16px);
+    font-size: clamp(12px, 1.7vw, 16px);
     white-space: nowrap;
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .play-actions button:disabled {
+  .app-shell.focus.controls-open .top-actions .play-actions button:disabled {
     display: none;
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .topbar .quick-tempo {
+  .app-shell.focus.controls-open .topbar .quick-tempo {
+    order: 2;
     flex: 0 0 auto;
+    min-height: 44px;
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .top-actions .focus-panel-close {
+  .app-shell.focus.controls-open .topbar .quick-tempo button {
+    min-width: 34px;
+    min-height: 38px;
+  }
+  .app-shell.focus.controls-open .top-actions .focus-panel-close {
+    order: 3;
     display: block;
     flex: 0 0 auto;
-    min-height: 42px;
-    padding: 6px 12px;
+    min-height: 44px;
+    padding: 7px clamp(7px, 1.2vw, 12px);
     font-size: clamp(13px, 1.6vw, 16px);
     white-space: nowrap;
   }
-  .app-shell.focus.controls-open:not(.rhythm-mode) .feedback-row {
+  .app-shell.focus.controls-open .feedback-row {
     display: none;
   }
 }
