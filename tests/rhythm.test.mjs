@@ -18,7 +18,7 @@ function funkce(jmeno, kontext = {}) {
 }
 
 test("Lekce 12 je první opravdová rytmická lekce za 11 dokončenými lekcemi", () => {
-  assert.equal(LEKCE.length, 15);
+  assert.equal(LEKCE.length, 17);
   assert.equal(LEKCE[11].nazev, "Co je doba?");
   assert.equal(LEKCE[11].typ, "pulse");
   assert.ok(LEKCE.slice(0, 11).every((lekce) => lekce.typ !== "pulse"));

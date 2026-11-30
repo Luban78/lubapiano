@@ -156,7 +156,7 @@ test("Schválený návrh A detailu lekce využije šířku a ponechá funkční 
   assert.match(html, /class="lesson-actions-row"[\s\S]*?id="lessonPractice"[\s\S]*?id="lessonExam"[\s\S]*?id="lessonSettingsButton"/);
   assert.match(css, /\.lesson-landscape-title, \.lesson-status-chip, \.lesson-trainer-metrics \{ display: none; \}/, "na výšku zůstává původní rozložení");
   assert.match(css, /\.app-shell\[data-screen="lesson"\] \.lesson-landscape-title \{[\s\S]*?display: block;/);
-  assert.match(css, /\.app-shell\[data-screen="lesson"\] \.lesson-actions-row \{[\s\S]*?grid-template-columns: minmax\(0, 1\.25fr\) minmax\(0, \.95fr\) minmax\(0, 1\.05fr\);/);
+  assert.match(css, /\.app-shell\[data-screen="lesson"\] \.lesson-actions-row \{[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
   assert.match(css, /\.app-shell\[data-screen="lesson"\] \.academy-guide > p:not\(\.eyebrow\) \{[\s\S]*?font-size: clamp\(16px, 2\.1vw, 23px\)/);
 });
 
