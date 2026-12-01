@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.53 – Šestnáctiny nejprve v klidu a přehlednější učitel ❤️
+
+- Lekce 22–24 jsou hratelné: samostatná šestnáctinová s dvojitým praporkem (¼ doby), střídání osminové a šestnáctinové a míchání všech pěti dosud známých délek. Všechny nejdřív s vodicí linkou a možností pomalého tempa; lekce 25 a další zůstávají připravené. Zkoušky míchají pořadí a další lekce se odemknou po dvou bezchybných zkouškách. Dokončené výsledky se nemění.
+- Šestnáctinová má pro začátečníky vlastní toleranci a dvě pevná místa RAZ / ¼ nad linkou; metronom označuje stisk i konec. Osnova dostala dva odlišitelné praporky bez změny výšky či šířky klaviatury.
+- Tempo 40/50/60 se nastavuje pouze v Nastavení cvičení, ne uprostřed výkladu učitele. V portrait je obrazovka vysoká přesně jako displej: tlačítka Procvičovat, Zkouška a Nastavení zůstávají dole; delší text se samostatně posouvá uvnitř učitelova panelu. Na šířku zůstává schválené dvousloupcové rozložení.
+
 ## 0.1.8.52 – Zvuková doba při držení not a malé vypnutí 🔊❤️
 
 - Lekce 13–20 nyní při držení klávesy tiše odměřují pravidelné doby. První tik zazní se stiskem (RAZ), další na začátcích následujících dob a poslední označuje konec noty. Osminová má navíc krátké „A“ přesně v polovině doby. Zvuk používá stejné volitelné tempo 40/50/60 jako vizuální linka a vyhodnocení; hodnocení samotné se nemění.

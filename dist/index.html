@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.52 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.53 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -19,7 +19,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.52</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.53</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -106,14 +106,6 @@
         <div class="academy-guide" aria-live="polite">
           <p class="eyebrow">CO TI ŘÍKÁ UČITEL</p>
           <h3 id="academyLessonTitle">Lekce 1</h3>
-          <div class="lesson-rhythm-tempo" id="lessonRhythmTempo" hidden>
-            <span>Tempo procvičování · zkouška zůstává na 60 dob/min</span>
-            <div class="lesson-rhythm-tempo-options" role="group" aria-label="Tempo procvičování délek not">
-              <button type="button" data-rhythm-tempo="40" aria-pressed="false">40 <small>velmi pomalu</small></button>
-              <button type="button" data-rhythm-tempo="50" aria-pressed="false">50 <small>pomalu</small></button>
-              <button type="button" data-rhythm-tempo="60" aria-pressed="true">60 <small>běžně</small></button>
-            </div>
-          </div>
           <p id="academyCoach">Začínáme od nuly.</p>
           <div class="academy-mastered" id="academyMastered">Bezchybné zkoušky: 0 / 2</div>
           <span class="lesson-status-chip" id="lessonMasteryCompact">Bezchybné zkoušky: 0 / 2</span>
@@ -217,6 +209,14 @@
             <button type="button" id="academyTempoMinus" aria-label="Zpomalit o pět not za minutu">−</button>
             <strong id="academyTempoValue">55</strong><span>not/min</span>
             <button type="button" id="academyTempoPlus" aria-label="Zrychlit o pět not za minutu">+</button>
+          </div>
+        </div>
+        <div class="lesson-rhythm-tempo" id="lessonRhythmTempo" hidden>
+          <span>Tempo procvičování délek · zkouška zůstává na 60 dob/min</span>
+          <div class="lesson-rhythm-tempo-options" role="group" aria-label="Tempo procvičování délek not">
+            <button type="button" data-rhythm-tempo="40" aria-pressed="false">40 <small>velmi pomalu</small></button>
+            <button type="button" data-rhythm-tempo="50" aria-pressed="false">50 <small>pomalu</small></button>
+            <button type="button" data-rhythm-tempo="60" aria-pressed="true">60 <small>běžně</small></button>
           </div>
         </div>
         <div class="academy-answer">
@@ -441,7 +441,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.52</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.53</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>

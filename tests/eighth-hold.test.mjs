@@ -21,7 +21,7 @@ test("Osminové jsou nejprve v klidu a až jako lekce 21 v rytmu", () => {
   assert.equal(LEKCE[18].krok, "mix-eighth-quarter");
   assert.equal(LEKCE[19].krok, "mix-four");
   assert.equal(LEKCE[20].krok, "eighth-only");
-  assert.ok(LEKCE.slice(21).every((lekce) => lekce.pripravujeme === true));
+  assert.ok(LEKCE.slice(24).every((lekce) => lekce.pripravujeme === true));
   assert.ok(LEKCE.slice(17, 20).every((lekce) => lekce.typ === "duration"));
   assert.equal(LEKCE[20].typ, "pulse");
 });
@@ -110,7 +110,8 @@ test("Starý postup se při přesunu lekcí přiřadí správným cvičením", (
   const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie: {zkousky: Array(36).fill(2)}});
   assert.equal(odemcena(18), true);
   assert.equal(odemcena(20), true);
-  assert.equal(odemcena(21), false, "plánované lekce se nesmějí spustit");
+  assert.equal(odemcena(21), true, "nová lekce 22 navazuje na osminovou v rytmu");
+  assert.equal(odemcena(24), false, "lekce 25 zůstává připravovaná");
 });
 
 test("Odemykání jde přes klidné osminy a jejich míchání teprve k rytmické zkoušce", () => {
@@ -125,7 +126,8 @@ test("Odemykání jde přes klidné osminy a jejich míchání teprve k rytmick�
   }
   assert.equal(LEKCE[20].krok, "eighth-only", "až na konci se zkouší rytmus");
   postupAkademie.zkousky[20] = 2;
-  assert.equal(odemcena(21), false, "budoucí šestnáctiny zůstávají připravované");
+  assert.equal(odemcena(21), true, "šestnáctiny se po osminách odemknou");
+  assert.equal(odemcena(22), false, "míchání šestnáctin čeká na dvě zkoušky z lekce 22");
 });
 
 test("Starý výběr lekcí a oblíbené položky následují přesunuté cvičení", () => {

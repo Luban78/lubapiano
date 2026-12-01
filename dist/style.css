@@ -564,6 +564,35 @@ h1,h2,h3,p { margin: 0; }
 .lesson-panel > .eyebrow { margin-bottom: 12px; }
 .lesson-landscape-title, .lesson-status-chip, .lesson-trainer-metrics { display: none; }
 .lesson-panel .academy-guide { margin: 0 0 12px; }
+/* Na výšku zůstávají tlačítka pevně dole. Dlouhý výklad se posouvá
+   pouze uvnitř učitelova panelu, nikoli spolu s celou obrazovkou. */
+@media (orientation: portrait) {
+  .app-shell[data-screen="lesson"] { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .app-shell[data-screen="lesson"] main { flex: 1; min-height: 0; overflow: hidden; }
+  .app-shell[data-screen="lesson"] .footer { display: none; }
+  .app-shell[data-screen="lesson"] #lessonPanel {
+    height: 100%; min-height: 0; display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: 10px; overflow: hidden;
+  }
+  .app-shell[data-screen="lesson"] #lessonPanel > .eyebrow { margin-bottom: 0; }
+  .app-shell[data-screen="lesson"] .academy-guide {
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    margin: 0; padding: 13px;
+  }
+  .app-shell[data-screen="lesson"] .academy-guide > h3 { flex: 0 0 auto; }
+  .app-shell[data-screen="lesson"] #academyCoach {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    overscroll-behavior: contain; scrollbar-color: #5da6b1 #092b36;
+    padding-right: 5px;
+  }
+  .app-shell[data-screen="lesson"] .academy-mastered { flex: 0 0 auto; margin-top: 8px; }
+  .app-shell[data-screen="lesson"] .trainer-panel {
+    min-height: 0; max-height: min(25dvh, 185px); overflow-y: auto;
+    overscroll-behavior: contain; margin: 0; padding: 11px 13px;
+  }
+  .app-shell[data-screen="lesson"] .lesson-actions-row > .lesson-settings-link { margin-top: 7px; }
+}
 .lesson-settings-link { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; width: 100%; min-height: 54px; text-align: left; color: #c6f4f4; background: #0a303d; border: 1px solid #317788; border-radius: 12px; margin-top: 12px; padding: 12px; font-weight: 750; }
 .lesson-settings-link span { color: #9cbdc5; font-size: 12px; font-weight: 500; }
 .lesson-settings-link .lesson-settings-label, .lesson-settings-link .lesson-settings-compact { color: inherit; font-size: inherit; font-weight: inherit; }
@@ -1292,6 +1321,7 @@ h1,h2,h3,p { margin: 0; }
     gap: clamp(13px, 2.5dvh, 25px);
     position: relative;
     padding-top: clamp(15px, 2vw, 25px);
+    overflow: hidden;
   }
   .app-shell[data-screen="lesson"] .academy-guide .eyebrow { margin: 0; font-size: clamp(12px, 1.25vw, 15px); }
   .app-shell[data-screen="lesson"] .academy-guide h3,
@@ -1300,6 +1330,11 @@ h1,h2,h3,p { margin: 0; }
     font-size: clamp(16px, 2.1vw, 23px);
     line-height: 1.45;
     max-width: 62ch;
+  }
+  .app-shell[data-screen="lesson"] #academyCoach {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    overscroll-behavior: contain; scrollbar-color: #5da6b1 #092b36;
+    padding-right: 5px;
   }
   .app-shell[data-screen="lesson"] .lesson-status-chip {
     display: inline-flex;
