@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.50 – Přehledné pevné doby a poctivý start lekce 12 ❤️
+
+- Lekce 12 má stejně jako 18 velký kruhový odpočet 3–2–1 se slyšitelným pulsem. Bezprostředně po odpočtu se objeví TEĎ!, zazní první hodnocený úder a pokračuje přesně dvacet dob; předchozí čtyři skryté úvodní doby byly odstraněny.
+- U čtvrťové, půlové, celé a procvičovacích osminových not nahrazuje malé pohyblivé kolečko řada velkých, pevných čísel (u osmin RAZ a A). Při držení se jednotlivé doby rozsvěcují, časová linka se dál plní nezávisle. Čísla jsou nad linkou v prostoru osnovy, takže neposouvají klaviaturu ani délkovou linku.
+- Učitel vysvětluje nová vizuální vodítka. Aktualizovány testy startu, stálých čísel, krajních dob a mobilního rozložení. Uložené dvě zkoušky, odemčené lekce a pořadí kapitoly se nemění.
+
 ## 0.1.8.49 – Rytmus vysvětlený pravidelnou dobou a návrat k hotovým lekcím ❤️
 
 - Lekce 13–17 a 19–21 vysvětlují délky vzhledem k pravidelnému tepu: RAZ je začátek, A leží přesně v polovině doby, další DVA začíná novou dobu. Samotná rychlost vyslovování slov nemůže určovat trvání not. Lekce 18 zůstává dokončenou rytmickou výzvou na stejném místě.

@@ -110,7 +110,8 @@ test("Vodítko celé má značky 1, 2, 3 a konec ve čtvrté době", () => {
   const stav = {typ: "run", drzeno: {casStart: 1000}};
   const aktualizuj = funkce("aktualizujVoditkoDelky", {ui, rytmusStav: stav,
     jeLekceDelek: () => true, jeLekceDrzeni: () => true, pocetDobDrzeni: () => 4,
-    RYTMUS_TEMPO: 60, toleranceDelky: () => 450});
+    RYTMUS_TEMPO: 60, toleranceDelky: () => 450,
+    aktualizujCislaDobDrzeni: () => {}});
   for (const [cas, procent] of [[1000,"0%"],[2000,"25%"],[3000,"50%"],[4000,"75%"],[5000,"100%"]]) {
     aktualizuj(cas);
     assert.equal(ui.durationGuideFill.style.width, procent);
@@ -177,7 +178,8 @@ test("Nová vysoká linka je na šířku zarovnaná se středem tlačítek a neo
   const d2 = css.split("/* Návrh D2:")[1];
   assert.match(d2, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
   assert.match(d2, /\.app-shell\.focus\.rhythm-mode\.hold-mode \.rhythm-controls-row \.duration-guide \{[\s\S]*?align-self: center;\s*display: block;/);
-  assert.match(d2, /\.rhythm-controls-row \.duration-guide-labels \{\s*position: absolute;[\s\S]*?bottom: calc\(100% \+ 7px\);/);
+  assert.match(d2, /\.rhythm-controls-row \.duration-guide-labels \{\s*position: absolute;[\s\S]*?bottom: calc\(100% \+ 48px\);/);
+  assert.match(d2, /\.rhythm-controls-row \.duration-beat-numbers \{\s*position: absolute;/);
   assert.match(d2, /\.rhythm-controls-row \.duration-guide-track \{\s*height: 22px;/);
   assert.doesNotMatch(d2, /\.virtual-keyboard|\.piano-key|\.score-card|\.music-sheet/);
 });

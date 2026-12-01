@@ -92,16 +92,16 @@ test("Lekce 12 po čtyřech dobách zhasne staré výsledky a začne barvit dal�
   const kruhy = Array.from({length: 4}, (_, i) => vytvorPrvek(i, "rhythmBeat"));
   const noty = Array.from({length: 4}, (_, i) => vytvorPrvek(i, "rhythmNote"));
   const cviceni = Array.from({length: 20}, (_, i) => ({stav: i < 4 ? "ok" : null}));
-  const stav = {typ: "run", posledniTik: 7};
+  const stav = {typ: "run", posledniTik: 3};
   const svg = {dataset: {rhythmBar: "0"}, querySelectorAll: () => noty};
   const zvyrazni = funkce("zmenZvyraznenouDobu", {
     jeLekceDrzeni: () => false, jeLekceDelek: () => false,
-    RYTMUS_ROZBEH: 4, rytmusStav: stav, cviceni,
+    RYTMUS_ROZBEH: 0, rytmusStav: stav, cviceni,
     ui: {svg, rhythmBeats: {children: kruhy}},
   });
   zvyrazni(3);
   assert.ok(kruhy.every((prvek) => prvek.classList.contains("is-correct")));
-  stav.posledniTik = 8;
+  stav.posledniTik = 4;
   zvyrazni(0);
   assert.equal(svg.dataset.rhythmBar, "1");
   assert.ok(kruhy.every((prvek) => !prvek.classList.contains("is-correct")), "nová čtveřice musí zhasnout");
@@ -130,27 +130,27 @@ test("Časová tolerance je symetrická, předčasný i pozdní úder se hodnot�
   for (const ms of [-321, -480, 321, 480]) assert.equal(hodnot(ms), "bad", `${ms} ms`);
 });
 
-test("Čtyři úvodní doby se nehodnotí; poté se hodnotí okamžik, nikoliv výška klávesy", () => {
+test("Hned první doba po 3–2–1 se hodnotí, ale během odpočtu se nehodnotí nic", () => {
   const cviceni = Array.from({length: 20}, () => ({midi: 64, stav: null}));
   const reakce = [];
   const ctx = {
     rytmusStav: {typ: "run", zacatek: 100}, bezi: true, rucnePozastaveno: false,
-    hotovo: false, RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4, CELKEM: 20,
+    hotovo: false, RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 0, CELKEM: 20,
     cviceni, performance: {now: () => 0},
     vyhodnotDobu: funkce("vyhodnotDobu", {RYTMUS_TOLERANCE_MS: 320}),
     zpetnaVazba: (zprava) => reakce.push(zprava), zmenaStatistik: () => {}, zmenZvyraznenouDobu: () => {},
   };
   const odpovez = funkce("odpovezNaDobu", ctx);
-  ctx.performance.now = () => 100 + 1000;
+  ctx.performance.now = () => 99;
   odpovez();
-  assert.equal(cviceni[0].stav, null, "v úvodním odpočtu nesmí vzniknout správná odpověď");
-  ctx.performance.now = () => 100 + 4000 + 120;
+  assert.equal(cviceni[0].stav, null, "během odpočtu nesmí vzniknout odpověď");
+  ctx.performance.now = () => 100 + 120;
   odpovez();
   assert.equal(cviceni[0].stav, "ok");
   assert.equal(cviceni[0].odchylkaRytmu, 120);
   odpovez();
   assert.equal(cviceni[1].stav, null, "dvojklik nesmí splnit další dobu");
-  ctx.performance.now = () => 100 + 5000 - 400;
+  ctx.performance.now = () => 100 + 1000 - 400;
   odpovez();
   assert.equal(cviceni[1].stav, "bad");
   assert.equal(cviceni[1].odchylkaRytmu, -400);
@@ -164,35 +164,36 @@ test("Metronom vynechané údery uzná jako chyby a nespustí falešný výslede
   const ctx = {
     rytmusStav: {typ: "run", zacatek: 100, posledniTik: -1}, rytmusToken: 9,
     hotovo: false, rucnePozastaveno: false, index: 0,
-    RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
+    RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 0, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
     cviceni, requestAnimationFrame: () => {},
     jeLekceDrzeni: () => false,
-    ui: {instructions: {textContent: "", classList: {remove: () => {}}}},
+    ui: {instructions: {textContent: "", classList: {remove: () => {}, add: () => {}}}},
     zahrajKlikRytmu: (duraz) => kliky.push(duraz), zmenZvyraznenouDobu: () => {},
     zpetnaVazba: () => {}, zmenaStatistik: () => {}, konciCviceni: () => { hotovo += 1; },
   };
   const tik = funkce("aktualizujRytmus", ctx);
-  tik(100 + 3000, 9);
-  assert.equal(kliky.length, 4, "čtyři úvodní údery bez hodnocení");
+  tik(100, 9);
+  assert.equal(kliky.length, 1, "první klik hned po skončení odpočtu");
   assert.equal(ctx.index, 0);
   assert.equal(hotovo, 0);
-  tik(100 + 4000 + 321, 9);
+  tik(100 + 321, 9);
   assert.equal(cviceni[0].stav, "miss", "neodpovězená první doba se započítá");
   assert.equal(ctx.index, 1);
-  tik(100 + 23000 + 321, 9);
+  tik(100 + 19000 + 321, 9);
   assert.equal(ctx.index, 20);
   assert.equal(cviceni.filter((n) => n.stav === "miss").length, 20);
   assert.equal(hotovo, 1);
 });
 
-test("Než se ozve první klik, proběhne viditelný odpočet 3, 2, 1 bez bodování", () => {
+test("Lekce 12 ukazuje plynulý kruhový odpočet 3, 2, 1 a hned poté TEĎ", () => {
   const kliky = [];
   const zpravy = [];
-  const instrukce = {textContent: "", classList: {remove: () => {}}};
+  const promenne = {};
+  const instrukce = {textContent: "", style: {setProperty: (klic, hodnota) => {promenne[klic] = hodnota;}}, classList: {remove: () => {}, add: () => {}}};
   const ctx = {
     rytmusStav: {typ: "run", zacatek: 3000, posledniTik: -1}, rytmusToken: 7,
     hotovo: false, rucnePozastaveno: false, index: 0,
-    RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 4, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
+    RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 0, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
     cviceni: Array.from({length: 20}, () => ({stav: null})),
     jeLekceDrzeni: () => false,
     ui: {instructions: instrukce}, requestAnimationFrame: () => {},
@@ -203,15 +204,16 @@ test("Než se ozve první klik, proběhne viditelný odpočet 3, 2, 1 bez bodov�
   const tik = funkce("aktualizujRytmus", ctx);
   tik(100, 7);
   assert.match(instrukce.textContent, /3/);
+  assert.equal(promenne["--countdown-progress"], "324deg");
   tik(1100, 7);
   assert.match(instrukce.textContent, /2/);
   tik(2100, 7);
   assert.match(instrukce.textContent, /1/);
-  assert.equal(kliky.length, 0, "odpočet ještě nesmí vydat zvuk");
+  assert.equal(kliky.length, 3, "každé číslo odpočtu doprovází jeden klik");
   assert.equal(ctx.index, 0, "odpočet se nesmí hodnotit jako chyba");
   tik(3000, 7);
-  assert.equal(kliky.length, 1, "teprve po odpočtu začne metronom");
-  assert.match(instrukce.textContent, /Napočítej/);
+  assert.equal(kliky.length, 4, "první hodnocený úder přijde hned po odpočtu");
+  assert.match(instrukce.textContent, /TEĎ/);
 });
 
 test("Trenér rytmu počítá brzy, pozdě a vynecháno, nezaměňuje je se slabou notou E4", () => {

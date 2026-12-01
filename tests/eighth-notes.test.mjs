@@ -148,10 +148,12 @@ test("Kruhový odpočet 3, 2, 1 ubývá plynule, přesně na konci ukáže TEĎ 
   assert.match(pokyny.textContent, /Dvě osminové na každou dobu/);
 });
 
-test("Kruhová grafika se zobrazuje pouze v lekci 18 i na šířku", () => {
+test("Kruhový odpočet se zobrazuje v lekcích 12 a 18 i na šířku", () => {
   const css = readFileSync(new URL("../dist/style.css", import.meta.url), "utf8");
   assert.match(js, /ui\.shell\.classList\.toggle\("eighth-mode", osminy\)/);
+  assert.match(js, /ui\.shell\.classList\.toggle\("pulse-mode", rytmus && !osminy && !drzeni\)/);
   assert.match(css, /\.app-shell\.rhythm-mode\.eighth-mode \.play-instruction\.is-countdown/);
+  assert.match(css, /\.app-shell\.rhythm-mode\.pulse-mode \.play-instruction\.is-countdown/);
   assert.match(css, /conic-gradient\(from -90deg/);
   assert.match(css, /--countdown-progress/);
   assert.match(css, /\.play-instruction\.is-go/);

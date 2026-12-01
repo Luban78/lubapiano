@@ -18,61 +18,81 @@ function funkce(jmeno, prostredi = {}) {
 }
 
 function voditko(pocetDob, tempo) {
-  const nastaveni = {};
-  const puls = {hidden: true, style: {left: "", setProperty(klic, hodnota) {nastaveni[klic] = hodnota;}}, setAttribute(klic, hodnota) {this[klic] = hodnota;}};
+  const vytvorPrvek = () => {
+    const tridy = new Set();
+    return {textContent: "", children: [], classList: {
+      toggle(jmeno, zapni) {if (zapni) tridy.add(jmeno); else tridy.delete(jmeno);},
+      contains: (jmeno) => tridy.has(jmeno),
+    }, append(...deti) {this.children.push(...deti);}};
+  };
+  const cisla = {hidden: true, dataset: {}, children: [], replaceChildren(...prvky) {this.children = prvky;}};
   const ui = {
     durationGuide: {classList: {toggle() {}}}, durationGuideMid: {hidden: true},
     durationGuideQuarter1: {hidden: true}, durationGuideQuarter3: {hidden: true},
     durationGuideFill: {style: {width: ""}}, durationGuideLabel: {textContent: ""},
-    durationGuideTarget: {textContent: ""}, durationBeatPulse: puls,
-    durationBeatNumber: {textContent: ""}, svg: {querySelector: () => null},
+    durationGuideTarget: {textContent: ""}, durationBeatNumbers: cisla,
+    svg: {querySelector: () => null},
   };
   const stav = {typ: "run", drzeno: {casStart: 1000}};
+  const aktualizujCislaDobDrzeni = funkce("aktualizujCislaDobDrzeni", {
+    ui, RYTMUS_TEMPO: tempo, document: {createElement: vytvorPrvek},
+  });
   const aktualizuj = funkce("aktualizujVoditkoDelky", {
     ui, rytmusStav: stav, jeLekceDelek: () => true, jeLekceDrzeni: () => true,
     pocetDobDrzeni: () => pocetDob, RYTMUS_TEMPO: tempo,
+    aktualizujCislaDobDrzeni,
     toleranceDelky: () => 450,
   });
-  return {aktualizuj, ui, puls, nastaveni, stav};
+  return {aktualizuj, ui, cisla, stav};
 }
 
-test("Ve cvičení osminová zaplní kruh jen do poloviny celé doby", () => {
-  const {aktualizuj, ui, puls, nastaveni} = voditko(0.5, 40);
+test("Osminová má pevné RAZ a A; její linka se za půl doby dokončí", () => {
+  const {aktualizuj, ui, cisla} = voditko(0.5, 40);
   aktualizuj(1000);
   assert.equal(ui.durationGuideFill.style.width, "0%");
-  assert.equal(puls.hidden, false);
+  assert.equal(cisla.hidden, false);
+  assert.deepEqual(cisla.children.map((p) => p.children[0].textContent), ["RAZ", "A"]);
+  assert.equal(cisla.children[0].classList.contains("is-active"), true);
   aktualizuj(1375);
   assert.equal(ui.durationGuideFill.style.width, "50%");
-  assert.equal(nastaveni["--beat-progress"], "25%", "při osmině má kruh přibývat podle celé doby");
   aktualizuj(1750);
   assert.equal(ui.durationGuideFill.style.width, "100%");
-  assert.equal(nastaveni["--beat-progress"], "50%", "osminová nezaplní celý kruh");
-  assert.equal(ui.durationBeatNumber.textContent, "1");
+  assert.equal(cisla.children[1].classList.contains("is-active"), true);
 });
 
-test("Půlová má dvě pravidelné doby; kruh se po první vynuluje", () => {
-  const {aktualizuj, ui, puls, nastaveni, stav} = voditko(2, 40);
+test("Půlová ukazuje dvě pevná velká čísla, aktivuje druhé bez přesunu", () => {
+  const {aktualizuj, ui, cisla, stav} = voditko(2, 40);
   aktualizuj(2490);
-  assert.equal(ui.durationBeatNumber.textContent, "1");
-  assert.equal(nastaveni["--beat-progress"], "99%");
+  assert.deepEqual(cisla.children.map((p) => p.children[0].textContent), ["1", "2"]);
+  assert.equal(cisla.children[0].classList.contains("is-active"), true);
+  const puvodniPrvky = [...cisla.children];
   aktualizuj(2510);
-  assert.equal(ui.durationBeatNumber.textContent, "2");
-  assert.equal(nastaveni["--beat-progress"], "1%");
+  assert.equal(cisla.children[1].classList.contains("is-active"), true);
+  assert.equal(cisla.children[0].classList.contains("is-done"), true);
+  assert.equal(cisla.children[0], puvodniPrvky[0], "rozsvícení nevytváří znovu čísla");
   aktualizuj(4000);
   assert.equal(ui.durationGuideFill.style.width, "100%");
-  assert.equal(ui.durationBeatNumber.textContent, "2");
-  assert.equal(nastaveni["--beat-progress"], "100%");
   stav.drzeno = null;
   aktualizuj(4001);
-  assert.equal(puls.hidden, true, "po uvolnění kruh zmizí a neposouvá osnovu");
+  assert.equal(cisla.hidden, false, "čísla zůstávají na místě i po uvolnění");
+  assert.equal(cisla.children[1].classList.contains("is-active"), false);
+});
+
+test("Celá má čtyři pevná čísla a poslední se rozsvítí ve čtvrté době", () => {
+  const {aktualizuj, cisla} = voditko(4, 60);
+  aktualizuj(1000);
+  assert.deepEqual(cisla.children.map((p) => p.children[0].textContent), ["1", "2", "3", "4"]);
+  aktualizuj(4100);
+  assert.equal(cisla.children[3].classList.contains("is-active"), true);
 });
 
 test("Tempo 40/50/60 platí pro procvičování délek, ne pro již hotové rytmické zkoušky", () => {
   assert.match(js, /RYTMUS_TEMPO = drzeni && lekceRezim === "practice" \? akademieVolby\.rytmusTempo : 60/);
   assert.match(html, /id="lessonRhythmTempo" hidden/);
   for (const tempo of [40, 50, 60]) assert.match(html, new RegExp(`data-rhythm-tempo="${tempo}"`));
-  assert.match(html, /id="durationBeatPulse"/);
-  assert.match(css, /\.duration-beat-pulse\[hidden\] \{ display: none; \}/);
+  assert.match(html, /id="durationBeatNumbers"/);
+  assert.doesNotMatch(html, /id="durationBeatPulse"/);
+  assert.match(css, /\.duration-beat-numbers\[hidden\] \{ display: none; \}/);
   assert.equal(LEKCE[17].krok, "eighth-only", "hotová lekce 18 zůstává na místě");
 });
 

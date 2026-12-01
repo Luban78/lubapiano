@@ -91,7 +91,8 @@ test("Půlová má prázdnou hlavičku a vodítko se značkou jedné ze dvou dob
   const rytmusStav = {typ: "run", drzeno: {casStart: 5000}};
   const aktualizuj = funkce("aktualizujVoditkoDelky", {ui,
     jeLekceDelek: () => true, jeLekceDrzeni: () => true, pocetDobDrzeni: () => 2,
-    rytmusStav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450});
+    rytmusStav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450,
+    aktualizujCislaDobDrzeni: () => {}});
   aktualizuj(6000);
   assert.equal(ui.durationGuideMid.hidden, false);
   assert.equal(ui.durationGuideFill.style.width, "50%");
@@ -120,7 +121,8 @@ test("Také čtvrťová ukončí linku při uvolnění, ale chybné hodnocení z
   const rytmusStav = {typ: "run", drzeno: {casStart: 3000}};
   const aktualizuj = funkce("aktualizujVoditkoDelky", {ui,
     jeLekceDelek: () => true, jeLekceDrzeni: () => true, pocetDobDrzeni: () => 1,
-    rytmusStav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450});
+    rytmusStav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450,
+    aktualizujCislaDobDrzeni: () => {}});
   aktualizuj(3500);
   assert.equal(ui.durationGuideFill.style.width, "50%");
   rytmusStav.drzeno = null;
@@ -170,6 +172,7 @@ test("Kompaktní čára bez stopek zachová Debug Hub a přesně zaznamená oba 
   const aktualizuj = funkce("aktualizujVoditkoDelky", {ui,
     jeLekceDelek: () => true, jeLekceDrzeni: () => true, pocetDobDrzeni: () => 2,
     rytmusStav: stav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450,
+    aktualizujCislaDobDrzeni: () => {},
     zapisDebug: (typ, popis) => debug.push(`${typ}: ${popis}`), formatDebugMs: funkce("formatDebugMs")});
   aktualizuj(10000);
   assert.equal(ui.durationGuideFill.style.width, "0%");
