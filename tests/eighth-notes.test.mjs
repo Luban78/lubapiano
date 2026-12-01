@@ -21,8 +21,8 @@ test("Lekce 18 navazuje na 17 a osminová se měří nástupem, ne délkou drže
   assert.equal(LEKCE[17].krok, "eighth-only");
   assert.equal(LEKCE[17].typ, "pulse");
   assert.match(LEKCE[17].rada, /raz-a, dva-a/);
-  assert.match(js, /const OSMINA_TOLERANCE_MS = 140;/);
-  assert.match(js, /const OSMINA_TOLERANCE_TRENING_MS = 180;/);
+  assert.match(js, /const OSMINA_TOLERANCE_MS = 200;/);
+  assert.match(js, /const OSMINA_TOLERANCE_TRENING_MS = 230;/);
   assert.match(js, /const OSMINA_UVODNI_DOBY = 0;/);
 });
 
@@ -33,24 +33,43 @@ test("Cvičení osmin obsahuje 16 tónů do dvou čtyřdobých taktů", () => {
   assert.ok(noty.every((n) => n.midi === 64 && n.stav === null && n.odchylkaRytmu === null));
 });
 
-test("Dvě osminové padají na začátek a polovinu doby; tolerance zkoušky je 140 ms", () => {
+test("Dvě osminové padají na začátek a polovinu doby; tolerance zkoušky je 200 ms", () => {
   const cviceni = Array.from({length: 16}, () => ({stav: null, odchylkaRytmu: null}));
   const zpravy = [];
   const hra = funkce("odpovezNaOsminu", {
     rytmusStav: {typ: "run", zacatek: 1000}, bezi: true, rucnePozastaveno: false, hotovo: false,
-    RYTMUS_TEMPO: 60, OSMINA_UVODNI_DOBY: 0, cviceni, toleranceOsminy: () => 140,
+    RYTMUS_TEMPO: 60, OSMINA_UVODNI_DOBY: 0, cviceni, toleranceOsminy: () => 200,
     zpetnaVazba: (zprava) => zpravy.push(zprava), zmenaStatistik: () => {},
     aktualizujZvyrazneniOsmin: () => {},
   });
-  hra(800); // Odpočet ještě běží; první nota zazní až v čase 1000 ms.
+  hra(780); // Příliš brzy před koncem odpočtu; první nota zazní v čase 1000 ms.
   assert.ok(cviceni.every((n) => n.stav === null));
   hra(1000); // První osminová ihned po skončení odpočtu 3, 2, 1.
   hra(1500); // Druhá osminová do stejné doby.
   hra(2120); // Druhá doba +120 ms, stále správně.
-  hra(2680); // Další osminová o 180 ms pozdě, chyba.
+  hra(2720); // Další osminová o 220 ms pozdě, chyba.
   assert.deepEqual(Array.from(cviceni.slice(0, 4), (n) => n.stav), ["ok", "ok", "ok", "bad"]);
-  assert.equal(cviceni[3].odchylkaRytmu, 180);
+  assert.equal(cviceni[3].odchylkaRytmu, 220);
   assert.equal(zpravy.length, 5);
+});
+
+test("Povolené časové okno nepřesáhne polovinu intervalu osmin a diagnostika ukáže odchylku", () => {
+  const cviceni = Array.from({length: 16}, () => ({stav: null, odchylkaRytmu: null}));
+  const zaznamy = [];
+  const hra = funkce("odpovezNaOsminu", {
+    rytmusStav: {typ: "run", zacatek: 1000}, bezi: true, rucnePozastaveno: false, hotovo: false,
+    RYTMUS_TEMPO: 60, OSMINA_UVODNI_DOBY: 0, cviceni, toleranceOsminy: () => 230,
+    zpetnaVazba: () => {}, zmenaStatistik: () => {}, aktualizujZvyrazneniOsmin: () => {},
+    zapisDebug: (_, zaznam) => zaznamy.push(zaznam), formatDebugMs: (ms) => `${ms} ms`,
+    performance: {now: () => 1000},
+  });
+  hra(1230, "dotyk:1", "pointerdown"); // +230 ms — ještě správně.
+  hra(1731, "midi:0:64", "MIDI note-on"); // +231 ms — už mimo.
+  assert.equal(cviceni[0].stav, "ok");
+  assert.equal(cviceni[1].stav, "bad");
+  assert.match(zaznamy[0], /dotyk.*odchylka 230 ms.*OK/);
+  assert.match(zaznamy[1], /MIDI.*odchylka 231 ms.*MIMO/);
+  assert.ok(230 < 60000 / 60 / 4, "okna sousedních osmin se nikdy nepřekrývají");
 });
 
 test("Osminová osnova má osm hlaviček se čtyřmi dvojicemi spojenými trámcem", () => {
@@ -82,15 +101,15 @@ test("Při osminách se hodnotí šestnáct stisků a vynechaný meziúder se sk
     rytmusStav: {typ: "run", zacatek: 0, posledniTik: -1}, rytmusToken: 1,
     hotovo: false, RYTMUS_TEMPO: 60, OSMINA_UVODNI_DOBY: 0, cviceni,
     get index() {return index;}, set index(value) {index = value;},
-    ui: {instructions: {classList: {remove() {}}, textContent: ""}},
-    toleranceOsminy: () => 140, zpetnaVazba: (zprava) => zpravy.push(zprava),
+    ui: {instructions: {classList: {add() {}, remove() {}}, textContent: ""}},
+    toleranceOsminy: () => 230, zpetnaVazba: (zprava) => zpravy.push(zprava),
     zahrajKlikRytmu: () => {}, vykresliOsnovuRytmu: () => {},
     zmenaStatistik: () => {}, aktualizujZvyrazneniOsmin: () => {},
     requestAnimationFrame: () => {}, konciCviceni: () => {},
   });
-  animuj(639, 1);
+  animuj(729, 1);
   assert.equal(index, 1, "první doba už prošla, druhá osminová ještě může přijít");
-  animuj(641, 1);
+  animuj(731, 1);
   assert.equal(index, 2, "po toleranci se započítá zmeškaná druhá osminová");
   assert.equal(cviceni[0].stav, "miss");
   assert.equal(cviceni[1].stav, "miss");
@@ -98,22 +117,44 @@ test("Při osminách se hodnotí šestnáct stisků a vynechaný meziúder se sk
   assert.ok(zpravy.some((z) => z.includes("osminová chyběla")));
 });
 
-test("Odpočet 3, 2, 1 plynule navazuje na první hratelný úder bez dalších čtyř dob", () => {
+test("Kruhový odpočet 3, 2, 1 ubývá plynule, přesně na konci ukáže TEĎ a hned se hraje", () => {
   const cviceni = Array.from({length: 16}, () => ({stav: null}));
   const kliky = [];
-  const pokyny = {textContent: "", classList: {remove() {}}};
+  const tridy = new Set(["is-countdown"]);
+  const pokyny = {textContent: "", progress: "", style: {setProperty(_, hodnota) {pokyny.progress = hodnota;}},
+    classList: {add(trida) {tridy.add(trida);}, remove(trida) {tridy.delete(trida);}}};
   const animuj = funkce("aktualizujOsminy", {
     rytmusStav: {typ: "run", zacatek: 0, posledniTik: -1}, rytmusToken: 1,
     hotovo: false, RYTMUS_TEMPO: 60, OSMINA_UVODNI_DOBY: 0, cviceni, index: 0,
-    ui: {instructions: pokyny}, toleranceOsminy: () => 140,
+    ui: {instructions: pokyny}, toleranceOsminy: () => 230,
     zpetnaVazba: () => {}, zahrajKlikRytmu: (duraz) => kliky.push(duraz),
     vykresliOsnovuRytmu: () => {}, zmenaStatistik: () => {},
     aktualizujZvyrazneniOsmin: () => {}, requestAnimationFrame: () => {}, konciCviceni: () => {},
   });
-  for (const cas of [-2500, -1500, -500, 0]) animuj(cas, 1);
+  for (const [cas, cislo] of [[-3000, "3"], [-2000, "2"], [-1000, "1"]]) {
+    animuj(cas, 1);
+    assert.equal(pokyny.textContent, cislo);
+    assert.equal(pokyny.progress, "360deg");
+    animuj(cas + 500, 1);
+    assert.equal(pokyny.progress, "180deg", "kruh je po půl sekundě napůl vyprázdněný");
+  }
+  animuj(0, 1);
   assert.deepEqual(kliky, [false, false, false, true], "tři odpočtové kliky a zdůrazněný první herní úder");
-  assert.match(pokyny.textContent, /^TEĎ HRAJ!/);
+  assert.equal(pokyny.textContent, "TEĎ!");
+  assert.ok(tridy.has("is-go") && !tridy.has("is-countdown"));
   assert.equal(cviceni[0].stav, null, "první nota se nehodnotí jako zmeškaná před vlastním úderem");
+  animuj(500, 1);
+  assert.ok(!tridy.has("is-go"), "výzva TEĎ po půl sekundě uvolní výhled na noty");
+  assert.match(pokyny.textContent, /Dvě osminové na každou dobu/);
+});
+
+test("Kruhová grafika se zobrazuje pouze v lekci 18 i na šířku", () => {
+  const css = readFileSync(new URL("../dist/style.css", import.meta.url), "utf8");
+  assert.match(js, /ui\.shell\.classList\.toggle\("eighth-mode", osminy\)/);
+  assert.match(css, /\.app-shell\.rhythm-mode\.eighth-mode \.play-instruction\.is-countdown/);
+  assert.match(css, /conic-gradient\(from -90deg/);
+  assert.match(css, /--countdown-progress/);
+  assert.match(css, /\.play-instruction\.is-go/);
 });
 
 test("Na šířku jsou osminy seskupené do maximálně 420 px, na výšku se vejdou celé", () => {

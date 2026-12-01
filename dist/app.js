@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.45. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.46. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -70,8 +70,10 @@ const RYTMUS_ROZBEH = 4;
 // U osminových je třísekundový odpočet samotným rozběhem; žádné skryté čtyři doby navíc.
 const OSMINA_UVODNI_DOBY = 0;
 const RYTMUS_TOLERANCE_MS = 320;
-const OSMINA_TOLERANCE_MS = 140;
-const OSMINA_TOLERANCE_TRENING_MS = 180;
+// Osminy jsou 500 ms od sebe: okna se nesmí překrýt (polovina = 250 ms).
+// Rezerva počítá i s prodlevou zvukového výstupu a vizuálního snímku telefonu.
+const OSMINA_TOLERANCE_MS = 200;
+const OSMINA_TOLERANCE_TRENING_MS = 230;
 const DELKA_TOLERANCE_MS = 320;
 const DELKA_TOLERANCE_TRENING_MS = 450;
 const RYTMUS_ODPOCET_MS = 3000;
@@ -283,7 +285,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.45";
+const DEBUG_VERZE = "0.1.8.46";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1654,6 +1656,7 @@ function zastavRytmus() {
   if (rytmusStav?.ukazkovyHlas) ukonciDrzenyZvuk(rytmusStav.ukazkovyHlas, jeLekceDrzeni());
   rytmusStav = null;
   ui.instructions?.classList.remove("is-countdown");
+  ui.instructions?.classList.remove("is-go");
   if (ui.rhythmBeats) zmenZvyraznenouDobu();
   if (ui.rhythmListen) ui.rhythmListen.disabled = false;
   if (ui.rhythmTry) { ui.rhythmTry.disabled = false; ui.rhythmTry.textContent = "🎹 Zkusit"; }
@@ -1663,7 +1666,7 @@ function vyhodnotDobu(odchylka) {
   return Math.abs(odchylka) <= RYTMUS_TOLERANCE_MS ? "ok" : "bad";
 }
 
-function odpovezNaOsminu(casStisku = performance.now()) {
+function odpovezNaOsminu(casStisku = performance.now(), identifikator = "klavesa", typUdalosti = "stisk") {
   const stav = rytmusStav;
   if (!stav || stav.typ !== "run" || !bezi || rucnePozastaveno || hotovo) return;
   const dobaMs = 60000 / RYTMUS_TEMPO;
@@ -1680,6 +1683,10 @@ function odpovezNaOsminu(casStisku = performance.now()) {
   const odchylka = Math.round(ubehlo - cislo * pulDobyMs);
   nota.odchylkaRytmu = odchylka;
   nota.stav = Math.abs(odchylka) <= toleranceOsminy() ? "ok" : "bad";
+  if (typeof zapisDebug === "function") {
+    const zdroj = identifikator.startsWith("midi:") ? "MIDI" : identifikator.startsWith("dotyk:") ? "dotyk" : "klávesnice";
+    zapisDebug("OSMINA", `nota ${cislo + 1}/${cviceni.length} · ${zdroj} (${typUdalosti}) · odchylka ${formatDebugMs(odchylka, true)} · tolerance ±${toleranceOsminy()} ms · ${nota.stav === "ok" ? "OK" : "MIMO"} · obsluha +${Math.max(0, Math.round(performance.now() - casStisku))} ms`);
+  }
   zpetnaVazba(nota.stav === "ok" ? "Osminová přesně! ✓"
     : odchylka < 0 ? "Trochu brzy. Druhá osminová patří doprostřed doby."
       : "Trochu pozdě. Počítej raz-a, dva-a…", nota.stav === "ok" ? "good" : "bad");
@@ -1707,10 +1714,13 @@ function aktualizujOsminy(cas, token) {
   const pulDobyMs = dobaMs / 2;
   if (cas < stav.zacatek) {
     if (stav.typ === "run") {
-      const zbyva = Math.min(3, Math.max(1, Math.ceil((stav.zacatek - cas) / 1000)));
+      const zbyvaMs = stav.zacatek - cas;
+      const zbyva = Math.min(3, Math.max(1, Math.ceil(zbyvaMs / 1000)));
+      const uhel = Math.max(0, Math.min(360, (zbyvaMs - (zbyva - 1) * 1000) / 1000 * 360));
+      ui.instructions.style.setProperty("--countdown-progress", `${uhel}deg`);
       if (stav.posledniOdpocet !== zbyva) {
         stav.posledniOdpocet = zbyva;
-        ui.instructions.textContent = `Připrav se… ${zbyva}`;
+        ui.instructions.textContent = String(zbyva);
         zpetnaVazba(`Za ${zbyva}… Po jedničce hraj hned s prvním úderem.`);
         zahrajKlikRytmu(false);
       }
@@ -1726,7 +1736,8 @@ function aktualizujOsminy(cas, token) {
     zahrajKlikRytmu(stav.posledniTik % 4 === 0);
     if (stav.typ === "run" && stav.posledniTik === OSMINA_UVODNI_DOBY) {
       ui.instructions.classList.remove("is-countdown");
-      ui.instructions.textContent = "TEĎ HRAJ! Dvě osminové na každou dobu: raz-a, dva-a…";
+      ui.instructions.classList.add("is-go");
+      ui.instructions.textContent = "TEĎ!";
       zpetnaVazba("TEĎ! První osminová společně s úderem. 🎹");
       vykresliOsnovuRytmu();
     }
@@ -1747,9 +1758,15 @@ function aktualizujOsminy(cas, token) {
       return;
     }
   } else {
+    if (stav.posledniTik >= OSMINA_UVODNI_DOBY && !stav.zobrazenoTed && ubehlo >= pulDobyMs) {
+      stav.zobrazenoTed = true;
+      ui.instructions.classList.remove("is-go");
+      ui.instructions.textContent = "Dvě osminové na každou dobu: raz-a, dva-a…";
+    }
     while (index < cviceni.length && ubehlo > OSMINA_UVODNI_DOBY * dobaMs + index * pulDobyMs + toleranceOsminy()) {
       if (!cviceni[index].stav) {
         cviceni[index].stav = "miss";
+        if (typeof zapisDebug === "function") zapisDebug("OSMINA", `nota ${index + 1}/${cviceni.length} · bez stisku · ZMEŠKÁNO (±${toleranceOsminy()} ms)`);
         zpetnaVazba("Tahle osminová chyběla. Počítej dál: raz-a, dva-a…", "bad");
       }
       index += 1;
@@ -2041,7 +2058,8 @@ function spustRytmus(typ) {
     ui.rhythmListen.disabled = true;
     ui.rhythmTry.textContent = "Pozastavit";
     ui.instructions.classList.add("is-countdown");
-    ui.instructions.textContent = "Připrav se… 3";
+    ui.instructions.textContent = jeLekceOsminova() ? "3" : "Připrav se… 3";
+    if (jeLekceOsminova()) ui.instructions.style.setProperty("--countdown-progress", "360deg");
     zpetnaVazba(typeof jeLekceOsminova === "function" && jeLekceOsminova() ? "Připrav se… 3, 2, 1. Hned po jedničce zahraj první osminovou společně s úderem!"
       : jeLekceDelek() ? "Připrav se… 3, 2, 1. Pak zahraj a drž noty podle jejich délky." : "Připrav se… 3, 2, 1. Pak napočítáme čtyři doby.");
   } else {
@@ -2055,9 +2073,9 @@ function spustRytmus(typ) {
   requestAnimationFrame((cas) => aktualizujRytmus(cas, token));
 }
 
-function odpovezNaDobu(casStisku = performance.now()) {
+function odpovezNaDobu(casStisku = performance.now(), identifikator = "klavesa", typUdalosti = "stisk") {
   if (!rytmusStav || rytmusStav.typ !== "run" || !bezi || rucnePozastaveno || hotovo) return;
-  if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) { odpovezNaOsminu(casStisku); return; }
+  if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) { odpovezNaOsminu(casStisku, identifikator, typUdalosti); return; }
   if (performance.now() < rytmusStav.zacatek) {
     zpetnaVazba("Ještě běží odpočet. Počkej na první úder. 🎵");
     return;
@@ -2294,6 +2312,7 @@ function pripravCviceni() {
   const drzeni = jeLekceDrzeni();
   const osminy = typeof jeLekceOsminova === "function" && jeLekceOsminova();
   ui.shell.classList.toggle("rhythm-mode", rytmus);
+  ui.shell.classList.toggle("eighth-mode", osminy);
   ui.shell.classList.toggle("duration-mode", delky);
   ui.shell.classList.toggle("hold-mode", drzeni);
   ui.rhythmBeats.hidden = !rytmus || drzeni;
@@ -2436,7 +2455,7 @@ function spustAnimaci() {
 function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casStisku = null, typUdalosti = "stisk") {
   if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) {
     if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuZacatek(identifikator, casStisku ?? performance.now(), typUdalosti);
-    else odpovezNaDobu(casStisku ?? performance.now());
+    else odpovezNaDobu(casStisku ?? performance.now(), identifikator, typUdalosti);
     return;
   }
   if (!spusteno || hotovo) {
