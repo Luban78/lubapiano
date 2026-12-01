@@ -47,7 +47,7 @@ test("Zachováme 12 předchozích lekcí a navážeme půlovou notou po čtvrťo
   const a = js.indexOf("const LEKCE = [");
   const b = js.indexOf("\n];", a) + 3;
   const lekce = vm.runInNewContext(`${js.slice(a, b)}\nLEKCE`);
-  assert.equal(lekce.length, 17);
+  assert.equal(lekce.length, 18);
   assert.equal(lekce[11].nazev, "Co je doba?");
   assert.equal(lekce[11].typ, "pulse");
   assert.equal(lekce[12].nazev, "Čtvrťová nota");
@@ -69,7 +69,7 @@ test("Lekce 14 vytváří deset dvoudobých půlových not a zachová rytmickou 
   const serie = generator();
   assert.equal(serie.length, 10);
   assert.ok(serie.every((nota) => nota.delkaDoby === 2 && nota.stav === null));
-  assert.match(js, /lekce: \[11, 12, 13, 14, 15, 16\]/);
+  assert.match(js, /lekce: \[11, 12, 13, 14, 15, 16, 17\]/);
   assert.match(css, /\.rhythm-note\.is-half \.rhythm-note-head/);
 });
 
