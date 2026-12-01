@@ -93,7 +93,8 @@ test("Tempo 40/50/60 platí pro procvičování délek, ne pro již hotové rytm
   assert.match(html, /id="durationBeatNumbers"/);
   assert.doesNotMatch(html, /id="durationBeatPulse"/);
   assert.match(css, /\.duration-beat-numbers\[hidden\] \{ display: none; \}/);
-  assert.equal(LEKCE[17].krok, "eighth-only", "hotová lekce 18 zůstává na místě");
+  assert.equal(LEKCE[17].krok, "eighth-hold", "nejprve přijde klidná lekce 18");
+  assert.equal(LEKCE[20].krok, "eighth-only", "rytmus se zkouší teprve v lekci 21");
 });
 
 test("Opakování splněné délkové lekce nikdy nesníží počet hotových zkoušek", () => {

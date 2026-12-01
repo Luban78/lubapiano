@@ -15,12 +15,12 @@ function funkce(jmeno, kontext = {}) {
   return vm.runInNewContext(`(${js.slice(zacatek, konec)})`, kontext);
 }
 
-test("Lekce 18 navazuje na 17 a osminová se měří nástupem, ne délkou držení", () => {
+test("Lekce 21 je rytmická výzva po třech pomalých lekcích a měří nástup, ne držení", () => {
   assert.equal(LEKCE.length, 36);
-  assert.equal(LEKCE[17].nazev, "Osminová nota");
-  assert.equal(LEKCE[17].krok, "eighth-only");
-  assert.equal(LEKCE[17].typ, "pulse");
-  assert.match(LEKCE[17].rada, /‚RAZ‘.*metronomu.*‚A‘.*půlce/);
+  assert.equal(LEKCE[20].nazev, "Osminová v rytmu");
+  assert.equal(LEKCE[20].krok, "eighth-only");
+  assert.equal(LEKCE[20].typ, "pulse");
+  assert.match(LEKCE[20].rada, /‚RAZ‘.*metronomu.*‚A‘.*půlce/);
   assert.match(js, /const OSMINA_TOLERANCE_MS = 200;/);
   assert.match(js, /const OSMINA_TOLERANCE_TRENING_MS = 230;/);
   assert.match(js, /const OSMINA_UVODNI_DOBY = 0;/);

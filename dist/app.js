@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.50. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.51. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -41,10 +41,10 @@ const LEKCE = [
   {nazev: "Celá nota", typ: "duration", krok: "whole-only", klic: "treble", noty: [64], rada: "Celá nota nemá nožičku a trvá ČTYŘI pravidelné doby. S každým úderem počítej RAZ–DVA–TŘI–ČTYŘI, ale pusť až na začátku dalšího RAZ. Při 60 dobách/min jsou to čtyři sekundy; při 40 dobách/min šest sekund. Čtyři velká čísla zůstávají na svém místě a postupně se rozsvěcují, tři značky dělí celou linku na čtyři části. Poslechni ukázku, začni kdykoli a uvolni klávesu na konci celé linky."},
   {nazev: "Střídej čtvrťovou a půlovou", typ: "duration", krok: "mix-quarter-half", klic: "treble", noty: [64], rada: "Čtvrťovou drž jednu dobu a půlovou dvě. U čtvrťové si představ RAZ→DVA, u půlové RAZ–DVA→TŘI. Slova vyslovuj rovnoměrně podle rozsvěcených pevných čísel dob — bez pravidelného tepu počítání nestačí. Nejprve si přečti hlavičku a nožičku, potom kdykoli stiskni. Ve cvičení se délky střídají předvídatelně, ve zkoušce náhodně. Linka vždy ukáže, kdy pustit."},
   {nazev: "Střídej všechny tři délky", typ: "duration", krok: "mix-all", klic: "treble", noty: [64], rada: "Tři délky, jeden pravidelný tep: čtvrťová RAZ→DVA (1 doba), půlová RAZ–DVA→TŘI (2 doby), celá RAZ–DVA–TŘI–ČTYŘI→další RAZ (4 doby). Nahlas počítej jen spolu s postupně rozsvěcenými čísly dob, ne libovolně rychle. Podle hlavičky a nožičky poznej délku, potom stiskni, až budeš připravený. Linka ukazuje celou notu; zkouška délky promíchá."},
-  {nazev: "Osminová nota", typ: "pulse", krok: "eighth-only", klic: "treble", noty: [64], rada: "Tohle je pokročilejší rytmická výzva, ke které se můžeš vracet. Každá osminová je POLOVINA doby: při 60 dobách/min dvě osminové za sekundu. ‚RAZ‘ zazní s úderem metronomu, ‚A‘ přesně v půlce do dalšího úderu ‚DVA‘. Není důležité, jak rychle slova vyslovíš — řiď se pravidelným metronomem. Poslechni si ukázku; po kruhovém odpočtu 3, 2, 1 začni hned na prvním úderu. Hodnotíme stisk. Pokud je to rychlé, procvič nejdřív lekci 19."},
   {nazev: "Osminová v klidu", typ: "duration", krok: "eighth-hold", klic: "treble", noty: [64], rada: "Osminová je POLOVINA čtvrťové. Představ si pravidelný úder RAZ a další DVA; ‚A‘ leží přesně uprostřed mezi nimi. Osminovou drž od RAZ do A, tedy půl jedné doby. Při 60 dobách/min je to 0,5 s (500 ms), při 40 dobách/min 0,75 s. Nezáleží na rychlosti mluvení: sleduj dvě pevná místa RAZ a A a linku, která ukazuje polovinu doby. Začni kdykoli, bez odpočtu a bez známkování začátku."},
   {nazev: "Střídej osminovou a čtvrťovou", typ: "duration", krok: "mix-eighth-quarter", klic: "treble", noty: [64], rada: "Dvě délky poznáš podle praporku. ♪ Osminová = půl doby: od RAZ do A, linka skončí v polovině jedné doby. ♩ Čtvrťová = jedna celá doba: od RAZ až do dalšího DVA, linka se naplní celá. Nad linkou svítí velká pevná čísla či slabiky. Slova RAZ–A jsou dvě poloviny JEDNÉ doby, ne dvě doby. Při 60 dobách/min jde o 0,5 s a 1 s; pomalejší tempo vše prodlouží. Nejdřív přečti notu a začni kdykoli. Ve zkoušce se pořadí promíchá."},
   {nazev: "Střídej všechny čtyři délky", typ: "duration", krok: "mix-four", klic: "treble", noty: [64], rada: "Čtyři délky v jednom tempu: ♪ osminová = ½ doby (RAZ→A), ♩ čtvrťová = 1 doba (RAZ→DVA), 𝅗𝅥 půlová = 2 doby (RAZ–DVA→TŘI), 𝅝 celá = 4 doby (RAZ–DVA–TŘI–ČTYŘI→nové RAZ). Jednotlivé slabiky bez pravidelného tepu nestačí: pevná zvýrazněná čísla ukazují každou dobu a linka celkovou délku noty. Začni, až budeš připravený; u známých lekcí se kdykoli můžeš vrátit k opakování."},
+  {nazev: "Osminová v rytmu", typ: "pulse", krok: "eighth-only", klic: "treble", noty: [64], rada: "Teď už znáš osminovou i všechny čtyři délky z klidných lekcí. Při této závěrečné rytmické výzvě hraj DVĚ osminové na jednu dobu: ‚RAZ‘ s úderem metronomu a ‚A‘ přesně v půlce do dalšího úderu ‚DVA‘. Jedno kolečko 1–4 tedy znamená jednu DOBU, ne jednu notu. Poslechni si ukázku; po kruhovém odpočtu 3, 2, 1 začni hned na prvním úderu. Hodnotíme čas stisku, nikoli délku držení. Kdykoli se můžeš vrátit k lekci 18 a procvičit osminové bez spěchu."},
   // Další lekce jsou viditelné jako osnova výuky, ale zatím nepřístupné.
   // Každou skutečně spustíme až s vlastním nástrojem, učitelem a testy.
   {nazev: "Šestnáctinová nota", typ: "planned", pripravujeme: true, noty: [64], rada: "Čtyři šestnáctinové se vejdou do jedné doby. Nejdřív vysvětlíme jejich praporky a pomalé počítání."},
@@ -63,7 +63,8 @@ const LEKCE = [
   {nazev: "Takt 2/4, 3/4 a 4/4", typ: "planned", pripravujeme: true, noty: [64], rada: "Naučíme se, kolik dob patří do jednoho taktu a jak je rozpočítat."},
   {nazev: "Takt 6/8", typ: "planned", pripravujeme: true, noty: [64], rada: "Šest osmin v taktu a přirozené skupiny po třech."},
 ];
-// Indexy již vydaných lekcí se nemění: jsou součástí uloženého postupu.
+// Lekce 18–21 mají od této verze pedagogické pořadí: nejprve délky v klidu,
+// až potom osminové s metronomem. Při čtení starého uložení se indexy převedou.
 // Další prázdné kapitoly jsou zatím jen rozcestník.
 const KAPITOLY = [
   {id: "houslovy", nazev: "Houslový klíč", popis: "První noty a orientace v osnově", lekce: [0, 1, 2, 3]},
@@ -298,6 +299,13 @@ let postupAkademie = nactiPostupAkademie();
 let akademieVolby = nactiVolbyAkademie();
 let zaznamyTrenera = nactiZaznamyTrenera();
 let navigaceAkademie = nactiNavigaciAkademie();
+// Jednorázový převod starého pořadí osminových lekcí. Dvě zkoušky patří
+// konkrétnímu cvičení, takže po přesunutí zůstávají u správné látky.
+if (postupAkademie.prechodZPoradiV1) {
+  ulozPostupAkademie();
+  ulozNavigaciAkademie();
+}
+if (zaznamyTrenera.prechodZPoradiV1) ulozZaznamyTrenera();
 let filtrLekci = "all";
 let otevrenaKapitola = navigaceAkademie.otevrenaKapitola;
 let dalsiKrokAkademie = "practice";
@@ -310,7 +318,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.50";
+const DEBUG_VERZE = "0.1.8.51";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -628,8 +636,14 @@ function nactiPostupAkademie() {
   try {
     const ulozene = JSON.parse(localStorage.getItem(AKADEMIE_KLIC) || "{}");
     const zkousky = Array.isArray(ulozene.zkousky) ? ulozene.zkousky : [];
-    return {zkousky: LEKCE.map((_, i) => Number.isInteger(zkousky[i]) ? Math.max(0, Math.min(2, zkousky[i])) : 0)};
-  } catch { return {zkousky: LEKCE.map(() => 0)}; }
+    const prechod = ulozene.poradiOsmin !== 2;
+    const poradiV1 = [18, 19, 20, 17];
+    return {poradiOsmin: 2, prechodZPoradiV1: prechod,
+      zkousky: LEKCE.map((_, i) => {
+        const puvodni = prechod && i >= 17 && i <= 20 ? poradiV1[i - 17] : i;
+        return Number.isInteger(zkousky[puvodni]) ? Math.max(0, Math.min(2, zkousky[puvodni])) : 0;
+      })};
+  } catch { return {poradiOsmin: 2, prechodZPoradiV1: false, zkousky: LEKCE.map(() => 0)}; }
 }
 
 function ulozPostupAkademie() {
@@ -647,7 +661,9 @@ function nactiNavigaciAkademie() {
   try {
     const data = JSON.parse(localStorage.getItem(AKADEMIE_NAVIGACE_KLIC) || "{}");
     const validniLekce = (n) => Number.isInteger(n) && n >= 0 && n < LEKCE.length;
-    const posledni = validniLekce(data.posledni) ? data.posledni : null;
+    const prechod = typeof postupAkademie !== "undefined" && postupAkademie.prechodZPoradiV1;
+    const premapuj = (n) => prechod && n >= 17 && n <= 20 ? (n === 17 ? 20 : n - 1) : n;
+    const posledni = validniLekce(data.posledni) ? premapuj(data.posledni) : null;
     // Starší verze ukládaly poslední lekci, ale ne otevřenou kapitolu.
     // Tu bezpečně odvodíme právě z poslední lekce, aby znovu nenaskočil houslový klíč.
     const ulozenaKapitola = data.otevrenaKapitola;
@@ -656,7 +672,7 @@ function nactiNavigaciAkademie() {
       : KAPITOLY.some((kapitola) => kapitola.id === ulozenaKapitola)
         ? ulozenaKapitola : kapitolaProLekci(posledni);
     return {
-      oblibene: [...new Set((Array.isArray(data.oblibene) ? data.oblibene : []).filter(validniLekce))],
+      oblibene: [...new Set((Array.isArray(data.oblibene) ? data.oblibene : []).filter(validniLekce).map(premapuj))],
       posledni,
       otevrenaKapitola,
     };
@@ -739,12 +755,16 @@ function nazevDrzeneNoty(cislo = vybranaLekce) {
 
 function nactiZaznamyTrenera() {
   let ulozene = [];
+  let prechod = false;
   try {
     const data = JSON.parse(localStorage.getItem(TRENER_KLIC) || "{}");
     if (Array.isArray(data.lekce)) ulozene = data.lekce;
+    prechod = data.poradiOsmin !== 2;
   } catch { /* Poškozené úložiště nesmí zastavit výuku. */ }
-  return {lekce: LEKCE.map((lekce, i) => {
-    const puvodni = ulozene[i] && typeof ulozene[i] === "object" ? ulozene[i] : {};
+  const poradiV1 = [18, 19, 20, 17];
+  return {poradiOsmin: 2, prechodZPoradiV1: prechod, lekce: LEKCE.map((lekce, i) => {
+    const indexV1 = prechod && i >= 17 && i <= 20 ? poradiV1[i - 17] : i;
+    const puvodni = ulozene[indexV1] && typeof ulozene[indexV1] === "object" ? ulozene[indexV1] : {};
     const noty = {};
     for (const midi of lekce.noty) {
       const n = puvodni.noty?.[midi] || {};

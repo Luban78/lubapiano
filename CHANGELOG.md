@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.51 – Osminové se nejprve učí v klidu ❤️
+
+- Přesunuty hotové lekce do správného výukového pořadí: 18 Osminová v klidu, 19 Střídej osminovou a čtvrťovou, 20 Střídej všechny čtyři délky, 21 Osminová v rytmu. U 18–20 zůstává držení s vodicí linkou a volitelným pomalým tempem; 21 používá metronom a čtyři kolečka dob. Jádro cvičení se nemění.
+- Při načtení starší verze se přiřadí výsledky a navigace ke správným cvičením, ne ke starým číslům. Nové dvě bezchybné zkoušky pak odemykají lekce v pedagogickém pořadí. Další připravované lekce zůstávají uzamčené.
+- Učitel v rytmické výzvě jasně vysvětluje, že kolečko představuje jednu dobu a na každou připadnou dvě osminové noty. Doplněny regresní testy číslování a přenosu postupu.
+
 ## 0.1.8.50 – Přehledné pevné doby a poctivý start lekce 12 ❤️
 
 - Lekce 12 má stejně jako 18 velký kruhový odpočet 3–2–1 se slyšitelným pulsem. Bezprostředně po odpočtu se objeví TEĎ!, zazní první hodnocený úder a pokračuje přesně dvacet dob; předchozí čtyři skryté úvodní doby byly odstraněny.
