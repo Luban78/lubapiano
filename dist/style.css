@@ -157,6 +157,10 @@ h1,h2,h3,p { margin: 0; }
 /* Čísla dob se nepohybují po lince. Viditelné, stabilní cíle jsou nad ní. */
 .duration-beat-numbers { position: absolute; left: 0; right: 0; bottom: calc(100% + 9px); display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 2vw, 20px); min-height: 0; }
 .duration-beat-numbers[hidden] { display: none; }
+.duration-metronome-toggle { position: absolute; z-index: 6; right: 6px; bottom: calc(100% + 28px); display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid #5b9ba8; border-radius: 11px; background: #153f4e; color: #e7fbff; font-size: 19px; line-height: 1; cursor: pointer; }
+.duration-metronome-toggle[hidden] { display: none; }
+.duration-metronome-toggle[aria-pressed="false"] { opacity: .7; border-color: #476d76; }
+.duration-metronome-toggle:focus-visible { outline: 3px solid #a9fbff; outline-offset: 3px; }
 .duration-beat-item { display: grid; justify-items: center; gap: 3px; min-width: 46px; }
 .duration-beat-item strong { display: grid; place-items: center; width: clamp(44px, 8vw, 54px); height: clamp(44px, 8vw, 54px); border: 3px solid #4d8995; border-radius: 50%; background: #113643; color: #c6e8ed; font-size: clamp(21px, 4vw, 28px); font-weight: 800; font-variant-numeric: tabular-nums; transition: background-color .12s, border-color .12s; }
 .duration-beat-item.is-syllable strong { width: 64px; height: 64px; font-size: 19px; }
@@ -1840,6 +1844,14 @@ h1,h2,h3,p { margin: 0; }
     font-size: 16px;
   }
   .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row .duration-beat-item small { display: none; }
+  .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row .duration-metronome-toggle {
+    right: 0;
+    bottom: calc(100% + 7px);
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+    border-radius: 9px;
+  }
   .app-shell.focus.rhythm-mode.hold-mode .rhythm-controls-row #rhythmTry {
     grid-column: 3;
   }

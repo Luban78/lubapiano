@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.51 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.52 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -19,7 +19,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.51</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.52</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -317,6 +317,7 @@
             <div class="duration-guide" id="durationGuide" aria-label="Vizuální vodítko pro délku držené noty" hidden>
               <div class="duration-guide-labels"><span id="durationGuideLabel">♩ Čtvrťová · 1 doba</span><span id="durationGuideTarget">PUSŤ NA ZNAČCE</span></div>
               <div class="duration-beat-numbers" id="durationBeatNumbers" aria-label="Počítání pravidelných dob" hidden></div>
+              <button type="button" class="duration-metronome-toggle" id="durationMetronomeToggle" aria-label="Vypnout metronom při hraní délek" title="Metronom: zapnuto" aria-pressed="true" hidden>🔊</button>
               <div class="duration-guide-track" id="durationGuideTrack">
                 <div class="duration-guide-fill" id="durationGuideFill"></div>
                 <span class="duration-guide-quarter" id="durationGuideQuarter1" hidden></span>
@@ -440,7 +441,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.51</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.52</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>

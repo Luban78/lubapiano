@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.51. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.52. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -200,6 +200,7 @@ const ui = {
   rhythmTry: document.getElementById("rhythmTry"),
   rhythmActions: document.getElementById("rhythmActions"),
   durationBeatNumbers: document.getElementById("durationBeatNumbers"),
+  durationMetronomeToggle: document.getElementById("durationMetronomeToggle"),
   scoreControlsButton: document.getElementById("scoreControlsButton"),
   feedback: document.getElementById("feedback"),
   progress: document.getElementById("progressText"),
@@ -318,7 +319,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.51";
+const DEBUG_VERZE = "0.1.8.52";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -618,8 +619,9 @@ function nactiVolbyAkademie() {
   try {
     const ulozene = JSON.parse(localStorage.getItem(AKADEMIE_VOLBY_KLIC) || "{}");
     return {mode: ulozene.mode === "still" ? "still" : "moving", tempo: omezTempo(Number(ulozene.tempo) || 55),
-      rytmusTempo: TEMPA_VYUKY_DELEK.includes(ulozene.rytmusTempo) ? ulozene.rytmusTempo : 60};
-  } catch { return {mode: "moving", tempo: 55, rytmusTempo: 60}; }
+      rytmusTempo: TEMPA_VYUKY_DELEK.includes(ulozene.rytmusTempo) ? ulozene.rytmusTempo : 60,
+      metronomDelek: ulozene.metronomDelek !== false};
+  } catch { return {mode: "moving", tempo: 55, rytmusTempo: 60, metronomDelek: true}; }
 }
 
 function ulozVolbyAkademie() {
@@ -1675,6 +1677,32 @@ function aktualizujCislaDobDrzeni(pocetDob, drzeneMs, beziDoba) {
   }
 }
 
+function vykresliMetronomDelek() {
+  const tlacitko = ui.durationMetronomeToggle;
+  if (!tlacitko) return;
+  tlacitko.hidden = !jeLekceDrzeni();
+  const zapnuty = akademieVolby.metronomDelek !== false;
+  tlacitko.textContent = zapnuty ? "🔊" : "🔇";
+  tlacitko.setAttribute("aria-pressed", String(zapnuty));
+  tlacitko.setAttribute("aria-label", zapnuty ? "Vypnout metronom při hraní délek" : "Zapnout metronom při hraní délek");
+  tlacitko.title = zapnuty ? "Metronom: zapnuto" : "Metronom: vypnuto";
+}
+
+// První RAZ se ozve přesně při stisku (bez odpočtu). Další tiky patří
+// na hranice dob, poslední tik označí konec držení. U osminové je A v půlce.
+// Použijeme stejný monotónní čas jako linka; ani přepnutí zvuku nepřidá body.
+function aktualizujMetronomDrzeni(drzeno, cas, pocetDob) {
+  const dobaMs = 60000 / RYTMUS_TEMPO;
+  const krokMs = pocetDob === 0.5 ? dobaMs / 2 : dobaMs;
+  const maximum = pocetDob === 0.5 ? 1 : pocetDob;
+  const novyTik = Math.min(maximum, Math.floor(Math.max(0, cas - drzeno.casStart) / krokMs));
+  const posledniTik = drzeno.posledniTikMetronomu ?? -1;
+  drzeno.posledniTikMetronomu = Math.max(posledniTik, novyTik);
+  if (akademieVolby.metronomDelek !== false && novyTik > posledniTik) {
+    zahrajKlikRytmu(novyTik === 0);
+  }
+}
+
 function aktualizujVoditkoDelky(cas = performance.now()) {
   if (!ui.durationGuide || !jeLekceDelek()) return;
   const stav = rytmusStav;
@@ -1689,6 +1717,9 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     // Jinak by 2 s držení + 850 ms výsledku vypadalo jako téměř 3 s.
     const drzeneMs = stav?.drzeno ? cas - stav.drzeno.casStart
       : ukazka ? cas - stav.zacatek : 0;
+    if (stav?.typ === "run" && stav.drzeno && typeof aktualizujMetronomDrzeni === "function") {
+      aktualizujMetronomDrzeni(stav.drzeno, cas, pocetDob);
+    }
     aktualizujCislaDobDrzeni(pocetDob, drzeneMs, Boolean(stav?.drzeno || ukazka));
     // Značky 50 % a 100 % zaznamenají také skutečný okamžik vykreslovacího
     // snímku. V Debug Hubu pak odlišíme měření klávesy od vykreslení linky.
@@ -2025,7 +2056,9 @@ function oznamDobyUkazkyDrzeni(stav, cas) {
   const celkem = pocetDobDrzeni();
   while ((stav.odehraneDoby || 0) < celkem && cas - stav.zacatek >= (stav.odehraneDoby || 0) * dobaMs) {
     const poradi = stav.odehraneDoby || 0;
-    zahrajKlikRytmu(poradi === 0);
+    if (typeof akademieVolby === "undefined" || akademieVolby.metronomDelek !== false) {
+      zahrajKlikRytmu(poradi === 0);
+    }
     if (typeof zapisDebug === "function") zapisDebug("DOBA", `ukázka · ${poradi + 1}/${celkem} · po ${formatDebugMs(cas - stav.zacatek)}`);
     stav.odehraneDoby = poradi + 1;
   }
@@ -2150,7 +2183,9 @@ function spustRytmus(typ) {
       ui.instructions.textContent = jeSmisenaLekceDelek()
         ? "Každá nota má jinou délku. Nejdřív si ji přečti a pak drž podle linky."
         : `Stiskni libovolnou klávesu, až budeš připravený. Pak ji drž ${dobyDrzeniSlovy()}.`;
-      zpetnaVazba("Máš času dost. Začni prvním tónem, až budeš připravený. ❤️");
+      zpetnaVazba(akademieVolby.metronomDelek
+        ? "Začni kdykoli: první tik je RAZ, další měří dobu. Na konci linky pusť. 🔊 můžeš vypnout. ❤️"
+        : "Máš času dost. Začni prvním tónem, až budeš připravený. ❤️");
     } else {
       ui.rhythmListen.disabled = true;
       ui.rhythmTry.disabled = true;
@@ -2448,6 +2483,7 @@ function pripravCviceni() {
   ui.rhythmBeats.hidden = !rytmus || drzeni;
   ui.rhythmActions.hidden = !rytmus;
   ui.durationGuide.hidden = !delky;
+  vykresliMetronomDelek();
   rozmistniRytmickaTlacitka();
   if (rytmus) {
     ui.clefCaption.textContent = osminy ? "♪ = ½ doby · dvě na úder" : drzeni ? (jeSmisenaLekceDelek() ? "Různé délky not" : pocetDobDrzeni() === 0.5 ? "♪ = ½ doby" : pocetDobDrzeni() === 4 ? "𝅝 = 4 doby" : pocetDobDrzeni() === 2 ? "𝅗𝅥 = 2 doby" : "♩ = 1 doba") : jeLekceDelek() ? "♩ = 1 doba · 𝅗𝅥 = 2 doby" : "♩ = 1 doba";
@@ -3483,6 +3519,11 @@ function pripravOvladani() {
   ui.rhythmTry.addEventListener("click", () => {
     if (rytmusStav?.typ === "run" && spusteno && !hotovo) pauza();
     else spustRytmus("run");
+  });
+  ui.durationMetronomeToggle.addEventListener("click", () => {
+    akademieVolby.metronomDelek = !akademieVolby.metronomDelek;
+    ulozVolbyAkademie();
+    vykresliMetronomDelek();
   });
   document.querySelectorAll("button[data-clef]").forEach((button) => button.addEventListener("click", () => zmenNastaveni("clef", button.dataset.clef)));
   document.querySelectorAll("button[data-answer]").forEach((button) => button.addEventListener("click", () => zmenNastaveni("answer", button.dataset.answer)));

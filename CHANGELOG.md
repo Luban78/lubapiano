@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.52 – Zvuková doba při držení not a malé vypnutí 🔊❤️
+
+- Lekce 13–20 nyní při držení klávesy tiše odměřují pravidelné doby. První tik zazní se stiskem (RAZ), další na začátcích následujících dob a poslední označuje konec noty. Osminová má navíc krátké „A“ přesně v polovině doby. Zvuk používá stejné volitelné tempo 40/50/60 jako vizuální linka a vyhodnocení; hodnocení samotné se nemění.
+- Vedle pevných čísel nad linkou je malé tlačítko 🔊/🔇. Volba je standardně zapnutá, ukládá se do nastavení Akademie a mění zvuk při cvičení i poslechu; vypnutí neovlivní zvuk samotného klavíru. Tlačítko nepřidává nový řádek, neposouvá osnovu ani klaviaturu, funguje na výšku i na šířku.
+- Ověřeno chování při prvním stisku, přepnutí uprostřed držení, osminových a celých notách, pauze a opakování dokončených lekcí.
+
 ## 0.1.8.51 – Osminové se nejprve učí v klidu ❤️
 
 - Přesunuty hotové lekce do správného výukového pořadí: 18 Osminová v klidu, 19 Střídej osminovou a čtvrťovou, 20 Střídej všechny čtyři délky, 21 Osminová v rytmu. U 18–20 zůstává držení s vodicí linkou a volitelným pomalým tempem; 21 používá metronom a čtyři kolečka dob. Jádro cvičení se nemění.
