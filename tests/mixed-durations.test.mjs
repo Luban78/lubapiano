@@ -23,7 +23,7 @@ test("Lekce 16 a 17 navazují na celou notu a učí střídání, nikoli pomlky"
   assert.equal(LEKCE[15].krok, "mix-quarter-half");
   assert.equal(LEKCE[16].krok, "mix-all");
   assert.match(LEKCE[15].rada, /Čtvrťovou drž jednu dobu a půlovou dvě/);
-  assert.match(LEKCE[16].rada, /čtvrťovou.*půlovou.*celou/);
+  assert.match(LEKCE[16].rada, /čtvrťová.*půlová.*celá/);
 });
 
 test("V tréninku má 16 čitelný vzor 1–2 a 17 postupně 1–2–4 doby", () => {

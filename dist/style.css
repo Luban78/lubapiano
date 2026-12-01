@@ -154,6 +154,12 @@ h1,h2,h3,p { margin: 0; }
 .duration-guide-three-quarter { left: 75%; }
 .duration-guide-quarter[hidden] { display: none; }
 .duration-guide-end { position: absolute; right: 0; top: -6px; bottom: -6px; width: 4px; border-radius: 4px; background: #f0fdfd; }
+/* Malý kruh sleduje právě probíhající DOBU. V osminové se zaplní jen do
+   poloviny; u delších not se každou dobu znovu naplní a změní číslo. */
+.duration-beat-pulse { position: absolute; z-index: 4; left: 0%; top: 50%; transform: translate(-50%, -50%); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; pointer-events: none; color: #efffff; font-weight: 850; font-size: 15px; line-height: 1; background: conic-gradient(from -90deg, #69e6ee var(--beat-progress, 0%), #264c59 0); box-shadow: 0 2px 8px #001c29aa, 0 0 0 2px #164c58; }
+.duration-beat-pulse[hidden] { display: none; }
+.duration-beat-pulse::before { content: ""; position: absolute; inset: 5px; border-radius: inherit; background: #0c303e; }
+.duration-beat-pulse > span { position: relative; z-index: 1; }
 .duration-guide.is-correct .duration-guide-fill { background: #79e5b2; }
 .duration-guide.is-incorrect .duration-guide-fill { background: #ff9e9e; }
 .duration-guide.is-correct #durationGuideTarget { color: #79e5b2; font-weight: 800; }
@@ -173,6 +179,14 @@ h1,h2,h3,p { margin: 0; }
 .app-shell.hold-mode .duration-guide-labels span:last-child { font-size: clamp(11px, 1.5vw, 15px); white-space: normal; text-align: right; }
 .app-shell.hold-mode .duration-guide-track { height: 20px; }
 .app-shell.hold-mode .play-instruction:not(.is-countdown) { font-size: clamp(15px, 2vw, 19px); line-height: 1.35; padding: 10px; }
+.lesson-rhythm-tempo { padding: 10px 12px; border: 1px solid #347584; border-radius: 12px; background: #103744; display: grid; gap: 8px; max-width: 470px; }
+.lesson-rhythm-tempo[hidden] { display: none; }
+.lesson-rhythm-tempo > span { font-size: 12px; line-height: 1.3; color: #b6dce4; }
+.lesson-rhythm-tempo-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.lesson-rhythm-tempo-options button { min-width: 0; padding: 8px 5px; border: 1px solid #4d8997; border-radius: 9px; background: #113d4a; color: #ddf9fc; font-size: 18px; font-weight: 750; cursor: pointer; }
+.lesson-rhythm-tempo-options button small { display: block; font-size: 10px; font-weight: 500; white-space: normal; }
+.lesson-rhythm-tempo-options button[aria-pressed="true"] { background: #64dfe9; color: #082d39; border-color: #9af4f5; }
+.lesson-rhythm-tempo-options button:focus-visible { outline: 3px solid #b5fbff; outline-offset: 2px; }
 .app-shell.rhythm-mode .play-instruction.is-countdown { font-size: clamp(24px, 4vw, 33px); font-weight: 850; color: #72e7f0; }
 .app-shell.rhythm-mode .play-actions { display: none; }
 .app-shell.rhythm-mode .quick-tempo { display: none !important; }

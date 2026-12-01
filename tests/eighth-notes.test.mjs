@@ -20,7 +20,7 @@ test("Lekce 18 navazuje na 17 a osminová se měří nástupem, ne délkou drže
   assert.equal(LEKCE[17].nazev, "Osminová nota");
   assert.equal(LEKCE[17].krok, "eighth-only");
   assert.equal(LEKCE[17].typ, "pulse");
-  assert.match(LEKCE[17].rada, /raz-a, dva-a/);
+  assert.match(LEKCE[17].rada, /‚RAZ‘.*metronomu.*‚A‘.*půlce/);
   assert.match(js, /const OSMINA_TOLERANCE_MS = 200;/);
   assert.match(js, /const OSMINA_TOLERANCE_TRENING_MS = 230;/);
   assert.match(js, /const OSMINA_UVODNI_DOBY = 0;/);

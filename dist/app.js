@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.48. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.49. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -36,15 +36,15 @@ const LEKCE = [
   {nazev: "Přepínej bez počítání", klic: "both", noty: [43, 45, 47, 48, 50, 64, 65, 67, 69, 71], notyKlice: {treble: [64, 65, 67, 69, 71], bass: [43, 45, 47, 48, 50]}, rada: "Přidáme další dvě známé noty v každém klíči. V houslovém čteš E4 až H4, v basovém G2 až D3. Při každém střídání si nejprve uvědom, která osnova právě hraje. Pak hledej polohu hlavičky a snaž se reagovat bez odpočítávání linek."},
   {nazev: "Obě osnovy odspodu nahoru", klic: "both", noty: [43, 45, 47, 48, 50, 52, 53, 55, 57, 64, 65, 67, 69, 71, 72, 74, 76, 77], notyKlice: {treble: [64, 65, 67, 69, 71, 72, 74, 76, 77], bass: [43, 45, 47, 48, 50, 52, 53, 55, 57]}, rada: "Teď se může objevit jakákoli nota uvnitř houslové nebo basové osnovy. Houslový klíč se opírá o G4 na druhé lince, basový o F3 na čtvrté lince mezi tečkami. Všímej si těchto orientačních bodů a najdi nejbližší známou notu. Začni pomalu; rychlost přijde s jistotou."},
   {nazev: "Co je doba?", typ: "pulse", klic: "treble", noty: [64], rada: "Počítej nahlas RAZ, DVA, TŘI, ČTYŘI a každé slovo patří na jeden úder. Hudba má pravidelný tep – dobu. Poslechni si čtyři údery a vnímej stejné rozestupy. Pak hraj libovolnou klávesu přesně na každý další úder. Neřeš, kterou notu hraješ; dnes se učíme čas. Po čtyřech dobách na rozjezd následuje dvacet hodnocených úderů. Dvě bezchybné zkoušky odemknou další lekci."},
-  {nazev: "Čtvrťová nota", typ: "duration", krok: "quarter-only", klic: "treble", noty: [64], rada: "Jak počítat: řekni RAZ a udrž tón až do dalšího slova DVA. Čtvrťová nota trvá jednu dobu. Při 60 dobách za minutu je to jedna sekunda. Nejdřív si poslechni ukázku, pak stiskni libovolnou klávesu, až budeš připravený. Sleduj tyrkysovou linku a uvolni ji na konci. Dnes hodnotíme jen délku držení, ne přesný okamžik stisku."},
-  {nazev: "Půlová nota", typ: "duration", krok: "half-only", klic: "treble", noty: [64], rada: "Jak počítat: RAZ–DVA, klávesu drž přes obě slova a pusť až na konci druhé doby. Půlová nota má prázdnou hlavičku a trvá dvě doby. Při 60 dobách za minutu ji drž dvě sekundy. Nejdřív si poslechni ukázku a sleduj časovou linku: značka uprostřed je první doba, ale klávesu pustíš až na jejím konci. Začni, až budeš připravený; hodnotíme pouze délku držení."},
-  {nazev: "Celá nota", typ: "duration", krok: "whole-only", klic: "treble", noty: [64], rada: "Jak počítat: RAZ–DVA–TŘI–ČTYŘI, klávesu uvolni až na konci čtvrté doby. Celá nota má prázdnou hlavičku bez nožičky a trvá čtyři doby. Při 60 dobách za minutu ji drž přesně čtyři sekundy. Poslechni si ukázku a sleduj tři malé značky na časové lince: po první, druhé a třetí době pokračuj v držení. Uvolni klávesu až na konci čtvrté doby. Začni, až budeš připravený; hodnotíme délku držení, ne výšku noty."},
-  {nazev: "Střídej čtvrťovou a půlovou", typ: "duration", krok: "mix-quarter-half", klic: "treble", noty: [64], rada: "U čtvrťové počítej RAZ (1 doba), u půlové RAZ–DVA (2 doby). Teď spojíme dvě známé délky. Čtvrťovou drž jednu dobu a půlovou dvě. Každá další nota má vlastní délku: nejdřív si přečti její hlavičku a nožičku, teprve potom stiskni libovolnou klávesu. V tréninku se obě délky pravidelně střídají, ve zkoušce přijde jejich pořadí náhodně. Sleduj značky na časové lince a uvolni na jejím konci."},
-  {nazev: "Střídej všechny tři délky", typ: "duration", krok: "mix-all", klic: "treble", noty: [64], rada: "Počítej nahlas: čtvrťová RAZ, půlová RAZ–DVA, celá RAZ–DVA–TŘI–ČTYŘI. Umíš čtvrťovou (1 doba), půlovou (2 doby) a celou notu (4 doby). Teď je budeme poznávat v jedné sérii. Před každým stiskem zkontroluj, zda má nota plnou hlavičku, prázdnou hlavičku s nožičkou, nebo je úplně bez nožičky. Stiskni až po rozhodnutí a drž správný počet dob. V tréninku začneme přehledným vzorem, zkouška pořadí promíchá."},
-  {nazev: "Osminová nota", typ: "pulse", krok: "eighth-only", klic: "treble", noty: [64], rada: "Jedna osminová nota trvá polovinu doby. Při 60 dobách za minutu zahraješ dvě osminové během jedné sekundy. Poslechni si ukázku osmi osmin; po odpočtu 3, 2, 1 začni hrát hned na první úder metronomu – žádné další čekání. Počítej: raz-a, dva-a, tři-a, čtyř-a. Hodnotíme okamžik stisku, nikoli délku držení; poslouží libovolná klávesa i MIDI piano. Pokud je to příliš rychlé, v následující lekci se stejné noty učíme pomalu bez metronomu."},
-  {nazev: "Osminová v klidu", typ: "duration", krok: "eighth-hold", klic: "treble", noty: [64], rada: "Teď se osminovou opravdu naučíme bez časového tlaku. Čtvrťová je jedna doba (1 s), osminová jen její polovina (0,5 s). Počítej nahlas raz–a: na ‚raz‘ začne první osminová, na ‚a‘ už může zaznít druhá. Pro jednu osminovou drž klávesu od ‚raz‘ do ‚a‘. V našem cvičení stiskni kdykoli a uvolni, až progressbar doběhne. Žádné 3–2–1 ani povinné klikání do metronomu."},
-  {nazev: "Střídej osminovou a čtvrťovou", typ: "duration", krok: "mix-eighth-quarter", klic: "treble", noty: [64], rada: "Dvě délky poznáš podle praporku. ♪ Osminová = půl doby (0,5 s): drž od ‚raz‘ do ‚a‘. ♩ Čtvrťová = jedna doba (1 s): drž celé ‚raz–a‘, do dalšího ‚dva‘. Nejdřív si přečti notu, pak si sám vyber okamžik stisku. Linka ti ukáže, kdy pustit. Ve zkoušce se pořadí promíchá."},
-  {nazev: "Střídej všechny čtyři délky", typ: "duration", krok: "mix-four", klic: "treble", noty: [64], rada: "Znáš čtyři délky. ♪ Osminová = ½ doby (raz→a), ♩ čtvrťová = 1 doba (raz), 𝅗𝅥 půlová = 2 doby (raz–dva), 𝅝 celá = 4 doby (raz–dva–tři–čtyři). V klidu si přečti tvar noty a pak stiskni. Progressbar tě povede; zkouška jen promíchá pořadí. Každý se to může učit svým tempem."},
+  {nazev: "Čtvrťová nota", typ: "duration", krok: "quarter-only", klic: "treble", noty: [64], rada: "Čtvrťová trvá JEDNU pravidelnou dobu. RAZ je její začátek, DVA začátek další doby: klávesu drž od RAZ až do DVA. Slova sama rychlost neurčují — tu udává tempo. Při 60 dobách/min trvá čtvrťová 1 sekundu, při 40 dobách/min 1,5 sekundy. Poslechni si ukázku, sleduj linku i kruh doby, a teprve až budeš připravený, zkus držet klávesu. Hodnotíme délku, ne čas začátku."},
+  {nazev: "Půlová nota", typ: "duration", krok: "half-only", klic: "treble", noty: [64], rada: "Půlová má prázdnou hlavičku s nožičkou a trvá DVĚ doby. Počítej s pravidelným tepem RAZ–DVA; pusť teprve tam, kde by začalo TŘI. Kruh ukazuje každou jednotlivou dobu, linka celou půlovou. Při 60 dobách/min ji drž dvě sekundy, při pomalejším tempu déle. Poslechni ukázku a začni, až budeš připravený. Nehodnotíme přesný okamžik stisku."},
+  {nazev: "Celá nota", typ: "duration", krok: "whole-only", klic: "treble", noty: [64], rada: "Celá nota nemá nožičku a trvá ČTYŘI pravidelné doby. S každým úderem počítej RAZ–DVA–TŘI–ČTYŘI, ale pusť až na začátku dalšího RAZ. Při 60 dobách/min jsou to čtyři sekundy; při 40 dobách/min šest sekund. Kruh ukazuje číslo právě probíhající doby, tři značky dělí celou linku na čtyři části. Poslechni ukázku, začni kdykoli a uvolni klávesu na konci celé linky."},
+  {nazev: "Střídej čtvrťovou a půlovou", typ: "duration", krok: "mix-quarter-half", klic: "treble", noty: [64], rada: "Čtvrťovou drž jednu dobu a půlovou dvě. U čtvrťové si představ RAZ→DVA, u půlové RAZ–DVA→TŘI. Slova vyslovuj rovnoměrně podle viditelného kruhu doby — bez pravidelného tepu počítání nestačí. Nejprve si přečti hlavičku a nožičku, potom kdykoli stiskni. Ve cvičení se délky střídají předvídatelně, ve zkoušce náhodně. Linka vždy ukáže, kdy pustit."},
+  {nazev: "Střídej všechny tři délky", typ: "duration", krok: "mix-all", klic: "treble", noty: [64], rada: "Tři délky, jeden pravidelný tep: čtvrťová RAZ→DVA (1 doba), půlová RAZ–DVA→TŘI (2 doby), celá RAZ–DVA–TŘI–ČTYŘI→další RAZ (4 doby). Nahlas počítej jen spolu s kruhem dob, ne libovolně rychle. Podle hlavičky a nožičky poznej délku, potom stiskni, až budeš připravený. Linka ukazuje celou notu; zkouška délky promíchá."},
+  {nazev: "Osminová nota", typ: "pulse", krok: "eighth-only", klic: "treble", noty: [64], rada: "Tohle je pokročilejší rytmická výzva, ke které se můžeš vracet. Každá osminová je POLOVINA doby: při 60 dobách/min dvě osminové za sekundu. ‚RAZ‘ zazní s úderem metronomu, ‚A‘ přesně v půlce do dalšího úderu ‚DVA‘. Není důležité, jak rychle slova vyslovíš — řiď se pravidelným metronomem. Poslechni si ukázku; po kruhovém odpočtu 3, 2, 1 začni hned na prvním úderu. Hodnotíme stisk. Pokud je to rychlé, procvič nejdřív lekci 19."},
+  {nazev: "Osminová v klidu", typ: "duration", krok: "eighth-hold", klic: "treble", noty: [64], rada: "Osminová je POLOVINA čtvrťové. Představ si pravidelný úder RAZ a další DVA; ‚A‘ leží přesně uprostřed mezi nimi. Osminovou drž od RAZ do A, tedy půl jedné doby. Při 60 dobách/min je to 0,5 s (500 ms), při 40 dobách/min 0,75 s. Nezáleží na rychlosti mluvení: sleduj kruh, který ukáže polovinu celé doby, a linku. Začni kdykoli, bez odpočtu a bez známkování začátku."},
+  {nazev: "Střídej osminovou a čtvrťovou", typ: "duration", krok: "mix-eighth-quarter", klic: "treble", noty: [64], rada: "Dvě délky poznáš podle praporku. ♪ Osminová = půl doby: od RAZ do A, kruh dob se naplní jen do poloviny. ♩ Čtvrťová = jedna celá doba: od RAZ až do dalšího DVA, kruh se naplní celý. Slova RAZ–A jsou dvě poloviny JEDNÉ doby, ne dvě doby. Při 60 dobách/min jde o 0,5 s a 1 s; pomalejší tempo vše prodlouží. Nejdřív přečti notu a začni kdykoli. Ve zkoušce se pořadí promíchá."},
+  {nazev: "Střídej všechny čtyři délky", typ: "duration", krok: "mix-four", klic: "treble", noty: [64], rada: "Čtyři délky v jednom tempu: ♪ osminová = ½ doby (RAZ→A), ♩ čtvrťová = 1 doba (RAZ→DVA), 𝅗𝅥 půlová = 2 doby (RAZ–DVA→TŘI), 𝅝 celá = 4 doby (RAZ–DVA–TŘI–ČTYŘI→nové RAZ). Jednotlivé slabiky bez pravidelného tepu nestačí: kruh ukazuje každou dobu a linka délku celé noty. Začni, až budeš připravený; u známých lekcí se kdykoli můžeš vrátit k opakování."},
   // Další lekce jsou viditelné jako osnova výuky, ale zatím nepřístupné.
   // Každou skutečně spustíme až s vlastním nástrojem, učitelem a testy.
   {nazev: "Šestnáctinová nota", typ: "planned", pripravujeme: true, noty: [64], rada: "Čtyři šestnáctinové se vejdou do jedné doby. Nejdřív vysvětlíme jejich praporky a pomalé počítání."},
@@ -85,7 +85,9 @@ const ZVUK_VZOREK_OD = 36;
 const ZVUK_VZOREK_DO = 83;
 const ZVUK_VZOREK_NOTY = ["C", "Cs", "D", "Ds", "E", "F", "Fs", "G", "Gs", "A", "As", "B"];
 const TRVANI_POSUNU_KLIDU = 320;
-const RYTMUS_TEMPO = 60;
+// Metronom lekcí pulsu (12 a 18) zůstává na 60; délky lze bezpečně zpomalit.
+let RYTMUS_TEMPO = 60;
+const TEMPA_VYUKY_DELEK = [40, 50, 60];
 const RYTMUS_ROZBEH = 4;
 // U osminových je třísekundový odpočet samotným rozběhem; žádné skryté čtyři doby navíc.
 const OSMINA_UVODNI_DOBY = 0;
@@ -175,6 +177,7 @@ const ui = {
   academyLessonTitle: document.getElementById("academyLessonTitle"),
   lessonLandscapeTitle: document.getElementById("lessonLandscapeTitle"),
   academyCoach: document.getElementById("academyCoach"),
+  lessonRhythmTempo: document.getElementById("lessonRhythmTempo"),
   academyMastered: document.getElementById("academyMastered"),
   lessonMasteryCompact: document.getElementById("lessonMasteryCompact"),
   trainerSessions: document.getElementById("trainerSessions"),
@@ -194,6 +197,8 @@ const ui = {
   rhythmListen: document.getElementById("rhythmListen"),
   rhythmTry: document.getElementById("rhythmTry"),
   rhythmActions: document.getElementById("rhythmActions"),
+  durationBeatPulse: document.getElementById("durationBeatPulse"),
+  durationBeatNumber: document.getElementById("durationBeatNumber"),
   scoreControlsButton: document.getElementById("scoreControlsButton"),
   feedback: document.getElementById("feedback"),
   progress: document.getElementById("progressText"),
@@ -305,7 +310,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.48";
+const DEBUG_VERZE = "0.1.8.49";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -604,8 +609,9 @@ function zahrajZvukNoty(midi) {
 function nactiVolbyAkademie() {
   try {
     const ulozene = JSON.parse(localStorage.getItem(AKADEMIE_VOLBY_KLIC) || "{}");
-    return {mode: ulozene.mode === "still" ? "still" : "moving", tempo: omezTempo(Number(ulozene.tempo) || 55)};
-  } catch { return {mode: "moving", tempo: 55}; }
+    return {mode: ulozene.mode === "still" ? "still" : "moving", tempo: omezTempo(Number(ulozene.tempo) || 55),
+      rytmusTempo: TEMPA_VYUKY_DELEK.includes(ulozene.rytmusTempo) ? ulozene.rytmusTempo : 60};
+  } catch { return {mode: "moving", tempo: 55, rytmusTempo: 60}; }
 }
 
 function ulozVolbyAkademie() {
@@ -698,6 +704,14 @@ function jeLekceDelek(cislo = vybranaLekce) {
 
 function jeLekceDrzeni(cislo = vybranaLekce) {
   return jeLekceDelek(cislo) && ["quarter-only", "half-only", "whole-only", "mix-quarter-half", "mix-all", "eighth-hold", "mix-eighth-quarter", "mix-four"].includes(LEKCE[cislo]?.krok);
+}
+
+function vykresliTempoVyukyDelek() {
+  if (!ui.lessonRhythmTempo) return;
+  ui.lessonRhythmTempo.hidden = !jeLekceDrzeni();
+  document.querySelectorAll("button[data-rhythm-tempo]").forEach((tlacitko) => {
+    tlacitko.setAttribute("aria-pressed", String(Number(tlacitko.dataset.rhythmTempo) === akademieVolby.rytmusTempo));
+  });
 }
 
 function jeSmisenaLekceDelek(cislo = vybranaLekce) {
@@ -866,10 +880,10 @@ function vykresliTrenera() {
     const r = zaznam.rytmus;
     if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) {
       ui.trainerAdvice.textContent = !zaznam.pocet
-        ? "Jedna doba obsahuje dvě osminové. Počítej raz-a, dva-a, tři-a, čtyř-a a každý slabší meziúder zahraj rovnoměrně."
+        ? "Jedna doba obsahuje dvě osminové. Na kliknutí metronomu RAZ, přesně uprostřed mezi kliky A. Nezáleží na rychlosti mluvení."
         : r.brzy > r.pozde && r.brzy > 0 ? "Občas předbíháš. Druhá osminová patří přesně mezi dva údery metronomu."
           : r.pozde > 0 ? "Na některé osminy reaguješ později. Mysli dopředu i na slabší polovinu doby."
-            : r.zmeskane > 0 ? "Některé osminy chyběly. Zkus nejprve dvě pravidelné slabiky na jednu dobu: raz-a."
+            : r.zmeskane > 0 ? "Některé osminy chyběly. Zkus nejprve lekci 19 a potom obě poloviny doby: RAZ–A."
               : "Dvě osminové na dobu už držíš dobře. Zkus dvě bezchybné zkoušky!";
       ui.trainerFocus.textContent = zaznam.pocet
         ? `Dosud: ${r.brzy}× brzy, ${r.pozde}× pozdě, ${r.zmeskane}× vynecháno.`
@@ -886,12 +900,12 @@ function vykresliTrenera() {
         const smes = jeSmisenaLekceDelek();
         ui.trainerAdvice.textContent = !zaznam.pocet
           ? smes ? (maOsminy
-              ? "Přečti notu a počítej: ♪ osminová RAZ→A (½ doby), ♩ čtvrťová RAZ (1), 𝅗𝅥 půlová RAZ–DVA (2), 𝅝 celá RAZ–DVA–TŘI–ČTYŘI (4). Začni, až budeš připravený."
-              : "Před každou notou si přečti její délku. Čtvrťová RAZ (1 doba), půlová RAZ–DVA (2) a celá RAZ–DVA–TŘI–ČTYŘI (4). Linka ti pomůže.")
-            : osmina ? "Jedna osminová je jen půl doby: 500 ms. Počítej RAZ–A. Stiskni na RAZ a pusť na A, kdy progressbar doběhne. Žádné povinné tempo."
-            : cela ? "Počítej RAZ–DVA–TŘI–ČTYŘI. Celou drž přes všechny tři značky a pusť až na konci čtvrté doby."
-            : pulova ? "Počítej RAZ–DVA. V polovině linky nepouštěj, počkej až na její konec."
-            : "Počítej RAZ a udrž tón jednu celou dobu, až k dalšímu úderu. Začni, až budeš připravený."
+              ? "Přečti notu: ♪ osminová RAZ→A (½ doby), ♩ čtvrťová RAZ→DVA (1), 𝅗𝅥 půlová RAZ–DVA→TŘI (2), 𝅝 celá čtyři doby. Pravidelný kruh ti ukáže rychlost."
+              : "Před každou notou si přečti délku. Čtvrťová RAZ→DVA (1 doba), půlová RAZ–DVA→TŘI (2), celá RAZ–DVA–TŘI–ČTYŘI→RAZ (4).")
+            : osmina ? "Jedna osminová je půl doby: při 60 dob/min 500 ms, při 40 dob/min 750 ms. RAZ je začátek, A leží uprostřed do dalšího úderu. Sleduj půlkruh i linku."
+            : cela ? "Počítej s kruhem RAZ–DVA–TŘI–ČTYŘI a pusť teprve na začátku dalšího RAZ."
+            : pulova ? "Kruh napočítá RAZ a DVA. V polovině linky nepouštěj, pusť teprve po druhé době."
+            : "RAZ je začátek jedné doby; klávesu uvolni až tam, kde by začalo DVA. Kruh ukazuje pravidelnou rychlost."
           : r.kratce > r.dlouze && r.kratce > 0 ? "Klávesu pouštíš příliš brzy. Sleduj, až tyrkysová linka doběhne ke konci."
             : r.dlouze > 0 ? "Některé noty držíš moc dlouho. Uvolni klávesu, jakmile linka doběhne."
               : smes ? "Délky už střídáš jistě. Zkus dvě bezchybné zkoušky bez nápovědy pořadí!"
@@ -1114,6 +1128,8 @@ function vykresliAkademii() {
   ui.lessonMasteryCompact.textContent = postupAkademie.zkousky[vybranaLekce] === 2
     ? "✓ Lekce zvládnuta"
     : `Bezchybné zkoušky: ${postupAkademie.zkousky[vybranaLekce]} / 2`;
+  ui.lessonPractice.textContent = postupAkademie.zkousky[vybranaLekce] === 2 ? "Procvičit znovu 🎹" : "Procvičovat 🎹";
+  vykresliTempoVyukyDelek();
   vykresliTrenera();
 }
 
@@ -1179,6 +1195,7 @@ function spustLekci(rezim) {
 function vyhodnotLekci(spravne, presnost) {
   if (!akademieAktivni) return;
   const zkouska = lekceRezim === "exam";
+  const hotovaPredPokusem = postupAkademie.zkousky[vybranaLekce] === 2;
   let ulozeno = true;
   const ulozenTrener = ulozVysledekTrenera(vybranaLekce, cviceni, lekceRezim, presnost);
   if (zkouska && presnost === 100 && postupAkademie.zkousky[vybranaLekce] < 2) {
@@ -1186,7 +1203,8 @@ function vyhodnotLekci(spravne, presnost) {
     ulozeno = ulozPostupAkademie();
   }
   const hotova = postupAkademie.zkousky[vybranaLekce] === 2;
-  const dalsi = hotova && vybranaLekce + 1 < LEKCE.length;
+  const dalsi = hotova && !hotovaPredPokusem && vybranaLekce + 1 < LEKCE.length
+    && !LEKCE[vybranaLekce + 1].pripravujeme;
   const spatneNoty = [...new Set(cviceni.filter((n) => n.stav !== "ok").map((n) => jmenoBezOktavy(n.midi)))];
   const problemove = slabeNotyTrenera(vybranaLekce).slice(0, 2).map(nazevNoty);
   if (["pulse", "duration"].includes(LEKCE[vybranaLekce].typ)) {
@@ -1208,10 +1226,10 @@ function vyhodnotLekci(spravne, presnost) {
       : delky && kratce > dlouze && kratce ? "Některé noty pouštíš předčasně. Půlovou podrž i přes druhou dobu." : delky && dlouze ? "Některé tóny držíš moc dlouho. Uvolni je včas."
         : brzy > pozde ? "Trochu předbíháš – vyčkej na kliknutí." : pozde ? "Hraj o chloupek dříve, přesně s kliknutím." : "Všechny doby sedí!";
     if (!zkouska) {
-      dalsiKrokAkademie = presnost === 100 ? "exam" : "practice";
+      dalsiKrokAkademie = hotova ? "practice" : presnost === 100 ? "exam" : "practice";
       ui.resultTitle.textContent = presnost === 100 ? (osminy ? "Osminové už zvládáš! 🥳" : drzeni ? (typeof jeSmisenaLekceDelek === "function" && jeSmisenaLekceDelek() ? "Délky už umíš střídat! 🥳" : `${pocetDobDrzeni() === 4 ? "Čtyři doby" : pocetDobDrzeni() === 2 ? "Dvě doby" : "Jednu dobu"} už držíš! 🥳`) : delky ? "Délky not zvládáš! 🥳" : "To je pravidelný puls! 🥳") : "Rytmus se začíná usazovat! 🎵";
-      ui.resultSummary.textContent = `${spravne} z ${celkem} ${jednotka} správně. ${rada} ${presnost === 100 ? "Teď můžeš zkusit zkoušku." : osminy ? "Ještě si procvičíme dvě osminové na dobu." : delky ? "Ještě společně procvičíme držení kláves." : "Ještě společně procvičíme pravidelnou dobu."}`;
-      ui.resultAgain.textContent = presnost === 100 ? "Zkusit zkoušku 🎓" : "Procvičit znovu 🎹";
+      ui.resultSummary.textContent = `${spravne} z ${celkem} ${jednotka} správně. ${rada} ${hotova ? "Lekce zůstává dokončená; můžeš cvičit znovu, kolikrát chceš." : presnost === 100 ? "Teď můžeš zkusit zkoušku." : osminy ? "Ještě si procvičíme dvě osminové na dobu." : delky ? "Ještě společně procvičíme držení kláves." : "Ještě společně procvičíme pravidelnou dobu."}`;
+      ui.resultAgain.textContent = hotova || presnost < 100 ? "Procvičit znovu 🎹" : "Zkusit zkoušku 🎓";
     } else if (presnost < 100) {
       dalsiKrokAkademie = "practice";
       ui.resultTitle.textContent = "Zkouška je užitečná i s chybou ❤️";
@@ -1221,7 +1239,7 @@ function vyhodnotLekci(spravne, presnost) {
       dalsiKrokAkademie = dalsi ? "next" : hotova ? "practice" : "exam";
       ui.resultTitle.textContent = hotova ? (osminy ? "Osminové zvládnuté! 🏆" : delky ? "Délky not zvládnuté! 🏆" : "Rytmus zvládnutý! 🏆") : (osminy ? "První bezchybná osminová série! 🥳" : delky ? "První bezchybná délka! 🥳" : "První bezchybný puls! 🥳");
       ui.resultSummary.textContent = hotova
-        ? (dalsi ? "Dvě bezchybné zkoušky! Další lekce je odemčená." : "Dvě bezchybné zkoušky! Další lekci společně připravíme.")
+        ? (hotovaPredPokusem ? "Bezchybná opakovací zkouška! Původní splnění i další lekce zůstávají zachované." : dalsi ? "Dvě bezchybné zkoušky! Další lekce je odemčená." : "Dvě bezchybné zkoušky! Další lekci společně připravíme.")
         : osminy ? "První zkouška zvládnutá. Ještě jednou šestnáct osminových ve správném rytmu!"
         : drzeni ? (typeof jeSmisenaLekceDelek === "function" && jeSmisenaLekceDelek() ? "První zkouška zvládnutá. Ještě jednou deset správně rozpoznaných délek!" : `První zkouška zvládnutá. Ještě jednou deset správně držených ${pocetDobDrzeni() === 4 ? "celých" : pocetDobDrzeni() === 2 ? "půlových" : "čtvrťových"} not!`)
           : delky ? "První zkouška zvládnutá. Ještě jednou dvacet správně zahraných a držených dob!" : "První zkouška zvládnutá. Ještě jednou dvacet stejně pravidelných dob!";
@@ -1235,12 +1253,12 @@ function vyhodnotLekci(spravne, presnost) {
     return;
   }
   if (!zkouska) {
-    dalsiKrokAkademie = presnost === 100 ? "exam" : "practice";
+    dalsiKrokAkademie = hotova ? "practice" : presnost === 100 ? "exam" : "practice";
     ui.resultTitle.textContent = presnost === 100 ? "To už vypadá skvěle! 🥳" : "Každá nota tě posouvá! 🎹";
     ui.resultSummary.textContent = presnost === 100
       ? `Procvičeno ${spravne} z ${CELKEM} not. Můžeš zkusit zkoušku${volba.mode === "moving" ? " ve zvoleném tempu" : " bez časového tlaku"}.`
       : `Procvičeno ${spravne} z ${CELKEM} not. Ještě si to spolu zopakujeme.${problemove.length ? ` Příště se víc zaměříme na ${problemove.join(" a ")}.` : ""}`;
-    ui.resultAgain.textContent = presnost === 100 ? "Zkusit zkoušku 🎓" : "Procvičit znovu 🎹";
+    ui.resultAgain.textContent = hotova || presnost < 100 ? "Procvičit znovu 🎹" : "Zkusit zkoušku 🎓";
   } else if (presnost < 100) {
     dalsiKrokAkademie = "practice";
     ui.resultTitle.textContent = "Tohle ještě doladíme ❤️";
@@ -1619,6 +1637,20 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     // Jinak by 2 s držení + 850 ms výsledku vypadalo jako téměř 3 s.
     const drzeneMs = stav?.drzeno ? cas - stav.drzeno.casStart
       : ukazka ? cas - stav.zacatek : 0;
+    if (ui.durationBeatPulse) {
+      const zobrazeni = Boolean(stav?.drzeno || ukazka);
+      ui.durationBeatPulse.hidden = !zobrazeni;
+      if (zobrazeni) {
+        const dobaMs = 60000 / RYTMUS_TEMPO;
+        const ubehlo = Math.max(0, Math.min(cilMs, drzeneMs));
+        const cisloDoby = Math.min(Math.ceil(pocetDob), Math.floor(Math.max(0, ubehlo - 0.001) / dobaMs) + 1);
+        const castDoby = Math.max(0, Math.min(1, (ubehlo - (cisloDoby - 1) * dobaMs) / dobaMs));
+        ui.durationBeatPulse.style.left = `${Math.round(ubehlo / cilMs * 100)}%`;
+        ui.durationBeatPulse.style.setProperty("--beat-progress", `${Math.round(castDoby * 100)}%`);
+        ui.durationBeatNumber.textContent = String(cisloDoby);
+        ui.durationBeatPulse.setAttribute("aria-label", `Doba ${cisloDoby}, ${Math.round(castDoby * 100)} procent doby`);
+      }
+    }
     // Značky 50 % a 100 % zaznamenají také skutečný okamžik vykreslovacího
     // snímku. V Debug Hubu pak odlišíme měření klávesy od vykreslení linky.
     const postup = ukazka ? stav : stav?.drzeno;
@@ -1696,6 +1728,7 @@ function zastavRytmus() {
   if (rytmusStav?.ukazkovyCasovac) clearTimeout(rytmusStav.ukazkovyCasovac);
   if (rytmusStav?.ukazkovyHlas) ukonciDrzenyZvuk(rytmusStav.ukazkovyHlas, jeLekceDrzeni());
   rytmusStav = null;
+  if (ui.durationBeatPulse) ui.durationBeatPulse.hidden = true;
   ui.instructions?.classList.remove("is-countdown");
   ui.instructions?.classList.remove("is-go");
   if (ui.rhythmBeats) zmenZvyraznenouDobu();
@@ -2353,6 +2386,9 @@ function pripravCviceni() {
   const rytmus = jeRytmickaLekce();
   const delky = jeLekceDelek();
   const drzeni = jeLekceDrzeni();
+  // Volitelné zpomalení platí jen při procvičování délek. Zkoušky i
+  // již hotové pulsové lekce používají stále původních 60 dob/min.
+  RYTMUS_TEMPO = drzeni && lekceRezim === "practice" ? akademieVolby.rytmusTempo : 60;
   const osminy = typeof jeLekceOsminova === "function" && jeLekceOsminova();
   ui.shell.classList.toggle("rhythm-mode", rytmus);
   ui.shell.classList.toggle("eighth-mode", osminy);
@@ -2363,7 +2399,7 @@ function pripravCviceni() {
   ui.durationGuide.hidden = !delky;
   rozmistniRytmickaTlacitka();
   if (rytmus) {
-    ui.clefCaption.textContent = osminy ? "♪ = ½ doby · dvě na úder" : drzeni ? (jeSmisenaLekceDelek() ? "Různé délky not" : pocetDobDrzeni() === 0.5 ? "♪ = ½ doby · 500 ms" : pocetDobDrzeni() === 4 ? "𝅝 = 4 doby" : pocetDobDrzeni() === 2 ? "𝅗𝅥 = 2 doby" : "♩ = 1 doba") : jeLekceDelek() ? "♩ = 1 doba · 𝅗𝅥 = 2 doby" : "♩ = 1 doba";
+    ui.clefCaption.textContent = osminy ? "♪ = ½ doby · dvě na úder" : drzeni ? (jeSmisenaLekceDelek() ? "Různé délky not" : pocetDobDrzeni() === 0.5 ? "♪ = ½ doby" : pocetDobDrzeni() === 4 ? "𝅝 = 4 doby" : pocetDobDrzeni() === 2 ? "𝅗𝅥 = 2 doby" : "♩ = 1 doba") : jeLekceDelek() ? "♩ = 1 doba · 𝅗𝅥 = 2 doby" : "♩ = 1 doba";
     ui.modeCaption.textContent = `${RYTMUS_TEMPO} dob/min`;
     ui.instructions.textContent = osminy ? "Dvě osminové na jednu dobu: raz-a, dva-a, tři-a, čtyř-a. Nejdřív si poslechni ukázku."
       : drzeni ? (jeSmisenaLekceDelek() ? "Přečti délku aktuální noty. Stiskni, až budeš připravený, a pusť na konci linky." : `Stiskni, až budeš připravený. Drž ${dobyDrzeniSlovy()} a uvolni na konci linky.`)
@@ -2382,7 +2418,7 @@ function pripravCviceni() {
   zmenaStatistik();
   vykresliOsnovu();
   if (delky) aktualizujVoditkoDelky();
-  zpetnaVazba(rytmus ? (osminy ? "Dvě osminové na každou dobu. Nejdřív poslouchej, potom zahraj raz-a, dva-a… ❤️" : drzeni ? (jeSmisenaLekceDelek() ? "Střídáme délky not. Vždy se nejdřív podívej na značku v osnově. ❤️" : pocetDobDrzeni() === 0.5 ? "Osminová = půl doby, tedy 500 ms. Začni kdykoli a pusť na konci linky. ❤️" : pocetDobDrzeni() === 4 ? "Jedna celá = čtyři doby. Počítej RAZ–DVA–TŘI–ČTYŘI. ❤️" : pocetDobDrzeni() === 2 ? "Jedna půlová = dvě doby. Počítej RAZ–DVA. ❤️" : "Jedna čtvrťová = jedna doba. Počítej RAZ. ❤️") : jeLekceDelek() ? "Dvě čtvrťové a půlová = čtyři doby. Půlovou nepřerušuj! ❤️" : "Nejdřív si poslechni čtyři doby. Potom si je společně zahrajeme. ❤️") : akademieAktivni ? (volba.mode === "moving" ? `Připraveno! Noty pojedou tempem ${volba.tempo} not/min. 🎹` : lekceRezim === "exam" ? "Připraven na zkoušku. Žádný spěch. 🎓" : "Učíme se spolu. Klidně si dej na čas. ❤️") : "Připraveno. Stiskni „Začít“ a hraj.");
+  zpetnaVazba(rytmus ? (osminy ? "Dvě osminové na každou dobu. Nejdřív poslouchej, potom zahraj RAZ–A spolu s metronomem. ❤️" : drzeni ? (jeSmisenaLekceDelek() ? "Střídáme délky not. Vždy se nejdřív podívej na značku v osnově. ❤️" : pocetDobDrzeni() === 0.5 ? `Osminová = půl doby, při ${RYTMUS_TEMPO} dob/min ${Math.round(30000 / RYTMUS_TEMPO)} ms. ❤️` : pocetDobDrzeni() === 4 ? "Jedna celá = čtyři pravidelné doby. Sleduj kruh RAZ–DVA–TŘI–ČTYŘI. ❤️" : pocetDobDrzeni() === 2 ? "Jedna půlová = dvě pravidelné doby. Sleduj kruh. ❤️" : "Jedna čtvrťová = jedna pravidelná doba. Sleduj kruh. ❤️") : jeLekceDelek() ? "Dvě čtvrťové a půlová = čtyři doby. Půlovou nepřerušuj! ❤️" : "Nejdřív si poslechni čtyři doby. Potom si je společně zahrajeme. ❤️") : akademieAktivni ? (volba.mode === "moving" ? `Připraveno! Noty pojedou tempem ${volba.tempo} not/min. 🎹` : lekceRezim === "exam" ? "Připraven na zkoušku. Žádný spěch. 🎓" : "Učíme se spolu. Klidně si dej na čas. ❤️") : "Připraveno. Stiskni „Začít“ a hraj.");
 }
 
 function konciCviceni() {
@@ -3383,6 +3419,15 @@ function pripravOvladani() {
   }));
   ui.lessonPractice.addEventListener("click", () => spustLekci("practice"));
   ui.lessonExam.addEventListener("click", () => spustLekci("exam"));
+  document.querySelectorAll("button[data-rhythm-tempo]").forEach((tlacitko) => tlacitko.addEventListener("click", () => {
+    if (!akademieAktivni || !jeLekceDrzeni()) return;
+    const tempo = Number(tlacitko.dataset.rhythmTempo);
+    if (!TEMPA_VYUKY_DELEK.includes(tempo)) return;
+    akademieVolby.rytmusTempo = tempo;
+    ulozVolbyAkademie();
+    vykresliTempoVyukyDelek();
+    pripravCviceni();
+  }));
   ui.rhythmListen.addEventListener("click", () => spustRytmus("demo"));
   ui.rhythmTry.addEventListener("click", () => {
     if (rytmusStav?.typ === "run" && spusteno && !hotovo) pauza();

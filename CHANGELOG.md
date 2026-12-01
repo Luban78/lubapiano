@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.49 – Rytmus vysvětlený pravidelnou dobou a návrat k hotovým lekcím ❤️
+
+- Lekce 13–17 a 19–21 vysvětlují délky vzhledem k pravidelnému tepu: RAZ je začátek, A leží přesně v polovině doby, další DVA začíná novou dobu. Samotná rychlost vyslovování slov nemůže určovat trvání not. Lekce 18 zůstává dokončenou rytmickou výzvou na stejném místě.
+- V délkových lekcích lze před procvičováním zvolit 40, 50 nebo 60 dob/min. Ukázka, držení klávesy, délková linka, metronom i hodnocení používají stejné tempo. Zkoušky a pulsové lekce 12/18 zůstávají na původních 60 dob/min. Volba tempa se ukládá odděleně od rychlosti pohybujících se not.
+- Po časové lince při držení postupuje malý kruh, který odměřuje JEDNU dobu a ukazuje její aktuální číslo. Osminová naplní jen polovinu kruhu, půlová a celá po každé dokončené době začnou další kruh. Nemění se výška notové osnovy ani klaviatura.
+- Už dokončenou lekci lze otevřít jako „Procvičit znovu“. Opakování mění pouze statistiky tréninku, ne počet bezchybných zkoušek ani odemčené lekce. Po opakování se už aplikace automaticky nepokouší vynucovat novou zkoušku ani nepřeskakuje na nehotovou lekci 22. Doplněny regresní testy těchto pravidel.
+
 ## 0.1.8.24 – Viditelné délky a srozumitelnější hodnocení ❤️
 
 - Ve schváleném rozložení Lekce 13 se pod čtyřmi dobami objevuje nenápadná časová linka. Při poslechu ukazuje rytmus ukázky, při skutečném držení klávesy roste k označenému konci. Pro půlovou notu má značku po první době, takže žák ví, že má držet ještě jednu; při uvolnění krátce zobrazí skutečný výsledek.
