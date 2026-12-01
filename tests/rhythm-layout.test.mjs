@@ -54,7 +54,7 @@ test('Návrh A přesune původní tlačítka jen ve focus landscape a vrátí je
   ui.shell.classList.contains = () => false;
   presun(ui, window, () => true);
   assert.equal(ui.rhythmActions.parentElement, ui.practiceArea);
-  assert.match(js, /ui\.rhythmActions\.hidden = !rytmus;\s*ui\.durationGuide\.hidden = !delky;\s*vykresliMetronomDelek\(\);\s*rozmistniRytmickaTlacitka\(\)/);
+  assert.match(js, /ui\.rhythmActions\.hidden = !rytmus;\s*ui\.durationGuide\.hidden = !drzeni;\s*vykresliMetronomDelek\(\);\s*rozmistniRytmickaTlacitka\(\)/);
   assert.match(js, /prelozTempo\(\);\s*rozmistniRytmickaTlacitka\(\);/);
 });
 

@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.54 – Pět lekcí navíc: až k rytmu bez vodicí linky 🎹❤️
+
+- Lekce 25–27: dvaatřicetinová nota (⅛ doby, tři praporky), střídání osminové/šestnáctinové/dvaatřicetinové a všech šesti délek. Deset pokusů, čitelné pořadí při procvičování a promíchané hodnoty ve zkoušce. Pro nové krátké lekce samostatné tempo 20/30/40 dob/min (výchozí 20, zkouška 40); původní volba 40/50/60 zůstává u starších lekcí. Tolerance dosažitelná na dotykové klaviatuře, žádné zkrácení povinné výuky.
+- Lekce 28–29: rytmus bez progressbaru, ale s metronomem, kruhovým odpočtem 3–2–1 a čtyřmi kolečky dob. I znovu učí načasovat čtvrťové a půlové, II přidává celé; pomlky a ostrý rytmus krátkých hodnot připravíme až po zvládnutí této fáze. Samostatná celá nota v taktu je správně prázdná bez nožičky. Původní výsledky a pořadí 1–24 se nemění.
+- Třípolohový režim nepřetržitého metronomu je zatím návrh k pedagogickému upřesnění, protože musí být jasné, zda má tik před stiskem a hodnoticí fáze společný začátek doby. Stávající tlačítko 🔊/🔇 zůstává funkční beze změny.
+
 ## 0.1.8.53 – Šestnáctiny nejprve v klidu a přehlednější učitel ❤️
 
 - Lekce 22–24 jsou hratelné: samostatná šestnáctinová s dvojitým praporkem (¼ doby), střídání osminové a šestnáctinové a míchání všech pěti dosud známých délek. Všechny nejdřív s vodicí linkou a možností pomalého tempa; lekce 25 a další zůstávají připravené. Zkoušky míchají pořadí a další lekce se odemknou po dvou bezchybných zkouškách. Dokončené výsledky se nemění.

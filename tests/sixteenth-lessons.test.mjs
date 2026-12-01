@@ -17,14 +17,14 @@ function funkce(jmeno, kontext = {}) {
   return vm.runInNewContext(`(${js.slice(zacatek, konec)})`, kontext);
 }
 
-test("Lekce 22, 23 a 24 jsou skutečné délkové lekce, 25 zůstává připravená", () => {
+test("Lekce 22–24 jsou skutečné délkové lekce a navazují na ně další", () => {
   assert.equal(LEKCE.length, 36);
   assert.deepEqual(Array.from(LEKCE.slice(21, 24), (l) => l.krok), ["sixteenth-hold", "mix-eighth-sixteenth", "mix-five"]);
   assert.ok(LEKCE.slice(21, 24).every((l) => l.typ === "duration" && !l.pripravujeme));
-  assert.ok(LEKCE.slice(24).every((l) => l.pripravujeme === true));
+  assert.ok(LEKCE.slice(29).every((l) => l.pripravujeme === true));
   const jeDrzeni = funkce("jeLekceDrzeni", {jeLekceDelek: () => true, LEKCE});
   assert.ok([21, 22, 23].every((i) => jeDrzeni(i)));
-  assert.equal(jeDrzeni(24), false);
+  assert.equal(jeDrzeni(24), true, "25 rozšiřuje klidné délky o dvaatřicetinovou");
   const jeSmes = funkce("jeSmisenaLekceDelek", {LEKCE});
   assert.equal(jeSmes(21), false);
   assert.equal(jeSmes(22), true);
@@ -44,7 +44,8 @@ test("Další šestnáctinové se odemknou až po dvou zkouškách předchozí l
   postupAkademie.zkousky[22] = 2;
   assert.equal(odemcena(23), true);
   postupAkademie.zkousky[23] = 2;
-  assert.equal(odemcena(24), false, "plánovaná dvaatřicetinová zůstává nedostupná");
+  assert.equal(odemcena(24), true, "dvaatřicetinová už navazuje na šest délek");
+  assert.equal(odemcena(25), false, "lekce 26 počká na dvě zkoušky z lekce 25");
 });
 
 test("Šestnáctinová je opravdu čtvrt doby; smíšená nota mění délku s aktuálním krokem", () => {
