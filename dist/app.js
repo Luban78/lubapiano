@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.44. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.45. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -41,7 +41,7 @@ const LEKCE = [
   {nazev: "Celá nota", typ: "duration", krok: "whole-only", klic: "treble", noty: [64], rada: "Celá nota má prázdnou hlavičku bez nožičky a trvá čtyři doby. Při 60 dobách za minutu ji drž přesně čtyři sekundy. Poslechni si ukázku a sleduj tři malé značky na časové lince: po první, druhé a třetí době pokračuj v držení. Uvolni klávesu až na konci čtvrté doby. Začni, až budeš připravený; hodnotíme délku držení, ne výšku noty."},
   {nazev: "Střídej čtvrťovou a půlovou", typ: "duration", krok: "mix-quarter-half", klic: "treble", noty: [64], rada: "Teď spojíme dvě známé délky. Čtvrťovou drž jednu dobu a půlovou dvě. Každá další nota má vlastní délku: nejdřív si přečti její hlavičku a nožičku, teprve potom stiskni libovolnou klávesu. V tréninku se obě délky pravidelně střídají, ve zkoušce přijde jejich pořadí náhodně. Sleduj značky na časové lince a uvolni na jejím konci."},
   {nazev: "Střídej všechny tři délky", typ: "duration", krok: "mix-all", klic: "treble", noty: [64], rada: "Umíš čtvrťovou (1 doba), půlovou (2 doby) a celou notu (4 doby). Teď je budeme poznávat v jedné sérii. Před každým stiskem zkontroluj, zda má nota plnou hlavičku, prázdnou hlavičku s nožičkou, nebo je úplně bez nožičky. Stiskni až po rozhodnutí a drž správný počet dob. V tréninku začneme přehledným vzorem, zkouška pořadí promíchá."},
-  {nazev: "Osminová nota", typ: "pulse", krok: "eighth-only", klic: "treble", noty: [64], rada: "Jedna osminová nota trvá polovinu doby. Při 60 dobách za minutu zahraješ dvě osminové během jedné sekundy. Poslechni si čtyři doby a osm pravidelných osmin; pak po čtyřech úvodních kliknutích zahraj dvě noty na každou dobu. Počítej: raz-a, dva-a, tři-a, čtyř-a. Hodnotíme okamžik stisku, nikoli délku držení; poslouží libovolná klávesa i MIDI piano."},
+  {nazev: "Osminová nota", typ: "pulse", krok: "eighth-only", klic: "treble", noty: [64], rada: "Jedna osminová nota trvá polovinu doby. Při 60 dobách za minutu zahraješ dvě osminové během jedné sekundy. Poslechni si ukázku osmi osmin; po odpočtu 3, 2, 1 začni hrát hned na první úder metronomu – žádné další čekání. Počítej: raz-a, dva-a, tři-a, čtyř-a. Hodnotíme okamžik stisku, nikoli délku držení; poslouží libovolná klávesa i MIDI piano."},
 ];
 // Indexy již vydaných lekcí se nemění: jsou součástí uloženého postupu.
 // Další prázdné kapitoly jsou zatím jen rozcestník.
@@ -67,6 +67,8 @@ const ZVUK_VZOREK_NOTY = ["C", "Cs", "D", "Ds", "E", "F", "Fs", "G", "Gs", "A", 
 const TRVANI_POSUNU_KLIDU = 320;
 const RYTMUS_TEMPO = 60;
 const RYTMUS_ROZBEH = 4;
+// U osminových je třísekundový odpočet samotným rozběhem; žádné skryté čtyři doby navíc.
+const OSMINA_UVODNI_DOBY = 0;
 const RYTMUS_TOLERANCE_MS = 320;
 const OSMINA_TOLERANCE_MS = 140;
 const OSMINA_TOLERANCE_TRENING_MS = 180;
@@ -281,7 +283,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.44";
+const DEBUG_VERZE = "0.1.8.45";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1427,12 +1429,15 @@ function vykresliOsnovuRytmu() {
     // Dva čtyřdobé takty, na obrazovce vždy jedna skupina osmi osmin.
     // Trámce spojují dvojice, ale barvíme každou zahranou notu zvlášť.
     const dobaMs = 60000 / RYTMUS_TEMPO;
-    const ubehlo = rytmusStav ? performance.now() - rytmusStav.zacatek - RYTMUS_ROZBEH * dobaMs : -1;
+    const ubehlo = rytmusStav ? performance.now() - rytmusStav.zacatek - OSMINA_UVODNI_DOBY * dobaMs : -1;
     const cislo = Math.max(0, Math.floor(ubehlo / (dobaMs / 2)));
     const takt = rytmusStav?.typ === "run" ? Math.min(1, Math.floor(cislo / 8)) : 0;
     ui.svg.dataset.rhythmBar = String(takt);
-    const leva = Math.max(94, sirka * .25);
-    const prava = Math.min(sirka - 26, sirka * .93);
+    // Na široké obrazovce zůstane osm osminových ve čitelném kompaktním bloku.
+    // Portrait využije skoro původní šířku, bez zásahu do klávesnice.
+    const sirkaNot = Math.min(420, Math.max(180, sirka - 130));
+    const leva = Math.max(94, (sirka - sirkaNot) / 2);
+    const prava = Math.min(sirka - 26, leva + sirkaNot);
     const rozestup = (prava - leva) / 7;
     const nohaTop = y - Math.min(40, roztec * 2.8);
     for (let i = 0; i < 8; i += 1) {
@@ -1538,7 +1543,7 @@ function aktualizujZvyrazneniOsmin(cas = performance.now()) {
   const polovinaMs = dobaMs / 2;
   const ubehlo = stav ? cas - stav.zacatek : -1;
   const aktivni = stav?.typ === "demo" ? Math.floor(ubehlo / polovinaMs)
-    : stav?.typ === "run" ? Math.floor((ubehlo - RYTMUS_ROZBEH * dobaMs) / polovinaMs) : -1;
+    : stav?.typ === "run" ? Math.floor((ubehlo - OSMINA_UVODNI_DOBY * dobaMs) / polovinaMs) : -1;
   const jeVIntervalu = aktivni >= 0 && (stav.typ === "demo" ? aktivni < 8 : aktivni < cviceni.length);
   const takt = stav?.typ === "run" ? Math.min(1, Math.max(0, Math.floor(aktivni / 8))) : 0;
   for (const [i, prvek] of [...ui.svg.querySelectorAll(".rhythm-note.is-eighth")].entries()) {
@@ -1663,9 +1668,9 @@ function odpovezNaOsminu(casStisku = performance.now()) {
   if (!stav || stav.typ !== "run" || !bezi || rucnePozastaveno || hotovo) return;
   const dobaMs = 60000 / RYTMUS_TEMPO;
   const pulDobyMs = dobaMs / 2;
-  const ubehlo = casStisku - stav.zacatek - RYTMUS_ROZBEH * dobaMs;
+  const ubehlo = casStisku - stav.zacatek - OSMINA_UVODNI_DOBY * dobaMs;
   if (ubehlo < -toleranceOsminy()) {
-    zpetnaVazba("Nejdřív si odpočítej čtyři úvodní doby. 🎵");
+    zpetnaVazba("Počkej na konec odpočtu 3, 2, 1. Potom hraj hned s úderem. 🎵");
     return;
   }
   const cislo = Math.round(ubehlo / pulDobyMs);
@@ -1706,7 +1711,8 @@ function aktualizujOsminy(cas, token) {
       if (stav.posledniOdpocet !== zbyva) {
         stav.posledniOdpocet = zbyva;
         ui.instructions.textContent = `Připrav se… ${zbyva}`;
-        zpetnaVazba(`Za ${zbyva}… Pak odpočítáme čtyři úvodní doby.`);
+        zpetnaVazba(`Za ${zbyva}… Po jedničce hraj hned s prvním úderem.`);
+        zahrajKlikRytmu(false);
       }
     }
     requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token));
@@ -1714,20 +1720,17 @@ function aktualizujOsminy(cas, token) {
   }
   const ubehlo = cas - stav.zacatek;
   const aktualniDoba = Math.floor(ubehlo / dobaMs);
-  const posledniDoba = stav.typ === "demo" ? 3 : RYTMUS_ROZBEH + cviceni.length / 2 - 1;
+  const posledniDoba = stav.typ === "demo" ? 3 : OSMINA_UVODNI_DOBY + cviceni.length / 2 - 1;
   while (stav.posledniTik < Math.min(aktualniDoba, posledniDoba)) {
     stav.posledniTik += 1;
     zahrajKlikRytmu(stav.posledniTik % 4 === 0);
-    if (stav.typ === "run" && stav.posledniTik === 0) {
+    if (stav.typ === "run" && stav.posledniTik === OSMINA_UVODNI_DOBY) {
       ui.instructions.classList.remove("is-countdown");
-      ui.instructions.textContent = "Počítej čtyři doby. Pak hraj raz-a, dva-a…";
-    }
-    if (stav.typ === "run" && stav.posledniTik === RYTMUS_ROZBEH) {
-      ui.instructions.textContent = "Dvě osminové na každou dobu. Hraj i přesně mezi údery.";
-      zpetnaVazba("Teď osm osminových ve čtyřdobém taktu. Počítej raz-a! 🎹");
+      ui.instructions.textContent = "TEĎ HRAJ! Dvě osminové na každou dobu: raz-a, dva-a…";
+      zpetnaVazba("TEĎ! První osminová společně s úderem. 🎹");
       vykresliOsnovuRytmu();
     }
-    if (stav.typ === "run" && stav.posledniTik === RYTMUS_ROZBEH + 4) {
+    if (stav.typ === "run" && stav.posledniTik === OSMINA_UVODNI_DOBY + 4) {
       vykresliOsnovuRytmu();
     }
   }
@@ -1744,7 +1747,7 @@ function aktualizujOsminy(cas, token) {
       return;
     }
   } else {
-    while (index < cviceni.length && ubehlo > RYTMUS_ROZBEH * dobaMs + index * pulDobyMs + toleranceOsminy()) {
+    while (index < cviceni.length && ubehlo > OSMINA_UVODNI_DOBY * dobaMs + index * pulDobyMs + toleranceOsminy()) {
       if (!cviceni[index].stav) {
         cviceni[index].stav = "miss";
         zpetnaVazba("Tahle osminová chyběla. Počítej dál: raz-a, dva-a…", "bad");
@@ -2039,7 +2042,8 @@ function spustRytmus(typ) {
     ui.rhythmTry.textContent = "Pozastavit";
     ui.instructions.classList.add("is-countdown");
     ui.instructions.textContent = "Připrav se… 3";
-    zpetnaVazba(jeLekceDelek() ? "Připrav se… 3, 2, 1. Pak zahraj a drž noty podle jejich délky." : "Připrav se… 3, 2, 1. Pak napočítáme čtyři doby.");
+    zpetnaVazba(typeof jeLekceOsminova === "function" && jeLekceOsminova() ? "Připrav se… 3, 2, 1. Hned po jedničce zahraj první osminovou společně s úderem!"
+      : jeLekceDelek() ? "Připrav se… 3, 2, 1. Pak zahraj a drž noty podle jejich délky." : "Připrav se… 3, 2, 1. Pak napočítáme čtyři doby.");
   } else {
     ui.rhythmTry.disabled = true;
     zpetnaVazba(typeof jeLekceOsminova === "function" && jeLekceOsminova() ? "Poslouchej osm osminových: dvě na každé kliknutí metronomu." : jeLekceDelek() ? "Poslouchej, kdy klavír zahraje novou notu a jak dlouho ji drží." : "Poslouchej čtyři stejně vzdálené údery a sleduj čísla.");
