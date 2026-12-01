@@ -69,7 +69,7 @@ test("Lekce 14 vytváří deset dvoudobých půlových not a zachová rytmickou 
   const serie = generator();
   assert.equal(serie.length, 10);
   assert.ok(serie.every((nota) => nota.delkaDoby === 2 && nota.stav === null));
-  assert.match(js, /lekce: \[11, 12, 13, 14, 15, 16, 17\]/);
+  assert.match(js, /lekce: \[11, 12, 13, 14, 15, 16, 17, 18/);
   assert.match(css, /\.rhythm-note\.is-half \.rhythm-note-head/);
 });
 

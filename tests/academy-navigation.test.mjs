@@ -222,7 +222,7 @@ test("Uložené a slabiny se filtrují samostatně; všechny lekce zůstávají 
 });
 
 test("Akademie si pamatuje otevřenou kapitolu a migruje poslední lekci ze starších verzí", () => {
-  let ulozena = JSON.stringify({oblibene: [3, 1, 1, -1, 20, "2", 0], posledni: 2});
+  let ulozena = JSON.stringify({oblibene: [3, 1, 1, -1, 99, "2", 0], posledni: 2});
   const kontext = {
     LEKCE, KAPITOLY, kapitolaProLekci: funkce("kapitolaProLekci", {KAPITOLY}),
     AKADEMIE_NAVIGACE_KLIC: "navigace-test", localStorage: {getItem: () => ulozena},

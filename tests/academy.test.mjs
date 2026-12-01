@@ -52,12 +52,12 @@ test("Postup Akademie ignoruje poškozená data a drží se nejvýše dvou zkou�
     localStorage: {getItem: () => JSON.stringify(ulozene)},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, ...Array(16).fill(0)]);
+  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, ...Array(34).fill(0)]);
   const chyba = funkce("nactiPostupAkademie", {
     localStorage: {getItem: () => "{bad json"},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(chyba().zkousky), Array(18).fill(0));
+  assert.deepEqual(Array.from(chyba().zkousky), Array(36).fill(0));
 });
 
 test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klíče", () => {

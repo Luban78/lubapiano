@@ -34,7 +34,7 @@ test("Lekce 15 navazuje po půlové: celá nota má čtyři doby, dřívější 
   assert.equal(jeDrzeni(13), true);
   assert.equal(jeDrzeni(14), true);
   assert.deepEqual([pocet(12), pocet(13), pocet(14)], [1, 2, 4]);
-  assert.match(js, /lekce: \[11, 12, 13, 14, 15, 16, 17\]/);
+  assert.match(js, /lekce: \[11, 12, 13, 14, 15, 16, 17, 18/);
 });
 
 test("Celá má deset samostatných pokusů na dotyk i MIDI, nepoužije smíšený generátor", () => {

@@ -43,7 +43,7 @@ test("Osminová trvá půl doby, učí se bez metronomu a nezdědí příliš ve
   });
   assert.equal(pocet(), 0.5);
   const slovy = funkce("dobyDrzeniSlovy", {pocetDobDrzeni: () => 0.5});
-  assert.equal(slovy(), "půl doby");
+  assert.equal(slovy(18), "půl doby");
   const tolerance = (doby, rezim) => funkce("toleranceDelky", {
     jeLekceDrzeni: () => true, pocetDobDrzeni: () => doby,
     lekceRezim: rezim, DELKA_TOLERANCE_MS: 320, DELKA_TOLERANCE_TRENING_MS: 450,

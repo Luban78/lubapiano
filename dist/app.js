@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.47. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.48. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -305,7 +305,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.47";
+const DEBUG_VERZE = "0.1.8.48";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -705,7 +705,8 @@ function jeSmisenaLekceDelek(cislo = vybranaLekce) {
 }
 
 function pocetDobDrzeni(cislo = vybranaLekce) {
-  if (jeSmisenaLekceDelek(cislo)) {
+  // Funkce musí být použitelná i samostatně při ověřování starších lekcí.
+  if (["mix-quarter-half", "mix-all", "mix-eighth-quarter", "mix-four"].includes(LEKCE[cislo]?.krok)) {
     const poradi = typeof index === "undefined" ? 0
       : typeof rytmusStav !== "undefined" && rytmusStav?.cekamNaDalsi ? Math.max(0, index - 1) : index;
     const delka = typeof cviceni !== "undefined" ? cviceni[Math.min(poradi, cviceni.length - 1)]?.delkaDoby : null;
@@ -1597,7 +1598,10 @@ function aktualizujZvyrazneniOsmin(cas = performance.now()) {
 function toleranceDelky() {
   // Krátká osminová (500 ms) nesmí mít původní toleranci 450 ms.
   // Jinak by šlo uvolnit klávesu téměř ihned a aplikace by to uznala.
-  if (jeLekceDrzeni() && pocetDobDrzeni() === 0.5) return lekceRezim === "exam" ? 160 : 200;
+  // Starší rytmické testy vyhodnocují toleranci izolovaně bez učebních helperů.
+  if (typeof jeLekceDrzeni === "function" && jeLekceDrzeni()
+    && typeof pocetDobDrzeni === "function" && pocetDobDrzeni() === 0.5)
+    return lekceRezim === "exam" ? 160 : 200;
   return lekceRezim === "exam" ? DELKA_TOLERANCE_MS : DELKA_TOLERANCE_TRENING_MS;
 }
 
