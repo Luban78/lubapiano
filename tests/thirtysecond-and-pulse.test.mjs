@@ -97,30 +97,113 @@ test("Osminka doby má pevné značky RAZ a ⅛ a tik přesně při konci", () =
   assert.deepEqual(kliky, [true, false]);
 });
 
-test("Speciální 20/30/40 zůstává jen u krátkých not, ostatní mají původní 40/50/60", () => {
-  const tlacitka = [40, 50, 60].map((tempo) => ({
+test("Jedno tempo 20/30/40/50/60 platí pro každou rytmickou lekci", () => {
+  const tlacitka = [20, 30, 40, 50, 60].map((tempo) => ({
     dataset: {rhythmTempo: String(tempo)}, firstChild: {textContent: `${tempo} `},
     attrs: {}, querySelector: () => ({set textContent(v) {}}),
     setAttribute(j, v) {this.attrs[j] = v;},
   }));
   const popisek = {textContent: ""};
   const ui = {lessonRhythmTempo: {hidden: true, querySelector: () => popisek}};
-  let kratke = true;
-  const akademieVolby = {tempoKratkych: 20, rytmusTempo: 60};
+  const akademieVolby = {rytmusTempo: 60};
   const kresli = funkce("vykresliTempoVyukyDelek", {ui, akademieVolby,
-    jeLekceDrzeni: () => true, jeLekceKratkychDelek: () => kratke,
-    TEMPA_VYUKY_KRATKYCH: [20, 30, 40], TEMPA_VYUKY_DELEK: [40, 50, 60], TEMPO_ZKOUSKY_KRATKYCH: 40,
+    jeRytmickaLekce: () => true, TEMPA_RYTMU_AKADEMIE: [20, 30, 40, 50, 60],
     document: {querySelectorAll: () => tlacitka},
   });
   kresli();
-  assert.deepEqual(tlacitka.map((b) => b.dataset.rhythmTempo), ["20", "30", "40"]);
-  assert.equal(tlacitka[0].attrs["aria-pressed"], "true");
-  assert.match(popisek.textContent, /zkouška 40/);
-  kratke = false;
+  assert.deepEqual(tlacitka.map((b) => b.dataset.rhythmTempo), ["20", "30", "40", "50", "60"]);
+  assert.equal(tlacitka[4].attrs["aria-pressed"], "true");
+  assert.match(popisek.textContent, /tréninku i zkoušce · 60 dob\/min/);
+  akademieVolby.rytmusTempo = 20;
   kresli();
-  assert.deepEqual(tlacitka.map((b) => b.dataset.rhythmTempo), ["40", "50", "60"]);
-  assert.equal(tlacitka[2].attrs["aria-pressed"], "true");
-  assert.match(popisek.textContent, /zkouška 60/);
+  assert.equal(tlacitka[0].attrs["aria-pressed"], "true");
+  assert.match(popisek.textContent, /tréninku i zkoušce · 20 dob\/min/);
+});
+
+test("Trénink, zkouška, čtvrťové, dvaatřicetinové i puls sdílejí tempo", () => {
+  let rytmicka = true;
+  const kontext = {
+    jeRytmickaLekce: () => rytmicka,
+    akademieVolby: {rytmusTempo: 20},
+    lekceRezim: "practice",
+  };
+  const tempo = funkce("tempoRytmuProLekci", kontext);
+  assert.equal(tempo(), 20);
+  kontext.lekceRezim = "exam";
+  assert.equal(tempo(), 20, "zkouška nesmí bez upozornění přejít z 20 na 40 dob/min");
+  kontext.akademieVolby.rytmusTempo = 40;
+  assert.equal(tempo(), 40);
+  kontext.akademieVolby.rytmusTempo = 50;
+  assert.equal(tempo(), 50, "pulsové lekce mají také nastavených 50");
+  rytmicka = false;
+  assert.equal(tempo(), 60, "mimo rytmické lekce se tento metronom nepoužívá");
+  assert.match(js, /RYTMUS_TEMPO = tempoRytmuProLekci\(\)/);
+  assert.match(js, /Pravidelná doba · \$\{tempoRytmuProLekci\(\)\}/);
+});
+
+test("Praporky tvoří barevně s hlavičkou a nožičkou jeden celek", () => {
+  for (const [stav, barva] of [["is-active", "#61dce9"], ["is-correct", "#79e5b2"], ["is-incorrect", "#ffabab"]]) {
+    const pravidlo = new RegExp(`\\.rhythm-note\\.${stav} \\.rhythm-note-stem,\\s*\\.rhythm-note\\.${stav} \\.rhythm-eighth-flag \\{ stroke: ${barva};`);
+    assert.match(css, pravidlo, `${stav}: všechny praporky musí změnit barvu spolu s nožičkou`);
+  }
+});
+
+test("Odpočet 3–2–1 při 40 dob/min trvá přesně tři doby po 1,5 s", () => {
+  const kliky = [];
+  const zmeny = [];
+  const pokyny = {textContent: "", progress: "", style: {setProperty(_, hodnota) {this.progress = hodnota; pokyny.progress = hodnota;}},
+    classList: {add() {}, remove() {}}};
+  const ctx = {
+    rytmusStav: {typ: "run", zacatek: 4500, posledniTik: -1}, rytmusToken: 4,
+    hotovo: false, rucnePozastaveno: false, index: 0,
+    RYTMUS_TEMPO: 40, RYTMUS_ROZBEH: 0, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
+    cviceni: Array.from({length: 20}, () => ({stav: null})),
+    jeLekceDrzeni: () => false, jeLekceDelek: () => false,
+    ui: {instructions: pokyny}, requestAnimationFrame: () => {},
+    zahrajKlikRytmu: (duraz) => kliky.push(duraz), zmenZvyraznenouDobu: () => {},
+    zpetnaVazba: () => {}, zmenaStatistik: () => {}, konciCviceni: () => {},
+  };
+  const tik = funkce("aktualizujRytmus", ctx);
+  for (const [ms, cislo] of [[0, "3"], [1500, "2"], [3000, "1"]]) {
+    tik(ms, 4);
+    assert.equal(pokyny.textContent, cislo);
+    assert.equal(pokyny.progress, "360deg");
+    tik(ms + 750, 4);
+    assert.equal(pokyny.progress, "180deg", "kruh za polovinu doby ubude napůl");
+    zmeny.push(cislo);
+  }
+  tik(4500, 4);
+  assert.deepEqual(zmeny, ["3", "2", "1"]);
+  assert.deepEqual(kliky, [false, false, false, true], "první herní úder navazuje na stejný rytmus");
+  assert.equal(pokyny.textContent, "TEĎ!");
+  assert.match(js, /RYTMUS_POCET_ODPOCTOVYCH_DOB \* 60000 \/ RYTMUS_TEMPO/);
+});
+
+test("Osminová v rytmu má také odpočet podle společného metronomu", () => {
+  const kliky = [];
+  const pokyny = {textContent: "", progress: "", style: {setProperty(_, hodnota) {pokyny.progress = hodnota;}},
+    classList: {add() {}, remove() {}}};
+  const ctx = {
+    rytmusStav: {typ: "run", zacatek: 4500, posledniTik: -1}, rytmusToken: 5,
+    hotovo: false, RYTMUS_TEMPO: 40, OSMINA_UVODNI_DOBY: 0,
+    index: 0, cviceni: Array.from({length: 16}, () => ({stav: null})),
+    ui: {instructions: pokyny}, requestAnimationFrame: () => {},
+    zahrajKlikRytmu: (duraz) => kliky.push(duraz), zpetnaVazba: () => {},
+    vykresliOsnovuRytmu: () => {}, zmenaStatistik: () => {},
+    aktualizujZvyrazneniOsmin: () => {}, konciCviceni: () => {}, toleranceOsminy: () => 230,
+  };
+  const tik = funkce("aktualizujOsminy", ctx);
+  tik(0, 5);
+  assert.equal(pokyny.textContent, "3");
+  tik(750, 5);
+  assert.equal(pokyny.progress, "180deg");
+  tik(1500, 5);
+  assert.equal(pokyny.textContent, "2");
+  tik(3000, 5);
+  assert.equal(pokyny.textContent, "1");
+  tik(4500, 5);
+  assert.deepEqual(kliky, [false, false, false, true]);
+  assert.equal(pokyny.textContent, "TEĎ!");
 });
 
 test("Bez progressbaru I používá čtvrťové a půlové, II přidá celou na čtyři doby", () => {

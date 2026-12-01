@@ -134,13 +134,16 @@ h1,h2,h3,p { margin: 0; }
 .rhythm-note.is-active .rhythm-note-head { fill: #61dce9; filter: drop-shadow(0 0 5px #61dce9); }
 .rhythm-note.is-half.is-active .rhythm-note-head { fill: #0e3541; stroke: #61dce9; }
 .rhythm-note.is-whole.is-active .rhythm-note-head { fill: #0e3541; stroke: #61dce9; }
-.rhythm-note.is-active .rhythm-note-stem { stroke: #61dce9; filter: drop-shadow(0 0 5px #61dce9); }
+.rhythm-note.is-active .rhythm-note-stem,
+.rhythm-note.is-active .rhythm-eighth-flag { stroke: #61dce9; filter: drop-shadow(0 0 5px #61dce9); }
 .rhythm-note.is-correct .rhythm-note-head { fill: #79e5b2; filter: none; }
-.rhythm-note.is-correct .rhythm-note-stem { stroke: #79e5b2; filter: none; }
+.rhythm-note.is-correct .rhythm-note-stem,
+.rhythm-note.is-correct .rhythm-eighth-flag { stroke: #79e5b2; filter: none; }
 .rhythm-note.is-half.is-correct .rhythm-note-head { fill: #0e3541; stroke: #79e5b2; }
 .rhythm-note.is-whole.is-correct .rhythm-note-head { fill: #0e3541; stroke: #79e5b2; }
 .rhythm-note.is-incorrect .rhythm-note-head { fill: #ffabab; filter: none; }
-.rhythm-note.is-incorrect .rhythm-note-stem { stroke: #ffabab; filter: none; }
+.rhythm-note.is-incorrect .rhythm-note-stem,
+.rhythm-note.is-incorrect .rhythm-eighth-flag { stroke: #ffabab; filter: none; }
 .rhythm-note.is-half.is-incorrect .rhythm-note-head { fill: #0e3541; stroke: #ffabab; }
 .rhythm-note.is-whole.is-incorrect .rhythm-note-head { fill: #0e3541; stroke: #ffabab; }
 .duration-guide { position: relative; max-width: 690px; margin: 0 auto; padding: 2px 18px 4px; width: 100%; display: grid; gap: 7px; }
@@ -189,8 +192,8 @@ h1,h2,h3,p { margin: 0; }
 .lesson-rhythm-tempo { padding: 10px 12px; border: 1px solid #347584; border-radius: 12px; background: #103744; display: grid; gap: 8px; max-width: 470px; }
 .lesson-rhythm-tempo[hidden] { display: none; }
 .lesson-rhythm-tempo > span { font-size: 12px; line-height: 1.3; color: #b6dce4; }
-.lesson-rhythm-tempo-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.lesson-rhythm-tempo-options button { min-width: 0; padding: 8px 5px; border: 1px solid #4d8997; border-radius: 9px; background: #113d4a; color: #ddf9fc; font-size: 18px; font-weight: 750; cursor: pointer; }
+.lesson-rhythm-tempo-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.lesson-rhythm-tempo-options button { min-width: 0; padding: 8px 2px; border: 1px solid #4d8997; border-radius: 9px; background: #113d4a; color: #ddf9fc; font-size: 18px; font-weight: 750; cursor: pointer; }
 .lesson-rhythm-tempo-options button small { display: block; font-size: 10px; font-weight: 500; white-space: normal; }
 .lesson-rhythm-tempo-options button[aria-pressed="true"] { background: #64dfe9; color: #082d39; border-color: #9af4f5; }
 .lesson-rhythm-tempo-options button:focus-visible { outline: 3px solid #b5fbff; outline-offset: 2px; }

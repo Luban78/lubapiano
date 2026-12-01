@@ -22,20 +22,19 @@ test("Akademie nabízí Klid i Pohyb s lokálně zapamatovaným tempem", () => {
   assert.match(css, /\.academy-tempo\[hidden\] \{ display: none;/);
   const context = vm.createContext({
     AKADEMIE_VOLBY_KLIC: "akademie-test",
-    TEMPA_VYUKY_DELEK: [40, 50, 60],
-    TEMPA_VYUKY_KRATKYCH: [20, 30, 40],
+    TEMPA_RYTMU_AKADEMIE: [20, 30, 40, 50, 60],
     localStorage: {getItem: () => JSON.stringify({mode: "still", tempo: 87})},
   });
   vm.runInContext(`${zdrojFunkce("omezTempo")}\n${zdrojFunkce("nactiVolbyAkademie")}`, context);
-  assert.deepEqual(JSON.parse(JSON.stringify(context.nactiVolbyAkademie())), {mode: "still", tempo: 85, rytmusTempo: 60, tempoKratkych: 20, metronomDelek: true});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.nactiVolbyAkademie())), {mode: "still", tempo: 85, rytmusTempo: 60, metronomDelek: true});
   context.localStorage.getItem = () => JSON.stringify({mode: "still", tempo: 87, rytmusTempo: 40});
   assert.equal(context.nactiVolbyAkademie().rytmusTempo, 40);
   context.localStorage.getItem = () => JSON.stringify({metronomDelek: false});
   assert.equal(context.nactiVolbyAkademie().metronomDelek, false, "vypnutí se přenese do další lekce");
-  context.localStorage.getItem = () => JSON.stringify({tempoKratkych: 30});
-  assert.equal(context.nactiVolbyAkademie().tempoKratkych, 30, "pomalé tempo krátkých délek se zapamatuje zvlášť");
+  context.localStorage.getItem = () => JSON.stringify({rytmusTempo: 20, tempoKratkych: 30});
+  assert.equal(context.nactiVolbyAkademie().rytmusTempo, 20, "jediné pomalé tempo platí pro celou rytmickou výuku; stará oddělená volba se ignoruje");
   context.localStorage.getItem = () => "{bad json";
-  assert.deepEqual(JSON.parse(JSON.stringify(context.nactiVolbyAkademie())), {mode: "moving", tempo: 55, rytmusTempo: 60, tempoKratkych: 20, metronomDelek: true});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.nactiVolbyAkademie())), {mode: "moving", tempo: 55, rytmusTempo: 60, metronomDelek: true});
 });
 
 test("V Klidu nota neodskočí: celá skupina se posune přesně o rozestup za 320 ms", () => {

@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.55 – Stejné tempo tréninku i zkoušky a celé barevné praporky ❤️
+
+- Jediné společné nastavení 20/30/40/50/60 dob/min platí pro všechny rytmické lekce (12–29, včetně lekcí bez linky), při tréninku i při zkoušce. Výchozí a dříve uložených 60 dob/min zůstává; výběr 40 či 20 zpomalí celou výuku, ne jen dvaatřicetinové. Žádné překvapivé zrychlení zkoušky ani automatické přepínání tempa mezi notami. Odpočet 3–2–1 nyní přesně sleduje skutečnou délku zvolené doby, takže i první úder navazuje na stejný puls. Zkušenosti i postup zůstávají uložené.
+- Zvýraznění a výsledkové barvy nyní pokrývají celou notu: hlavičku, nožičku i všechny praporky osminové, šestnáctinové a dvaatřicetinové. Správně se mění také barva prázdných hlaviček půlové a celé noty.
+
 ## 0.1.8.54 – Pět lekcí navíc: až k rytmu bez vodicí linky 🎹❤️
 
 - Lekce 25–27: dvaatřicetinová nota (⅛ doby, tři praporky), střídání osminové/šestnáctinové/dvaatřicetinové a všech šesti délek. Deset pokusů, čitelné pořadí při procvičování a promíchané hodnoty ve zkoušce. Pro nové krátké lekce samostatné tempo 20/30/40 dob/min (výchozí 20, zkouška 40); původní volba 40/50/60 zůstává u starších lekcí. Tolerance dosažitelná na dotykové klaviatuře, žádné zkrácení povinné výuky.

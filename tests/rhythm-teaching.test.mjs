@@ -86,10 +86,11 @@ test("Celá má čtyři pevná čísla a poslední se rozsvítí ve čtvrté dob
   assert.equal(cisla.children[3].classList.contains("is-active"), true);
 });
 
-test("Tempo 40/50/60 platí pro procvičování délek, ne pro již hotové rytmické zkoušky", () => {
-  assert.match(js, /RYTMUS_TEMPO = drzeni[\s\S]*?akademieVolby\.tempoKratkych : akademieVolby\.rytmusTempo[\s\S]*?TEMPO_ZKOUSKY_KRATKYCH : 60/);
+test("Ve všech rytmických lekcích a zkouškách platí jediné společné tempo", () => {
+  assert.match(js, /RYTMUS_TEMPO = tempoRytmuProLekci\(\);/);
+  assert.match(js, /function tempoRytmuProLekci\(\) \{[\s\S]*?return jeRytmickaLekce\(\) \? akademieVolby\.rytmusTempo : 60;/);
   assert.match(html, /id="lessonRhythmTempo" hidden/);
-  for (const tempo of [40, 50, 60]) assert.match(html, new RegExp(`data-rhythm-tempo="${tempo}"`));
+  for (const tempo of [20, 30, 40, 50, 60]) assert.match(html, new RegExp(`data-rhythm-tempo="${tempo}"`));
   assert.match(html, /id="durationBeatNumbers"/);
   assert.doesNotMatch(html, /id="durationBeatPulse"/);
   assert.match(css, /\.duration-beat-numbers\[hidden\] \{ display: none; \}/);
