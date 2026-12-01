@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.56 – Lekce 28–29: čti dopředu, noty přijíždějí zprava ❤️
+
+- Odpočet 3–2–1 už nezakrývá první noty: na výšku je v prostoru pod osnovou, v nízkém landscape soustředění vlevo od herní čáry. Vizuální kruh a společné tempo zůstávají.
+- Lekce 28 a 29 místo náhlého nahrazení čtyřdobého taktu zobrazují proud všech předem vygenerovaných not. Noty se plynule pohybují zprava k pevné tyrkysové čáře, takže začátek příštího taktu je vidět předem. Přibyly jemné taktové čáry a pevný ořez, aby noty nepřekrývaly houslový klíč. Přesná délka, čas dotyku i záznam hodnocení zůstávají stejné. Ostatní lekce se nemění.
+
 ## 0.1.8.55 – Stejné tempo tréninku i zkoušky a celé barevné praporky ❤️
 
 - Jediné společné nastavení 20/30/40/50/60 dob/min platí pro všechny rytmické lekce (12–29, včetně lekcí bez linky), při tréninku i při zkoušce. Výchozí a dříve uložených 60 dob/min zůstává; výběr 40 či 20 zpomalí celou výuku, ne jen dvaatřicetinové. Žádné překvapivé zrychlení zkoušky ani automatické přepínání tempa mezi notami. Odpočet 3–2–1 nyní přesně sleduje skutečnou délku zvolené doby, takže i první úder navazuje na stejný puls. Zkušenosti i postup zůstávají uložené.

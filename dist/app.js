@@ -1,6 +1,6 @@
 "use strict";
 
-// LubaPiano 0.1.8.55. All exercise generation, teaching and scoring happens on this device.
+// LubaPiano 0.1.8.56. All exercise generation, teaching and scoring happens on this device.
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CELKEM = 20;
 const CELKEM_DRZENI = 10;
@@ -51,8 +51,8 @@ const LEKCE = [
   {nazev: "Dvaatřicetinová v klidu", typ: "duration", krok: "thirtysecond-hold", klic: "treble", noty: [64], rada: "Dvaatřicetinová má TŘI praporky a vydrží jen OSMINU jedné doby (⅛). To jsou dvě dvaatřicetinové během jedné šestnáctinové! Při tempu 20 dob/min trvá 375 ms; při 40 dob/min 187,5 ms a při 60 dob/min 125 ms. Není žádné tajné rychlejší tempo: společné tempo celé rytmické výuky zvolíš v nastavení a zůstane i pro zkoušku. Začni, až budeš připravený. První tik je začátek RAZ, konec linky je ⅛. Učíme se jednu notu, ne závodíme."},
   {nazev: "Krátké hodnoty vedle sebe", typ: "duration", krok: "mix-short-three", klic: "treble", noty: [64], rada: "Podle počtu praporků poznáš délku: ♪ jeden = osminová ½ doby, ♬ dva = šestnáctinová ¼ doby, tři praporky = dvaatřicetinová ⅛ doby. Celá doba má pořád stejnou délku; nerozhoduje, jak rychle vyslovíš RAZ. Nejdřív si všimni, jestli má nota jeden, dva nebo tři praporky, potom kdykoli zahraj a pusť na konci linky. Je to stejné tempo jako u předchozích not; kdykoli ho můžeš pro všechny lekce změnit v nastavení."},
   {nazev: "Všechny délky not", typ: "duration", krok: "mix-six", klic: "treble", noty: [64], rada: "Šest známých délek v jedné lekci: dvaatřicetinová ⅛, šestnáctinová ¼, osminová ½, čtvrťová 1, půlová 2 a celá 4 doby. Všímej si tří, dvou či jednoho praporku, plné nebo prázdné hlavičky a nožičky. Před každou notou máš času dost. Vše měří stejná linka a metronom, stejně rychlý jako u čtvrťové a půlové. Ve zkoušce zůstane stejné nastavení. Nespěchej, cílem je bezpečně číst délky."},
-  {nazev: "Rytmus bez progressbaru I", typ: "duration", krok: "pulse-basic", klic: "treble", noty: [64], rada: "První cvičení BEZ vodicí linky. Vracíme se záměrně k lehčím čtvrťovým a půlovým notám: ♩ trvá jednu dobu, 𝅗𝅥 dvě doby. Teď už ale nezačínáš kdykoli. Po kruhovém odpočtu 3–2–1 stiskni hned na RAZ s metronomem; půlovou drž i přes další dobu a pusť na konci. Sleduj čtyři velká kolečka dob. Nejdřív si pusť ukázku, pak hraj. Krátké hodnoty do ostrého rytmu přidáme až později."},
-  {nazev: "Rytmus bez progressbaru II", typ: "duration", krok: "pulse-extended", klic: "treble", noty: [64], rada: "Druhé rytmické cvičení BEZ linky: přidáme i 𝅝 celou notu na čtyři doby. ♩ jedna, 𝅗𝅥 dvě, 𝅝 čtyři. U celé počítej RAZ–DVA–TŘI–ČTYŘI a pusť až na příští RAZ. Čtyři kolečka ukazují pravidelný puls, ne čas do konce každé noty. Po kruhovém odpočtu začni přesně s prvním kliknutím; další tóny hraj podle osnovy. Žádné šestnáctiny ani dvaatřicetiny v rytmu zatím nevyžadujeme."},
+  {nazev: "Rytmus bez progressbaru I", typ: "duration", krok: "pulse-basic", klic: "treble", noty: [64], rada: "První cvičení BEZ vodicí linky. Vracíme se záměrně k lehčím čtvrťovým a půlovým notám: ♩ trvá jednu dobu, 𝅗𝅥 dvě doby. Na osnově je TYRKYSOVÁ ČÁRA: noty k ní plynule přijíždějí zprava a další takty vidíš předem. Kruh 3–2–1 je pod notami, takže ti je nezakryje. Hned po jedničce zahraj notu u čáry na RAZ s metronomem; půlovou drž i přes další dobu a pusť na konci. Sleduj čtyři kolečka dob a čti další noty dopředu. Krátké hodnoty do ostrého rytmu přidáme až později."},
+  {nazev: "Rytmus bez progressbaru II", typ: "duration", krok: "pulse-extended", klic: "treble", noty: [64], rada: "Druhé rytmické cvičení BEZ linky: přidáme i 𝅝 celou notu na čtyři doby. ♩ jedna, 𝅗𝅥 dvě, 𝅝 čtyři. U celé počítej RAZ–DVA–TŘI–ČTYŘI a pusť až na příští RAZ. Noty plynule přijíždějí z pravé strany k tyrkysové čáře, takže vidíš i příští takt. Kruh 3–2–1 ti je nezakrývá. Čtyři kolečka ukazují pravidelný puls, ne čas do konce každé noty. Po odpočtu začni přesně s prvním kliknutím. Žádné šestnáctiny ani dvaatřicetiny v rytmu zatím nevyžadujeme."},
   // Další lekce jsou viditelné jako osnova výuky, ale zatím nepřístupné.
   // Každou skutečně spustíme až s vlastním nástrojem, učitelem a testy.
   {nazev: "Základní pomlky", typ: "planned", pripravujeme: true, noty: [64], rada: "I ticho má délku: čtvrťová, půlová a celá pomlka."},
@@ -319,7 +319,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.55";
+const DEBUG_VERZE = "0.1.8.56";
 const DEBUG_MAX_RADKU = 40;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1569,6 +1569,53 @@ function vykresliOsnovuRytmu() {
     stavSvg = null;
     return;
   }
+  if (typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky()) {
+    // Lekce 28–29: neodkrývat náhle nový takt. Celá vygenerovaná řada
+    // 20 dob je na jednom pruhu a během hry plynule přijíždí zprava.
+    // U pevné tyrkysové čáry leží právě hraná doba; doprava jsou vidět
+    // další noty včetně začátku následujícího taktu.
+    const caraX = Math.max(108, Math.min(145, sirka * .19));
+    const rozestup = Math.max(34, Math.min(64, (sirka - caraX - 28) / 4));
+    const orezZleva = caraX - 24;
+    const definice = svg("defs");
+    const orez = svg("clipPath", {id: "rhythm-stream-clip"});
+    orez.append(svg("rect", {x: orezZleva, y: 0, width: sirka - orezZleva - 8, height: vyska}));
+    definice.append(orez);
+    ui.svg.append(definice);
+    // Ořez musí zůstat na nehybném rodiči. Kdyby byl přímo na
+    // posouvaném proudu, odjížděl by s notami a překryl houslový klíč.
+    const orezanyPruh = svg("g", {"clip-path": "url(#rhythm-stream-clip)"});
+    const proud = svg("g", {class: "rhythm-note-stream"});
+    for (let i = 0; i < cviceni.length; i += 1) {
+      const trvani = cviceni[i]?.delkaDoby;
+      if (i > 0 && i % 4 === 0) {
+        const xTakt = caraX + (i - .5) * rozestup;
+        proud.append(svg("line", {class: "rhythm-barline", x1: xTakt, x2: xTakt,
+          y1: vrch - 2, y2: vrch + 4 * roztec + 2, stroke: "#8ab5bf", "stroke-width": 1.7, opacity: .8}));
+      }
+      if (!trvani) continue;
+      const x = caraX + i * rozestup;
+      const nota = svg("g", {class: trvani === 4 ? "rhythm-note is-whole" : trvani === 2 ? "rhythm-note is-half" : "rhythm-note", "data-rhythm-note": i});
+      nota.append(svg("ellipse", {class: "rhythm-note-head", cx: x, cy: y, rx: 12, ry: 7.5, transform: `rotate(-22 ${x} ${y})`}));
+      if (trvani !== 4) nota.append(svg("line", {class: "rhythm-note-stem", x1: x + 11.1, x2: x + 11.1,
+        y1: y - 4.5, y2: y - Math.min(43, roztec * 2.9), "stroke-width": 2.7, "stroke-linecap": "round"}));
+      proud.append(nota);
+    }
+    orezanyPruh.append(proud);
+    ui.svg.append(orezanyPruh);
+    ui.svg.append(svg("line", {class: "rhythm-read-line", x1: caraX, x2: caraX,
+      y1: vrch - 9, y2: vrch + 4 * roztec + 9, stroke: "#61dce9", "stroke-width": 2.8, "stroke-linecap": "round"}));
+    ui.svg.append(svg("text", {x: caraX, y: Math.max(11, vrch - 15), "text-anchor": "middle",
+      "font-size": 12, "font-weight": 800, fill: "#72e7f0"}, "HRAJ"));
+    if (ui.svg.dataset) {
+      ui.svg.dataset.rhythmBar = "0";
+      ui.svg.dataset.rhythmStreamStep = String(rozestup);
+    }
+    stavSvg = null;
+    aktualizujProudRytmu(performance.now());
+    zmenZvyraznenouDobu(rytmusStav?.posledniTik >= 0 ? rytmusStav.posledniTik % 4 : -1);
+    return;
+  }
   // Čtyři čtvrťové noty kopírují šířku řady 1–4. Na úzkém telefonu
   // ponecháme vlevo prostor pro houslový klíč, aby se symboly nekryly.
   const sirkaRady = Math.min(780, sirka);
@@ -1596,6 +1643,17 @@ function vykresliOsnovuRytmu() {
   zmenZvyraznenouDobu(posledniTik >= 0 ? posledniTik % 4 : -1);
 }
 
+function aktualizujProudRytmu(cas = performance.now()) {
+  if (typeof jeLekceRytmuBezLinky !== "function" || !jeLekceRytmuBezLinky()) return;
+  const proud = ui.svg.querySelector(".rhythm-note-stream");
+  if (!proud) return;
+  const zacatek = rytmusStav?.typ === "run" ? rytmusStav.zacatek : null;
+  const postupDob = zacatek === null ? 0
+    : Math.max(0, Math.min(CELKEM, (cas - zacatek) / (60000 / RYTMUS_TEMPO)));
+  const rozestup = Number(ui.svg.dataset?.rhythmStreamStep) || 0;
+  proud.setAttribute("transform", `translate(${(-postupDob * rozestup).toFixed(2)} 0)`);
+}
+
 function zmenZvyraznenouDobu(cislo = -1) {
   if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) return;
   if (typeof jeLekceDrzeni === "function" && jeLekceDrzeni()) {
@@ -1608,10 +1666,11 @@ function zmenZvyraznenouDobu(cislo = -1) {
     return;
   }
   const delky = typeof jeLekceDelek === "function" && jeLekceDelek();
+  const proud = typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky();
   const stav = typeof rytmusStav !== "undefined" ? rytmusStav : null;
   // Lekce 12 kreslí stejné čtyři noty stále dokola; hodnocení však patří
   // vždy aktuální čtveřici, jinak zelená světla z prvního taktu nezmizí.
-  const takt = !delky && stav?.typ === "run" && stav.posledniTik >= RYTMUS_ROZBEH
+  const takt = (!delky || proud) && stav?.typ === "run" && stav.posledniTik >= RYTMUS_ROZBEH
     ? Math.max(0, Math.min(Math.floor((cviceni.length - 1) / 4), Math.floor((stav.posledniTik - RYTMUS_ROZBEH) / 4)))
     : Number(ui.svg.dataset?.rhythmBar || 0);
   if (ui.svg.dataset) ui.svg.dataset.rhythmBar = String(takt);
@@ -1622,12 +1681,20 @@ function zmenZvyraznenouDobu(cislo = -1) {
     const hodnoceni = vysledky ? cviceni[takt * 4 + doba]?.stav : null;
     prvek.classList.toggle("is-correct", hodnoceni === "ok");
     prvek.classList.toggle("is-incorrect", hodnoceni === "bad" || hodnoceni === "miss");
+    if (proud) {
+      const trvani = cviceni[takt * 4 + doba]?.delkaDoby;
+      prvek.classList.toggle("is-half-start", trvani === 2);
+      prvek.classList.toggle("is-half-tail", trvani === 0);
+    }
   }
+  const aktualniDoba = proud && stav?.typ === "run" && stav.posledniTik >= RYTMUS_ROZBEH
+    ? Math.min(cviceni.length - 1, stav.posledniTik - RYTMUS_ROZBEH) : -1;
+  const aktualniZacatek = aktualniDoba >= 0 ? cviceni[aktualniDoba]?.zacatekNoty : -1;
   for (const nota of ui.svg.querySelectorAll(".rhythm-note")) {
     const poradi = Number(nota.dataset.rhythmNote);
-    const odpovidajici = delky && cislo >= 0 ? cviceni[takt * 4 + cislo]?.zacatekNoty - takt * 4 : cislo;
+    const odpovidajici = proud ? aktualniZacatek : delky && cislo >= 0 ? cviceni[takt * 4 + cislo]?.zacatekNoty - takt * 4 : cislo;
     nota.classList.toggle("is-active", poradi === odpovidajici);
-    const hodnoceni = vysledky ? cviceni[takt * 4 + poradi]?.stav : null;
+    const hodnoceni = vysledky ? cviceni[proud ? poradi : takt * 4 + poradi]?.stav : null;
     nota.classList.toggle("is-correct", hodnoceni === "ok");
     nota.classList.toggle("is-incorrect", hodnoceni === "bad" || hodnoceni === "miss");
   }
@@ -2130,6 +2197,7 @@ function aktualizujRytmus(cas, token) {
     requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token));
     return;
   }
+  if (typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky()) aktualizujProudRytmu(cas);
   if (typeof jeLekceDelek === "function" && jeLekceDelek()) aktualizujVoditkoDelky(cas);
   const delka = 60000 / RYTMUS_TEMPO;
   const ubehlo = cas - stav.zacatek;
@@ -2142,7 +2210,8 @@ function aktualizujRytmus(cas, token) {
       && stav.typ === "demo") zahrajUkazkuDelky(stav.posledniTik, stav);
     if (typeof jeLekceDelek === "function" && jeLekceDelek()
       && stav.typ === "run" && stav.posledniTik >= RYTMUS_ROZBEH
-      && (stav.posledniTik - RYTMUS_ROZBEH) % 4 === 0) vykresliOsnovuRytmu();
+      && (stav.posledniTik - RYTMUS_ROZBEH) % 4 === 0
+      && !(typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky())) vykresliOsnovuRytmu();
     zmenZvyraznenouDobu(stav.posledniTik % 4);
     if (stav.typ === "run" && stav.posledniTik === 0) {
       ui.instructions.classList.remove("is-countdown");
@@ -2151,7 +2220,7 @@ function aktualizujRytmus(cas, token) {
     }
     if (stav.typ === "run" && stav.posledniTik === RYTMUS_ROZBEH) {
       const delky = typeof jeLekceDelek === "function" && jeLekceDelek();
-      zpetnaVazba(delky ? "TEĎ! Hraj s úderem. Půlovou drž dvě doby, celou čtyři. 🎹" : "TEĎ! Hraj na první úder. Libovolnou klávesu. 🎹");
+      zpetnaVazba(delky ? "TEĎ! Hraj notu u tyrkysové čáry. Další už přijíždějí zprava. 🎹" : "TEĎ! Hraj na první úder. Libovolnou klávesu. 🎹");
     }
   }
   if (stav.typ === "run" && stav.posledniTik >= 0 && !stav.zobrazenoTed && ubehlo >= delka / 2) {
@@ -2508,8 +2577,7 @@ function pripravCviceni() {
   const rytmus = jeRytmickaLekce();
   const delky = jeLekceDelek();
   const drzeni = jeLekceDrzeni();
-  // Nastavené tempo délek platí pro trénink i zkoušku. Lekce, kde
-  // už hrajeme na pevný puls, si zachovávají původních 60 dob/min.
+  // Jedno tempo všech rytmických lekcí platí pro trénink i zkoušku.
   RYTMUS_TEMPO = tempoRytmuProLekci();
   const osminy = typeof jeLekceOsminova === "function" && jeLekceOsminova();
   ui.shell.classList.toggle("rhythm-mode", rytmus);
@@ -2528,7 +2596,7 @@ function pripravCviceni() {
     ui.instructions.textContent = osminy ? "Dvě osminové na jednu dobu: raz-a, dva-a, tři-a, čtyř-a. Nejdřív si poslechni ukázku."
       : drzeni ? (jeSmisenaLekceDelek() ? "Přečti délku aktuální noty. Stiskni, až budeš připravený, a pusť na konci linky." : `Stiskni, až budeš připravený. Drž ${dobyDrzeniSlovy()} a uvolni na konci linky.`)
       : jeLekceRytmuBezLinky()
-      ? `Bez linky: čtvrťová 1 doba, půlová 2${LEKCE[vybranaLekce].krok === "pulse-extended" ? ", celá 4" : ""}. Po odpočtu 3–2–1 hraj s údery.`
+      ? `Čti dopředu zprava. U tyrkysové čáry zahraj s úderem: čtvrťová 1, půlová 2${LEKCE[vybranaLekce].krok === "pulse-extended" ? ", celá 4" : ""} doby.`
       : "Poslouchej pravidelnou dobu. Pak ji zkus držet na klaviatuře.";
     ui.rhythmTry.textContent = "🎹 Zkusit";
     ui.rhythmListen.disabled = false;
@@ -2536,7 +2604,7 @@ function pripravCviceni() {
     ui.inputHint.textContent = osminy ? "Hodnotí se okamžik stisku, nikoli délka držení. Zahraj dvě osminové na jednu dobu."
       : drzeni ? "Hodnotí se jen délka držení. Sám rozhodneš, kdy začneš; platí dotyk i MIDI."
       : jeLekceDelek()
-      ? "U délek not se hodnotí stisk i uvolnění. Drž libovolnou klávesu přesně jednu nebo dvě doby."
+      ? "U délek not se hodnotí stisk i uvolnění. Drž klávesu podle hodnoty noty u tyrkysové čáry."
       : "Při rytmu se počítá přesný čas stisku, ne výška noty. Zkus libovolnou klávesu nebo MIDI piano.";
   }
   zmenaStatistik();

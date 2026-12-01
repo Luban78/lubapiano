@@ -1934,3 +1934,22 @@ h1,h2,h3,p { margin: 0; }
   color: #b6ffda;
   font-size: clamp(28px, 5vw, 42px);
 }
+/* Lekce 28–29: odpočet patří do volného místa mezi osnovou a kolečky dob.
+   Na první viditelnou notu i na ty další musí být vidět už během 3–2–1. */
+.app-shell.rhythm-mode.duration-mode.pulse-mode .play-instruction.is-countdown,
+.app-shell.rhythm-mode.duration-mode.pulse-mode .play-instruction.is-go {
+  top: 68%;
+  width: clamp(86px, 15vh, 112px);
+  height: clamp(86px, 15vh, 112px);
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  /* V nízkém soustředění necháme notový proud volný: kruh je vlevo od čáry. */
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .play-instruction.is-countdown,
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .play-instruction.is-go {
+    top: 50%;
+    left: 58px;
+    width: 64px;
+    height: 64px;
+    font-size: 28px;
+  }
+}
