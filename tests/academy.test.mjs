@@ -18,7 +18,7 @@ function funkce(jmeno, context = {}) {
 }
 
 test("Akademie má 11 lekcí čtení not a sedm navazujících rytmických lekcí", () => {
-  assert.equal(LEKCE.length, 18);
+  assert.equal(LEKCE.length, 36);
   assert.deepEqual(Array.from(LEKCE[0].noty), [64, 65, 67]);
   assert.ok(LEKCE[1].noty.length > LEKCE[0].noty.length);
   assert.equal(LEKCE[4].klic, "bass");
@@ -100,7 +100,7 @@ test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen 
     AKADEMIE_KLIC: "test", LEKCE,
   });
   const postup = nacti();
-  assert.deepEqual(Array.from(postup.zkousky), [...Array(8).fill(2), ...Array(10).fill(0)]);
+  assert.deepEqual(Array.from(postup.zkousky), [...Array(8).fill(2), ...Array(28).fill(0)]);
   const odemcena = funkce("lekceOdemcena", {postupAkademie: postup});
   assert.equal(odemcena(4), true);
   assert.equal(odemcena(5), true);
@@ -112,7 +112,7 @@ test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen 
     localStorage: {getItem: () => JSON.stringify(staraData)}, TRENER_KLIC: "test",
     LEKCE, bezpecnyPocet: funkce("bezpecnyPocet"),
   })();
-  assert.equal(trener.lekce.length, 18);
+  assert.equal(trener.lekce.length, 36);
   assert.equal(trener.lekce[0].pocet, 3);
   assert.equal(trener.lekce[4].pocet, 3);
   assert.equal(trener.lekce[7].pocet, 3);

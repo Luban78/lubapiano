@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {test} from "node:test";
+import vm from "node:vm";
+
+const js = readFileSync(new URL("../dist/app.js", import.meta.url), "utf8");
+const zac = js.indexOf("const LEKCE = [");
+const kon = js.indexOf("\n];", zac) + 3;
+const LEKCE = vm.runInNewContext(js.slice(zac, kon) + "\nLEKCE");
+
+function funkce(jmeno, prostredi = {}) {
+  const start = js.indexOf("function " + jmeno + "(");
+  const end = js.indexOf("\n}", start) + 2;
+  assert.ok(start >= 0 && end > start);
+  return vm.runInNewContext("(" + js.slice(start, end) + ")", prostredi);
+}
+
+test("Hotová lekce 18 zůstává na čísle 18 a výuka má plán až do 36", () => {
+  assert.equal(LEKCE.length, 36);
+  assert.equal(LEKCE[17].krok, "eighth-only");
+  assert.equal(LEKCE[18].krok, "eighth-hold");
+  assert.equal(LEKCE[19].krok, "mix-eighth-quarter");
+  assert.equal(LEKCE[20].krok, "mix-four");
+  assert.ok(LEKCE.slice(21).every((lekce) => lekce.pripravujeme === true));
+  assert.ok(LEKCE.slice(18, 21).every((lekce) => lekce.typ === "duration"));
+});
+
+test("Učitel výslovně vysvětluje počítání všech známých délek", () => {
+  for (const index of [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]) {
+    assert.match(LEKCE[index].rada, /raz/i, "chybí nahlas vysvětlené počítání u lekce " + (index + 1));
+  }
+  assert.match(LEKCE[18].rada, /500|0,5/);
+  assert.match(LEKCE[19].rada, /praporku/i);
+});
+
+test("Osminová trvá půl doby, učí se bez metronomu a nezdědí příliš velkou toleranci", () => {
+  const drzeni = funkce("jeLekceDrzeni", {jeLekceDelek: () => true, LEKCE});
+  assert.equal(drzeni(18), true);
+  assert.equal(drzeni(19), true);
+  assert.equal(drzeni(20), true);
+  const pocet = funkce("pocetDobDrzeni", {
+    LEKCE, vybranaLekce: 18, jeSmisenaLekceDelek: () => false,
+  });
+  assert.equal(pocet(), 0.5);
+  const slovy = funkce("dobyDrzeniSlovy", {pocetDobDrzeni: () => 0.5});
+  assert.equal(slovy(), "půl doby");
+  const tolerance = (doby, rezim) => funkce("toleranceDelky", {
+    jeLekceDrzeni: () => true, pocetDobDrzeni: () => doby,
+    lekceRezim: rezim, DELKA_TOLERANCE_MS: 320, DELKA_TOLERANCE_TRENING_MS: 450,
+  })();
+  assert.equal(tolerance(0.5, "practice"), 200);
+  assert.equal(tolerance(0.5, "exam"), 160);
+  assert.equal(tolerance(1, "practice"), 450);
+});
+
+test("Nové lekce generují deset skutečných délek; zkouška míchá pořadí", () => {
+  function vytvor(krok, rezim) {
+    const cislo = LEKCE.findIndex((lekce) => lekce.krok === krok);
+    const generuj = funkce("vygenerujCviceni", {
+      jeLekceOsminova: () => false, jeLekceDrzeni: () => true,
+      LEKCE, vybranaLekce: cislo, lekceRezim: rezim,
+      CELKEM_DRZENI: 10, pocetDobDrzeni: () => 0.5,
+    });
+    return Array.from(generuj(), (nota) => nota.delkaDoby);
+  }
+  assert.deepEqual(vytvor("eighth-hold", "practice"), Array(10).fill(0.5));
+  assert.deepEqual(vytvor("mix-eighth-quarter", "practice"), [0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1]);
+  assert.deepEqual(vytvor("mix-four", "practice"), [0.5, 1, 2, 4, 0.5, 2, 1, 4, 0.5, 1]);
+  assert.deepEqual(vytvor("mix-four", "exam").sort((a, b) => a - b),
+    [0.5, 1, 2, 4, 0.5, 2, 1, 4, 0.5, 1].sort((a, b) => a - b));
+});
+
+test("Samostatná osminová má v osnově jeden praporek a plnou hlavičku", () => {
+  const uzly = [];
+  const svg = (tag, attrs = {}) => ({tag, attrs, children: [], append(...prvky) {this.children.push(...prvky);}});
+  const osnova = {dataset: {}, getBoundingClientRect: () => ({width: 350, height: 170}),
+    setAttribute() {}, replaceChildren() {uzly.length = 0;}, append(uzel) {uzly.push(uzel);}};
+  const kresli = funkce("vykresliOsnovuRytmu", {
+    ui: {svg: osnova}, svg,
+    jeLekceDelek: () => true, jeLekceDrzeni: () => true,
+    jeLekceOsminova: () => false, pocetDobDrzeni: () => 0.5, index: 0,
+  });
+  kresli();
+  const nota = uzly.find((uzel) => uzel.attrs.class === "rhythm-note is-eighth");
+  assert.ok(nota);
+  assert.deepEqual(nota.children.map((uzel) => uzel.tag), ["line", "path", "ellipse"]);
+  assert.match(nota.children[1].attrs.d, /^M /);
+});
+
+test("Starý postup se zachová a budoucí nedodělané lekce zůstanou uzamčené", () => {
+  const ulozene = Array(18).fill(2);
+  const nacti = funkce("nactiPostupAkademie", {
+    localStorage: {getItem: () => JSON.stringify({zkousky: ulozene})},
+    AKADEMIE_KLIC: "test", LEKCE,
+  });
+  const postup = nacti();
+  assert.deepEqual(Array.from(postup.zkousky.slice(0, 18)), ulozene);
+  assert.equal(postup.zkousky.length, 36);
+  assert.ok(postup.zkousky.slice(18).every((pocet) => pocet === 0));
+  const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie: {zkousky: Array(36).fill(2)}});
+  assert.equal(odemcena(18), true);
+  assert.equal(odemcena(20), true);
+  assert.equal(odemcena(21), false, "plánované lekce se nesmějí spustit");
+});

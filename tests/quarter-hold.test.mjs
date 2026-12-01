@@ -47,7 +47,7 @@ test("Zachováme 12 předchozích lekcí a navážeme půlovou notou po čtvrťo
   const a = js.indexOf("const LEKCE = [");
   const b = js.indexOf("\n];", a) + 3;
   const lekce = vm.runInNewContext(`${js.slice(a, b)}\nLEKCE`);
-  assert.equal(lekce.length, 18);
+  assert.equal(lekce.length, 36);
   assert.equal(lekce[11].nazev, "Co je doba?");
   assert.equal(lekce[11].typ, "pulse");
   assert.equal(lekce[12].nazev, "Čtvrťová nota");

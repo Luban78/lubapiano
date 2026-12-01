@@ -16,7 +16,7 @@ function funkce(jmeno, kontext = {}) {
 }
 
 test("Lekce 18 navazuje na 17 a osminová se měří nástupem, ne délkou držení", () => {
-  assert.equal(LEKCE.length, 18);
+  assert.equal(LEKCE.length, 36);
   assert.equal(LEKCE[17].nazev, "Osminová nota");
   assert.equal(LEKCE[17].krok, "eighth-only");
   assert.equal(LEKCE[17].typ, "pulse");

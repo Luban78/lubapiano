@@ -19,7 +19,7 @@ const konec = js.indexOf("\n];", zac) + 3;
 const LEKCE = vm.runInNewContext(`${js.slice(zac, konec)}\nLEKCE`);
 
 test("Lekce 15 navazuje po půlové: celá nota má čtyři doby, dřívější indexy zůstávají", () => {
-  assert.equal(LEKCE.length, 18);
+  assert.equal(LEKCE.length, 36);
   assert.deepEqual(Array.from(LEKCE.slice(11, 15).map((l) => l.krok ?? l.typ)),
     ["pulse", "quarter-only", "half-only", "whole-only"]);
   assert.equal(LEKCE[14].nazev, "Celá nota");
