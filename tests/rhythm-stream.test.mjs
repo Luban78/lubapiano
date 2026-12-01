@@ -92,17 +92,19 @@ test("Celá i půlová nota v proudící osnově zachovává správný tvar", ()
   assert.deepEqual(pulova.children.map((u) => u.tag), ["ellipse", "line"]);
 });
 
-test("Pruh plynule přijíždí: půl doby = poloviční posun, další takt na čáře bez skoku", () => {
+test("Pruh přejede dva rozestupy během 3–2–1 a první nota dorazí přesně na TEĎ", () => {
   const t = pripravProud();
   const posun = funkce("aktualizujProudRytmu", {
     ui: t.ui, cviceni: t.cviceni, CELKEM: 20, RYTMUS_TEMPO: 40,
     rytmusStav: t.stav, jeLekceRytmuBezLinky: () => true,
   });
   const krok = Number(t.ui.svg.dataset.rhythmStreamStep);
-  posun(0);
-  assert.equal(t.proud.attrs.transform, "translate(0.00 0)", "během 3–2–1 se nic nehýbe");
+  posun(-3500);
+  assert.equal(t.proud.attrs.transform, `translate(${(2 * krok).toFixed(2)} 0)`, "první nota ještě není na čáře HRAJ");
+  posun(-1250);
+  assert.equal(t.proud.attrs.transform, `translate(${krok.toFixed(2)} 0)`, "uprostřed odpočtu je nota o rozestup blíž");
   posun(1000);
-  assert.equal(t.proud.attrs.transform, "translate(0.00 0)");
+  assert.equal(t.proud.attrs.transform, "translate(0.00 0)", "přesně na začátku hry je první nota pod čárou");
   posun(1750);
   assert.equal(t.proud.attrs.transform, `translate(${(-krok / 2).toFixed(2)} 0)`);
   posun(7000);
@@ -134,7 +136,53 @@ test("Hodnocení a počítací kolečka zůstanou navázaná na skutečný takt 
 });
 
 test("Odpočet lekcí 28–29 leží pod notami, na šířku vlevo od herní čáry", () => {
-  assert.match(css, /\.app-shell\.rhythm-mode\.duration-mode\.pulse-mode \.play-instruction\.is-countdown,[\s\S]*?top: 68%;/);
+  assert.match(css, /\.app-shell\.rhythm-mode\.duration-mode\.pulse-mode \.play-instruction\.is-countdown,[\s\S]*?top: 69%;/);
   assert.match(css, /\.app-shell\.focus\.rhythm-mode\.duration-mode\.pulse-mode \.play-instruction\.is-countdown,[\s\S]*?left: 58px;/);
   assert.match(js, /Na osnově je TYRKYSOVÁ ČÁRA/);
+});
+
+test("Pomocná linka ukazuje délku skutečné noty podle stejného metronomu", () => {
+  const t = pripravProud();
+  const ui = {rhythmHelpLabel: {textContent: ""}, rhythmHelpFill: {style: {width: ""}}};
+  const stav = {typ: "run", zacatek: 1000};
+  const ukaz = funkce("aktualizujPomocnouLinkuRytmu", {
+    ui, rytmusStav: stav, cviceni: t.cviceni, RYTMUS_TEMPO: 40,
+    jeLekceRytmuBezLinky: () => true, akademieVolby: {pomocnaLinkaRytmu: true},
+  });
+  ukaz(-3500);
+  assert.equal(ui.rhythmHelpFill.style.width, "0%", "během odpočtu je linka připravená");
+  ukaz(1750);
+  assert.equal(ui.rhythmHelpFill.style.width, "50%");
+  assert.match(ui.rhythmHelpLabel.textContent, /Čtvrťová/);
+  ukaz(4000);
+  assert.equal(ui.rhythmHelpFill.style.width, "0%", "půlová začíná s prázdnou linkou");
+  ukaz(5500);
+  assert.equal(ui.rhythmHelpFill.style.width, "50%", "půlová se plní přes druhou dobu");
+  assert.match(ui.rhythmHelpLabel.textContent, /Půlová/);
+  ukaz(16000);
+  assert.equal(ui.rhythmHelpFill.style.width, "50%", "celá se plní přes čtyři doby");
+  assert.match(ui.rhythmHelpLabel.textContent, /Celá/);
+});
+
+test("Pomocnou linku lze ukázat a skrýt bez ovlivnění not a hodnocení", () => {
+  const atributy = {};
+  const ui = {
+    rhythmHelpArea: {hidden: true}, rhythmHelp: {hidden: true},
+    rhythmHelpToggle: {textContent: "", setAttribute: (j, v) => {atributy[j] = v;}},
+  };
+  const volby = {pomocnaLinkaRytmu: true};
+  const zobraz = funkce("vykresliPomocnouLinkuRytmu", {ui, akademieVolby: volby, jeLekceRytmuBezLinky: () => true});
+  zobraz();
+  assert.equal(ui.rhythmHelpArea.hidden, false);
+  assert.equal(ui.rhythmHelp.hidden, false);
+  assert.equal(atributy["aria-pressed"], "true");
+  volby.pomocnaLinkaRytmu = false;
+  zobraz();
+  assert.equal(ui.rhythmHelpArea.hidden, false, "zůstává malé tlačítko Ukázat");
+  assert.equal(ui.rhythmHelp.hidden, true, "linka zmizí");
+  assert.match(ui.rhythmHelpToggle.textContent, /Ukázat/);
+  assert.equal(atributy["aria-pressed"], "false");
+  assert.match(css, /\.rhythm-help-area \{ position: absolute;/);
+  assert.match(css, /\.rhythm-help-area\[hidden\], \.rhythm-help\[hidden\] \{ display: none; \}/);
+  assert.match(js, /aktualizujPomocnouLinkuRytmu\(cas\)/, "animuje se podle skutečného času");
 });

@@ -1938,10 +1938,20 @@ h1,h2,h3,p { margin: 0; }
    Na první viditelnou notu i na ty další musí být vidět už během 3–2–1. */
 .app-shell.rhythm-mode.duration-mode.pulse-mode .play-instruction.is-countdown,
 .app-shell.rhythm-mode.duration-mode.pulse-mode .play-instruction.is-go {
-  top: 68%;
-  width: clamp(86px, 15vh, 112px);
-  height: clamp(86px, 15vh, 112px);
+  top: 69%;
+  width: clamp(86px, 14vh, 104px);
+  height: clamp(86px, 14vh, 104px);
 }
+.rhythm-help-area { position: absolute; z-index: 3; top: 53%; left: 18px; right: 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; pointer-events: none; }
+.rhythm-help-area[hidden], .rhythm-help[hidden] { display: none; }
+.rhythm-help { display: grid; gap: 4px; min-width: 0; }
+.rhythm-help-label { font-size: 12px; line-height: 1.2; color: #b7edf0; font-weight: 750; }
+.rhythm-help-track { position: relative; height: 13px; border: 1px solid #5b97a4; background: #1d4653; border-radius: 999px; overflow: visible; }
+.rhythm-help-fill { width: 0%; height: 100%; background: #61dce9; border-radius: inherit; }
+.rhythm-help-end { position: absolute; right: 0; top: -4px; bottom: -4px; width: 4px; border-radius: 4px; background: #e8ffff; }
+.rhythm-help-toggle { pointer-events: auto; height: 32px; min-width: 76px; padding: 3px 6px; border: 1px solid #4d8997; border-radius: 9px; background: #103c49; color: #d3f5f8; font-size: 11px; font-weight: 750; cursor: pointer; }
+.rhythm-help-toggle[aria-pressed="false"] { opacity: .8; }
+.rhythm-help-toggle:focus-visible { outline: 3px solid #a9fbff; outline-offset: 3px; }
 @media (orientation: landscape) and (max-height: 650px) {
   /* V nízkém soustředění necháme notový proud volný: kruh je vlevo od čáry. */
   .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .play-instruction.is-countdown,
@@ -1952,4 +1962,14 @@ h1,h2,h3,p { margin: 0; }
     height: 64px;
     font-size: 28px;
   }
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-area {
+    top: auto;
+    /* Řada s Poslechnout / kolečky / Zkusit je pod tímto pruhem. */
+    bottom: clamp(62px, 12vh, 80px);
+    left: clamp(98px, 18vw, 150px);
+    right: 12px;
+  }
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-label { font-size: 10px; }
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-track { height: 9px; }
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-toggle { height: 28px; }
 }

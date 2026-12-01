@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.57 – Trpělivější nájezd not a pomocná délková linka ❤️
+
+- Lekce 28–29 už nenechávají první notu před začátkem přímo na čáře HRAJ: čeká dva rozestupy napravo a během 3–2–1 k ní plynule dojede. Přesně na TEĎ je u čáry, další noty zůstávají viditelné dopředu. Odpočet dál nezakrývá osnovu a jeho tempo odpovídá metronomu.
+- Pod osnovou je volitelná pomocná časová linka. Tyrkysové vyplnění ukazuje, jak dlouho má právě hraná čtvrťová, půlová nebo celá nota znít při skutečně zvoleném tempu. Tlačítko 📏 Skrýt / Ukázat ji vypne či zapne, volba se zapamatuje. Žádné nové hodnocení ani odemykání; zkoušky a uložený postup zůstávají beze změny. Lekce se nyní jmenují Rytmus v pohybu I a II, protože linka je dostupná jako pomůcka na cestě k samostatnému hraní.
+
 ## 0.1.8.56 – Lekce 28–29: čti dopředu, noty přijíždějí zprava ❤️
 
 - Odpočet 3–2–1 už nezakrývá první noty: na výšku je v prostoru pod osnovou, v nízkém landscape soustředění vlevo od herní čáry. Vizuální kruh a společné tempo zůstávají.
