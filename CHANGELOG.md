@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.74 – Reset dotykového pokroku
+- Nastavení → Cvičení → Vymazat pokrok, výslovné potvrzení druhým tlačítkem.
+- Resetuje původní společný postup Akademie, trenéra, rekordy a nový profil DOTYK. MIDI historie učitele, oblíbené lekce a nastavení zůstávají.
+- Po resetu začíná výuka u lekce 1, vymažou se také dočasné fáze melodie a pomlk. Reset nelze spustit v rozehraném cvičení nebo s připojeným MIDI.
+- Při selhání zápisu se provede pokus obnovit původní hodnoty. Žádné plošné mazání úložiště.
+
 ## 0.1.8.73 – Základ lokálního adaptivního učitele
 - Samostatný modul ucitel.js s verzovanými, oddělenými profily DOTYK/MIDI a bezpečným lokálním ukládáním. Historické výsledky se nemigrují do profilů.
 - Nové dokončené pokusy Akademie ukládají způsob hraní, fázi, tempo, nápovědu, metronom a správnost. Změna profilu během pokusu vyžaduje nový pokus; nesrovnatelné a nedokončené pokusy nejsou důkazem zvládnutí.
