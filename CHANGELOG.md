@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.66 – Souvislý rytmus podle jedné časové osy
+
+- Lekce 28–29: stisk mimo toleranci se nepřijme, správný nástup má ihned neutrální potvrzení; výsledek vzniká po uvolnění.
+- Hodnotí se konec podle metronomu, stejně jako pomocná linka. Oranžová zóna 15 % do max. 450 ms (bez posunu doby), celý její rozsah je platný. Trénink má při pomalém tempu až ±750 ms, zkouška ponechává ±320 ms pro stisk. Samostatné držení beze změny.
+- Regresní testy podle skutečného Debug Hubu, diagnostika odlišuje délku držení od odchylky konce.
+
 ## 0.1.8.65 – Oranžová zóna uvolnění
 
 - Všechny lekce délky držení mají oranžovou zónu na konci linky: min(150 ms, 15 % hodnoty noty), pro všechna tempa 20–60 BPM a hodnoty od celé do dvaatřicetinové. Poslední nota souvislé řady zůstává bez zóny. Zvedni prst v zóně, další nota až na tik; délky taktů a tolerance beze změny.
