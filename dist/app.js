@@ -153,6 +153,7 @@ const ui = {
   midiStrip: document.getElementById("midiStrip"),
   settingsMidiHost: document.getElementById("settingsMidiHost"),
   homePanel: document.getElementById("homePanel"),
+  introPanel: document.getElementById("introPanel"),
   homeRecentTitle: document.getElementById("homeRecentTitle"),
   homeRecentMeta: document.getElementById("homeRecentMeta"),
   homeRecentAdvice: document.getElementById("homeRecentAdvice"),
@@ -344,7 +345,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.75";
+const DEBUG_VERZE = "0.1.8.76";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1470,6 +1471,7 @@ function vykresliAkademii() {
 }
 
 function vyberLekci(cislo) {
+  if(typeof zakladyPovinne==="function"&&zakladyPovinne()){otevriZaklady();return;}
   if (!lekceOdemcena(cislo)) return;
   vybranaLekce = cislo;
   nastavKlicAktualniLekce();
@@ -3954,9 +3956,9 @@ function nastavNahled(pocet) {
 
 // Navigace je pouze prezentační vrstva. Lekce, MIDI, generátor a
 // localStorage zůstávají stejné jako před rozdělením dlouhé stránky.
-const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress"];
+const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress", "intro"];
 const NAZVY_OBRAZOVEK = {
-  home: "", academy: "🎓 Akademie", lesson: "🎓 Tvoje lekce",
+  home: "", academy: "🎓 Akademie", lesson: "🎓 Tvoje lekce", intro: "🎹 Lekce 0",
   free: "🎹 Volný trénink", play: "🎼 Cvičení", progress: "📊 Můj pokrok",
 };
 
@@ -4031,6 +4033,19 @@ function lekceProPokracovani() {
   return prvniNedokoncena >= 0 ? prvniNedokoncena : LEKCE.length - 1;
 }
 
+let uvodZakladu=null;
+function zakladyPovinne() {
+  return typeof LubaZaklady!=="undefined" && ucitelProfil()==="dotyk"
+    && !LubaZaklady.nacti(localStorage).hotovo && !postupAkademie.zkousky.some(n=>n>0);
+}
+function otevriZaklady() {
+  if(typeof LubaZaklady==="undefined"||!ui.introPanel)return;
+  if(!uvodZakladu)uvodZakladu=LubaZaklady.vytvor(ui.introPanel,localStorage,zahrajZvukNoty,()=>{
+    prepniVyuku("academy");vyberLekci(0);
+  });
+  zobrazObrazovku("intro");
+  uvodZakladu.aktualizuj();
+}
 function vykresliDomov() {
   const cislo = lekceProPokracovani();
   const zvolena = LEKCE[cislo] || LEKCE[0];
@@ -4041,6 +4056,11 @@ function vykresliDomov() {
     : "K procvičení";
   const hotovych = postupAkademie.zkousky.filter((n) => n === 2).length;
   ui.homeAcademyProgress.textContent = `${hotovych} / ${LEKCE.length} lekcí`;
+  if(typeof zakladyPovinne==="function"&&zakladyPovinne()){
+    ui.homeRecentTitle.textContent="Lekce 0: Moje první setkání s notami";
+    ui.homeRecentAdvice.textContent="Nejdřív se seznámíme s klaviaturou, oktávami a notovou osnovou. Všechno si vyzkoušíš.";
+    ui.homeRecentMeta.textContent="Úplné základy";
+  }
 }
 
 function vykresliPokrok() {
@@ -4110,6 +4130,7 @@ function zobrazObrazovku(obrazovka) {
   for (const [jmeno, uzly] of Object.entries({
     home: [ui.homePanel], academy: [ui.academyPanel], lesson: [ui.lessonPanel],
     free: [ui.freePanel], play: [ui.practiceArea, ui.inputCard], progress: [ui.progressPanel],
+    intro: ui.introPanel?[ui.introPanel]:[],
   })) for (const uzel of uzly) uzel.hidden = jmeno !== obrazovka;
   const doma = obrazovka === "home";
   const hra = obrazovka === "play";
@@ -4138,6 +4159,7 @@ function jdiZpet() {
   if (!ui.settingsOverlay.hidden) { zavriNastaveni(); return; }
   if (aktualniObrazovka === "play") zobrazObrazovku(navratPoHrani);
   else if (aktualniObrazovka === "lesson") zobrazObrazovku("academy");
+  else if (aktualniObrazovka === "intro") zobrazObrazovku("home");
   else if (aktualniObrazovka !== "home") zobrazObrazovku("home");
 }
 
@@ -4253,7 +4275,7 @@ function vymazPokrokDotyku() {
   // Zůstaneme v nastavení s potvrzením; pod ním je bezpečně úvodní obrazovka.
   zobrazObrazovku("home");
   ui.settingsStatus.hidden=false;
-  ui.settingsStatus.textContent="✓ Pokrok dotykové výuky vymazán. Začínáš od lekce 1. MIDI historie a nastavení zůstaly zachované.";
+  ui.settingsStatus.textContent="✓ Pokrok dotykové výuky vymazán. Začínáš od lekce 0. MIDI historie a nastavení zůstaly zachované.";
   ui.settingsDone.focus({preventScroll:true});
 }
 function otevriNastaveni() {
@@ -4326,12 +4348,16 @@ function pripravOvladani() {
     }
   });
   zachytSystemoveZpet();
-  document.getElementById("homeAcademy").addEventListener("click", () => { prepniVyuku("academy"); zobrazObrazovku("academy"); });
+  document.getElementById("homeAcademy").addEventListener("click", () => {
+    prepniVyuku("academy");
+    if(zakladyPovinne())otevriZaklady();else zobrazObrazovku("academy");
+  });
+  document.getElementById("academyIntro")?.addEventListener("click",otevriZaklady);
   document.getElementById("homeFree").addEventListener("click", () => { prepniVyuku("free"); zobrazObrazovku("free"); });
   document.getElementById("homeProgress").addEventListener("click", () => zobrazObrazovku("progress"));
   document.getElementById("homeContinue").addEventListener("click", () => {
     prepniVyuku("academy");
-    vyberLekci(lekceProPokracovani());
+    if(zakladyPovinne())otevriZaklady();else vyberLekci(lekceProPokracovani());
   });
   for (const [jmeno, zaklad] of Object.entries(VOLNA_POLE)) {
     document.getElementById(`${zaklad}Toggle`).addEventListener("click", () => prepnoutVolnePole(jmeno));
