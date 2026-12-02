@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.70 – Základní pomlky a výraznější metronom
+- Lekce 30: čtvrťové, půlové a celé pomlky, čtyři stupně tréninku a dvě náhodné zkoušky bez nápovědy. Pevný takt; linka v režimu rozjezdu mizí po dvou dobách, bez změny rozložení.
+- Ticho kontrolujeme i u odmítnutých stisků a při přesahu držené klávesy. Malé přechodové okno u hranic respektuje rytmickou toleranci.
+- Metronom má tři uložené úrovně, výchozí výraznější klik a možnost poslechu v nastavení. Stávající tolerance neměníme.
+
 ## 0.1.8.69 – Čtení neznámé melodie v klidu
 
 - Lekce 28 má nový první krok: čtyři takty C–G, statické noty, žádný metronom ani odpočet. Chybný tón lze opravit; počítá se první pokus.
