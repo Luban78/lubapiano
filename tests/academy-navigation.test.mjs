@@ -32,7 +32,10 @@ test("Kapitoly přidávají střídání obou klíčů až po osmi původních l
   assert.deepEqual(Array.from(KAPITOLY[3].lekce), Array.from({length: 25}, (_, i) => i + 11));
   assert.equal(KAPITOLY.slice(4).every((kapitola) => kapitola.lekce.length === 0), true);
   assert.equal(LEKCE.length, 36, "plán výuky stále obsahuje 36 lekcí");
-  assert.ok(LEKCE.slice(29).every((lekce) => lekce.pripravujeme), "lekce 30–36 ještě nejsou hratelné");
+  assert.equal(LEKCE[29].krok, "rests-basic");
+  assert.equal(LEKCE[29].typ, "duration");
+  assert.ok(!LEKCE[29].pripravujeme);
+  assert.ok(LEKCE.slice(30).every((lekce) => lekce.pripravujeme), "lekce 31–36 ještě nejsou hratelné");
   assert.match(html, /id="academyLessons"/);
   assert.doesNotMatch(html, /id="lessonSearch"/, "Akademie zůstane bez hledacího políčka");
   assert.match(html, /id="lessonRecent"/);
