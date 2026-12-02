@@ -2120,3 +2120,11 @@ h1,h2,h3,p { margin: 0; }
 .rest-mode .rhythm-help-toggle[hidden], .melody-read-mode .rhythm-help-area[hidden] { display:none !important; }
 @media (orientation:landscape) and (max-height:650px){ .rest-mode .rhythm-help-area { min-height:58px; } }
 #lessonRestStep .segmented { flex-wrap:wrap; }
+
+/* Pomlky používají společný plynulý proud. Barva odpovídá výsledku jako u not. */
+.rest-mode .rhythm-note.is-active .rest-quarter { stroke:#61dce9; }
+.rest-mode .rhythm-note.is-active .rest-block { fill:#61dce9; }
+.rest-mode .rhythm-note.is-correct .rest-quarter { stroke:#79e5b2; }
+.rest-mode .rhythm-note.is-correct .rest-block { fill:#79e5b2; }
+.rest-mode .rhythm-note.is-incorrect .rest-quarter { stroke:#ffabab; }
+.rest-mode .rhythm-note.is-incorrect .rest-block { fill:#ffabab; }
