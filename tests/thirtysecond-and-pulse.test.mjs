@@ -16,19 +16,24 @@ function funkce(jmeno, kontext = {}) {
   return vm.runInNewContext(`(${js.slice(zacatek, konec)})`, kontext);
 }
 
-test("Pět následujících lekcí 25–29 je hratelných; 30–36 zatím zůstává uzamčeno", () => {
+test("Lekce 25–30 jsou hratelné; 31–36 zatím zůstává uzamčeno", () => {
   assert.equal(LEKCE.length, 36);
   assert.deepEqual(Array.from(LEKCE.slice(24, 29), (l) => l.krok), [
     "thirtysecond-hold", "mix-short-three", "mix-six", "pulse-basic", "pulse-extended",
   ]);
   assert.ok(LEKCE.slice(24, 29).every((l) => l.typ === "duration" && !l.pripravujeme));
-  assert.ok(LEKCE.slice(29).every((l) => l.pripravujeme === true));
+  assert.equal(LEKCE[29].krok, "rests-basic");
+  assert.equal(LEKCE[29].typ, "duration");
+  assert.ok(!LEKCE[29].pripravujeme);
+  assert.ok(LEKCE.slice(30).every((l) => l.pripravujeme === true));
   const drzeni = funkce("jeLekceDrzeni", {LEKCE, jeLekceDelek: () => true});
   for (const i of [24, 25, 26]) assert.equal(drzeni(i), true);
   for (const i of [27, 28]) assert.equal(drzeni(i), false, "v rytmu bez linky se nečeká na volný stisk");
   const puls = funkce("jeLekceRytmuBezLinky", {LEKCE, jeLekceDelek: () => true});
   assert.equal(puls(27), true);
   assert.equal(puls(28), true);
+  assert.equal(puls(29), true);
+  assert.equal(drzeni(29), false);
   assert.equal(puls(26), false);
 });
 
@@ -244,9 +249,31 @@ test("Celá nota v rytmu bez linky se kreslí prázdnou hlavičkou bez nožičky
   assert.deepEqual(Array.from(noty[0].children, (n) => n.tag), ["ellipse"]);
 });
 
-test("Po splnění 29 se plánovaná 30 sama neodemkne a staré výsledky zůstávají", () => {
-  const postupAkademie = {zkousky: Array(36).fill(2)};
+test("Lekce 30 se odemkne až po dvou zkouškách 29 a lekce 31 zůstává plánovaná", () => {
+  const postupAkademie = {zkousky: Array(36).fill(0)};
+  postupAkademie.zkousky.fill(2, 0, 28);
   const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie});
   assert.equal(odemcena(28), true);
   assert.equal(odemcena(29), false);
+  postupAkademie.zkousky[28] = 1;
+  assert.equal(odemcena(29), false);
+  postupAkademie.zkousky[28] = 2;
+  assert.equal(odemcena(29), true);
+  postupAkademie.zkousky[29] = 2;
+  assert.equal(odemcena(30), false);
+  assert.deepEqual(postupAkademie.zkousky.slice(0,30), Array(30).fill(2));
+});
+
+test("Nastavení pomlk a hlasitosti metronomu se zobrazí pouze v příslušných lekcích", () => {
+  const tlacitko=(k,v)=>({dataset:{[k]:String(v)},attrs:{},setAttribute(j,h){this.attrs[j]=h;}});
+  const kroky=[0,1,2,3].map(v=>tlacitko("restStep",v));
+  const hlasy=[1,2,3].map(v=>tlacitko("metronomeVolume",v));
+  const ui={lessonRhythmTempo:{querySelector:()=>({})},lessonRestStep:{querySelectorAll:()=>kroky},lessonMetronomeVolume:{querySelectorAll:()=>hlasy}};
+  let pomlky=true,rytmus=true;
+  const kresli=funkce("vykresliTempoVyukyDelek",{ui,akademieVolby:{rytmusTempo:60,metronomHlasitost:3},pomlkyKrok:2,
+    jeLekcePomlk:()=>pomlky,jeRytmickaLekce:()=>rytmus,TEMPA_RYTMU_AKADEMIE:[20,30,40,50,60],document:{querySelectorAll:()=>[]}});
+  kresli();assert.equal(ui.lessonRestStep.hidden,false);assert.equal(ui.lessonMetronomeVolume.hidden,false);
+  assert.equal(kroky[2].attrs["aria-pressed"],"true");assert.equal(hlasy[2].attrs["aria-pressed"],"true");
+  pomlky=false;kresli();assert.equal(ui.lessonRestStep.hidden,true);assert.equal(ui.lessonMetronomeVolume.hidden,false);
+  rytmus=false;kresli();assert.equal(ui.lessonMetronomeVolume.hidden,true);
 });
