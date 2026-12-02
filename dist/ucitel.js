@@ -1,0 +1,91 @@
+/* LubaPiano: lokální adaptivní učitel, nezávislý na DOM a MIDI.
+ * Verze dat 1. Historický postup Akademie nikdy nepřevádíme na důkazy DOTYK/MIDI.
+ */
+(function(root){
+  "use strict";
+  const KLIC="lubapiano-ucitel-01";
+  const PROFILY=["dotyk","midi"];
+  const MAX_POKUSU=40;
+  const POMOCI=["plna","linka","rozjezd","metronom","samostatne"];
+  const prazdna=()=>({verze:1,profily:{dotyk:{lekce:{}},midi:{lekce:{}}}});
+  const jeProfil=p=>PROFILY.includes(p);
+  const cele=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+  function platnyPokus(p){
+    return p && cele(p.lekce,0,999) && jeProfil(p.profil) &&
+      ["practice","exam"].includes(p.rezim) && typeof p.faze==="string" && p.faze.length<=60 &&
+      typeof p.pomoc==="string" && p.pomoc.length<=30 &&
+      typeof p.odpoved==="string" && p.odpoved.length<=30 &&
+      cele(p.tempo,0,200) && cele(p.celkem,1,1000) && cele(p.spravne,0,p.celkem) &&
+      cele(p.vynechano,0,p.celkem-p.spravne) && cele(p.pomlky,0,p.celkem-p.spravne-p.vynechano) &&
+      typeof p.metronom==="boolean" && Number.isFinite(p.cas) && p.cas>=0;
+  }
+  function nacti(uloziste){
+    const data=prazdna();
+    try{
+      const stare=JSON.parse(uloziste.getItem(KLIC)||"null");
+      if(stare?.verze!==1)return data;
+      for(const profil of PROFILY){
+        const lekce=stare.profily?.[profil]?.lekce;
+        if(!lekce || typeof lekce!=="object")continue;
+        for(const [id,pokusy] of Object.entries(lekce)){
+          if(!/^\d{1,3}$/.test(id)||!Array.isArray(pokusy))continue;
+          data.profily[profil].lekce[id]=pokusy.filter(p=>platnyPokus(p)&&p.profil===profil&&p.lekce===Number(id)).slice(-MAX_POKUSU).map(p=>({...p}));
+        }
+      }
+    }catch{/* poškozené úložiště nesmí zastavit výuku */}
+    return data;
+  }
+  function uloz(data,uloziste){
+    try{uloziste.setItem(KLIC,JSON.stringify(data));return true;}catch{return false;}
+  }
+  function novyPokus(meta){
+    if(!jeProfil(meta.profil))return null;
+    return {...meta,vstupy:0,zrusen:false,dokonceny:false};
+  }
+  function prijmiVstup(pokus,profil){
+    if(!pokus)return true;
+    if(pokus.zrusen || pokus.dokonceny || pokus.profil!==profil)return false;
+    pokus.vstupy++;
+    return true;
+  }
+  function zrus(pokus){if(pokus)pokus.zrusen=true;}
+  function dokoncit(data,pokus,polozky,cas=Date.now()){
+    if(!pokus||pokus.zrusen||pokus.dokonceny||!pokus.vstupy||!Array.isArray(polozky)||!polozky.length)return null;
+    if(polozky.some(n=>!["ok","bad","miss"].includes(n.stav)))return null;
+    const zaznam={profil:pokus.profil,lekce:pokus.lekce,rezim:pokus.rezim,faze:pokus.faze,
+      pomoc:pokus.pomoc,odpoved:pokus.odpoved,tempo:pokus.tempo,metronom:pokus.metronom,cas,
+      celkem:polozky.length,spravne:polozky.filter(n=>n.stav==="ok").length,
+      vynechano:polozky.filter(n=>n.stav==="miss").length,
+      pomlky:polozky.filter(n=>n.stav==="bad"&&n.pomlka).length};
+    if(!platnyPokus(zaznam))return null;
+    pokus.dokonceny=true;
+    const lekce=data.profily[pokus.profil].lekce;
+    lekce[pokus.lekce]=[...(lekce[pokus.lekce]||[]),zaznam].slice(-MAX_POKUSU);
+    return zaznam;
+  }
+  const presnost=p=>Math.round(p.spravne/p.celkem*100);
+  function stejne(a,b){
+    return a.rezim===b.rezim&&a.faze===b.faze&&a.pomoc===b.pomoc&&a.tempo===b.tempo&&a.odpoved===b.odpoved&&a.metronom===b.metronom;
+  }
+  function prehled(data,profil,lekce){
+    const historie=jeProfil(profil)?data.profily[profil].lekce[lekce]||[]:[];
+    return {pocet:historie.length,posledni:historie.at(-1)||null};
+  }
+  function rozhodni(data,profil,lekce,meta){
+    if(!jeProfil(profil))return {akce:"pozoruj",duvod:"neznamy-profil"};
+    const vse=data.profily[profil].lekce[lekce]||[];
+    // Jen souvislé pokusy za stejných podmínek; zkouška ani jiné tempo
+    // nemohou potvrdit snížení pomoci v právě procvičované fázi.
+    const srovnatelne=[];
+    for(let i=vse.length-1;i>=0&&stejne(vse[i],meta);i--)srovnatelne.unshift(vse[i]);
+    const posledni=srovnatelne.at(-1);
+    if(!posledni)return {akce:"pozoruj",duvod:"chybi-data"};
+    const dva=srovnatelne.slice(-2).map(presnost);
+    if(meta.rezim==="exam")return {akce:"zkouska",duvod:"oddeleny-rezim"};
+    if(dva.length===2&&dva.every(p=>p>=95))return {akce:"uber-pomoc",duvod:"dva-jiste-pokusy"};
+    if(dva.length===2&&dva.every(p=>p<60))return {akce:"vrat-pomoc",duvod:"dva-obtizne-pokusy"};
+    if(presnost(posledni)<80)return {akce:"cilene-opakuj",duvod:posledni.pomlky?"pomlky":posledni.vynechano?"vynechane-noty":"ostatni-chyby"};
+    return {akce:"opakuj",duvod:"potvrdit-jistotu"};
+  }
+  root.LubaUcitel=Object.freeze({KLIC,POMOCI:Object.freeze(POMOCI),prazdna,nacti,uloz,novyPokus,prijmiVstup,zrus,dokoncit,presnost,prehled,rozhodni});
+})(globalThis);
