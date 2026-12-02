@@ -7,7 +7,58 @@
   const PROFILY=["dotyk","midi"];
   const MAX_POKUSU=40;
   const POMOCI=["plna","linka","rozjezd","metronom","samostatne"];
-  const prazdna=()=>({verze:1,profily:{dotyk:{lekce:{}},midi:{lekce:{}}}});
+  const prazdna=()=>({verze:1,profily:{dotyk:{lekce:{},cteni:{}},midi:{lekce:{},cteni:{}}}});
+  const STUPNE_CTENI=[{mode:"still",tempo:0,rezim:"practice"},{mode:"moving",tempo:25,rezim:"practice"},{mode:"moving",tempo:35,rezim:"practice"},{mode:"moving",tempo:35,rezim:"exam"}];
+  const prazdneCteni=()=>({stupen:0,zkousky:0,jiste:0,obtizne:0});
+  function platneCteni(p){
+    return p&&cele(p.stupen,0,3)&&cele(p.zkousky,0,2)&&cele(p.jiste,0,1)&&cele(p.obtizne,0,1)&&!(p.zkousky===2&&p.stupen===3);
+  }
+  function planCteni(data,profil,lekce){
+    const p=data.profily[profil]?.cteni?.[lekce];
+    const stav=platneCteni(p)?p:prazdneCteni();
+    return {...stav,...STUPNE_CTENI[stav.stupen],faze:"cteni-rizene-"+stav.stupen};
+  }
+  function zpracujCteni(data,z){
+    if(z.profil!=="dotyk"||!cele(z.lekce,0,10))return;
+    const p=planCteni(data,z.profil,z.lekce);
+    if(z.faze!==p.faze||z.rezim!==p.rezim||z.tempo!==p.tempo||z.odpoved!=="klaviatura"||z.pomoc!=="cteni-"+p.mode||z.metronom)return;
+    const q={stupen:p.stupen,zkousky:p.zkousky,jiste:p.jiste,obtizne:p.obtizne};
+    const procent=presnost(z);
+    if(p.rezim==="exam"){
+      if(procent===100){q.zkousky=Math.min(2,q.zkousky+1);if(q.zkousky===2)q.stupen=2;}
+      else q.stupen=2;
+      q.jiste=0;q.obtizne=0;
+    }else if(procent>=95){
+      q.obtizne=0;
+      if(q.jiste===1){q.jiste=0;if(q.stupen<2||q.zkousky<2)q.stupen++;}
+      else q.jiste=1;
+    }else{
+      q.jiste=0;
+      if(procent<60){
+        if(q.obtizne===1){q.stupen=Math.max(0,q.stupen-1);q.obtizne=0;}
+        else q.obtizne=1;
+      }else q.obtizne=0;
+    }
+    const profil=data.profily[z.profil];
+    if(!profil.cteni)profil.cteni={};
+    profil.cteni[z.lekce]=q;
+  }
+  function cteniNoty(data,profil,lekce){
+    const vysledek={noty:{}};
+    const pokusy=data.profily[profil]?.lekce?.[lekce]||[];
+    for(const pokus of pokusy){
+      if(!/^cteni-rizene-[0-3]$/.test(pokus.faze)||!Array.isArray(pokus.noty))continue;
+      for(const [midi,stav] of pokus.noty){
+        const n=vysledek.noty[midi]??={spravne:0,chyby:0,zmeskane:0,serie:0};
+        if(stav==="ok"){n.spravne++;n.serie=Math.min(3,n.serie+1);}
+        else{n.serie=0;if(stav==="miss")n.zmeskane++;else n.chyby++;}
+      }
+    }
+    return vysledek;
+  }
+  function bezpecneNoty(n){
+    return Array.isArray(n)?n.filter(a=>Array.isArray(a)&&cele(a[0],0,127)&&["ok","bad","miss"].includes(a[1])).slice(0,1000):[];
+  }
   const jeProfil=p=>PROFILY.includes(p);
   const cele=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
   function platnyPokus(p){
@@ -25,11 +76,15 @@
       const stare=JSON.parse(uloziste.getItem(KLIC)||"null");
       if(stare?.verze!==1)return data;
       for(const profil of PROFILY){
+        const stav=stare.profily?.[profil]?.cteni;
+        if(stav&&typeof stav==="object")for(const [id,p] of Object.entries(stav)){
+          if(/^\d{1,2}$/.test(id)&&Number(id)<=10&&platneCteni(p))data.profily[profil].cteni[id]={stupen:p.stupen,zkousky:p.zkousky,jiste:p.jiste,obtizne:p.obtizne};
+        }
         const lekce=stare.profily?.[profil]?.lekce;
         if(!lekce || typeof lekce!=="object")continue;
         for(const [id,pokusy] of Object.entries(lekce)){
           if(!/^\d{1,3}$/.test(id)||!Array.isArray(pokusy))continue;
-          data.profily[profil].lekce[id]=pokusy.filter(p=>platnyPokus(p)&&p.profil===profil&&p.lekce===Number(id)).slice(-MAX_POKUSU).map(p=>({...p}));
+          data.profily[profil].lekce[id]=pokusy.filter(p=>platnyPokus(p)&&p.profil===profil&&p.lekce===Number(id)).slice(-MAX_POKUSU).map(p=>({...p,noty:bezpecneNoty(p.noty)}));
         }
       }
     }catch{/* poškozené úložiště nesmí zastavit výuku */}
@@ -58,9 +113,11 @@
       vynechano:polozky.filter(n=>n.stav==="miss").length,
       pomlky:polozky.filter(n=>n.stav==="bad"&&n.pomlka).length};
     if(!platnyPokus(zaznam))return null;
+    if(/^cteni-rizene-[0-3]$/.test(zaznam.faze))zaznam.noty=bezpecneNoty(polozky.map(n=>[n.midi,n.stav]));
     pokus.dokonceny=true;
     const lekce=data.profily[pokus.profil].lekce;
     lekce[pokus.lekce]=[...(lekce[pokus.lekce]||[]),zaznam].slice(-MAX_POKUSU);
+    zpracujCteni(data,zaznam);
     return zaznam;
   }
   const presnost=p=>Math.round(p.spravne/p.celkem*100);
@@ -92,7 +149,7 @@
   function resetDotyk(uloziste,pocetLekci,oblibene=[]){
     if(!cele(pocetLekci,1,1000))return {ok:false};
     const data=nacti(uloziste);
-    data.profily.dotyk={lekce:{}};
+    data.profily.dotyk={lekce:{},cteni:{}};
     const zmeny=[
       ["lubapiano-akademie-01",{poradiOsmin:2,prechodZPoradiV1:false,zkousky:Array(pocetLekci).fill(0)}],
       ["lubapiano-trener-01",{poradiOsmin:2,lekce:[]}],
@@ -117,5 +174,5 @@
       return {ok:false,obnoveno};
     }
   }
-  root.LubaUcitel=Object.freeze({KLIC,POMOCI:Object.freeze(POMOCI),prazdna,nacti,uloz,novyPokus,prijmiVstup,zrus,dokoncit,presnost,prehled,rozhodni,resetDotyk});
+  root.LubaUcitel=Object.freeze({KLIC,POMOCI:Object.freeze(POMOCI),prazdna,nacti,uloz,novyPokus,prijmiVstup,zrus,dokoncit,presnost,prehled,rozhodni,resetDotyk,planCteni,cteniNoty});
 })(globalThis);
