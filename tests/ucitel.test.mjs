@@ -114,3 +114,53 @@ test("Reset: tlačítko má samostatné potvrzení a nenabízí se během hry ne
   assert.ok(app.includes('if(!ui.resetProgressConfirm || ui.resetProgressConfirm.hidden)return;'));
   assert.ok(!app.includes("localStorage.clear()"));
 });
+
+function rizenyPokus(d,lekce=0,ok=20){
+  const p=U.planCteni(d,"dotyk",lekce);
+  const meta=podminky("dotyk",{lekce,rezim:p.rezim,faze:p.faze,pomoc:"cteni-"+p.mode,tempo:p.tempo,metronom:false});
+  const session=U.novyPokus(meta);
+  U.prijmiVstup(session,"dotyk");
+  return U.dokoncit(d,session,Array.from({length:20},(_,i)=>({midi:64+i%3,stav:i<ok?"ok":"bad"})),123);
+}
+test("Řízené čtení: dva jisté pokusy v každém stupni a dvě bezchybné zkoušky",()=>{
+  const d=U.prazdna();
+  assert.equal(U.planCteni(d,"dotyk",0).mode,"still");
+  for(let k=0;k<3;k++){
+    rizenyPokus(d,0,19);assert.equal(U.planCteni(d,"dotyk",0).stupen,k);
+    rizenyPokus(d,0,20);assert.equal(U.planCteni(d,"dotyk",0).stupen,k+1);
+  }
+  assert.equal(U.planCteni(d,"dotyk",0).rezim,"exam");
+  rizenyPokus(d,0,20);assert.equal(U.planCteni(d,"dotyk",0).zkousky,1);
+  rizenyPokus(d,0,20);assert.equal(U.planCteni(d,"dotyk",0).zkousky,2);
+  assert.equal(U.planCteni(d,"dotyk",0).rezim,"practice");
+  assert.equal(U.planCteni(d,"dotyk",1).stupen,0);
+  assert.equal(U.planCteni(d,"midi",0).stupen,0);
+});
+test("Řízené čtení: slabší pokusy zpomalí, chyba ve zkoušce vrací k tréninku",()=>{
+  const d=U.prazdna();
+  rizenyPokus(d);rizenyPokus(d);
+  rizenyPokus(d,0,11);assert.equal(U.planCteni(d,"dotyk",0).stupen,1);
+  rizenyPokus(d,0,11);assert.equal(U.planCteni(d,"dotyk",0).stupen,0);
+  for(let i=0;i<6;i++)rizenyPokus(d);
+  rizenyPokus(d,0,19);assert.equal(U.planCteni(d,"dotyk",0).rezim,"practice");
+  assert.equal(U.planCteni(d,"dotyk",0).zkousky,0);
+});
+test("Řízené čtení: starý pokus, jiný profil a jiné tempo nepostoupí",()=>{
+  const d=U.prazdna();
+  pokus(d,podminky("dotyk",{lekce:0}));pokus(d,podminky("dotyk",{lekce:0}));
+  pokus(d,podminky("midi",{lekce:0,faze:"cteni-rizene-0",tempo:0,pomoc:"cteni-still",metronom:false}));
+  pokus(d,podminky("dotyk",{lekce:0,faze:"cteni-rizene-0",tempo:20,pomoc:"cteni-still",metronom:false}));
+  assert.equal(U.planCteni(d,"dotyk",0).stupen,0);assert.equal(U.planCteni(d,"dotyk",0).jiste,0);
+});
+test("Řízené čtení: stav a slabiny přežijí načtení, reset vrátí první stupeň",()=>{
+  const d=U.prazdna();rizenyPokus(d,0,15);rizenyPokus(d,0,20);
+  let text="";
+  const store={setItem(k,v){if(k===U.KLIC)text=v;},getItem(k){return k===U.KLIC?text:null;},removeItem(){}};
+  U.uloz(d,store);
+  const z=U.nacti(store);
+  assert.equal(U.planCteni(z,"dotyk",0).jiste,1);
+  assert.ok(U.cteniNoty(z,"dotyk",0).noty[64].chyby>0);
+  assert.equal(U.resetDotyk(store,36).ok,true);
+  assert.equal(U.planCteni(U.nacti(store),"dotyk",0).jiste,0);
+  assert.equal(U.cteniNoty(U.nacti(store),"dotyk",0).noty[64],undefined);
+});
