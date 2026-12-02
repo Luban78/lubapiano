@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.62 – Izolovaný nácvik jediné čtvrťové
+
+- Procvičování lekce 28 má jedinou čtvrťovou na pokus. Přijede k čáře a zůstane na ní až do uvolnění, další nota nepřijíždí. První tik je začátek, druhý konec. Ukázka je také jednonotová.
+- Čtyři kolečka v tomto mezikroku nejsou potřeba. Výsledek uvádí cílovou a skutečnou délku a umožňuje ruční opakování, nikoli automatický přechod ke zkoušce. Zkoušky, lekce 29, tempo a tolerance beze změny.
+
 ## 0.1.8.61 – Čára a linka dávají shodný pokyn
 
 - Lekce 28–29: značky nad středem hlaviček vyznačují přesný čas stisku. Čára přepíná ČEKEJ/HRAJ/DRŽ/PUSŤ/BRZY podle stejného stavu jako pomocná linka, i když je linka skrytá. Žádné trvalé HRAJ.

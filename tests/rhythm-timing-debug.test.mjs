@@ -188,3 +188,46 @@ test("Skrytí linky nesmí vypnout časově správný nápis u čáry",()=>{
   linka(999);assert.equal(label.textContent,"ČEKEJ");
   linka(1000);assert.equal(label.textContent,"HRAJ");
 });
+
+test("Lekce 28 v tréninku generuje jedinou čtvrťovou, zkouška zůstává 20 dob",()=>{
+  const ctx={vybranaLekce:27,lekceRezim:"practice",CELKEM:20,jeLekceRytmuBezLinky:()=>true};
+  ctx.jeJednaNotaRytmu=funkce("jeJednaNotaRytmu",ctx);
+  const generuj=funkce("vygenerujDelkyNot",ctx);
+  const jedna=generuj();assert.equal(jedna.length,1);assert.equal(jedna[0].delkaDoby,1);
+  ctx.lekceRezim="exam";assert.equal(generuj().length,20);
+  ctx.lekceRezim="practice";ctx.vybranaLekce=28;assert.equal(generuj().length,20);
+});
+test("Jediná nota v pohybu při 20 BPM stojí u čáry po celou dobu držení",()=>{
+  const {ctx,cviceni,rytmusStav}=okno();cviceni.splice(1);
+  ctx.jeJednaNotaRytmu=()=>true;ctx.RYTMUS_TEMPO=20;
+  let transform="";ctx.ui.svg={dataset:{rhythmStreamStep:"50"},querySelector:()=>({setAttribute:(k,v)=>transform=v})};
+  const posun=funkce("aktualizujProudRytmu",ctx);
+  posun(-8000);assert.equal(transform,"translate(100.00 0)");
+  posun(1000);assert.equal(transform,"translate(0.00 0)");
+  posun(3999);assert.equal(transform,"translate(0.00 0)");
+  posun(4000);assert.equal(transform,"translate(0.00 0)");
+});
+test("Jediná nota: závěrečný tik až po celé době, bez další noty a bez chyby po uvolnění",()=>{
+  const {ctx,cviceni,rytmusStav}=okno();cviceni.splice(1);ctx.jeJednaNotaRytmu=()=>true;
+  ctx.RYTMUS_TEMPO=20;let kliky=0,dokonceno=0;
+  ctx.zahrajKlikRytmu=()=>kliky++;ctx.konciCviceni=()=>dokonceno++;
+  const tik=funkce("aktualizujRytmus",ctx);
+  rytmusStav.posledniTik=-1;
+  tik(1000,1);assert.equal(kliky,1);
+  funkce("odpovezNaDelkuZacatek",ctx)("dotyk:1",1000,"pointerdown");
+  tik(3999,1);assert.equal(kliky,1);assert.equal(dokonceno,0);
+  tik(4000,1);assert.equal(kliky,2);assert.equal(dokonceno,0);
+  funkce("odpovezNaDelkuKonec",ctx)("dotyk:1",4000,"pointerup");
+  assert.equal(cviceni[0].stav,"ok");
+  tik(4010,1);assert.equal(dokonceno,1);assert.equal(kliky,2);
+});
+test("Jediná nota: ukázka má stisk i závěrečný tik a končí po jedné době",()=>{
+  const {ctx,cviceni,rytmusStav}=okno();cviceni.splice(1);ctx.jeJednaNotaRytmu=()=>true;
+  rytmusStav.typ="demo";rytmusStav.posledniTik=-1;
+  let kliky=0,noty=0,konec=0;
+  ctx.zahrajKlikRytmu=()=>kliky++;ctx.zahrajUkazkuDelky=()=>noty++;ctx.zastavRytmus=()=>konec++;
+  const tik=funkce("aktualizujRytmus",ctx);
+  tik(1000,1);assert.equal(kliky,1);assert.equal(noty,1);
+  tik(1999,1);assert.equal(konec,0);
+  tik(2000,1);assert.equal(kliky,2);assert.equal(noty,1);assert.equal(konec,1);
+});
