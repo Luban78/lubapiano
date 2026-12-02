@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.58 – Diagnostika rytmu 28–29
+
+- Měření délky používá skutečný timestamp stisku i uvolnění, nikoli opožděnou obsluhu JS.
+- U pohyblivého rytmu stejná tolerance platí i před prvním úderem. Vynechaný stisk se hlásí v jeho době a ne až u další noty; ukázka má pohyblivou osnovu.
+- Debug Hub zaznamenává plán not, tiky, stisky a uvolnění, odchylky, zpoždění obsluhy, stav linky a čáry a dlouhé snímky. Vypovídá o volání zvuku, nikoli o akustické latenci reproduktoru.
+- Společné tempo, tolerance a výsledky Akademie zachovány.
+
 ## 0.1.8.57 – Trpělivější nájezd not a pomocná délková linka ❤️
 
 - Lekce 28–29 už nenechávají první notu před začátkem přímo na čáře HRAJ: čeká dva rozestupy napravo a během 3–2–1 k ní plynule dojede. Přesně na TEĎ je u čáry, další noty zůstávají viditelné dopředu. Odpočet dál nezakrývá osnovu a jeho tempo odpovídá metronomu.
