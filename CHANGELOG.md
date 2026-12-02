@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.68 – Pevná osnova při změně textu
+
+- Na mobilu na výšku rezervujeme stejných 62 px pro zpětnou vazbu všech rytmických lekcí, nejen samostatného držení. Delší text lze posouvat uvnitř tohoto prostoru.
+- Popisky aktuální a další noty melodie mají pevnou výšku. Změny textu ani přechod na poslední půlovou nemění velikost osnovy.
+- Hodnocení rytmu, klaviatura a rozložení na šířku beze změny.
+
 ## 0.1.8.67 – Melodie ve dvou krocích
 
 - Lekce 28 začíná tóny a nástupy na metronom bez hodnocení délky; při 80 % správných not nabídne plné hraní.
