@@ -443,3 +443,43 @@ test("Výsledek používá skutečný počet položek, ne pevně dvacet",()=>{
   funkce("zobrazVysledky",ctx)(16,100,false,null,false);
   assert.equal(ctx.ui.resultCorrectLabel.textContent,"Správně z 16");
 });
+
+test("Pomlky: každý takt má 4 doby a všechny hodnoty se objeví ve smíšené výuce",()=>{
+  const gen=funkce("vygenerujPomlky",{});
+  for(const k of [0,1,2,3])for(const exam of [false,true]){
+    const n=gen(k,exam,()=>.4);
+    assert.equal(n.length,20);
+    assert.ok(n.every((p,i)=>!p.delkaDoby || i%4+p.delkaDoby<=4));
+    const r=n.filter(p=>p.pomlka&&p.delkaDoby).map(p=>p.delkaDoby);
+    assert.ok(r.includes(1));
+    if(k||exam){assert.ok(r.includes(2));assert.ok(r.includes(4));}
+    else assert.ok(r.every(d=>d===1));
+  }
+});
+test("Pomlky: stisk uprostřed ticha i držený tón přes pomlku se zaznamená",()=>{
+  const n=[{delkaDoby:1,zacatekNoty:0},{delkaDoby:1,zacatekNoty:1,pomlka:true},{delkaDoby:1,zacatekNoty:2}];
+  const ctx={cviceni:n,RYTMUS_TEMPO:60,toleranceDelky:()=>450};
+  const stav={zacatek:1000};
+  ctx.pomlkyOznacPresah=funkce("pomlkyOznacPresah",ctx);
+  const stisk=funkce("pomlkyStisk",ctx),pust=funkce("pomlkyPust",ctx);
+  stisk(stav,"midi:1",2500);pust(stav,"midi:1",2510);assert.equal(n[1].rusena,true);
+  n[1].rusena=false;
+  stisk(stav,"dotyk:1",1000);pust(stav,"dotyk:1",2400);assert.equal(n[1].rusena,true);
+  n[1].rusena=false;
+  stisk(stav,"midi:2",2850);pust(stav,"midi:2",3500);assert.equal(n[1].rusena,false);
+});
+test("Pomlky: pomoc zmizí přesně po dvou dobách, zkouška nemá pomoc",()=>{
+  const ctx={lekceRezim:"practice",pomlkyKrok:2};
+  const pom=funkce("pomlkyNapoveda",ctx);
+  assert.equal(pom({typ:"run"},1.999),true);assert.equal(pom({typ:"run"},2),false);
+  ctx.lekceRezim="exam";ctx.pomlkyKrok=0;assert.equal(pom({typ:"run"},0),false);
+  assert.equal(pom({typ:"demo"},0),true);
+});
+test("Metronom má tři úrovně, výrazný je silnější než původní",()=>{
+  const amplitudy=[];const param={setValueAtTime(){},exponentialRampToValueAtTime(v){amplitudy.push(v)}};
+  const osc={frequency:param,connect(){return {connect(){}}},start(){},stop(){}};
+  const ctx={zvukZapnuty:true,akademieVolby:{metronomHlasitost:1},ziskejZvukovyKontext:()=>({currentTime:0,createOscillator:()=>osc,createGain:()=>({gain:param}),destination:{}})};
+  const klik=funkce("zahrajKlikRytmu",ctx);
+  for(let i=1;i<=3;i++){ctx.akademieVolby.metronomHlasitost=i;klik(false);}
+  assert.deepEqual(amplitudy.filter(v=>v>.001),[.12,.25,.42]);
+});
