@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.75 – Adaptivní učitel: čtení not na dotyku
+- Lekce 1–11: učitel vybírá Klid, Pohyb 25 a 35 not/min, po dvou jistých sériích postupuje, po dvou obtížných ubírá náročnost. Zkoušky nabízí automaticky, dvě bezchybné zkoušky odemykají další lekci.
+- Samostatný plán každé lekce je uložen v profilu DOTYK. Historické pokusy bez označení řízené fáze nepoužívá k postupu. Nové záznamy obsahují hodnocení jednotlivých not, trenér z nich vybírá slabiny.
+- Ruční volby řízeného čtení skryty, zachovány ostatní režimy a nastavení. Mobilní střídání klíčů beze změny. MIDI a rytmus zatím používají dosavadní výuku.
+- Reset dotyku smaže i nové plány, MIDI data se nezmění.
+
 ## 0.1.8.74 – Reset dotykového pokroku
 - Nastavení → Cvičení → Vymazat pokrok, výslovné potvrzení druhým tlačítkem.
 - Resetuje původní společný postup Akademie, trenéra, rekordy a nový profil DOTYK. MIDI historie učitele, oblíbené lekce a nastavení zůstávají.
