@@ -87,19 +87,30 @@ test("Půlová má prázdnou hlavičku a vodítko se značkou jedné ze dvou dob
   const voditko = {hidden: false, classList: {toggle: (trida, ano) => ano ? tridy.add(trida) : tridy.delete(trida)}};
   const ui = {durationGuide: voditko, durationGuideMid: {hidden: true}, durationGuideLabel: {textContent: ""},
     durationGuideFill: {style: {width: ""}}, durationGuideTarget: {textContent: ""},
+    durationReleaseZone: {hidden: true, style: {}, classList: {toggle: () => {}}},
     svg: {querySelector: () => ({classList: {toggle: () => {}}})}};
   const rytmusStav = {typ: "run", drzeno: {casStart: 5000}};
-  const aktualizuj = funkce("aktualizujVoditkoDelky", {ui,
+  const ctx = {ui,
     jeLekceDelek: () => true, jeLekceDrzeni: () => true, pocetDobDrzeni: () => 2,
     rytmusStav, RYTMUS_TEMPO: 60, toleranceDelky: () => 450,
-    aktualizujCislaDobDrzeni: () => {}});
+    aktualizujCislaDobDrzeni: () => {}};
+  ctx.rezervaUvolneni = funkce("rezervaUvolneni", ctx);
+  ctx.vykresliZonuUvolneni = funkce("vykresliZonuUvolneni", ctx);
+  const aktualizuj = funkce("aktualizujVoditkoDelky", ctx);
   aktualizuj(6000);
   assert.equal(ui.durationGuideMid.hidden, false);
   assert.equal(ui.durationGuideFill.style.width, "50%");
   assert.match(ui.durationGuideLabel.textContent, /Půlová · 2 doby/);
-  assert.match(ui.durationGuideTarget.textContent, /KONCI/);
+  assert.equal(ui.durationGuideTarget.textContent, "DRŽ DO ORANŽOVÉ");
+  assert.equal(ui.durationReleaseZone.hidden, false);
+  assert.equal(ui.durationReleaseZone.style.width, "7.500%");
+  aktualizuj(6849);
+  assert.equal(ui.durationGuideTarget.textContent, "DRŽ DO ORANŽOVÉ");
+  aktualizuj(6850);
+  assert.equal(ui.durationGuideTarget.textContent, "ZVEDNI PRST");
   aktualizuj(7000);
   assert.equal(ui.durationGuideFill.style.width, "100%");
+  assert.equal(ui.durationGuideTarget.textContent, "ZVEDNI PRST");
   rytmusStav.drzeno = null;
   rytmusStav.vysledekVoditka = {cas: 7000, delkaDrzeni: 2000, spravne: true};
   aktualizuj(7001);
