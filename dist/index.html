@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.74 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.75 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -20,7 +20,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.74</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.75</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -108,6 +108,7 @@
           <p class="eyebrow">CO TI ŘÍKÁ UČITEL</p>
           <h3 id="academyLessonTitle">Lekce 1</h3>
           <p id="academyCoach">Začínáme od nuly.</p>
+          <p class="teacher-plan" id="lessonTeacherPlan" hidden></p>
           <p class="trainer-small" id="lessonTeacherProfile">Učitel · zatím sbírám data</p>
           <div class="academy-mastered" id="academyMastered">Bezchybné zkoušky: 0 / 2</div>
           <span class="lesson-status-chip" id="lessonMasteryCompact">Bezchybné zkoušky: 0 / 2</span>
@@ -198,6 +199,7 @@
       </section>
 
       <div class="academy-config config-staging" id="academySettings">
+        <p class="teacher-managed-note">Průběh této lekce řídí učitel. Tempo, režim a další krok vybere podle výsledků.</p>
         <div class="academy-motion">
           <span><span class="academy-long-label">Jak se noty pohybují:</span><span class="academy-short-label">Režim</span></span>
           <div class="segmented" role="group" aria-label="Pohyb not v Akademii">
@@ -490,7 +492,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.74</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.75</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
