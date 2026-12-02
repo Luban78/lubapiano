@@ -2063,3 +2063,51 @@ h1,h2,h3,p { margin: 0; }
 .rhythm-help-cue[data-phase="lift"] { color:#ffc36a; }
 .rhythm-read-label[data-phase="lift"] { fill:#ffc36a; }
 .rhythm-read-line[data-phase="lift"] { stroke:#ffc36a; }
+
+/* Stabilní hrací plocha: zpětná vazba se mění, rozměry nikoli.
+   Původní pravidlo platilo jen pro hold-mode; proud a melodie mají
+   stejnou flexibilní osnovu, takže i zde musí být místo rezervováno. */
+@media (orientation: portrait) and (max-width: 760px) {
+  .app-shell.rhythm-mode .feedback-row,
+  .app-shell.rhythm-mode.hold-mode .feedback-row {
+    box-sizing: border-box;
+    flex: 0 0 62px;
+    height: 62px;
+    min-height: 62px;
+    max-height: 62px;
+    overflow: hidden;
+  }
+  .app-shell.rhythm-mode .feedback,
+  .app-shell.rhythm-mode.hold-mode .feedback {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    max-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-line-clamp: unset;
+    overflow-wrap: anywhere;
+  }
+  .app-shell.rhythm-mode .session-stats { flex: 0 0 auto; }
+  /* Také měnící se názvy aktuální a další noty mají pevný prostor.
+     Dvě řádky zůstávají rezervované i při krátkém popisku. */
+  .app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-labels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    height: 30px;
+    min-height: 30px;
+    max-height: 30px;
+    overflow: hidden;
+    align-items: center;
+  }
+  .app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-labels > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-next {
+    text-align: right;
+  }
+}
