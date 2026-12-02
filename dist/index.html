@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.73 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.74 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -20,7 +20,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.73</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.74</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -423,6 +423,18 @@
           <summary>🎼 Cvičení <span aria-hidden="true">⌄</span></summary>
           <div id="settingsTrainingHost" class="settings-group-content">
             <h3 class="settings-panel-title"><span class="settings-panel-free">Cvičení — Volný trénink</span><span class="settings-panel-academy">Cvičení — Akademie</span></h3>
+            <div class="settings-progress-reset" id="settingsProgressReset">
+              <strong>Pokrok výuky</strong>
+              <p>Začni dotykovou výuku znovu od první lekce. MIDI historie učitele, oblíbené lekce a nastavení zůstanou.</p>
+              <button type="button" class="secondary-button reset-progress-button" id="resetProgress">Vymazat pokrok</button>
+              <div id="resetProgressConfirm" class="reset-progress-confirm" hidden>
+                <p><strong>Opravdu začít od začátku?</strong> Vymažou se zkoušky, původní společná historie Akademie, osobní rekordy a nové dotykové pokusy. Tuto akci nelze vrátit.</p>
+                <div class="reset-progress-actions">
+                  <button type="button" class="secondary-button" id="resetProgressNo">Ponechat</button>
+                  <button type="button" class="secondary-button reset-progress-button" id="resetProgressYes">Ano, vymazat</button>
+                </div>
+              </div>
+            </div>
           </div>
         </details>
         <details class="settings-group" id="settingsSound">
@@ -478,7 +490,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.73</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.74</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
