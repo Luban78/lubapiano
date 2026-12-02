@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.67 – Melodie ve dvou krocích
+
+- Lekce 28 začíná tóny a nástupy na metronom bez hodnocení délky; při 80 % správných not nabídne plné hraní.
+- Krok lze kdykoli přepnout v nastavení cvičení. Zkoušky, předchozí lekce a tolerance zůstávají beze změny. Jednodušší pokus se neukládá do statistik plného rytmu.
+- Po úplně správné melodii s délkami nabídne aplikace původní zkoušku rytmu.
+
 ## 0.1.8.66 – Souvislý rytmus podle jedné časové osy
 
 - Lekce 28–29: stisk mimo toleranci se nepřijme, správný nástup má ihned neutrální potvrzení; výsledek vzniká po uvolnění.
