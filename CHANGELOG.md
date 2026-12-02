@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.69 – Čtení neznámé melodie v klidu
+
+- Lekce 28 má nový první krok: čtyři takty C–G, statické noty, žádný metronom ani odpočet. Chybný tón lze opravit; počítá se první pokus.
+- Při alespoň 80 % správných not nabídne stejnou melodii s metronomem, následně s délkami. Ruční volba druhého/třetího kroku ponechá původní Ódu.
+- Dynamický počet správných položek ve výsledcích. Zkoušky a uložený postup beze změny.
+
 ## 0.1.8.68 – Pevná osnova při změně textu
 
 - Na mobilu na výšku rezervujeme stejných 62 px pro zpětnou vazbu všech rytmických lekcí, nejen samostatného držení. Delší text lze posouvat uvnitř tohoto prostoru.
