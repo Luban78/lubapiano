@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.60 – Čitelný přechod mezi notami v rytmu
+
+- Lekce 28–29 mají na pomocné lince pevný výrazný pokyn PŘIPRAV SE / STISKNI / DRŽ DO KONCE / PUSŤ → HRAJ / ČEKEJ NA TIK. Při předčasném uvolnění linka dál běží podle metronomu; neurychluje další notu.
+- Půlová má značku v polovině, celá tři značky jednotlivých dob. Závěrečný tik vyznačuje uvolnění poslední noty a nepřidává hodnocenou dobu. V ukázce zůstane na konci 100 %.
+- Na výšku je pomocná linka níž a kompaktní odpočet nad notami. Ladění rozložení se nedotýká ostatních lekcí.
+- Debug Hub zaznamenává změny pokynů a závěrečný tik. Tempo, tolerance a výsledky jsou beze změny.
+
 ## 0.1.8.59 – Oprava záporné nuly v rytmu
 
 - Pořadí první noty je normalizováno na kladnou nulu i při mírně předčasném stisku; přísný test zůstává beze změny.

@@ -75,3 +75,72 @@ test("Celá nota: hodnocení zobrazí správnou délku čtyř dob",()=>{
   assert.equal(cviceni[2].stav,"ok");
   assert.match(zprava,/Celá.*čtyři/);
 });
+
+function voditkoRytmu() {
+  const t = okno();
+  t.ctx.akademieVolby = {pomocnaLinkaRytmu:true};
+  t.ctx.ui.rhythmHelpLabel = {textContent:""};
+  t.ctx.ui.rhythmHelpFill = {style:{}};
+  t.ctx.ui.rhythmHelpCue = {textContent:"",dataset:{}};
+  t.ctx.ui.rhythmHelpTrack = {dataset:{}};
+  return {...t, linka:funkce("aktualizujPomocnouLinkuRytmu",t.ctx)};
+}
+test("Pevná linka: STISKNI na první době, DRŽ během tónu, PUSŤ na konci",()=>{
+  const {ctx,rytmusStav,cviceni,linka}=voditkoRytmu();
+  linka(900);assert.equal(ctx.ui.rhythmHelpCue.textContent,"PŘIPRAV SE");
+  linka(1000);assert.equal(ctx.ui.rhythmHelpCue.textContent,"STISKNI");
+  rytmusStav.drzeno={cislo:0,casStart:1000};
+  linka(1900);assert.equal(ctx.ui.rhythmHelpCue.textContent,"DRŽ DO KONCE");
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"90%");
+  linka(2000);assert.equal(ctx.ui.rhythmHelpCue.textContent,"PUSŤ → HRAJ");
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"0%");
+  rytmusStav.drzeno={cislo:1,casStart:2000};linka(2001);
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"DRŽ DO KONCE");
+  rytmusStav.drzeno=null;cviceni[1].stav="bad";linka(2450);
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"ČEKEJ NA TIK");
+  linka(3000);assert.equal(ctx.ui.rhythmHelpCue.textContent,"PUSŤ → HRAJ");
+  assert.equal(ctx.ui.rhythmHelpTrack.dataset.beats,"2");
+  rytmusStav.drzeno={cislo:2,casStart:3000};
+  linka(4000);assert.equal(ctx.ui.rhythmHelpFill.style.width,"50%");
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"DRŽ DO KONCE");
+  linka(5000);assert.equal(ctx.ui.rhythmHelpCue.textContent,"PUSŤ → HRAJ");
+});
+test("Celá má tři vnitřní značky a závěr na 100 %",()=>{
+  const {ctx,cviceni,rytmusStav,linka}=voditkoRytmu();
+  cviceni.splice(0,cviceni.length,...[4,0,0,0].map(delkaDoby=>({delkaDoby,zacatekNoty:0,stav:null})));
+  rytmusStav.drzeno={cislo:0,casStart:1000};
+  linka(2000);assert.equal(ctx.ui.rhythmHelpTrack.dataset.beats,"4");
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"25%");
+  linka(4000);assert.equal(ctx.ui.rhythmHelpFill.style.width,"75%");
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"DRŽ DO KONCE");
+  linka(5000);assert.equal(ctx.ui.rhythmHelpFill.style.width,"100%");
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"PUSŤ");
+});
+test("Na konci série zazní ještě jediný závěrečný tik, bez nové hodnocené doby",()=>{
+  const {ctx,cviceni,rytmusStav,log}=okno();
+  let kliky=0,dokonceno=0;
+  ctx.zahrajKlikRytmu=()=>kliky++;
+  ctx.konciCviceni=()=>dokonceno++;
+  ctx.index=4;rytmusStav.posledniTik=5;rytmusStav.zobrazenoTed=true;
+  // Poslední půlová se stále drží: závěrečný tik musí zaznít ještě před hodnocením.
+  rytmusStav.drzeno={cislo:4,casStart:5000,odchylkaRytmu:0};
+  const tik=funkce("aktualizujRytmus",ctx);
+  tik(6999,1);assert.equal(kliky,0);
+  tik(7000,1);assert.equal(kliky,1);
+  tik(7100,1);assert.equal(kliky,1);
+  assert.equal(dokonceno,0);
+  assert.ok(log.some(l=>l[0]==="TIK KONEC"));
+  assert.equal(rytmusStav.posledniTik,5);
+  cviceni[4].stav="ok";cviceni[5].stav="ok";rytmusStav.drzeno=null;
+  tik(7120,1);assert.equal(dokonceno,1);assert.equal(kliky,1);
+});
+test("Ukázka má závěrečný pokyn i tik na čtvrté době po konci taktu",()=>{
+  const {ctx,rytmusStav,linka}=voditkoRytmu();
+  rytmusStav.typ="demo";
+  linka(4999);assert.equal(ctx.ui.rhythmHelpCue.textContent,"DRŽ DO KONCE");
+  linka(5000);assert.equal(ctx.ui.rhythmHelpCue.textContent,"PUSŤ");
+  let kliky=0;ctx.zahrajKlikRytmu=()=>kliky++;ctx.zahrajUkazkuDelky=()=>{};
+  rytmusStav.posledniTik=3;
+  funkce("aktualizujRytmus",ctx)(5000,1);
+  assert.equal(kliky,1);
+});

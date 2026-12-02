@@ -1973,3 +1973,28 @@ h1,h2,h3,p { margin: 0; }
   .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-track { height: 9px; }
   .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-toggle { height: 28px; }
 }
+
+/* Výukové pokyny lekcí 28–29: pevná výška, žádné poskakování osnovy. */
+.rhythm-help-cue { display: block; min-width: 0; height: 19px; line-height: 19px; font-size: 13px; font-weight: 850; letter-spacing: .025em; color: #b7edf0; white-space: nowrap; text-align: center; }
+.rhythm-help-cue[data-phase="start"], .rhythm-help-cue[data-phase="release"] { color: #b6ffda; }
+.rhythm-help-cue[data-phase="hold"] { color: #72e7f0; }
+.rhythm-help-cue[data-phase="wait"] { color: #c3dce2; }
+.rhythm-help-track[data-beats="2"]::after, .rhythm-help-track[data-beats="4"]::after {
+  content: ""; position: absolute; inset: -2px 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(to right, transparent calc(50% - 1px), #e8ffff 50%, transparent calc(50% + 1px));
+}
+.rhythm-help-track[data-beats="4"]::after {
+  background: linear-gradient(to right, transparent calc(25% - 1px), #e8ffff 25%, transparent calc(25% + 1px), transparent calc(50% - 1px), #e8ffff 50%, transparent calc(50% + 1px), transparent calc(75% - 1px), #e8ffff 75%, transparent calc(75% + 1px));
+}
+@media (orientation: portrait) {
+  .app-shell.rhythm-mode.duration-mode.pulse-mode .rhythm-help-area { top: 59%; align-items: center; }
+  /* Malý odpočet nad notami, mimo pomocnou linku a hlavičky. */
+  .app-shell.rhythm-mode.duration-mode.pulse-mode .play-instruction.is-countdown,
+  .app-shell.rhythm-mode.duration-mode.pulse-mode .play-instruction.is-go { top: 23%; width: 64px; height: 64px; font-size: 28px; }
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-label { grid-column: 1; grid-row: 1; }
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-cue { grid-column: 2; grid-row: 1; font-size: 11px; height: 15px; line-height: 15px; }
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-track { grid-column: 1 / -1; grid-row: 2; }
+}
