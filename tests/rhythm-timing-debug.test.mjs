@@ -404,3 +404,42 @@ test("Portrait: pevná výška zpětné vazby platí pro všechny rytmické lekc
   assert.match(blok,/\.app-shell\.rhythm-mode \.feedback,[^}]*overflow-y:\s*auto;/);
   assert.match(blok,/\.melody-mode \.rhythm-help-labels\s*\{[^}]*height:\s*30px;[^}]*min-height:\s*30px;[^}]*max-height:\s*30px;/);
 });
+
+test("Nová melodie má čtyři takty, tóny C–G a malé intervaly",()=>{
+  const nova=funkce("novaMelodieKeCteni",{});
+  for(let i=0;i<30;i++){
+    const m=nova();assert.equal(m.reduce((n,x)=>n+x[1],0),16);
+    assert.ok(m.every(x=>[60,62,64,65,67].includes(x[0])));
+    assert.ok(m.every((x,j)=>!j||Math.abs(x[0]-m[j-1][0])<=4));
+  }
+});
+test("Čtení: špatný tón nepřeskočí notu, správný pokračuje bez ohledu na čas",()=>{
+  const {ctx,cviceni}=okno();ctx.jeMelodieCteni=()=>true;
+  cviceni[0].midi=60;cviceni[1].midi=62;
+  ctx.vykresliOsnovuRytmu=()=>{};
+  const stisk=funkce("odpovezNaDelkuZacatek",ctx);
+  stisk("midi:62",1000000,"midi",62);assert.equal(ctx.index,0);assert.equal(cviceni[0].stav,null);
+  stisk("midi:60",2000000,"midi",60);assert.equal(ctx.index,1);assert.equal(cviceni[0].stav,"bad");
+  stisk("midi:62",3000000,"midi",62);assert.equal(ctx.index,2);assert.equal(cviceni[1].stav,"ok");
+});
+test("Čtení: půlová se počítá jako jediný správný stisk, nikoli dva",()=>{
+  const {ctx,cviceni}=okno();ctx.jeMelodieCteni=()=>true;ctx.index=2;cviceni[2].midi=64;
+  ctx.vykresliOsnovuRytmu=()=>{};
+  funkce("odpovezNaDelkuZacatek",ctx)("midi:64",50000,"midi",64);
+  assert.equal(ctx.index,4);assert.equal(cviceni[2].stav,"ok");
+});
+test("Čtení se nenabízí při zkoušce a neodemyká lekce",()=>{
+  const ctx={jeMelodieRytmu:()=>true,melodieKrok:"read"};
+  const cti=funkce("jeMelodieCteni",ctx);assert.equal(cti(),true);
+  ctx.jeMelodieRytmu=()=>false;assert.equal(cti(),false);
+  const c={akademieAktivni:true,lekceRezim:"practice",postupAkademie:{zkousky:Array(36).fill(0)},vybranaLekce:27,jeMelodieCteni:()=>true,
+    cviceni:[{delkaDoby:2,stav:"ok"},{delkaDoby:0,stav:"ok"}],dalsiKrokAkademie:"practice",ui:{resultTitle:{},resultSummary:{},resultAgain:{},resultRecord:{},resultCorrect:{},resultCorrectLabel:{},resultWrong:{},resultAccuracy:{}}};
+  funkce("vyhodnotLekci",c)(2,100);
+  assert.equal(c.dalsiKrokAkademie,"melody-onset");assert.equal(c.postupAkademie.zkousky[27],0);
+  assert.equal(c.ui.resultCorrectLabel.textContent,"Správně z 1");assert.equal(c.ui.resultCorrect.textContent,"1");
+});
+test("Výsledek používá skutečný počet položek, ne pevně dvacet",()=>{
+  const ctx={cviceni:Array(16),ui:{resultAccuracy:{},resultCorrect:{},resultCorrectLabel:{},resultWrong:{},resultTitle:{},resultSummary:{},resultRecord:{}}};
+  funkce("zobrazVysledky",ctx)(16,100,false,null,false);
+  assert.equal(ctx.ui.resultCorrectLabel.textContent,"Správně z 16");
+});
