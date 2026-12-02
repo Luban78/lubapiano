@@ -1998,3 +1998,24 @@ h1,h2,h3,p { margin: 0; }
   .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-cue { grid-column: 2; grid-row: 1; font-size: 11px; height: 15px; line-height: 15px; }
   .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-track { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* Přesný okamžik stisku: značka středu hlavičky a společný stav čáry/linky. */
+.rhythm-read-line { stroke: #76a3ad; }
+.rhythm-read-label { fill: #b7d5da; }
+.rhythm-read-line[data-phase="start"], .rhythm-read-line[data-phase="release"] { stroke: #9af4c5; stroke-width: 3.4; }
+.rhythm-read-label[data-phase="start"], .rhythm-read-label[data-phase="release"] { fill: #b6ffda; }
+.rhythm-read-line[data-phase="hold"] { stroke: #61dce9; }
+.rhythm-read-label[data-phase="hold"] { fill: #72e7f0; }
+.rhythm-read-label[data-phase="early"], .rhythm-help-cue[data-phase="early"] { fill: #ffc98c; color: #ffc98c; }
+.rhythm-help-labels { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
+.rhythm-help-next { font-size: 10px; line-height: 1.2; color: #9cbfc8; font-weight: 700; }
+@media (orientation: portrait) {
+  .app-shell.rhythm-mode.duration-mode.pulse-mode .rhythm-help-area { top: 63%; }
+  .app-shell.rhythm-mode.duration-mode.pulse-mode .rhythm-help-labels { flex-direction: column; align-items: flex-start; }
+  .app-shell.rhythm-mode.duration-mode.pulse-mode .rhythm-help { gap: 3px; }
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-labels { grid-column: 1; grid-row: 1; }
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-label { font-size: 10px; }
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-next { font-size: 9px; }
+}

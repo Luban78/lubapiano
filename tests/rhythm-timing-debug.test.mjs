@@ -144,3 +144,47 @@ test("Ukázka má závěrečný pokyn i tik na čtvrté době po konci taktu",()
   funkce("aktualizujRytmus",ctx)(5000,1);
   assert.equal(kliky,1);
 });
+
+test("20 BPM: čtvrťová trvá 3 s, půlová 6 s, dotyk okraje není signál HRAJ",()=>{
+  const {ctx,cviceni,rytmusStav,linka}=voditkoRytmu();
+  ctx.RYTMUS_TEMPO=20;
+  const label={textContent:"",setAttribute(){}};
+  const line={setAttribute(){}};
+  ctx.ui.svg={querySelector:s=>s===".rhythm-read-label"?label:line};
+  ctx.ui.rhythmHelpNext={textContent:""};
+  // První dvě čtvrťové, půlová začíná přesně na t=6000 ms.
+  cviceni[1].stav="miss";
+  linka(6500);
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"83%");
+  assert.match(ctx.ui.rhythmHelpLabel.textContent,/TEĎ: Čtvrťová/);
+  assert.match(ctx.ui.rhythmHelpNext.textContent,/DALŠÍ: Půlová/);
+  assert.equal(label.textContent,"ČEKEJ");
+  linka(6999);
+  assert.equal(label.textContent,"ČEKEJ");
+  linka(7000);
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"0%");
+  assert.match(ctx.ui.rhythmHelpLabel.textContent,/TEĎ: Půlová/);
+  assert.equal(label.textContent,"HRAJ");
+  rytmusStav.drzeno={cislo:2,casStart:7000};
+  linka(10000);
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"50%");
+  assert.equal(label.textContent,"DRŽ");
+  linka(13000);
+  assert.equal(label.textContent,"PUSŤ");
+});
+test("Předčasně přijatý stisk nesmí vést k pokynu držet předchozí notu",()=>{
+  const {ctx,rytmusStav,linka}=voditkoRytmu();
+  rytmusStav.drzeno={cislo:2,casStart:2800};
+  linka(2800);
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"STISK PŘED TIKEM");
+  linka(3000);
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"DRŽ DO KONCE");
+});
+test("Skrytí linky nesmí vypnout časově správný nápis u čáry",()=>{
+  const {ctx,linka}=voditkoRytmu();
+  ctx.akademieVolby.pomocnaLinkaRytmu=false;
+  const label={textContent:"",setAttribute(){}};
+  ctx.ui.svg={querySelector:s=>s===".rhythm-read-label"?label:null};
+  linka(999);assert.equal(label.textContent,"ČEKEJ");
+  linka(1000);assert.equal(label.textContent,"HRAJ");
+});

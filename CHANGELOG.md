@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.61 – Čára a linka dávají shodný pokyn
+
+- Lekce 28–29: značky nad středem hlaviček vyznačují přesný čas stisku. Čára přepíná ČEKEJ/HRAJ/DRŽ/PUSŤ/BRZY podle stejného stavu jako pomocná linka, i když je linka skrytá. Žádné trvalé HRAJ.
+- Linka jasně označuje TEĎ a DALŠÍ; při předčasně přijatém stisku neslibuje držení předchozí noty. Na výšku je níže mimo houslový klíč. Přechod čtvrťové na půlovou ověřen cíleně i na 20 BPM.
+- Tempo, tolerance, délky, výsledky a ostatní lekce zůstávají beze změny. Debug Hub uvádí stav čáry i další notu.
+
 ## 0.1.8.60 – Čitelný přechod mezi notami v rytmu
 
 - Lekce 28–29 mají na pomocné lince pevný výrazný pokyn PŘIPRAV SE / STISKNI / DRŽ DO KONCE / PUSŤ → HRAJ / ČEKEJ NA TIK. Při předčasném uvolnění linka dál běží podle metronomu; neurychluje další notu.

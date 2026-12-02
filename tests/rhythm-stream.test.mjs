@@ -186,3 +186,15 @@ test("Pomocnou linku lze ukázat a skrýt bez ovlivnění not a hodnocení", () 
   assert.match(css, /\.rhythm-help-area\[hidden\], \.rhythm-help\[hidden\] \{ display: none; \}/);
   assert.match(js, /aktualizujPomocnouLinkuRytmu\(cas\)/, "animuje se podle skutečného času");
 });
+
+test("Každá nota má přesný bod stisku nad středem hlavičky, nikoli nad okrajem",()=>{
+  const t=pripravProud();
+  const znacky=t.proud.children.filter(u=>u.attrs.class==="rhythm-onset-marker");
+  assert.equal(znacky.length,t.noty.length);
+  for(const nota of t.noty) {
+    const znacka=znacky.find(u=>u.attrs["data-rhythm-onset"]===nota.attrs["data-rhythm-note"]);
+    assert.ok(znacka);
+    assert.equal(znacka.attrs.cx,nota.children[0].attrs.cx);
+  }
+  assert.ok(t.uzly.some(u=>u.attrs.class==="rhythm-read-label"));
+});
