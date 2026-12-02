@@ -1,5 +1,12 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.77 – Doladění lekce 0 (AP01–08)
+- Domů rozlišuje začátek, rozpracování a přechod do další lekce. Nový čtyřkrokový průvodce vysvětluje Akademii, trenéra, volný trénink a MIDI; lze otevřít v Nastavení → Zobrazení.
+- Odpovědi u oktáv zjednodušeny na C, A, H. Popisky not mají rezervovaný prostor mimo hlavičky a pomocné linky.
+- Zpětná vazba se po přechodu na nový úkol vyčistí; odchod z lekce zruší čekající časovač.
+- Pevné rozložení lekce 0 na výšku i na šířku, samostatný scroll vysvětlení učitele a klaviatura přes celou šířku na šířku.
+- Dvojitá osnova má oddělené klíče, popisky mimo linky a F3 na čtvrté lince basové osnovy. Uložený pokrok a obsah úkolů zachovány.
+
 ## 0.1.8.76 – Lekce 0: Moje první setkání s notami
 - Samostatná interaktivní dotyková průprava: 12 částí, klaviatura, C a oktávy, názvy tónů, osnova, houslový klíč, pomocné linky, paměťové pomůcky, basový klíč a samostatné čtení.
 - Žák odpovídá na skutečné virtuální klávesy a otázky. Zvuk používá stávající piano. Po chybě se ukáže pomoc, závěrečný blok vyžaduje samostatné zvládnutí.
