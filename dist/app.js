@@ -180,6 +180,8 @@ const ui = {
   lessonLandscapeTitle: document.getElementById("lessonLandscapeTitle"),
   academyCoach: document.getElementById("academyCoach"),
   lessonRhythmTempo: document.getElementById("lessonRhythmTempo"),
+  lessonRestStep: document.getElementById("lessonRestStep"),
+  lessonMetronomeVolume: document.getElementById("lessonMetronomeVolume"),
   academyMastered: document.getElementById("academyMastered"),
   lessonMasteryCompact: document.getElementById("lessonMasteryCompact"),
   trainerSessions: document.getElementById("trainerSessions"),
@@ -334,7 +336,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.70";
+const DEBUG_VERZE = "0.1.8.71";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -903,12 +905,12 @@ function vykresliTempoVyukyDelek() {
   ui.lessonRhythmTempo.hidden = !jeRytmickaLekce();
   const tempa = TEMPA_RYTMU_AKADEMIE;
   const vybrane = akademieVolby.rytmusTempo;
-  const pomlky=document.getElementById("lessonRestStep");
+  const pomlky=ui.lessonRestStep;
   if(pomlky){
     pomlky.hidden=!(typeof jeLekcePomlk==="function" && jeLekcePomlk());
     pomlky.querySelectorAll("button[data-rest-step]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.restStep)===pomlkyKrok)));
   }
-  const hlas=document.getElementById("lessonMetronomeVolume");
+  const hlas=ui.lessonMetronomeVolume;
   if(hlas){
     hlas.hidden=!jeRytmickaLekce();
     hlas.querySelectorAll("button[data-metronome-volume]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.metronomeVolume)===(akademieVolby.metronomHlasitost??2))));
