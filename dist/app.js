@@ -336,7 +336,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.71";
+const DEBUG_VERZE = "0.1.8.72";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -808,54 +808,19 @@ function pomlkyPust(stav,id,cas) {
   if(Number.isFinite(od)) pomlkyOznacPresah(stav,od,cas);
   stav.pomlkyKlavesy?.delete(id);
 }
-function vykresliPomlkovyTakt(sirka,vyska,vrch,roztec) {
-  const doba=60000/RYTMUS_TEMPO;
-  const stav=rytmusStav;
-  const cas=stav?.pauzaOd && rucnePozastaveno ? stav.pauzaOd : performance.now();
-  const doby=stav? Math.max(0,(cas-stav.zacatek)/doba):0;
-  const takt=Math.floor(Math.min(cviceni.length-1,doby)/4)*4;
-  const leva=Math.max(100,sirka*.23), prava=Math.min(sirka-29,leva+260);
-  const y=vrch+roztec*3;
-  for(let i=takt;i<Math.min(takt+4,cviceni.length);i++){
-    const n=cviceni[i];if(!n.delkaDoby)continue;
-    const x=leva+(i-takt)*(prava-leva)/3;
-    const g=svg("g",{class:`rhythm-note${n.delkaDoby===2?" is-half":n.delkaDoby===4?" is-whole":""}${n.pomlka?" is-rest":""}`,"data-rhythm-note":i});
-    if(n.pomlka){
-      if(n.delkaDoby===1)g.append(svg("path",{class:"rest-symbol",d:`M ${x-4} ${vrch+roztec*.7} l 9 ${roztec*.85} -8 ${roztec*.65} 8 ${roztec*.65} q -15 -5 -5 ${roztec*.8}`,fill:"none",stroke:"#eaf9fb","stroke-width":3.5,"stroke-linejoin":"round"}));
-      else g.append(svg("rect",{class:"rest-symbol",x:x-11,y:n.delkaDoby===4?vrch+roztec:vrch+2*roztec-6,width:22,height:6,fill:"#eaf9fb"}));
-    }else{
-      if(n.delkaDoby!==4)g.append(svg("line",{class:"rhythm-note-stem",x1:x+11.1,x2:x+11.1,y1:y-4.5,y2:y-Math.min(43,roztec*2.9),"stroke-width":2.7,"stroke-linecap":"round"}));
-      g.append(svg("ellipse",{class:"rhythm-note-head",cx:x,cy:y,rx:12,ry:7.5,transform:`rotate(-22 ${x} ${y})`}));
-    }
-    ui.svg.append(g);
-  }
-  const cara=svg("line",{class:"rest-read-line",x1:leva,x2:leva,y1:vrch-9,y2:vrch+roztec*4+9,stroke:"#61dce9","stroke-width":2.6});
-  ui.svg.append(cara);
-  ui.svg.dataset.rhythmBar=String(takt/4);
-  ui.svg.dataset.restLeft=String(leva);
-  ui.svg.dataset.restStep=String((prava-leva)/3);
-  aktualizujPomlkovyTakt(cas,false);
+function vytvorSymbolPomlky(x,vrch,roztec,delka) {
+  if(delka===1)return svg("path",{class:"rest-symbol rest-quarter",d:`M ${x-4} ${vrch+roztec*.7} l 9 ${roztec*.85} -8 ${roztec*.65} 8 ${roztec*.65} q -15 -5 -5 ${roztec*.8}`,fill:"none",stroke:"#eaf9fb","stroke-width":3.5,"stroke-linejoin":"round"});
+  return svg("rect",{class:"rest-symbol rest-block",x:x-11,y:delka===4?vrch+roztec:vrch+2*roztec-6,width:22,height:6,fill:"#eaf9fb"});
 }
-function aktualizujPomlkovyTakt(cas, prekresli=true) {
+function aktualizujNapoveduPomlk(cas) {
   const stav=rytmusStav;
-  const doby=stav?Math.max(0,(cas-stav.zacatek)/(60000/RYTMUS_TEMPO)):0;
-  const doba=Math.min(cviceni.length-1,Math.floor(doby));
-  const takt=Math.floor(doba/4);
-  if(prekresli && Number(ui.svg.dataset.rhythmBar)!==takt){vykresliOsnovuRytmu();return;}
-  const napoveda=pomlkyNapoveda(stav,doby);
-  const cara=ui.svg.querySelector(".rest-read-line");
-  if(cara){
-    const x=Number(ui.svg.dataset.restLeft)+Math.min(3,Math.max(0,doby-takt*4))*Number(ui.svg.dataset.restStep);
-    cara.setAttribute("x1",x);cara.setAttribute("x2",x);
-    cara.setAttribute("visibility",napoveda?"visible":"hidden");
+  const doby=stav?(cas-stav.zacatek)/(60000/RYTMUS_TEMPO):-3;
+  const videt=pomlkyNapoveda(stav,doby);
+  for(const prvek of ui.svg.querySelectorAll(".rhythm-read-line, .rhythm-read-label, .rhythm-onset-marker")){
+    prvek.setAttribute("visibility",videt?"visible":"hidden");
   }
-  for(const g of ui.svg.querySelectorAll(".rhythm-note")){
-    const i=Number(g.dataset.rhythmNote);
-    g.classList.toggle("is-active",napoveda && i===cviceni[doba]?.zacatekNoty);
-    g.classList.toggle("is-correct",cviceni[i]?.stav==="ok");
-    g.classList.toggle("is-incorrect",["bad","miss"].includes(cviceni[i]?.stav));
-  }
-  if(ui.rhythmHelpArea)ui.rhythmHelpArea.style.visibility=napoveda?"visible":"hidden";
+  if(ui.rhythmHelpArea)ui.rhythmHelpArea.style.visibility=videt?"visible":"hidden";
+  return videt;
 }
 
 function jeMelodieRytmu(cislo = vybranaLekce, rezim = lekceRezim) {
@@ -1740,7 +1705,6 @@ function vykresliOsnovuRytmu() {
   }
   ui.svg.append(svg("text", {x: 25, y: vrch + roztec * 4.4, "font-size": Math.min(82, roztec * 5), "font-family": "Noto Music, Segoe UI Symbol, serif", fill: "#eaf9fb"}, "𝄞"));
   const y = vrch + roztec * 3;
-  if(typeof jeLekcePomlk==="function" && jeLekcePomlk()){vykresliPomlkovyTakt(sirka,vyska,vrch,roztec);stavSvg=null;return;}
   if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) {
     // Jeden statický čtyřdobý takt; stránku změní pouze dokončení taktu.
     const takt = Math.floor(Math.min(index, Math.max(0,cviceni.length-1))/4)*4;
@@ -1817,7 +1781,7 @@ function vykresliOsnovuRytmu() {
     return;
   }
   if (typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky()) {
-    // Lekce 28–29: neodkrývat náhle nový takt. Celá vygenerovaná řada
+    // Všechny souvislé rytmické lekce včetně pomlk: neodkrývat náhle nový takt. Celá vygenerovaná řada
     // 20 dob je na jednom pruhu a během hry plynule přijíždí zprava.
     // U pevné tyrkysové čáry leží právě hraná doba; doprava jsou vidět
     // další noty včetně začátku následujícího taktu.
@@ -1846,10 +1810,15 @@ function vykresliOsnovuRytmu() {
       const kroky = {60:0,62:1,64:2,65:3,67:4};
       const notaY = melodie ? vrch + roztec * (5 - (kroky[cviceni[i].midi] ?? 2) / 2) : y;
       const nota = svg("g", {class: trvani === 4 ? "rhythm-note is-whole" : trvani === 2 ? "rhythm-note is-half" : "rhythm-note", "data-rhythm-note": i});
-      if (melodie && cviceni[i].midi === 60) nota.append(svg("line", {x1:x-17,x2:x+17,y1:notaY,y2:notaY,stroke:"#bbdce2","stroke-width":1.6}));
-      nota.append(svg("ellipse", {class: "rhythm-note-head", cx: x, cy: notaY, rx: 12, ry: 7.5, transform: `rotate(-22 ${x} ${notaY})`}));
-      if (trvani !== 4) nota.append(svg("line", {class: "rhythm-note-stem", x1: x + 11.1, x2: x + 11.1,
-        y1: notaY - 4.5, y2: notaY - Math.min(43, roztec * 2.9), "stroke-width": 2.7, "stroke-linecap": "round"}));
+      if(cviceni[i].pomlka){
+        nota.setAttribute("class",`rhythm-note is-rest${trvani===2?" is-half":trvani===4?" is-whole":""}`);
+        nota.append(vytvorSymbolPomlky(x,vrch,roztec,trvani));
+      }else{
+        if (melodie && cviceni[i].midi === 60) nota.append(svg("line", {x1:x-17,x2:x+17,y1:notaY,y2:notaY,stroke:"#bbdce2","stroke-width":1.6}));
+        nota.append(svg("ellipse", {class: "rhythm-note-head", cx: x, cy: notaY, rx: 12, ry: 7.5, transform: `rotate(-22 ${x} ${notaY})`}));
+        if (trvani !== 4) nota.append(svg("line", {class: "rhythm-note-stem", x1: x + 11.1, x2: x + 11.1,
+          y1: notaY - 4.5, y2: notaY - Math.min(43, roztec * 2.9), "stroke-width": 2.7, "stroke-linecap": "round"}));
+      }
       proud.append(nota);
       // Drobná značka nad přesným středem hlavičky, nikoliv nad nožičkou.
       // Při průchodu touto značkou čárou nastává plánovaný stisk.
@@ -1901,7 +1870,6 @@ function vykresliOsnovuRytmu() {
 
 function aktualizujProudRytmu(cas = performance.now()) {
   if (typeof jeLekceRytmuBezLinky !== "function" || !jeLekceRytmuBezLinky()) return;
-  if(typeof jeLekcePomlk==="function" && jeLekcePomlk()){aktualizujPomlkovyTakt(cas);return;}
   const proud = ui.svg.querySelector(".rhythm-note-stream");
   if (!proud) return;
   const zacatek = rytmusStav && (rytmusStav.typ === "run" || rytmusStav.typ === "demo") ? rytmusStav.zacatek : null;
@@ -1909,13 +1877,16 @@ function aktualizujProudRytmu(cas = performance.now()) {
   // Po celé tři doby odpočtu se pomalu přibližuje a přesně na TEĎ dorazí.
   // V jedné chvíli tak lze číst tři následující noty; po startu proud
   // pokračuje běžným tempem jedna vzdálenost na dobu.
-  const ubehleDoby = zacatek === null ? -3 : (cas - zacatek) / (60000 / RYTMUS_TEMPO);
+  const pomlky=typeof jeLekcePomlk==="function" && jeLekcePomlk();
+  const casProudu=pomlky && rytmusStav?.pauzaOd && typeof rucnePozastaveno!=="undefined" && rucnePozastaveno ? rytmusStav.pauzaOd : cas;
+  const ubehleDoby = zacatek === null ? -3 : (casProudu - zacatek) / (60000 / RYTMUS_TEMPO);
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
   const postupDob = ubehleDoby < 0
     ? Math.max(-2, Math.min(0, ubehleDoby * 2 / 3))
-    : Math.max(0, Math.min(melodie ? cviceni.length : CELKEM, ubehleDoby));
+    : Math.max(0, Math.min(melodie || pomlky ? cviceni.length : CELKEM, ubehleDoby));
   const rozestup = Number(ui.svg.dataset?.rhythmStreamStep) || 0;
   proud.setAttribute("transform", `translate(${(-postupDob * rozestup).toFixed(2)} 0)`);
+  if(pomlky)aktualizujNapoveduPomlk(casProudu);
   if (rytmusStav) {
     const predchozi = rytmusStav.debugVizual;
     rytmusStav.debugVizual = {cas, doby: postupDob};
@@ -1961,6 +1932,8 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
     vykresliZonuUvolneni(ui.rhythmReleaseZone,delka,rez,pust);
     ui.rhythmHelpCue.textContent=t<0?"PŘIPRAV SE":t>=cviceni.length*doba?"KONEC":p.pomlka?"POMLKA – NEHRAJ":pust?"ZVEDNI PRST":od<Math.min(240,doba*.25)?"HRAJ NA TIK":"DRŽ";
     ui.rhythmHelpCue.dataset.phase=p.pomlka?"wait":pust?"lift":"hold";
+    const popisek=ui.svg.querySelector(".rhythm-read-label");
+    if(popisek)popisek.textContent=t<0?"ČEKEJ":p.pomlka?"TICHO":pust?"PUSŤ":od<Math.min(240,doba*.25)?"HRAJ":"DRŽ";
     return;
   }
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
@@ -2073,7 +2046,6 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
 }
 
 function zmenZvyraznenouDobu(cislo = -1) {
-  if(typeof jeLekcePomlk==="function" && jeLekcePomlk()){if(ui.svg.querySelector(".rest-read-line"))aktualizujPomlkovyTakt(performance.now());return;}
   if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) return;
   if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) return;
   if (typeof jeLekceDrzeni === "function" && jeLekceDrzeni()) {
@@ -2109,11 +2081,13 @@ function zmenZvyraznenouDobu(cislo = -1) {
   }
   const aktualniDoba = proud && (stav?.typ === "run" || stav?.typ === "demo") && stav.posledniTik >= RYTMUS_ROZBEH
     ? Math.min(cviceni.length - 1, stav.posledniTik - RYTMUS_ROZBEH) : -1;
+  const pomlky=typeof jeLekcePomlk==="function" && jeLekcePomlk();
+  const videtNapovedu=!pomlky || pomlkyNapoveda(stav,stav?(performance.now()-stav.zacatek)/(60000/RYTMUS_TEMPO):-3);
   const aktualniZacatek = aktualniDoba >= 0 ? cviceni[aktualniDoba]?.zacatekNoty : -1;
   for (const nota of ui.svg.querySelectorAll(".rhythm-note")) {
     const poradi = Number(nota.dataset.rhythmNote);
     const odpovidajici = proud ? aktualniZacatek : delky && cislo >= 0 ? cviceni[takt * 4 + cislo]?.zacatekNoty - takt * 4 : cislo;
-    nota.classList.toggle("is-active", poradi === odpovidajici);
+    nota.classList.toggle("is-active", videtNapovedu && poradi === odpovidajici);
     const hodnoceni = vysledky ? cviceni[proud ? poradi : takt * 4 + poradi]?.stav : null;
     nota.classList.toggle("is-correct", hodnoceni === "ok");
     nota.classList.toggle("is-incorrect", hodnoceni === "bad" || hodnoceni === "miss");
