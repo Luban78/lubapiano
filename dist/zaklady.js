@@ -16,7 +16,7 @@ const STUPNE=[
  {nazev:"Vítej u piana",text:"Klavír má bílé a černé klávesy. Vlevo jsou hluboké tóny, vpravo vysoké. Stiskni zvýrazněné klávesy a poslouchej rozdíl. Zatím nehrajeme do rytmu, klávesu stačí krátce stisknout.",otazky:[klav(60,true,"Zahraj nižší tón C."),klav(72,true,"Zahraj vyšší tón C.")]},
  {nazev:"Najdi C podle černých kláves",text:"Černé klávesy tvoří skupiny po dvou a po třech. C je bílá klávesa těsně vlevo od dvojice černých. E je vpravo od dvojice, F vlevo od trojice.",otazky:[klav(60,true),klav(72,true),klav(60,false,"Najdi C v levé skupině."),klav(72,false,"Najdi C v pravé skupině.")]},
  {nazev:"Sedm názvů tónů",text:"Bílé klávesy se jmenují C, D, E, F, G, A, H. Za H následuje další C. V českém značení používáme H; v anglických notách se stejný tón značí B. Černé klávesy se naučíme podrobněji později.",otazky:[...bile.map(n=>klav(60+n,true)),...[64,67,62,69,65,71,60].map(n=>klav(n))]},
- {nazev:"Oktávy a celé piano",text:"Oktáva je vzdálenost mezi dvěma tóny stejného jména, například C4 a C5. Číslované oktávy začínají tónem C. Běžné piano má 88 kláves od A0 po C8: sedm úplných oktáv C1 až H7 a krajní tóny. C4 je prostřední C; vyšší číslo znamená vyšší polohu.",prehled:true,otazky:[vyber("Kde začíná další číslovaná oktáva?",["U C","U A","U H"],0,"Po H přichází C s vyšším číslem."),vyber("Kolik kláves má běžné piano?",["61","76","88"],2,"Standardní piano má 88 kláves. Menší nástroje mohou mít méně."),klav(72,false,"Najdi C5, o oktávu výš než C4.")]},
+ {nazev:"Oktávy a celé piano",text:"Oktáva je vzdálenost mezi dvěma tóny stejného jména, například C4 a C5. Číslované oktávy začínají tónem C. Běžné piano má 88 kláves od A0 po C8: sedm úplných oktáv C1 až H7 a krajní tóny. C4 je prostřední C; vyšší číslo znamená vyšší polohu.",prehled:true,otazky:[vyber("Kde začíná další číslovaná oktáva?",["C","A","H"],0,"Po H přichází C s vyšším číslem."),vyber("Kolik kláves má běžné piano?",["61","76","88"],2,"Standardní piano má 88 kláves. Menší nástroje mohou mít méně."),klav(72,false,"Najdi C5, o oktávu výš než C4.")]},
  {nazev:"Pět linek a čtyři mezery",text:"Notová osnova má pět linek a čtyři mezery. Číslujeme je odspodu nahoru. Hlavička noty sedí buď přímo na lince, nebo mezi dvěma linkami. Poloha hlavičky, nikoli nožičky, určuje výšku tónu.",otazky:[poloha(0),poloha(1),poloha(4),poloha(3),poloha(8),poloha(7),poloha(2)]},
  {nazev:"Houslový klíč",text:"Houslový klíč určuje polohu tónů. Jeho závit obepíná druhou linku, na níž leží G4. Proto se mu říká G-klíč. V klavírních notách bývá nahoře a často jej hraje pravá ruka. Výška tónu závisí na klíči.",otazky:[{...nota(67,true),zadani:"Najdi G4 na druhé lince."},vyber("Kterou linku označuje houslový klíč?",["První","Druhou","Pátou"],1,"Je to G4 na druhé lince odspodu.")]},
  {nazev:"Pomocné linky a prostřední C",text:"Noty mohou být i pod nebo nad osnovou. Krátká pomocná linka prodlužuje osnovu jen tam, kde ji nota potřebuje. C4 leží v houslovém klíči na první pomocné lince pod osnovou. D4 leží těsně pod osnovou, E4 na spodní lince.",otazky:[nota(60,true),nota(62,true),nota(64,true),nota(60),nota(62),nota(64)]},
@@ -71,19 +71,19 @@ function klavesnice(q,od,doMidi,ukaz,odp,sound){
   return box;
 }
 function osnova(q,memo){
-  const v=svg("svg",{viewBox:"0 0 340 142",class:"intro-staff",role:"img","aria-label":q.typ==="staff"?"Nota v osnově":q.navod?"Nota "+plne(q.cil):"Nota v houslovém klíči"});
+  const v=svg("svg",{viewBox:"0 0 340 160",class:"intro-staff",role:"img","aria-label":q.typ==="staff"?"Nota v osnově":q.navod?"Nota "+plne(q.cil):"Nota v houslovém klíči"});
   const y=p=>106-p*10;
   for(let i=0;i<5;i++){
     v.append(svg("line",{x1:22,x2:326,y1:y(i*2),y2:y(i*2),stroke:"#b8dce2","stroke-width":1.4}));
     if(q.typ==="staff")v.append(svg("text",{x:10,y:y(i*2)+4,"font-size":10,fill:"#badce2","text-anchor":"middle"},i+1));
   }
-  if(q.typ==="note")v.append(svg("text",{x:25,y:113,"font-size":82,"font-family":"serif",fill:"#eefafa"},"𝄞"));
+  if(q.typ==="note")v.append(svg("text",{x:25,y:108,"font-size":68,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eefafa"},"𝄞"));
   const kresli=(p,x,popis)=>{
     if(p<=-2||p>=10){for(let z=p<0?-2:10;p<0?z>=p:z<=p;z+=p<0?-2:2)v.append(svg("line",{x1:x-17,x2:x+17,y1:y(z),y2:y(z),stroke:"#b8dce2","stroke-width":1.4}));}
     v.append(svg("ellipse",{cx:x,cy:y(p),rx:10,ry:6.5,fill:"#61dce9",transform:"rotate(-20 "+x+" "+y(p)+")"}));
     if(p>=4)v.append(svg("line",{x1:x-9,x2:x-9,y1:y(p),y2:y(p)+34,stroke:"#61dce9","stroke-width":2}));
     else v.append(svg("line",{x1:x+9,x2:x+9,y1:y(p),y2:y(p)-34,stroke:"#61dce9","stroke-width":2}));
-    if(popis)v.append(svg("text",{x,y:139,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#dff7fa"},popis));
+    if(popis)v.append(svg("text",{x,y:153,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#dff7fa"},popis));
   };
   if(memo){memo.p.forEach((p,i)=>kresli(p,110+i*46,memo.n[i]));}
   else if(q.typ==="staff")kresli(q.p,175,"");
@@ -102,19 +102,36 @@ function celePiano(){
   return v;
 }
 function basovyPrehled(){
-  const v=svg("svg",{viewBox:"0 0 340 160",class:"intro-staff",role:"img","aria-label":"Houslová a basová osnova, F3 na čtvrté lince basové osnovy"});
-  for(const z of [20,100])for(let i=0;i<5;i++)v.append(svg("line",{x1:20,x2:320,y1:z+i*12,y2:z+i*12,stroke:"#b8dce2","stroke-width":1.2}));
-  v.append(svg("text",{x:24,y:73,"font-size":65,"font-family":"serif",fill:"#eefafa"},"𝄞"),svg("text",{x:24,y:135,"font-size":49,"font-family":"serif",fill:"#eefafa"},"𝄢"),svg("ellipse",{cx:155,cy:112,rx:10,ry:6,fill:"#61dce9"}),svg("text",{x:178,y:116,"font-size":13,fill:"#eaf9fb"},"F3"),svg("text",{x:190,y:39,"font-size":12,fill:"#d4edf1"},"pravá ruka obvykle"),svg("text",{x:190,y:138,"font-size":12,fill:"#d4edf1"},"levá ruka obvykle"));
+  const v=svg("svg",{viewBox:"0 0 340 210",class:"intro-staff intro-dual-staff",role:"img","aria-label":"Houslová a basová osnova, F3 na čtvrté lince basové osnovy"});
+  for(const top of [38,139])for(let i=0;i<5;i++)v.append(svg("line",{x1:20,x2:320,y1:top+i*12,y2:top+i*12,stroke:"#b8dce2","stroke-width":1.2}));
+  // Popisky mají vlastní pás mimo linky. Basový klíč kreslíme s tečkami
+  // přesně nad a pod F3 (čtvrtá linka odspodu, y=151).
+  v.append(svg("text",{x:24,y:86,"font-size":51,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eefafa"},"𝄞"),
+    svg("path",{d:"M25 151 C24 139 40 136 47 142 C60 153 43 171 25 179 C37 169 51 152 42 145 C36 140 30 144 30 151 Z",fill:"#eefafa"}),
+    svg("circle",{cx:59,cy:145,r:2.5,fill:"#eefafa"}),svg("circle",{cx:59,cy:157,r:2.5,fill:"#eefafa"}),
+    svg("ellipse",{cx:155,cy:151,rx:9,ry:5.5,transform:"rotate(-20 155 151)",fill:"#61dce9"}),
+    svg("line",{x1:164,x2:164,y1:150,y2:124,stroke:"#61dce9","stroke-width":2}),
+    svg("text",{x:155,y:132,"text-anchor":"middle","font-size":12,fill:"#eaf9fb"},"F3"),
+    svg("text",{x:320,y:25,"text-anchor":"end","font-size":13,fill:"#d4edf1"},"Houslový · obvykle pravá ruka"),
+    svg("text",{x:320,y:115,"text-anchor":"end","font-size":13,fill:"#d4edf1"},"Basový · obvykle levá ruka"));
   return v;
 }
 function vytvor(panel,store,sound,hotovoFn){
-  let stav=nacti(store),ukaz=false,zprava="",ceka=false;
+  let stav=nacti(store),ukaz=false,zprava="",ceka=false,casovac=null;
+  function pozastav(){
+    if(casovac!==null)clearTimeout(casovac);
+    casovac=null;ceka=false;zprava="";ukaz=false;
+  }
   function aktualizuj(){
-    stav=nacti(store);ukaz=false;zprava="";ceka=false;kresli();
+    pozastav();stav=nacti(store);kresli();
   }
   function kresli(){
     panel.replaceChildren();
     const k=STUPNE[stav.stupen],q=k.otazky[stav.otazka];
+    const klavesy=!stav.hotovo&&(q.typ==="key"||q.typ==="note");
+    panel.classList.toggle("intro-has-keys",klavesy);
+    panel.classList.toggle("intro-completed",stav.hotovo);
+    panel.classList.toggle("intro-has-staff",!stav.hotovo&&(q.typ==="staff"||q.typ==="note"));
     const head=element("div",undefined,"intro-header");
     head.append(element("p","LEKCE 0 · ZÁKLADY","eyebrow"),element("span",stav.hotovo?"Dokončeno ✓":(stav.stupen+1)+" / "+STUPNE.length+" částí","intro-step"));
     const progress=element("div",undefined,"intro-progress");progress.setAttribute("role","progressbar");progress.setAttribute("aria-valuemin",0);progress.setAttribute("aria-valuemax",STUPNE.length);progress.setAttribute("aria-valuenow",stav.hotovo?STUPNE.length:stav.stupen);
@@ -125,7 +142,12 @@ function vytvor(panel,store,sound,hotovoFn){
       const b=element("button","Pokračovat do lekce 1 🎹","primary-button");b.onclick=hotovoFn;
       const r=element("button","Zopakovat lekci 0","secondary-button");r.onclick=()=>{stav=prazdny();uloz(store,stav);ukaz=false;zprava="";kresli();};panel.append(b,r);return;
     }
-    const guide=element("div",undefined,"intro-guide");guide.append(element("h2",k.nazev),element("p",k.text));
+    const guide=element("div",undefined,"intro-guide");
+    const vysvetleni=element("div",undefined,"intro-explanation");
+    vysvetleni.tabIndex=0;
+    vysvetleni.setAttribute("aria-label","Vysvětlení učitele");
+    vysvetleni.append(element("p",k.text));
+    guide.append(element("h2",k.nazev),vysvetleni);
     if(k.prehled)guide.append(celePiano());
     if(k.bas)guide.append(basovyPrehled());
     if(k.memo&&!k.test&&q.navod)guide.append(osnova(q,k.memo));
@@ -145,21 +167,40 @@ function vytvor(panel,store,sound,hotovoFn){
       zprava=vys.opakovat?"Správně. Ještě ověříme celou závěrečnou část bez pomoci.":vys.novyStupen?"Výborně! Pokračujeme další částí.":"Správně! ✓";
       if(!saved)zprava+=" Pokrok se nepodařilo uložit.";
       ceka=true;feedback.textContent=zprava;
-      setTimeout(()=>{if(!ceka)return;ceka=false;kresli();},380);
+      // Úspěch patří výhradně zodpovězenému úkolu.
+      casovac=setTimeout(()=>{
+        casovac=null;if(!ceka)return;
+        ceka=false;zprava="";kresli();
+      },380);
     }
     if(q.typ==="staff"||q.typ==="note")task.append(osnova(q));
-    if(q.typ==="key"||q.typ==="note"){
+    let klaviatura=null;
+    if(klavesy){
       const niz=60,vys=83;
       if(q.typ==="note")task.append(element("p","Klaviatura C4–H5. Levé C je prostřední C4.","intro-range"));
-      task.append(klavesnice(q,niz,vys,ukaz,reakce,sound));
+      klaviatura=klavesnice(q,niz,vys,ukaz,reakce,sound);
     }else{
       const moznosti=element("div",undefined,"intro-options");
       q.moznosti.forEach((m,i)=>{const b=element("button",String(m),"secondary-button");b.type="button";b.onclick=()=>reakce(q.typ==="staff"?m:i);moznosti.append(b);});task.append(moznosti);
     }
-    task.append(feedback);
     panel.append(guide,task);
+    if(klaviatura)panel.append(klaviatura);
+    panel.append(feedback);
   }
-  return {aktualizuj};
+  return {aktualizuj,pozastav};
 }
-root.LubaZaklady=Object.freeze({KLIC,STUPNE,prazdny,nacti,uloz,odpovez,vytvor});
+function textZacatku(p,maPokusy,hotovaLekce){
+  if(hotovaLekce||p.hotovo&&!maPokusy)return "▶ Pokračovat další lekcí";
+  return maPokusy||p.hotovo||p.stupen>0||p.otazka>0||p.chyba?"▶ Pokračovat v učení":"▶ Začít se učit";
+}
+const PRUVODCE=[
+ {nadpis:"Vítej v LubaPianu",text:"Nikdy jsi neviděl noty? Nevadí. Tvůj učitel tě provede od úplných základů klaviatury až ke čtení not. Nemusíš umět nic předem."},
+ {nadpis:"Akademie – tady začni",text:"V Akademii učitel postupně vysvětluje nové věci, ukazuje je a připravuje cvičení. Podle tvých výsledků volí další kroky. Trenér sleduje chyby a pomáhá je procvičit."},
+ {nadpis:"Volný trénink",text:"Tady si můžeš sám vybrat klíč, tempo a způsob odpovědi. Je to prostor na vlastní procvičování. Pokud začínáš, doporučujeme Akademii, kde tě vede učitel."},
+ {nadpis:"Mobil nebo skutečné piano",text:"Můžeš začít na dotykové klaviatuře. Pokud máš digitální piano s MIDI, připojíš ho v Nastavení → MIDI zařízení. Učitel uchovává dotykové a MIDI pokusy odděleně. Lekce 0 je zatím dotyková."}
+];
+const PRUVODCE_KLIC="lubapiano-pruvodce-01";
+function videlPruvodce(store){try{return store.getItem(PRUVODCE_KLIC)==="1";}catch{return false;}}
+function ulozPruvodce(store){try{store.setItem(PRUVODCE_KLIC,"1");return true;}catch{return false;}}
+root.LubaZaklady=Object.freeze({KLIC,STUPNE,prazdny,nacti,uloz,odpovez,vytvor,textZacatku,PRUVODCE,videlPruvodce,ulozPruvodce});
 })(globalThis);
