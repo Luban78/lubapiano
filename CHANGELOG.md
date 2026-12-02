@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.76 – Lekce 0: Moje první setkání s notami
+- Samostatná interaktivní dotyková průprava: 12 částí, klaviatura, C a oktávy, názvy tónů, osnova, houslový klíč, pomocné linky, paměťové pomůcky, basový klíč a samostatné čtení.
+- Žák odpovídá na skutečné virtuální klávesy a otázky. Zvuk používá stávající piano. Po chybě se ukáže pomoc, závěrečný blok vyžaduje samostatné zvládnutí.
+- Rozpracovaná lekce 0 se ukládá lokálně, reset pokroku ji vynuluje. Pro nové dotykové žáky je výchozí před lekcí 1; staré splněné zkoušky nezamykáme. Z Akademie je dostupná kdykoli.
+- Stávající číslování lekcí i MIDI historie beze změny. Lekce 0 je zatím dotyková; fyzické MIDI úlohy budou samostatné.
+
 ## 0.1.8.75 – Adaptivní učitel: čtení not na dotyku
 - Lekce 1–11: učitel vybírá Klid, Pohyb 25 a 35 not/min, po dvou jistých sériích postupuje, po dvou obtížných ubírá náročnost. Zkoušky nabízí automaticky, dvě bezchybné zkoušky odemykají další lekci.
 - Samostatný plán každé lekce je uložen v profilu DOTYK. Historické pokusy bez označení řízené fáze nepoužívá k postupu. Nové záznamy obsahují hodnocení jednotlivých not, trenér z nich vybírá slabiny.
