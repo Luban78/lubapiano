@@ -27,7 +27,13 @@ if command -v node >/dev/null 2>&1; then
     POCET="$(printf '%s\n' "$VYSLEDKY" | sed -n 's/^# pass //p' | tail -n 1)"
     printf 'Testy: %s PASS / 0 FAIL\n' "${POCET:-OK}"
   else
-    printf '%s\n' "$VYSLEDKY" | tail -n 60 >&2
+    # Vypsat skutečné chyby testů bez ohledu na jejich pořadí.
+    if printf '%s\n' "$VYSLEDKY" | grep -q '^not ok'; then
+      printf '%s\n' "$VYSLEDKY" | awk '/^not ok / {chyba=1} chyba {print} chyba && /^  \.\.\.$/ {chyba=0}' >&2
+      printf '%s\n' "$VYSLEDKY" | tail -n 10 >&2
+    else
+      printf '%s\n' "$VYSLEDKY" | tail -n 60 >&2
+    fi
     chyba "Testy selhaly; aktuální nasazená verze zůstává beze změny."
   fi
 fi

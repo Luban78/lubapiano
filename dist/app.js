@@ -324,7 +324,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.58";
+const DEBUG_VERZE = "0.1.8.59";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -2117,7 +2117,8 @@ function odpovezNaDelkuZacatek(identifikator, casStisku = performance.now(), typ
   const proud = typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky();
   const tolerance = toleranceDelky();
   // Stejná tolerance začátku platí i pro první notu těsně před čárou.
-  const cislo = Math.round((cas - stav.zacatek) / delka - RYTMUS_ROZBEH);
+  // Math.round(-0.05) vrací -0; pořadí první noty musí být vždy +0.
+  const cislo = Math.round((cas - stav.zacatek) / delka - RYTMUS_ROZBEH) || 0;
   const odchylkaRytmu = Math.round(cas - stav.zacatek - (RYTMUS_ROZBEH + cislo) * delka);
   const nota = cviceni[cislo];
   const duvod = cas < stav.zacatek && (!proud || cas < stav.zacatek - tolerance) ? "odpočet"

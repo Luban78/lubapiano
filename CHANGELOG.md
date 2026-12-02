@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.59 – Oprava záporné nuly v rytmu
+
+- Pořadí první noty je normalizováno na kladnou nulu i při mírně předčasném stisku; přísný test zůstává beze změny.
+- Zdroj deploy skriptu vypisuje všechny neúspěšné testy s podrobnostmi, nikoli jen konec výpisu. Ochrana proti nasazení s chybou zůstává zachována.
+
 ## 0.1.8.58 – Diagnostika rytmu 28–29
 
 - Měření délky používá skutečný timestamp stisku i uvolnění, nikoli opožděnou obsluhu JS.
