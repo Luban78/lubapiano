@@ -483,3 +483,38 @@ test("Metronom má tři úrovně, výrazný je silnější než původní",()=>{
   for(let i=1;i<=3;i++){ctx.akademieVolby.metronomHlasitost=i;klik(false);}
   assert.deepEqual(amplitudy.filter(v=>v>.001),[.12,.25,.42]);
 });
+
+test("Pomlky používají společný proud přes hranici taktu bez skoku či překreslení",()=>{
+  const {ctx,rytmusStav}=okno();
+  ctx.jeLekcePomlk=()=>true;
+  ctx.aktualizujNapoveduPomlk=()=>{};
+  ctx.vykresliOsnovuRytmu=()=>{throw Error("Takt se nesmí překreslit");};
+  const posuny=[];
+  ctx.ui.svg={dataset:{rhythmStreamStep:"50"},querySelector:()=>({setAttribute:(k,v)=>posuny.push(v)})};
+  const proud=funkce("aktualizujProudRytmu",ctx);
+  proud(-2000);proud(1000);proud(4990);proud(5000);proud(5010);
+  assert.deepEqual(posuny,["translate(100.00 0)","translate(0.00 0)","translate(-199.50 0)","translate(-200.00 0)","translate(-200.50 0)"]);
+});
+test("Pomlky: celá sekvence je uvnitř společného ořezu, pevná čára mimo proud",()=>{
+  assert.ok(!js.includes("function vykresliPomlkovyTakt("));
+  assert.ok(!js.includes("function aktualizujPomlkovyTakt("));
+  const zac=js.indexOf("// Všechny souvislé rytmické lekce včetně pomlk:");
+  const konec=js.indexOf("// Čtyři čtvrťové noty",zac);
+  const blok=js.slice(zac,konec);
+  assert.match(blok,/for \(let i = 0; i < cviceni.length; i \+= 1\)/);
+  assert.match(blok,/if\(cviceni\[i\]\.pomlka\)/);
+  assert.match(blok,/nota\.append\(vytvorSymbolPomlky/);
+  assert.match(blok,/orezanyPruh\.append\(proud\);\s*ui\.svg\.append\(orezanyPruh\);\s*ui\.svg\.append\(svg\("line", \{class: "rhythm-read-line"/);
+});
+test("Pomlky: vypnutí nápovědy skryje čáru a značky, nepřemístí noty",()=>{
+  const {ctx,rytmusStav}=okno();ctx.jeLekcePomlk=()=>true;
+  ctx.pomlkyKrok=2;ctx.pomlkyNapoveda=funkce("pomlkyNapoveda",ctx);
+  const atributy=[];const znacky=[{setAttribute:(k,v)=>atributy.push(v)}];
+  let posun="";
+  ctx.ui.rhythmHelpArea={style:{}};
+  ctx.ui.svg={dataset:{rhythmStreamStep:"50"},querySelector:()=>({setAttribute:(k,v)=>posun=v}),querySelectorAll:()=>znacky};
+  ctx.aktualizujNapoveduPomlk=funkce("aktualizujNapoveduPomlk",ctx);
+  const proud=funkce("aktualizujProudRytmu",ctx);
+  proud(2990);assert.equal(atributy.at(-1),"visible");assert.equal(posun,"translate(-99.50 0)");
+  proud(3000);assert.equal(atributy.at(-1),"hidden");assert.equal(posun,"translate(-100.00 0)");assert.equal(ctx.ui.rhythmHelpArea.style.visibility,"hidden");
+});
