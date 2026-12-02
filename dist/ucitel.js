@@ -87,5 +87,35 @@
     if(presnost(posledni)<80)return {akce:"cilene-opakuj",duvod:posledni.pomlky?"pomlky":posledni.vynechano?"vynechane-noty":"ostatni-chyby"};
     return {akce:"opakuj",duvod:"potvrdit-jistotu"};
   }
-  root.LubaUcitel=Object.freeze({KLIC,POMOCI:Object.freeze(POMOCI),prazdna,nacti,uloz,novyPokus,prijmiVstup,zrus,dokoncit,presnost,prehled,rozhodni});
+  // Reset výuky používá pouze výslovně povolené klíče, nikdy localStorage.clear().
+  // Původní postup byl společný: nelze z něj vyjmout jen historické dotykové pokusy.
+  function resetDotyk(uloziste,pocetLekci,oblibene=[]){
+    if(!cele(pocetLekci,1,1000))return {ok:false};
+    const data=nacti(uloziste);
+    data.profily.dotyk={lekce:{}};
+    const zmeny=[
+      ["lubapiano-akademie-01",{poradiOsmin:2,prechodZPoradiV1:false,zkousky:Array(pocetLekci).fill(0)}],
+      ["lubapiano-trener-01",{poradiOsmin:2,lekce:[]}],
+      ["lubapiano-akademie-navigace-01",{oblibene:[...new Set(oblibene.filter(i=>cele(i,0,pocetLekci-1)))],posledni:0,otevrenaKapitola:"houslovy"}],
+      ["lubapiano-postup-01",{}],
+      [KLIC,data]
+    ];
+    const pred=[];
+    try{
+      for(const [k] of zmeny)pred.push([k,uloziste.getItem(k)]);
+    }catch{return {ok:false};}
+    let hotovo=0;
+    try{
+      for(const [k,v] of zmeny){uloziste.setItem(k,JSON.stringify(v));hotovo++;}
+      return {ok:true,data};
+    }catch{
+      let obnoveno=true;
+      for(let i=hotovo-1;i>=0;i--){
+        const [k,v]=pred[i];
+        try{if(v===null)uloziste.removeItem(k);else uloziste.setItem(k,v);}catch{obnoveno=false;}
+      }
+      return {ok:false,obnoveno};
+    }
+  }
+  root.LubaUcitel=Object.freeze({KLIC,POMOCI:Object.freeze(POMOCI),prazdna,nacti,uloz,novyPokus,prijmiVstup,zrus,dokoncit,presnost,prehled,rozhodni,resetDotyk});
 })(globalThis);
