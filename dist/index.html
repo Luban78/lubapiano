@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.76 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.77 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -21,7 +21,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.76</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.77</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -48,7 +48,7 @@
           </div>
           <h3 id="homeRecentTitle">Lekce 1: První tři noty</h3>
           <p id="homeRecentAdvice" class="home-lesson-advice">Začneme u první noty houslového klíče.</p>
-          <button id="homeContinue" class="primary-button" type="button">▶ Pokračovat v učení</button>
+          <button id="homeContinue" class="primary-button" type="button">▶ Začít se učit</button>
         </div>
         <div class="home-choices">
           <button class="home-choice" id="homeAcademy" type="button">
@@ -101,6 +101,19 @@
             </div>
           </div>
           <div class="academy-lessons" id="academyLessons" aria-label="Kapitoly Akademie"></div>
+        </div>
+      </section>
+      <section id="welcomePanel" class="welcome-panel" aria-label="Průvodce aplikací" hidden>
+        <div class="welcome-card">
+          <div class="intro-header"><p class="eyebrow">TVŮJ PRVNÍ KROK</p><span id="welcomeStep" class="intro-step"></span></div>
+          <div class="welcome-icon" aria-hidden="true">♫</div>
+          <h2 id="welcomeTitle"></h2>
+          <p id="welcomeText" aria-live="polite"></p>
+          <div class="welcome-actions">
+            <button type="button" class="secondary-button" id="welcomePrevious">← Zpět</button>
+            <button type="button" class="primary-button" id="welcomeNext">Další →</button>
+          </div>
+          <button type="button" class="secondary-button" id="welcomeSkip">Přeskočit průvodce</button>
         </div>
       </section>
       <section class="intro-panel" id="introPanel" aria-label="Lekce 0 – úplné základy" hidden></section>
@@ -467,6 +480,7 @@
               <button type="button" class="segment" data-orientation="landscape" aria-pressed="false">Šířka</button>
             </div>
             <p class="settings-note">Pokud telefon otočení nedovolí, otoč jej ručně. Hra se vždy přizpůsobí.</p>
+            <button type="button" class="secondary-button" id="settingsWelcome">Průvodce LubaPianem</button>
           </div>
         </details>
       </div>
@@ -495,7 +509,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.76</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.77</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
