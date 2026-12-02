@@ -139,6 +139,11 @@ const ui = {
   settingsClose: document.getElementById("settingsClose"),
   settingsDone: document.getElementById("settingsDone"),
   settingsStatus: document.getElementById("settingsStatus"),
+  settingsProgressReset: document.getElementById("settingsProgressReset"),
+  resetProgress: document.getElementById("resetProgress"),
+  resetProgressConfirm: document.getElementById("resetProgressConfirm"),
+  resetProgressYes: document.getElementById("resetProgressYes"),
+  resetProgressNo: document.getElementById("resetProgressNo"),
   settingsExercise: document.getElementById("settingsExercise"),
   settingsTempoMinus: document.getElementById("settingsTempoMinus"),
   settingsTempoPlus: document.getElementById("settingsTempoPlus"),
@@ -338,7 +343,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.73";
+const DEBUG_VERZE = "0.1.8.74";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -397,6 +402,7 @@ function zmenaProfiluUcitel() {
     zpetnaVazba("Změnil se způsob hraní. Spusť nový pokus v odpovídajícím profilu.");
   }
   if(aktualniObrazovka==="lesson")vykresliProfilUcitel();
+  if(!ui.settingsOverlay.hidden && typeof nastavDostupnostResetu==="function")nastavDostupnostResetu();
 }
 function vykresliProfilUcitel() {
   const el=document.getElementById("lessonTeacherProfile");
@@ -3871,6 +3877,7 @@ const NAZVY_OBRAZOVEK = {
 
 function pripravRozlozeni() {
   ui.settingsTrainingHost.append(ui.academySettings, ui.freeSetup);
+  if(ui.settingsProgressReset)ui.settingsTrainingHost.append(ui.settingsProgressReset);
   ui.settingsMidiHost.append(ui.midiStrip);
   for (const uzel of [ui.academySettings, ui.freeSetup, ui.midiStrip]) uzel.classList.remove("config-staging");
 }
@@ -4111,8 +4118,61 @@ function vyberSekciNastaveni(vybrana) {
   }
 }
 
+function zavriResetPokroku() {
+  if(ui.resetProgressConfirm)ui.resetProgressConfirm.hidden=true;
+  if(ui.resetProgress)ui.resetProgress.hidden=false;
+}
+function nastavDostupnostResetu() {
+  if(!ui.resetProgress)return;
+  ui.resetProgress.disabled=aktualniObrazovka==="play" || ucitelProfil()!=="dotyk" || !ucitelData;
+  ui.resetProgress.title=ui.resetProgress.disabled?"Nejdřív ukonči cvičení a odpoj MIDI piano.":"";
+}
+function otevriResetPokroku() {
+  nastavDostupnostResetu();
+  if(!ui.resetProgress || ui.resetProgress.disabled)return;
+  ui.resetProgress.hidden=true;
+  ui.resetProgressConfirm.hidden=false;
+  ui.resetProgressNo.focus({preventScroll:true});
+}
+function vymazPokrokDotyku() {
+  if(!ui.resetProgressConfirm || ui.resetProgressConfirm.hidden)return;
+  nastavDostupnostResetu();
+  if(ui.resetProgress.disabled){zavriResetPokroku();return;}
+  const vysledek=LubaUcitel.resetDotyk(localStorage,LEKCE.length,navigaceAkademie.oblibene);
+  zavriResetPokroku();
+  ui.settingsStatus.hidden=false;
+  if(!vysledek.ok){
+    ui.settingsStatus.textContent=vysledek.obnoveno===false?"Reset se nezdařil a část dat se nepodařilo obnovit. Znovu otevři aplikaci a zkontroluj pokrok.":"Reset se nezdařil. Pokrok nebyl vymazán.";
+    return;
+  }
+  if(ucitelPokus)LubaUcitel.zrus(ucitelPokus);
+  ucitelPokus=null;
+  ucitelData=vysledek.data;
+  postupAkademie=nactiPostupAkademie();
+  zaznamyTrenera=nactiZaznamyTrenera();
+  navigaceAkademie=nactiNavigaciAkademie();
+  vybranaLekce=0;
+  otevrenaKapitola=navigaceAkademie.otevrenaKapitola;
+  filtrLekci="all";
+  lekceRezim="practice";
+  dalsiKrokAkademie="practice";
+  melodieKrok="read";
+  melodieVzor=null;
+  pomlkyKrok=0;
+  if(akademieAktivni)nastavKlicAktualniLekce();
+  ui.academyCoach.textContent=LEKCE[0].rada;
+  pripravCviceni();
+  vykresliAkademii();
+  // Zůstaneme v nastavení s potvrzením; pod ním je bezpečně úvodní obrazovka.
+  zobrazObrazovku("home");
+  ui.settingsStatus.hidden=false;
+  ui.settingsStatus.textContent="✓ Pokrok dotykové výuky vymazán. Začínáš od lekce 1. MIDI historie a nastavení zůstaly zachované.";
+  ui.settingsDone.focus({preventScroll:true});
+}
 function otevriNastaveni() {
   if (!ui.settingsOverlay.hidden) return;
+  if(typeof zavriResetPokroku==="function")zavriResetPokroku();
+  if(typeof nastavDostupnostResetu==="function")nastavDostupnostResetu();
   if (aktualniObrazovka === "play" && bezi) pauza();
   ui.settingsOverlay.classList.toggle("settings-academy", akademieAktivni);
   if (jeLandscapeNastaveni()) vyberSekciNastaveni(ui.settingsExercise);
@@ -4125,6 +4185,7 @@ function otevriNastaveni() {
 }
 
 function zavriNastaveni() {
+  if(typeof zavriResetPokroku==="function")zavriResetPokroku();
   ui.settingsOverlay.hidden = true;
   document.body.classList.remove("modal-open");
   aktualizujShrnutiNastaveni();
@@ -4206,6 +4267,9 @@ function pripravOvladani() {
   ui.settingsButton.addEventListener("click", otevriNastaveni);
   ui.settingsClose.addEventListener("click", zavriNastaveni);
   ui.settingsDone.addEventListener("click", zavriNastaveni);
+  ui.resetProgress?.addEventListener("click",otevriResetPokroku);
+  ui.resetProgressNo?.addEventListener("click",()=>{zavriResetPokroku();ui.resetProgress.focus({preventScroll:true});});
+  ui.resetProgressYes?.addEventListener("click",vymazPokrokDotyku);
   ui.settingsOverlay.querySelectorAll(".settings-sections > .settings-group > summary").forEach((souhrn) => {
     souhrn.addEventListener("click", (event) => {
       if (!jeLandscapeNastaveni()) return;
