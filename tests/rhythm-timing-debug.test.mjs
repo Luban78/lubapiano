@@ -266,3 +266,46 @@ test("Óda: poslech ukazuje skutečnou notu, její průběh i celkový progress 
   assert.equal(ctx.ui.rhythmHelpFill.style.width,"0%");
   assert.equal(ctx.ui.rhythmHelpCue.textContent,"STISKNI");
 });
+
+test("Oranžová rezerva je úměrná délce ve všech 5 tempech a 6 délkách",()=>{
+  const rezerva=funkce("rezervaUvolneni",{});
+  for(const bpm of [20,30,40,50,60]) for(const d of [.125,.25,.5,1,2,4]) {
+    const ms=d*60000/bpm, r=rezerva(ms);
+    assert.ok(r>0 && r<=150 && r<=ms*.15);
+    assert.ok(ms-r>=ms*.85-1e-8);
+  }
+  assert.equal(rezerva(1000),150);assert.equal(rezerva(125),18.75);
+});
+test("Proud: oranžová před hranicí, správná mezera 150 ms a žádný posun dalšího nástupu",()=>{
+  const {ctx,cviceni,rytmusStav,linka}=voditkoRytmu();
+  ctx.rezervaUvolneni=funkce("rezervaUvolneni",ctx);
+  ctx.vykresliZonuUvolneni=funkce("vykresliZonuUvolneni",ctx);
+  const zone={style:{},classList:{toggle(){}}};ctx.ui.rhythmReleaseZone=zone;
+  const stisk=funkce("odpovezNaDelkuZacatek",ctx), pust=funkce("odpovezNaDelkuKonec",ctx);
+  stisk("dotyk:1",1000);linka(1849);assert.equal(ctx.ui.rhythmHelpCue.textContent,"DRŽ DO ORANŽOVÉ");
+  linka(1850);assert.equal(ctx.ui.rhythmHelpCue.textContent,"ZVEDNI PRST");assert.equal(zone.style.width,"15.000%");
+  pust("dotyk:1",1850);assert.equal(cviceni[0].stav,"ok");linka(1999);assert.equal(ctx.ui.rhythmHelpCue.textContent,"ČEKEJ NA TIK");
+  stisk("dotyk:1",2000);assert.equal(rytmusStav.drzeno.cislo,1);
+  linka(2000);assert.equal(ctx.ui.rhythmHelpFill.style.width,"0%");
+  linka(6500);assert.equal(zone.hidden,true);
+});
+test("Ukázka uvolní první notu před následujícím tikem, poslední až na konci",()=>{
+  const delays=[],ctx={cviceni:[{midi:64,delkaDoby:1},{midi:64,delkaDoby:1}],RYTMUS_TEMPO:60,
+    vytvorZvukovyHlas:()=>({}),setTimeout:(fn,ms)=>{delays.push(ms);return 1;},clearTimeout(){},ukonciDrzenyZvuk(){}};
+  ctx.rezervaUvolneni=funkce("rezervaUvolneni",ctx);
+  const play=funkce("zahrajUkazkuDelky",ctx);const stav={};play(0,stav);play(1,stav);
+  assert.deepEqual(delays,[850,1000]);
+});
+test("Samostatné držení: oranžová i u krátkých not při všech tempech",()=>{
+  for(const bpm of [20,30,40,50,60]) for(const d of [.125,.25,.5,1,2,4]){
+    const cil=d*60000/bpm;
+    const ctx={RYTMUS_TEMPO:bpm,rytmusStav:{typ:"run",drzeno:{casStart:1000}},
+      jeLekceDelek:()=>true,jeLekceDrzeni:()=>true,pocetDobDrzeni:()=>d,toleranceDelky:()=>450,
+      aktualizujCislaDobDrzeni(){},ui:{durationGuide:{classList:{toggle(){}}},durationGuideMid:{},durationGuideFill:{style:{}},durationGuideLabel:{},durationGuideTarget:{},durationReleaseZone:{style:{},classList:{toggle(){}}},svg:{querySelector:()=>null}}};
+    ctx.rezervaUvolneni=funkce("rezervaUvolneni",ctx);ctx.vykresliZonuUvolneni=funkce("vykresliZonuUvolneni",ctx);
+    const f=funkce("aktualizujVoditkoDelky",ctx);
+    f(1000+cil-ctx.rezervaUvolneni(cil)+.01);
+    assert.equal(ctx.ui.durationGuideTarget.textContent,"ZVEDNI PRST");
+    assert.equal(ctx.ui.durationReleaseZone.hidden,false);
+  }
+});

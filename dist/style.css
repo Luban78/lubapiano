@@ -2055,3 +2055,11 @@ h1,h2,h3,p { margin: 0; }
   .app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help { gap: 3px; }
   .app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-track { height: 12px; }
 }
+
+/* Oranžová část patří do stejné časové osy: žádný posun taktů. */
+.release-zone { position:absolute; right:0; top:0; bottom:0; border-radius:0 999px 999px 0; background:#e5a044; opacity:.65; pointer-events:none; }
+.release-zone[hidden] { display:none !important; }
+.release-zone.is-release-now { opacity:1; background:#ffc36a; box-shadow:0 0 7px #ffc36a88; }
+.rhythm-help-cue[data-phase="lift"] { color:#ffc36a; }
+.rhythm-read-label[data-phase="lift"] { fill:#ffc36a; }
+.rhythm-read-line[data-phase="lift"] { stroke:#ffc36a; }

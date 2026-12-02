@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.65 – Oranžová zóna uvolnění
+
+- Všechny lekce délky držení mají oranžovou zónu na konci linky: min(150 ms, 15 % hodnoty noty), pro všechna tempa 20–60 BPM a hodnoty od celé do dvaatřicetinové. Poslední nota souvislé řady zůstává bez zóny. Zvedni prst v zóně, další nota až na tik; délky taktů a tolerance beze změny.
+- Poslech modeluje stejné uvolnění, kratší dozvuk zvuku rytmických délek. Debug Hub uvádí skutečnou mezeru mezi stisky. Rytmus hodnotící jen nástup zůstává bez požadavku na držení. Uložený postup se nemění.
+
 ## 0.1.8.64 – Viditelný progress při poslechu melodie
 
 - V procvičování Ódy je linka trvale viditelná i při dříve uloženém skrytí; ostatní lekce mají volbu zachovanou. Opravena priorita CSS na výšku i šířku, samostatný plnohodnotný řádek.
