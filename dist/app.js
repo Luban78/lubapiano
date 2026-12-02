@@ -301,6 +301,8 @@ let casovacVysledku = null;
 let midiPristup = null;
 let midiVstup = null;
 let midiAktivni = new Set();
+let ucitelData = typeof LubaUcitel !== "undefined" ? LubaUcitel.nacti(localStorage) : null;
+let ucitelPokus = null;
 let soustredeniRucne = false;
 let fullscreenKvuliOtoceni = false;
 let orientaceGenerovani = null;
@@ -336,11 +338,74 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.72";
+const DEBUG_VERZE = "0.1.8.73";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
 
+// Nové důkazy učitele jsou oddělené od původní historie Akademie.
+function ucitelProfil() {
+  return midiVstup && midiVstup.state!=="disconnected" ? "midi" : "dotyk";
+}
+function ucitelPodminky() {
+  const rytmus=jeRytmickaLekce();
+  const cteni=typeof jeMelodieCteni==="function"&&jeMelodieCteni();
+  const pomlky=typeof jeLekcePomlk==="function"&&jeLekcePomlk();
+  const melodie=typeof jeMelodieRytmu==="function"&&jeMelodieRytmu();
+  const drzeni=jeLekceDrzeni();
+  const faze=pomlky?(lekceRezim==="exam"?"pomlky-exam":"pomlky-"+pomlkyKrok):melodie?"melodie-"+melodieKrok:rytmus?LEKCE[vybranaLekce].krok||"puls":volba.mode;
+  // Staré režimy nemají jednotný přepínač. Evidujeme skutečnou pomoc,
+  // nikoliv domněnku, že vypnutí jedné linky odstranilo všechny pomůcky.
+  const pomoc=pomlky?(lekceRezim==="exam"||pomlkyKrok===3?"metronom":pomlkyKrok===2?"rozjezd":"plna"):
+    cteni?"cteni-v-klidu":!rytmus?"cteni-"+volba.mode:
+    jeLekceRytmuBezLinky()&&!melodie&&akademieVolby.pomocnaLinkaRytmu===false?"cast":"plna";
+  const profil=ucitelProfil();
+  return {profil,lekce:vybranaLekce,rezim:lekceRezim,faze,pomoc,
+    odpoved:profil==="midi"?"midi":volba.answer==="names"&&!rytmus?"nazvy":"klaviatura",
+    tempo:cteni?0:rytmus?RYTMUS_TEMPO:volba.mode==="moving"?volba.tempo:0,
+    metronom:rytmus&&!cteni&&zvukZapnuty&&(!drzeni||akademieVolby.metronomDelek!==false)};
+}
+function zacniPokusUcitel() {
+  ucitelPokus=akademieAktivni&&ucitelData?LubaUcitel.novyPokus(ucitelPodminky()):null;
+}
+function ucitelZaznamVstupu(identifikator) {
+  if(!ucitelPokus||!spusteno||hotovo)return true;
+  const profil=identifikator.startsWith("midi:")?"midi":"dotyk";
+  if(ucitelPokus.profil!==profil){
+    zpetnaVazba(ucitelPokus.profil==="midi"?"Toto cvičení hraj na MIDI pianu.":"Toto cvičení hraj na mobilní klaviatuře.");
+    return false;
+  }
+  if(!bezi||rucnePozastaveno)return true;
+  return LubaUcitel.prijmiVstup(ucitelPokus,profil);
+}
+function dokoncPokusUcitel() {
+  if(!ucitelPokus||!ucitelData)return;
+  // Změna tempa, pomoci či odpovědi v průběhu série ji činí
+  // nesrovnatelnou. Historický výsledek necháme, učitel ji nepoužije.
+  const ted=ucitelPodminky();
+  for(const k of ["profil","lekce","rezim","faze","pomoc","odpoved","tempo","metronom"]){
+    if(ted[k]!==ucitelPokus[k]){LubaUcitel.zrus(ucitelPokus);return;}
+  }
+  const polozky=(typeof jeMelodieCteni==="function"&&jeMelodieCteni())||(typeof jeMelodieJenStisky==="function"&&jeMelodieJenStisky())?cviceni.filter(n=>n.delkaDoby):cviceni;
+  if(LubaUcitel.dokoncit(ucitelData,ucitelPokus,polozky))LubaUcitel.uloz(ucitelData,localStorage);
+}
+function zmenaProfiluUcitel() {
+  if(ucitelPokus&&spusteno&&!hotovo&&ucitelPokus.profil!==ucitelProfil()){
+    LubaUcitel.zrus(ucitelPokus);
+    // Nový zdroj se nesmí stát pokračováním starého pokusu.
+    pripravCviceni();
+    zpetnaVazba("Změnil se způsob hraní. Spusť nový pokus v odpovídajícím profilu.");
+  }
+  if(aktualniObrazovka==="lesson")vykresliProfilUcitel();
+}
+function vykresliProfilUcitel() {
+  const el=document.getElementById("lessonTeacherProfile");
+  if(!el||!ucitelData)return;
+  const profil=ucitelProfil();
+  const p=LubaUcitel.prehled(ucitelData,profil,vybranaLekce);
+  const nazev=profil==="midi"?"MIDI piano":"Dotyk";
+  el.textContent=`Učitel · ${nazev} · ${p.pocet} ${p.pocet===1?"pokus":p.pocet>=2&&p.pocet<=4?"pokusy":"pokusů"}${p.posledni?` · poslední ${LubaUcitel.presnost(p.posledni)} %`:" · zatím sbírám data"}`;
+}
 function casVstupu(event) {
   // PointerEvent i MIDIMessageEvent dávají monotónní čas události.
   // Když Android zpracuje událost pozdě, bereme čas skutečného vstupu,
@@ -1311,6 +1376,7 @@ function vykresliAkademii() {
   ui.lessonPractice.textContent = postupAkademie.zkousky[vybranaLekce] === 2 ? "Procvičit znovu 🎹" : "Procvičovat 🎹";
   vykresliTempoVyukyDelek();
   if (typeof vykresliKrokMelodie === "function") vykresliKrokMelodie();
+  if (typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
   if (vybranaLekce === 27 && typeof melodieKrok !== "undefined") ui.lessonPractice.textContent = melodieKrok === "read" ? "1. Čtení v klidu 🎹" : melodieKrok === "onset" ? "2. Tóny a rytmus 🎹" : "3. Rytmus a délky 🎹";
   if(typeof jeLekcePomlk==="function" && jeLekcePomlk())ui.lessonPractice.textContent=`${pomlkyKrok+1}. ${["Čtvrťové pomlky","Všechny pomlky","Nápověda na rozjezd","Bez nápovědy"][pomlkyKrok]} 🎹`;
   vykresliTrenera();
@@ -2807,6 +2873,7 @@ function spustRytmus(typ) {
     zastavRytmus();
     if (spusteno || hotovo) { melodieVzor = null; pripravCviceni(); }
     spusteno=true;bezi=true;rucnePozastaveno=false;
+    if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
     rytmusStav={typ:"run",zacatek:performance.now(),posledniTik:-1};
     ui.rhythmListen.disabled=true;
     ui.rhythmTry.textContent="Pozastavit";
@@ -2823,6 +2890,7 @@ function spustRytmus(typ) {
       spusteno = true;
       bezi = true;
       rucnePozastaveno = false;
+      if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
       ui.rhythmListen.disabled = true;
       ui.rhythmTry.textContent = "Pozastavit";
       ui.instructions.textContent = jeSmisenaLekceDelek()
@@ -2864,6 +2932,7 @@ function spustRytmus(typ) {
     spusteno = true;
     bezi = true;
     rucnePozastaveno = false;
+    if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
     ui.rhythmListen.disabled = true;
     ui.rhythmTry.textContent = "Pozastavit";
     ui.instructions.classList.add("is-countdown");
@@ -3120,6 +3189,7 @@ function zobrazVysledky(spravne, presnost, rekord, nejlepsi, otevrit = true) {
 }
 
 function pripravCviceni() {
+  if(typeof ucitelPokus!=="undefined"){if(ucitelPokus)LubaUcitel.zrus(ucitelPokus);ucitelPokus=null;}
   if (casovacVysledku !== null) { clearTimeout(casovacVysledku); casovacVysledku = null; }
   skryjVysledky();
   zastavRytmus();
@@ -3233,6 +3303,7 @@ function konciCviceni() {
   zmenaStatistik();
   const spravne = cviceni.filter((nota) => nota.stav === "ok").length;
   const presnost = Math.round(spravne / cviceni.length * 100);
+  if(typeof dokoncPokusUcitel==="function")dokoncPokusUcitel();
   let rekord = false;
   let nejlepsi = null;
   try {
@@ -3263,6 +3334,7 @@ function spustCviceni() {
     return;
   }
   spusteno = true;
+  if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
   if (jeKompaktniDisplej(window.innerWidth, window.innerHeight) && !soustredeniRucne) nastavSoustredeni(true);
   bezi = true;
   posledniSnimek = 0;
@@ -3331,6 +3403,7 @@ function spustAnimaci() {
 }
 
 function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casStisku = null, typUdalosti = "stisk") {
+  if(typeof ucitelZaznamVstupu==="function"&&!ucitelZaznamVstupu(identifikator))return;
   if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) {
     if (typeof jeLekceDelek === "function" && jeLekceDelek()) {
       if (typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) odpovezNaDelkuZacatek(identifikator, casStisku ?? performance.now(), typUdalosti, midi);
@@ -3646,6 +3719,7 @@ async function obnovMidi() {
     midiVstup = null;
     midiAktivni.clear();
     ui.shell.classList.remove("midi-ready");
+    if(typeof zmenaProfiluUcitel==="function")zmenaProfiluUcitel();
     ui.midiStatus.textContent = "Piano nenalezeno. Zkontroluj USB kabel.";
     requestAnimationFrame(vykresliOsnovu);
     return;
@@ -3661,6 +3735,7 @@ async function obnovMidi() {
     ui.midi.textContent = "Znovu hledat";
     ui.shell.classList.add("midi-ready");
     zpetnaVazba("Kurzweil je připraven! 🎹 Můžeš hrát na skutečném pianu.", "good");
+    if(typeof zmenaProfiluUcitel==="function")zmenaProfiluUcitel();
     requestAnimationFrame(vykresliOsnovu);
   } catch (chyba) {
     ui.midiStatus.textContent = `Nelze otevřít MIDI: ${chyba.message || chyba}`;
@@ -3952,6 +4027,7 @@ function zobrazObrazovku(obrazovka) {
   if (doma) vykresliDomov();
   if (obrazovka === "progress") vykresliPokrok();
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
+  if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
   if (obrazovka === "free") zajistiVolnePole();
   if (obrazovka !== "free") zavriVolnaPole();
   if (hra) requestAnimationFrame(() => { vykresliOsnovu(); vytvorKlaviaturu(); prepniOdpoved(); });
