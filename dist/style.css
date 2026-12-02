@@ -2111,3 +2111,12 @@ h1,h2,h3,p { margin: 0; }
     text-align: right;
   }
 }
+
+/* Pomlky: nápověda mizí pomocí visibility, nikoli změnou výšky. */
+.rest-mode .rhythm-help-area { min-height: 78px; }
+.rest-mode .rhythm-note.is-rest.is-active .rest-symbol { color:#61dce9; filter:drop-shadow(0 0 4px #61dce9); }
+.rest-mode .rhythm-note.is-rest.is-correct .rest-symbol { filter:drop-shadow(0 0 4px #79e5b2); }
+.rest-mode .rhythm-note.is-rest.is-incorrect .rest-symbol { filter:drop-shadow(0 0 4px #ffabab); }
+.rest-mode .rhythm-help-toggle[hidden], .melody-read-mode .rhythm-help-area[hidden] { display:none !important; }
+@media (orientation:landscape) and (max-height:650px){ .rest-mode .rhythm-help-area { min-height:58px; } }
+#lessonRestStep .segmented { flex-wrap:wrap; }
