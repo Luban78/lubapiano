@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.73 – Základ lokálního adaptivního učitele
+- Samostatný modul ucitel.js s verzovanými, oddělenými profily DOTYK/MIDI a bezpečným lokálním ukládáním. Historické výsledky se nemigrují do profilů.
+- Nové dokončené pokusy Akademie ukládají způsob hraní, fázi, tempo, nápovědu, metronom a správnost. Změna profilu během pokusu vyžaduje nový pokus; nesrovnatelné a nedokončené pokusy nejsou důkazem zvládnutí.
+- První rozhodovací pravidla jsou připravena a otestována odděleně; zatím neřídí obtížnost ani stávající odemykání. Učitel zobrazuje počet nových pokusů aktivního profilu.
+- Stávající výuka, střídání osnov, výsledky a klávesnice zachovány. Polyfonní MIDI bude samostatná etapa.
+
 ## 0.1.8.72 – Souvislý proud not a pomlk
 - Odstraněno vykreslování pomlk po jednotlivých taktech. Lekce 30 používá stejný souvislý proud jako lekce 28–29, s pevnou osnovou a předstihem dalších not i pomlk.
 - Odpočet, tempo, poslech, trénink i zkoušky používají společné souřadnice. Mizení nápovědy nemění pohyb proudu.
