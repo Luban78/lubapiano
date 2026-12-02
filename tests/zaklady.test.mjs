@@ -55,3 +55,35 @@ test("Lekce 0: offline modul, samostatný panel a reset bez přečíslování Ak
   assert.ok(app.includes('!postupAkademie.zkousky.some(n=>n>0)'));
   assert.ok(app.includes('if(typeof zakladyPovinne==="function"&&zakladyPovinne())'));
 });
+
+test("Domů: začátek, rozpracování a dokončená lekce mají různé texty",()=>{
+  assert.equal(Z.textZacatku(Z.prazdny(),false,false),"▶ Začít se učit");
+  assert.equal(Z.textZacatku({...Z.prazdny(),otazka:1},false,false),"▶ Pokračovat v učení");
+  assert.equal(Z.textZacatku({...Z.prazdny(),hotovo:true},false,false),"▶ Pokračovat další lekcí");
+  assert.equal(Z.textZacatku(Z.prazdny(),true,true),"▶ Pokračovat další lekcí");
+});
+test("Průvodce: čtyři kroky a nezávislé uložení zobrazení",()=>{
+  const hodnoty=new Map();const store={getItem:k=>hodnoty.get(k),setItem:(k,v)=>hodnoty.set(k,v)};
+  assert.equal(Z.videlPruvodce(store),false);
+  assert.equal(Z.PRUVODCE.length,4);assert.ok(Z.PRUVODCE[1].nadpis.includes("Akademie"));
+  assert.equal(Z.ulozPruvodce(store),true);assert.equal(Z.videlPruvodce(store),true);
+  assert.equal(Z.nacti(store).stupen,0);
+});
+test("Oktávy: odpověď je přímo název tónu C, A nebo H",()=>{
+  assert.equal(Z.STUPNE[3].otazky[0].moznosti.join(","),"C,A,H");
+  assert.equal(Z.STUPNE[3].otazky[0].cil,0);
+});
+test("Lekce 0: nové zadání odstraní úspěch a klaviatura je mimo panel úkolu",()=>{
+  assert.ok(code.includes('ceka=false;zprava="";kresli();'));
+  assert.ok(code.includes("if(klaviatura)panel.append(klaviatura);"));
+  assert.ok(code.includes("return {aktualizuj,pozastav};"));
+  const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+  assert.ok(css.includes(".intro-explanation { min-height:0; overflow-y:auto;"));
+  assert.ok(css.includes(".intro-panel>.intro-keyboard,.intro-panel>.intro-feedback { grid-column:1/-1; }"));
+});
+test("Lekce 0: popisky not mimo pomocné linky, dvojitá osnova s oddělenými popisky",()=>{
+  assert.ok(code.includes('viewBox:"0 0 340 160"'));
+  assert.ok(code.includes('{x,y:153,"text-anchor":"middle"'));
+  assert.ok(code.includes('viewBox:"0 0 340 210"'));
+  assert.ok(code.includes('cx:155,cy:151'));
+});
