@@ -396,3 +396,11 @@ test("Výsledek prvního kroku nabídne další krok při 12 z 15 not, neuklád�
   assert.equal(ctx.dalsiKrokAkademie,"melody-full");assert.equal(ctx.postupAkademie.zkousky[27],0);
   cviceni[11].stav="miss";vyhodnot(11,73);assert.equal(ctx.dalsiKrokAkademie,"practice");
 });
+
+test("Portrait: pevná výška zpětné vazby platí pro všechny rytmické lekce, nejen hold-mode",()=>{
+  const css = readFileSync(new URL("../dist/style.css", import.meta.url), "utf8");
+  const blok=css.slice(css.lastIndexOf("@media (orientation: portrait) and (max-width: 760px)"));
+  assert.match(blok,/\.app-shell\.rhythm-mode \.feedback-row,\s*\.app-shell\.rhythm-mode\.hold-mode \.feedback-row\s*\{[^}]*flex:\s*0 0 62px;[^}]*height:\s*62px;[^}]*min-height:\s*62px;[^}]*max-height:\s*62px;/);
+  assert.match(blok,/\.app-shell\.rhythm-mode \.feedback,[^}]*overflow-y:\s*auto;/);
+  assert.match(blok,/\.melody-mode \.rhythm-help-labels\s*\{[^}]*height:\s*30px;[^}]*min-height:\s*30px;[^}]*max-height:\s*30px;/);
+});
