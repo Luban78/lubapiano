@@ -2149,3 +2149,36 @@ h1,h2,h3,p { margin: 0; }
 .settings-overlay.teacher-reading-mode #academySettings > .academy-answer,
 .app-shell.teacher-reading-mode .quick-tempo { display:none !important; }
 .app-shell.teacher-reading-mode #lessonPractice { flex:1 1 100%; }
+
+/* Lekce 0: výuka krok za krokem, oddělená od herního rendereru. */
+.intro-panel { max-width:860px; width:100%; margin:0 auto; display:grid; gap:12px; align-content:start; padding:8px 0 16px; }
+.intro-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.intro-step { color:#b9e8ed; font-size:12px; font-weight:700; white-space:nowrap; }
+.intro-progress { height:6px; border-radius:8px; background:#092a35; overflow:hidden; }
+.intro-progress span { display:block; height:100%; background:#61dce9; transition:width .2s; }
+.intro-guide,.intro-task { display:grid; gap:10px; align-content:start; border:1px solid #326b79; border-radius:15px; background:#0b303d; padding:14px; min-width:0; }
+.intro-guide h2 { font-size:clamp(20px,4vw,25px); line-height:1.2; color:#e7fafa; }
+.intro-guide p,.intro-panel>p { font-size:15px; color:#c8e1e6; line-height:1.5; }
+.intro-task h3 { font-size:17px; line-height:1.3; }
+.intro-keyboard { position:relative; height:clamp(100px,24vh,158px); min-width:0; border:1px solid #7996a0; border-radius:6px; background:#0e2029; overflow:hidden; touch-action:manipulation; }
+.intro-white-keys { display:grid; height:100%; grid-template-columns:repeat(var(--keys),minmax(0,1fr)); }
+.intro-white-key { min-width:0; min-height:0; border:1px solid #8da1a7; border-radius:0 0 3px 3px; padding:0 0 8px; background:linear-gradient(#fff,#e2eced); color:#193a45; display:flex; align-items:flex-end; justify-content:center; font-size:clamp(9px,2.4vw,15px); font-weight:700; }
+.intro-black-key { position:absolute; top:0; height:57%; width:calc(65% / var(--keys)); min-width:0; border:1px solid #10252e; background:linear-gradient(#33474e,#13222b); border-radius:0 0 4px 4px; transform:translateX(-50%); }
+.intro-white-key.intro-key-hint { background:#61dce9; box-shadow:inset 0 0 0 2px #b1f8fb; }
+.intro-white-key:active { background:#9aefbf; }
+.intro-black-key:active { background:#528f83; }
+.intro-staff,.intro-piano-overview { display:block; width:100%; max-height:160px; }
+.intro-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(75px,1fr)); gap:8px; }
+.intro-options button { min-height:44px; white-space:normal; }
+.intro-feedback { color:#9fe5e7; min-height:2.7em; line-height:1.35; font-size:14px; }
+.intro-range { color:#a9cbd3; font-size:12px; }
+.academy-intro-button { width:100%; min-height:40px; margin:4px 0; font-size:13px; }
+@media(orientation:landscape) and (max-height:650px){
+ .app-shell[data-screen="intro"] main { overflow-y:auto; }
+ .intro-panel { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:8px; }
+ .intro-header,.intro-progress,.intro-panel>h2,.intro-panel>p,.intro-panel>button { grid-column:1/-1; }
+ .intro-guide,.intro-task { padding:10px; gap:7px; }
+ .intro-guide p { font-size:13px; }
+ .intro-staff { max-height:110px; }
+ .intro-keyboard { height:94px; }
+}
