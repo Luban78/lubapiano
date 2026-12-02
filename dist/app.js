@@ -154,6 +154,7 @@ const ui = {
   settingsMidiHost: document.getElementById("settingsMidiHost"),
   homePanel: document.getElementById("homePanel"),
   introPanel: document.getElementById("introPanel"),
+  welcomePanel: document.getElementById("welcomePanel"),
   homeRecentTitle: document.getElementById("homeRecentTitle"),
   homeRecentMeta: document.getElementById("homeRecentMeta"),
   homeRecentAdvice: document.getElementById("homeRecentAdvice"),
@@ -345,7 +346,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.76";
+const DEBUG_VERZE = "0.1.8.77";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -3956,9 +3957,9 @@ function nastavNahled(pocet) {
 
 // Navigace je pouze prezentační vrstva. Lekce, MIDI, generátor a
 // localStorage zůstávají stejné jako před rozdělením dlouhé stránky.
-const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress", "intro"];
+const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress", "intro", "welcome"];
 const NAZVY_OBRAZOVEK = {
-  home: "", academy: "🎓 Akademie", lesson: "🎓 Tvoje lekce", intro: "🎹 Lekce 0",
+  home: "", academy: "🎓 Akademie", lesson: "🎓 Tvoje lekce", intro: "🎹 Lekce 0", welcome: "Vítej",
   free: "🎹 Volný trénink", play: "🎼 Cvičení", progress: "📊 Můj pokrok",
 };
 
@@ -4046,8 +4047,32 @@ function otevriZaklady() {
   zobrazObrazovku("intro");
   uvodZakladu.aktualizuj();
 }
+function domaciCil(){
+  const cislo=lekceProPokracovani();
+  return postupAkademie.zkousky[cislo]===2&&cislo+1<LEKCE.length&&lekceOdemcena(cislo+1)&&postupAkademie.zkousky[cislo+1]<2?cislo+1:cislo;
+}
+function maDosavadniVyuku(){
+  return postupAkademie.zkousky.some(n=>n>0)||!!ucitelData&&Object.values(ucitelData.profily).some(p=>Object.values(p.lekce).some(a=>a.length>0));
+}
+let krokPruvodce=0;
+function vykresliPruvodce(){
+  const p=LubaZaklady.PRUVODCE[krokPruvodce];
+  document.getElementById("welcomeStep").textContent=`${krokPruvodce+1} / ${LubaZaklady.PRUVODCE.length}`;
+  document.getElementById("welcomeTitle").textContent=p.nadpis;
+  document.getElementById("welcomeText").textContent=p.text;
+  document.getElementById("welcomePrevious").disabled=krokPruvodce===0;
+  document.getElementById("welcomeNext").textContent=krokPruvodce===LubaZaklady.PRUVODCE.length-1?"Hotovo ✓":"Další →";
+}
+function otevriPruvodce(){
+  if(!ui.welcomePanel||typeof LubaZaklady==="undefined")return;
+  krokPruvodce=0;zobrazObrazovku("welcome");vykresliPruvodce();
+}
+function ukonciPruvodce(){
+  LubaZaklady.ulozPruvodce(localStorage);
+  zobrazObrazovku("home");
+}
 function vykresliDomov() {
-  const cislo = lekceProPokracovani();
+  const cislo = typeof domaciCil==="function"?domaciCil():lekceProPokracovani();
   const zvolena = LEKCE[cislo] || LEKCE[0];
   ui.homeRecentTitle.textContent = `Lekce ${cislo + 1}: ${zvolena.nazev}`;
   ui.homeRecentAdvice.textContent = zvolena.rada;
@@ -4060,6 +4085,13 @@ function vykresliDomov() {
     ui.homeRecentTitle.textContent="Lekce 0: Moje první setkání s notami";
     ui.homeRecentAdvice.textContent="Nejdřív se seznámíme s klaviaturou, oktávami a notovou osnovou. Všechno si vyzkoušíš.";
     ui.homeRecentMeta.textContent="Úplné základy";
+  }
+  if(typeof LubaZaklady!=="undefined"){
+    const p=LubaZaklady.nacti(localStorage),tlacitko=document.getElementById("homeContinue");
+    const maPokusy=maDosavadniVyuku();
+    const nav=navigaceAkademie.posledni;
+    const dokoncena=nav!==null&&postupAkademie.zkousky[nav]===2&&cislo!==nav;
+    if(tlacitko)tlacitko.textContent=LubaZaklady.textZacatku(p,maPokusy,dokoncena);
   }
 }
 
@@ -4125,12 +4157,14 @@ function zobrazObrazovku(obrazovka) {
     uvolniVsechnyZvuky();
     if (ui.shell.classList.contains("focus")) nastavSoustredeni(false);
   }
+  if(aktualniObrazovka==="intro"&&obrazovka!=="intro"&&typeof uvodZakladu!=="undefined")uvodZakladu?.pozastav();
   aktualniObrazovka = obrazovka;
   ui.shell.dataset.screen = obrazovka;
   for (const [jmeno, uzly] of Object.entries({
     home: [ui.homePanel], academy: [ui.academyPanel], lesson: [ui.lessonPanel],
     free: [ui.freePanel], play: [ui.practiceArea, ui.inputCard], progress: [ui.progressPanel],
     intro: ui.introPanel?[ui.introPanel]:[],
+    welcome: ui.welcomePanel?[ui.welcomePanel]:[],
   })) for (const uzel of uzly) uzel.hidden = jmeno !== obrazovka;
   const doma = obrazovka === "home";
   const hra = obrazovka === "play";
@@ -4160,6 +4194,7 @@ function jdiZpet() {
   if (aktualniObrazovka === "play") zobrazObrazovku(navratPoHrani);
   else if (aktualniObrazovka === "lesson") zobrazObrazovku("academy");
   else if (aktualniObrazovka === "intro") zobrazObrazovku("home");
+  else if (aktualniObrazovka === "welcome") ukonciPruvodce();
   else if (aktualniObrazovka !== "home") zobrazObrazovku("home");
 }
 
@@ -4357,7 +4392,7 @@ function pripravOvladani() {
   document.getElementById("homeProgress").addEventListener("click", () => zobrazObrazovku("progress"));
   document.getElementById("homeContinue").addEventListener("click", () => {
     prepniVyuku("academy");
-    if(zakladyPovinne())otevriZaklady();else vyberLekci(lekceProPokracovani());
+    if(zakladyPovinne())otevriZaklady();else vyberLekci(domaciCil());
   });
   for (const [jmeno, zaklad] of Object.entries(VOLNA_POLE)) {
     document.getElementById(`${zaklad}Toggle`).addEventListener("click", () => prepnoutVolnePole(jmeno));
@@ -4381,6 +4416,16 @@ function pripravOvladani() {
   ui.settingsButton.addEventListener("click", otevriNastaveni);
   ui.settingsClose.addEventListener("click", zavriNastaveni);
   ui.settingsDone.addEventListener("click", zavriNastaveni);
+  document.getElementById("welcomePrevious")?.addEventListener("click",()=>{krokPruvodce=Math.max(0,krokPruvodce-1);vykresliPruvodce();});
+  document.getElementById("welcomeNext")?.addEventListener("click",()=>{
+    if(krokPruvodce+1>=LubaZaklady.PRUVODCE.length)ukonciPruvodce();
+    else{krokPruvodce++;vykresliPruvodce();}
+  });
+  document.getElementById("welcomeSkip")?.addEventListener("click",ukonciPruvodce);
+  document.getElementById("settingsWelcome")?.addEventListener("click",()=>{
+    if(aktualniObrazovka==="play"){ui.settingsStatus.hidden=false;ui.settingsStatus.textContent="Nejdřív ukonči rozehrané cvičení.";return;}
+    zavriNastaveni();otevriPruvodce();
+  });
   ui.resetProgress?.addEventListener("click",otevriResetPokroku);
   ui.resetProgressNo?.addEventListener("click",()=>{zavriResetPokroku();ui.resetProgress.focus({preventScroll:true});});
   ui.resetProgressYes?.addEventListener("click",vymazPokrokDotyku);
@@ -4624,3 +4669,7 @@ prepniOdpoved();
 pripravCviceni();
 prepniVyuku("academy");
 zobrazObrazovku("home");
+if(typeof LubaZaklady!=="undefined"&&!LubaZaklady.videlPruvodce(localStorage)&&!maDosavadniVyuku()){
+  const p=LubaZaklady.nacti(localStorage);
+  if(!p.hotovo&&p.stupen===0&&p.otazka===0&&!p.chyba)otevriPruvodce();
+}
