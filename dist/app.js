@@ -327,7 +327,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.63";
+const DEBUG_VERZE = "0.1.8.64";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1709,9 +1709,11 @@ function aktualizujProudRytmu(cas = performance.now()) {
 
 function vykresliPomocnouLinkuRytmu() {
   const lekce = jeLekceRytmuBezLinky();
-  const zapnuta = akademieVolby.pomocnaLinkaRytmu !== false;
+  const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
+  const zapnuta = melodie || akademieVolby.pomocnaLinkaRytmu !== false;
   ui.rhythmHelpArea.hidden = !lekce;
   ui.rhythmHelp.hidden = !zapnuta;
+  ui.rhythmHelpToggle.hidden = melodie;
   ui.rhythmHelpToggle.textContent = zapnuta ? "📏 Skrýt" : "📏 Ukázat";
   ui.rhythmHelpToggle.setAttribute("aria-pressed", String(zapnuta));
   ui.rhythmHelpToggle.setAttribute("aria-label", zapnuta ? "Skrýt pomocnou časovou linku" : "Ukázat pomocnou časovou linku");
@@ -1719,13 +1721,13 @@ function vykresliPomocnouLinkuRytmu() {
 
 function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
   if (!jeLekceRytmuBezLinky()) return;
-  const ukazLinku = akademieVolby.pomocnaLinkaRytmu !== false;
+  const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
+  const ukazLinku = melodie || akademieVolby.pomocnaLinkaRytmu !== false;
   const dobaMs = 60000 / RYTMUS_TEMPO;
   const stav = rytmusStav;
   const ubehlo = stav && (stav.typ === "run" || stav.typ === "demo") ? cas - stav.zacatek : -1;
   // Každá nota má vygenerovaný začátek v dobách; celá i půlová se musí
   // plnit plynule přes své další doby a nepřepnout na každém kliknutí.
-  const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
   const pocetDob = stav?.typ === "demo" && !melodie ? Math.min(4, cviceni.length) : cviceni.length;
   const doba = Math.max(0, Math.min(pocetDob - 1, Math.floor(Math.max(0, ubehlo) / dobaMs)));
   const zacatek = cviceni[doba]?.zacatekNoty ?? 0;
@@ -1739,6 +1741,10 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
   const textDelky = `TEĎ: ${ton(cviceni[zacatek])}${nazev(delkaDoby)} · ${delkaDoby} ${delkaDoby === 1 ? "doba" : "doby"}`;
   const textDalsi = dalsiDelka ? `DALŠÍ: ${ton(cviceni[dalsiZacatek])}${nazev(dalsiDelka)}` : "POSLEDNÍ NOTA";
   const procenta = Math.round(podil * 100);
+  if (melodie && stav?.typ === "demo" && ui.progressFill) {
+    const celkove = Math.max(0, Math.min(100, ubehlo / (pocetDob * dobaMs) * 100));
+    ui.progressFill.style.width = `${celkove.toFixed(2)}%`;
+  }
   if (ukazLinku) {
     if (ui.rhythmHelpLabel.textContent !== textDelky) ui.rhythmHelpLabel.textContent = textDelky;
     if (ui.rhythmHelpNext && ui.rhythmHelpNext.textContent !== textDalsi) ui.rhythmHelpNext.textContent = textDalsi;
@@ -1782,6 +1788,10 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
       faze = "wait";
     }
   }
+  if (melodie && stav?.typ === "demo") {
+    pokyn = !zacala ? "POSLECH" : ubehlo >= konecSerie ? "KONEC MELODIE" : "POSLOUCHEJ";
+    faze = !zacala || ubehlo >= konecSerie ? "ready" : "hold";
+  }
   if (ukazLinku && ui.rhythmHelpCue) {
     if (ui.rhythmHelpCue.textContent !== pokyn) ui.rhythmHelpCue.textContent = pokyn;
     if (ui.rhythmHelpCue.dataset.phase !== faze) ui.rhythmHelpCue.dataset.phase = faze;
@@ -1789,7 +1799,7 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
   if (ukazLinku && ui.rhythmHelpTrack && ui.rhythmHelpTrack.dataset.beats !== String(delkaDoby)) ui.rhythmHelpTrack.dataset.beats = String(delkaDoby);
   // Jediný stav pokynu řídí zároveň linku i čáru: už žádné stálé
   // HRAJ ve chvíli, kdy má žák čekat nebo držet předchozí notu.
-  const textCary = faze === "start" ? "HRAJ" : faze === "release" ? "PUSŤ"
+  const textCary = melodie && stav?.typ === "demo" ? "POSLECH" : faze === "start" ? "HRAJ" : faze === "release" ? "PUSŤ"
     : faze === "hold" ? "DRŽ" : faze === "early" ? "BRZY" : "ČEKEJ";
   const popisekCary = ui.svg?.querySelector?.(".rhythm-read-label");
   if (popisekCary && popisekCary.textContent !== textCary) {
@@ -2509,7 +2519,10 @@ function spustRytmus(typ) {
     return;
   }
   if (typ === "run") {
-    if (typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) posledniMereniDrzeni = null;
+    if (typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) {
+      posledniMereniDrzeni = null;
+      if (ui.progressFill) ui.progressFill.style.width = "0%";
+    }
     // Při opakování začínáme vždy čistou sérii, nedokončené zkoušky se neukládají.
     if (spusteno || hotovo) pripravCviceni();
     spusteno = true;
@@ -2531,7 +2544,7 @@ function spustRytmus(typ) {
   rytmusStav = {typ, zacatek: performance.now() + (typ === "run" ? RYTMUS_POCET_ODPOCTOVYCH_DOB * 60000 / RYTMUS_TEMPO : 180), posledniTik: -1};
   if (typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky() && typeof debugRytmusUdalost === "function") {
     const rozpis = cviceni.map((n, i) => n.delkaDoby ? `${i + 1}:${n.delkaDoby}${typeof jeMelodieRytmu === "function" && jeMelodieRytmu() ? `@${n.midi}` : ""}` : null).filter(Boolean).join(" ");
-    debugRytmusUdalost("START", rytmusStav, performance.now(), `lekce ${vybranaLekce + 1} · ${typ} · ${RYTMUS_TEMPO} BPM · tolerance ±${toleranceDelky()} ms · linka ${akademieVolby.pomocnaLinkaRytmu !== false ? "ON" : "OFF"} · zvuk ${zvukZapnuty ? "ON" : "OFF"} · audio base/output ${formatDebugMs((ctx?.baseLatency ?? NaN) * 1000)}/${formatDebugMs((ctx?.outputLatency ?? NaN) * 1000)} · noty (doba:délka) ${rozpis}`);
+    debugRytmusUdalost("START", rytmusStav, performance.now(), `lekce ${vybranaLekce + 1} · ${typ} · ${RYTMUS_TEMPO} BPM · tolerance ±${toleranceDelky()} ms · linka ${(typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) || akademieVolby.pomocnaLinkaRytmu !== false ? "ON" : "OFF"} · zvuk ${zvukZapnuty ? "ON" : "OFF"} · audio base/output ${formatDebugMs((ctx?.baseLatency ?? NaN) * 1000)}/${formatDebugMs((ctx?.outputLatency ?? NaN) * 1000)} · noty (doba:délka) ${rozpis}`);
   }
   const token = rytmusToken;
   requestAnimationFrame((cas) => aktualizujRytmus(cas, token));
@@ -3866,6 +3879,7 @@ function pripravOvladani() {
     vykresliMetronomDelek();
   });
   ui.rhythmHelpToggle.addEventListener("click", () => {
+    if (typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) return;
     akademieVolby.pomocnaLinkaRytmu = akademieVolby.pomocnaLinkaRytmu === false;
     ulozVolbyAkademie();
     vykresliPomocnouLinkuRytmu();

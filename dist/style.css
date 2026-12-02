@@ -2026,3 +2026,32 @@ h1,h2,h3,p { margin: 0; }
 @media (orientation: landscape) and (max-height:650px) {
   .app-shell.focus.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-area { position:relative; top:auto; bottom:auto; left:auto; right:auto; margin: 2px 12px 3px; }
 }
+
+/* Óda na radost: linka v běžném toku, přednost před starými
+   procentuálními souřadnicemi pro pulse-mode, na výšku i na šířku. */
+.app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-area,
+.app-shell.focus.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-area {
+  position: relative; inset: auto; top: auto; bottom: auto; left: auto; right: auto;
+  display: grid; grid-template-columns: minmax(0,1fr);
+  flex: 0 0 auto; margin: 4px 16px 12px; padding: 8px 10px;
+  border: 1px solid #477f8b; border-radius: 12px; background: #103542;
+  box-sizing: border-box;
+}
+.app-shell.melody-mode .rhythm-help-toggle[hidden] { display: none; }
+.app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 6px;
+}
+.app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-labels {
+  grid-column: 1; grid-row: 1; flex-direction: row; justify-content: space-between;
+}
+.app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-track {
+  grid-column: 1; grid-row: 2; height: 18px;
+}
+.app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-cue {
+  grid-column: 1; grid-row: 3;
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-area { margin: 2px 12px 4px; padding: 4px 8px; }
+  .app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help { gap: 3px; }
+  .app-shell.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-track { height: 12px; }
+}

@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.64 – Viditelný progress při poslechu melodie
+
+- V procvičování Ódy je linka trvale viditelná i při dříve uloženém skrytí; ostatní lekce mají volbu zachovanou. Opravena priorita CSS na výšku i šířku, samostatný plnohodnotný řádek.
+- Při poslechu se ukazuje aktuální a další tón, průběh délky i horní průběh celé melodie. Právě znějící nota se zvýrazňuje, bez pokynů ke stisku a bez hodnocení. Při hraní zůstávají výukové pokyny.
+
 ## 0.1.8.63 – Óda na radost v rytmu
 
 - Procvičování lekce 28: čtyři takty známé melodie v C dur, zjednodušený poslední takt (dvě čtvrťové a půlová). Patnáct tónů, šestnáct dob, skutečné výšky C4–G4, celý poslech, plynulý pohyb a hodnocení tónu i rytmu.

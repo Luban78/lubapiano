@@ -231,3 +231,38 @@ test("Ukázka používá MIDI konkrétní noty, ne stále E",()=>{
   funkce("zahrajUkazkuDelky",ctx)(0,{});
   assert.deepEqual(played,[67]);
 });
+
+test("Óda: linka je viditelná i s dříve uloženým skrytím",()=>{
+  const {ctx}=okno();ctx.jeMelodieRytmu=()=>true;ctx.akademieVolby={pomocnaLinkaRytmu:false};
+  ctx.ui.rhythmHelpArea={};ctx.ui.rhythmHelp={};ctx.ui.rhythmHelpToggle={setAttribute(){}};
+  funkce("vykresliPomocnouLinkuRytmu",ctx)();
+  assert.equal(ctx.ui.rhythmHelpArea.hidden,false);
+  assert.equal(ctx.ui.rhythmHelp.hidden,false);
+  assert.equal(ctx.ui.rhythmHelpToggle.hidden,true);
+  assert.equal(ctx.akademieVolby.pomocnaLinkaRytmu,false);
+});
+test("Óda: poslech ukazuje skutečnou notu, její průběh i celkový progress bez příkazů ke hře",()=>{
+  const {ctx,cviceni,rytmusStav,linka}=voditkoRytmu();
+  ctx.jeMelodieRytmu=()=>true;ctx.jmenoBezOktavy=n=>({64:"E",65:"F",67:"G"})[n]||"E";
+  cviceni.forEach((n,i)=>n.midi=[64,65,67,67,64,64][i]);
+  ctx.akademieVolby.pomocnaLinkaRytmu=false;
+  ctx.ui.rhythmHelpNext={textContent:""};ctx.ui.progressFill={style:{}};
+  rytmusStav.typ="demo";
+  linka(1500);
+  assert.match(ctx.ui.rhythmHelpLabel.textContent,/TEĎ: E/);
+  assert.match(ctx.ui.rhythmHelpNext.textContent,/DALŠÍ: F/);
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"50%");
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"POSLOUCHEJ");
+  assert.equal(ctx.ui.progressFill.style.width,"8.33%");
+  linka(6500);
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"75%");
+  assert.equal(ctx.ui.rhythmHelpTrack.dataset.beats,"2");
+  linka(7000);
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"100%");
+  assert.equal(ctx.ui.progressFill.style.width,"100.00%");
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"KONEC MELODIE");
+  assert.equal(cviceni.every(n=>n.stav===null),true);
+  rytmusStav.typ="run";linka(1000);
+  assert.equal(ctx.ui.rhythmHelpFill.style.width,"0%");
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"STISKNI");
+});
