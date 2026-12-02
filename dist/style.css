@@ -2019,3 +2019,10 @@ h1,h2,h3,p { margin: 0; }
   .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-label { font-size: 10px; }
   .app-shell.focus.rhythm-mode.duration-mode.pulse-mode .rhythm-help-next { font-size: 9px; }
 }
+
+/* Melodie: pomocná linka má vlastní řádek, nikdy nepřekrývá klíč. */
+.app-shell.melody-mode .rhythm-help-area { position: relative; top: auto; bottom: auto; left: auto; right: auto; margin: 4px 12px 12px; flex: 0 0 auto; }
+.app-shell.melody-mode .rhythm-help-labels { flex-direction: row; }
+@media (orientation: landscape) and (max-height:650px) {
+  .app-shell.focus.rhythm-mode.duration-mode.pulse-mode.melody-mode .rhythm-help-area { position:relative; top:auto; bottom:auto; left:auto; right:auto; margin: 2px 12px 3px; }
+}

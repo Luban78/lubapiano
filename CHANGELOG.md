@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.63 – Óda na radost v rytmu
+
+- Procvičování lekce 28: čtyři takty známé melodie v C dur, zjednodušený poslední takt (dvě čtvrťové a půlová). Patnáct tónů, šestnáct dob, skutečné výšky C4–G4, celý poslech, plynulý pohyb a hodnocení tónu i rytmu.
+- Pomocná linka má vlastní řádek. Výsledky doporučují opakování melodie, ne automaticky zkoušku. Zkouška a ostatní lekce zůstávají beze změny.
+
 ## 0.1.8.62 – Izolovaný nácvik jediné čtvrťové
 
 - Procvičování lekce 28 má jedinou čtvrťovou na pokus. Přijede k čáře a zůstane na ní až do uvolnění, další nota nepřijíždí. První tik je začátek, druhý konec. Ukázka je také jednonotová.

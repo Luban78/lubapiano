@@ -189,45 +189,45 @@ test("Skrytí linky nesmí vypnout časově správný nápis u čáry",()=>{
   linka(1000);assert.equal(label.textContent,"HRAJ");
 });
 
-test("Lekce 28 v tréninku generuje jedinou čtvrťovou, zkouška zůstává 20 dob",()=>{
+
+test("Lekce 28: známá melodie má 15 nástupů, 16 dob, zkouška zůstává 20 dob",()=>{
   const ctx={vybranaLekce:27,lekceRezim:"practice",CELKEM:20,jeLekceRytmuBezLinky:()=>true};
-  ctx.jeJednaNotaRytmu=funkce("jeJednaNotaRytmu",ctx);
+  ctx.jeMelodieRytmu=funkce("jeMelodieRytmu",ctx);
   const generuj=funkce("vygenerujDelkyNot",ctx);
-  const jedna=generuj();assert.equal(jedna.length,1);assert.equal(jedna[0].delkaDoby,1);
+  const melodie=generuj();
+  assert.equal(melodie.length,16);
+  assert.deepEqual(Array.from(melodie.filter(n=>n.delkaDoby),n=>n.midi),[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62]);
+  assert.equal(melodie[14].delkaDoby,2);assert.equal(melodie[15].zacatekNoty,14);
   ctx.lekceRezim="exam";assert.equal(generuj().length,20);
   ctx.lekceRezim="practice";ctx.vybranaLekce=28;assert.equal(generuj().length,20);
 });
-test("Jediná nota v pohybu při 20 BPM stojí u čáry po celou dobu držení",()=>{
-  const {ctx,cviceni,rytmusStav}=okno();cviceni.splice(1);
-  ctx.jeJednaNotaRytmu=()=>true;ctx.RYTMUS_TEMPO=20;
+test("Melodie posouvá noty i po prvním úderu",()=>{
+  const {ctx,cviceni}=okno();ctx.jeMelodieRytmu=()=>true;
   let transform="";ctx.ui.svg={dataset:{rhythmStreamStep:"50"},querySelector:()=>({setAttribute:(k,v)=>transform=v})};
   const posun=funkce("aktualizujProudRytmu",ctx);
-  posun(-8000);assert.equal(transform,"translate(100.00 0)");
   posun(1000);assert.equal(transform,"translate(0.00 0)");
-  posun(3999);assert.equal(transform,"translate(0.00 0)");
-  posun(4000);assert.equal(transform,"translate(0.00 0)");
+  posun(2000);assert.equal(transform,"translate(-50.00 0)");
 });
-test("Jediná nota: závěrečný tik až po celé době, bez další noty a bez chyby po uvolnění",()=>{
-  const {ctx,cviceni,rytmusStav}=okno();cviceni.splice(1);ctx.jeJednaNotaRytmu=()=>true;
-  ctx.RYTMUS_TEMPO=20;let kliky=0,dokonceno=0;
-  ctx.zahrajKlikRytmu=()=>kliky++;ctx.konciCviceni=()=>dokonceno++;
-  const tik=funkce("aktualizujRytmus",ctx);
-  rytmusStav.posledniTik=-1;
-  tik(1000,1);assert.equal(kliky,1);
-  funkce("odpovezNaDelkuZacatek",ctx)("dotyk:1",1000,"pointerdown");
-  tik(3999,1);assert.equal(kliky,1);assert.equal(dokonceno,0);
-  tik(4000,1);assert.equal(kliky,2);assert.equal(dokonceno,0);
-  funkce("odpovezNaDelkuKonec",ctx)("dotyk:1",4000,"pointerup");
-  assert.equal(cviceni[0].stav,"ok");
-  tik(4010,1);assert.equal(dokonceno,1);assert.equal(kliky,2);
+test("Melodie vyžaduje správný tón a hodnotí jeho trvání",()=>{
+  const {ctx,cviceni,rytmusStav}=okno();ctx.jeMelodieRytmu=()=>true;
+  cviceni[0].midi=64;ctx.jmenoBezOktavy=()=>"E";
+  const stisk=funkce("odpovezNaDelkuZacatek",ctx);
+  stisk("dotyk:1",1000,"pointerdown",60);assert.equal(rytmusStav.drzeno,undefined);
+  stisk("dotyk:1",1000,"pointerdown",64);assert.equal(rytmusStav.drzeno.cislo,0);
+  funkce("odpovezNaDelkuKonec",ctx)("dotyk:1",2000,"pointerup");assert.equal(cviceni[0].stav,"ok");
 });
-test("Jediná nota: ukázka má stisk i závěrečný tik a končí po jedné době",()=>{
-  const {ctx,cviceni,rytmusStav}=okno();cviceni.splice(1);ctx.jeJednaNotaRytmu=()=>true;
+test("Ukázka melodie pokračuje přes čtvrtou dobu až do konce",()=>{
+  const {ctx,cviceni,rytmusStav}=okno();ctx.jeMelodieRytmu=()=>true;
   rytmusStav.typ="demo";rytmusStav.posledniTik=-1;
   let kliky=0,noty=0,konec=0;
   ctx.zahrajKlikRytmu=()=>kliky++;ctx.zahrajUkazkuDelky=()=>noty++;ctx.zastavRytmus=()=>konec++;
   const tik=funkce("aktualizujRytmus",ctx);
-  tik(1000,1);assert.equal(kliky,1);assert.equal(noty,1);
-  tik(1999,1);assert.equal(konec,0);
-  tik(2000,1);assert.equal(kliky,2);assert.equal(noty,1);assert.equal(konec,1);
+  tik(1000,1);tik(5000,1);assert.equal(konec,0);assert.equal(kliky,5);
+  tik(7000,1);assert.equal(konec,1);assert.equal(kliky,7);assert.equal(noty,6);
+});
+test("Ukázka používá MIDI konkrétní noty, ne stále E",()=>{
+  const played=[];const ctx={cviceni:[{midi:67,delkaDoby:1}],RYTMUS_TEMPO:60,
+    vytvorZvukovyHlas:(midi)=>{played.push(midi);return {};},setTimeout:()=>1};
+  funkce("zahrajUkazkuDelky",ctx)(0,{});
+  assert.deepEqual(played,[67]);
 });
