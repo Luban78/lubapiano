@@ -329,7 +329,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.65";
+const DEBUG_VERZE = "0.1.8.66";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -369,7 +369,7 @@ function obsahDebugVypisu() {
     `Obrazovka: ${aktualniObrazovka} · ${kontext}`,
     `Displej: ${window.innerWidth} × ${window.innerHeight} · DPR ${window.devicePixelRatio || 1}`,
     `Prohlížeč: ${navigator.userAgent}`,
-    `Metronom: ${RYTMUS_TEMPO} dob/min · tolerance: trénink ±${DELKA_TOLERANCE_TRENING_MS} ms, zkouška ±${DELKA_TOLERANCE_MS} ms`,
+    `Metronom: ${RYTMUS_TEMPO} dob/min · tolerance aktuální lekce ±${toleranceDelky()} ms · ${lekceRezim === "exam" ? "zkouška" : "trénink"}`,
     "Rytmus 28–29: časy t jsou v ms od první herní doby; +odchylka = pozdě. Linka/čára = poslední vykreslený snímek, tik = skutečné volání zvuku (ne měření reproduktoru).",
     "--- POSLEDNÍ UDÁLOSTI (nejnovější dole) ---", ...debugRadky].join("\n");
 }
@@ -380,7 +380,7 @@ function obnovDebugHub() {
   ui.debugTarget.textContent = m ? formatDebugMs(m.cilMs) : "—";
   ui.debugMeasured.textContent = m ? formatDebugMs(m.drzeneMs) : "—";
   ui.debugDelta.textContent = m ? formatDebugMs(m.odchylkaMs, true) : "—";
-  ui.debugOutcome.textContent = m ? `${m.spravne ? "✓ Správně" : "✕ Mimo toleranci"} · ${m.zdroj} · ${m.rezim} (±${m.toleranceMs} ms)` : "Zatím žádný stisk.";
+  ui.debugOutcome.textContent = m ? `${m.spravne ? "✓ Správně" : "✕ Mimo toleranci"} · ${m.zdroj} · ${m.rezim} (±${m.toleranceMs} ms)${Number.isFinite(m.odchylkaKonceMs) ? ` · konec vůči metronomu ${formatDebugMs(m.odchylkaKonceMs, true)}` : ""}` : "Zatím žádný stisk.";
   ui.debugOutcome.dataset.state = m ? (m.spravne ? "ok" : "bad") : "";
   ui.debugContext.textContent = akademieAktivni ? `Lekce ${vybranaLekce + 1}: ${LEKCE[vybranaLekce]?.nazev} · ${lekceRezim === "exam" ? "zkouška" : "procvičování"}` : "Volný trénink";
   ui.debugLog.textContent = obsahDebugVypisu();
@@ -1744,7 +1744,7 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
   const textDalsi = dalsiDelka ? `DALŠÍ: ${ton(cviceni[dalsiZacatek])}${nazev(dalsiDelka)}` : "POSLEDNÍ NOTA";
   const cilMs = delkaDoby * dobaMs;
   // Poslední nota souvislé série nepotřebuje mezeru před dalším stiskem.
-  const rezerva = dalsiDelka && typeof rezervaUvolneni === "function" ? rezervaUvolneni(cilMs) : 0;
+  const rezerva = dalsiDelka && typeof rezervaUvolneni === "function" ? rezervaUvolneni(cilMs, true) : 0;
   const uvolnit = rezerva > 0 && ubehlo >= 0 && casNoty >= cilMs - rezerva && casNoty < cilMs;
   if (ukazLinku && typeof vykresliZonuUvolneni === "function") vykresliZonuUvolneni(ui.rhythmReleaseZone, cilMs, rezerva, uvolnit);
   const procenta = Math.round(podil * 100);
@@ -1779,8 +1779,8 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
     } else if (drzeno && drzeno.cislo > zacatek) {
       // Předčasně přijatý stisk patří NÁSLEDUJÍCÍ notě, zatímco linka
       // ještě měří předchozí. Nesmí vypadat jako pokyn k jejímu držení.
-      pokyn = "STISK PŘED TIKEM";
-      faze = "early";
+      pokyn = "STISK VČAS · DRŽ";
+      faze = "hold";
     } else if (drzeno) {
       pokyn = uvolnit ? "ZVEDNI PRST" : rezerva > 0 ? "DRŽ DO ORANŽOVÉ" : "DRŽ DO KONCE";
       faze = uvolnit ? "lift" : "hold";
@@ -1904,6 +1904,10 @@ function toleranceDelky() {
   if (typeof jeLekceDrzeni === "function" && jeLekceDrzeni()
     && typeof pocetDobDrzeni === "function" && pocetDobDrzeni() === 0.5)
     return lekceRezim === "exam" ? 160 : 200;
+  // Souvislé hraní: při pomalém tempu má začátečník širší okno nástupu.
+  // Zkouška a samostatné držení si ponechávají původní toleranci.
+  if (lekceRezim !== "exam" && typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky())
+    return Math.max(DELKA_TOLERANCE_TRENING_MS, Math.min(750, 60000 / RYTMUS_TEMPO * .25));
   return lekceRezim === "exam" ? DELKA_TOLERANCE_MS : DELKA_TOLERANCE_TRENING_MS;
 }
 
@@ -1967,8 +1971,8 @@ function aktualizujMetronomDrzeni(drzeno, cas, pocetDob) {
 
 // Výuková artikulace: krátká mezera pro uvolnění klávesy, bez posunu další doby.
 // Zóna je vždy menší než tolerance i než podstatná část hodnoty noty.
-function rezervaUvolneni(cilMs) {
-  return Math.max(0, Math.min(150, cilMs * .15));
+function rezervaUvolneni(cilMs, proud = false) {
+  return Math.max(0, Math.min(proud ? 450 : 150, cilMs * .15));
 }
 function dozvukRytmu(cilMs) {
   return Math.max(.008, Math.min(.035, rezervaUvolneni(cilMs) / 2000));
@@ -2258,7 +2262,9 @@ function odpovezNaDelkuZacatek(identifikator, casStisku = performance.now(), typ
     : cislo < 0 || cislo >= cviceni.length ? "mimo rozsah"
     : stav.drzeno ? "jiná klávesa stále držena"
     : !nota?.delkaDoby ? "pokračování delší noty"
-    : nota.stav ? "nota již vyhodnocena" : melodie && midi !== nota.midi ? "nesprávný tón" : "";
+    : nota.stav ? "nota již vyhodnocena"
+    : proud && Math.abs(odchylkaRytmu) > tolerance ? (odchylkaRytmu < 0 ? "příliš brzy" : "příliš pozdě")
+    : melodie && midi !== nota.midi ? "nesprávný tón" : "";
   if (proud && typeof debugRytmusUdalost === "function") {
     debugRytmusUdalost("STISK", stav, cas, `${typUdalosti} · ${identifikator.startsWith("midi:") ? "MIDI" : "dotyk"} · doba ${cislo + 1} · plán ${formatDebugMs((RYTMUS_ROZBEH + cislo) * delka)} · odchylka ${formatDebugMs(odchylkaRytmu, true)} · obsluha +${formatDebugMs(Math.max(0, performance.now() - cas))} · ${duvod || "PŘIJAT"}${melodie ? ` · MIDI vstup ${midi}, cíl ${nota?.midi ?? "—"}` : ""}`);
   }
@@ -2267,6 +2273,8 @@ function odpovezNaDelkuZacatek(identifikator, casStisku = performance.now(), typ
     else if (duvod === "jiná klávesa stále držena") zpetnaVazba("Nejdřív uvolni předchozí klávesu, potom stiskni další.");
     else if (duvod === "pokračování delší noty") zpetnaVazba("Tady ještě trvá delší nota. Teď znovu nemačkej.");
     else if (duvod === "nota již vyhodnocena") zpetnaVazba("Tato nota už je vyhodnocená. Sleduj další notu u čáry.");
+    else if (duvod === "příliš brzy") zpetnaVazba("Ještě počkej na úder. Uvolni klávesu a zkus znovu.");
+    else if (duvod === "příliš pozdě") zpetnaVazba("Tento úder už minul. Sleduj další notu.");
     else if (duvod === "nesprávný tón") zpetnaVazba(`Zkus ${jmenoBezOktavy(nota.midi)}.`, "bad");
     return;
   }
@@ -2274,7 +2282,7 @@ function odpovezNaDelkuZacatek(identifikator, casStisku = performance.now(), typ
   stav.drzeno = {identifikator, cislo, casStart: cas, odchylkaRytmu};
   if (proud && Number.isFinite(stav.posledniUvolneniCas) && typeof debugRytmusUdalost === "function") debugRytmusUdalost("MEZERA", stav, cas, `nota@${cislo+1} · od uvolnění ${formatDebugMs(cas-stav.posledniUvolneniCas)}`);
   const dalsi = cislo + nota.delkaDoby < cviceni.length;
-  zpetnaVazba(`${nota.delkaDoby === 4 ? "Drž čtyři doby." : nota.delkaDoby === 2 ? "Drž dvě doby." : "Drž jednu dobu."} ${dalsi ? "V oranžové zóně zvedni prst, další tón až na tik." : "Poslední notu pusť na konci."}`);
+  zpetnaVazba(`${proud ? "Stisk včas — " : ""}${nota.delkaDoby === 4 ? "drž čtyři doby." : nota.delkaDoby === 2 ? "drž dvě doby." : "drž jednu dobu."} ${dalsi ? "V oranžové zóně zvedni prst, další tón až na tik." : "Poslední notu pusť na konci."}`);
 }
 
 function odpovezNaDelkuKonec(identifikator, casUvolneni = performance.now(), typUdalosti = "uvolnění") {
@@ -2325,26 +2333,33 @@ function odpovezNaDelkuKonec(identifikator, casUvolneni = performance.now(), typ
   // Zpoždění JavaScriptu nesmí prodloužit už uvolněnou klávesu.
   const cilMs = nota.delkaDoby * delka;
   const delkaDrzeni = casUvolneni - drzeno.casStart;
-  const odchylkaDelky = Math.round(delkaDrzeni - cilMs);
-  const spravne = Math.abs(drzeno.odchylkaRytmu) <= toleranceDelky()
-    && Math.abs(odchylkaDelky) <= toleranceDelky();
+  const proud = typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky();
+  const tolerance = toleranceDelky();
+  const cilKonec = (RYTMUS_ROZBEH + drzeno.cislo + nota.delkaDoby) * delka;
+  const odchylkaKonce = casUvolneni - stav.zacatek - cilKonec;
+  const dalsi = drzeno.cislo + nota.delkaDoby < cviceni.length;
+  const rezerva = proud && dalsi && typeof rezervaUvolneni === "function" ? rezervaUvolneni(cilMs, true) : 0;
+  // V proudu je cílem uvolnění vůči metronomu, nikoli nová časová osa od stisku.
+  // Celá oranžová zóna je platná i ve zkoušce. Skutečné držení dál měří Debug Hub.
+  const odchylkaDelky = Math.round(proud ? odchylkaKonce : delkaDrzeni - cilMs);
+  const spravnyKonec = odchylkaDelky >= -Math.max(tolerance, rezerva) && odchylkaDelky <= tolerance;
+  const spravne = Math.abs(drzeno.odchylkaRytmu) <= tolerance && spravnyKonec;
   oznacDelkuNoty(drzeno.cislo, spravne ? "ok" : "bad", drzeno.odchylkaRytmu, odchylkaDelky);
   stav.vysledekVoditka = {cas: casUvolneni, cislo: drzeno.cislo, delkaDrzeni, spravne};
   stav.posledniUvolneniCas = casUvolneni;
   if (typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky()) {
-    posledniMereniDrzeni = {cilMs, drzeneMs: delkaDrzeni, odchylkaMs: delkaDrzeni - cilMs,
+    posledniMereniDrzeni = {cilMs, drzeneMs: delkaDrzeni, odchylkaMs: delkaDrzeni - cilMs, odchylkaKonceMs: odchylkaKonce,
       spravne, zdroj: identifikator.startsWith("midi:") ? "MIDI" : "dotyk",
       rezim: lekceRezim === "exam" ? "zkouška" : "trénink", toleranceMs: toleranceDelky()};
-    const cilKonec = (RYTMUS_ROZBEH + drzeno.cislo + nota.delkaDoby) * delka;
     if (typeof debugRytmusUdalost === "function") debugRytmusUdalost("PUST", stav, casUvolneni,
-      `${typUdalosti} · nota@${drzeno.cislo + 1} · cíl držení ${formatDebugMs(cilMs)} · skutečně ${formatDebugMs(delkaDrzeni)} · odchylka délky ${formatDebugMs(odchylkaDelky, true)} · plán konce ${formatDebugMs(cilKonec)} · odchylka konce ${formatDebugMs(casUvolneni - stav.zacatek - cilKonec, true)} · obsluha +${formatDebugMs(Math.max(0, performance.now() - casUvolneni))} · ${spravne ? "OK" : "CHYBA"}`);
+      `${typUdalosti} · nota@${drzeno.cislo + 1} · cíl držení ${formatDebugMs(cilMs)} · skutečně ${formatDebugMs(delkaDrzeni)} · odchylka délky ${formatDebugMs(delkaDrzeni - cilMs, true)} · plán konce ${formatDebugMs(cilKonec)} · odchylka konce ${formatDebugMs(odchylkaKonce, true)} · platné okno konce -${Math.max(tolerance, rezerva)}/+${tolerance} ms · obsluha +${formatDebugMs(Math.max(0, performance.now() - casUvolneni))} · ${spravne ? "OK" : "CHYBA"}`);
   }
   aktualizujVoditkoDelky(casUvolneni);
-  const rada = Math.abs(odchylkaDelky) > toleranceDelky()
-    ? odchylkaDelky < 0 ? "Pustil jsi klávesu moc brzy. Vydrž celou délku noty." : "Držel jsi klávesu příliš dlouho. Uvolni ji s další dobou."
+  const rada = !spravnyKonec
+    ? odchylkaDelky < 0 ? "Pustil jsi klávesu moc brzy. Počkej na oranžovou zónu nebo konec linky." : "Držel jsi klávesu příliš dlouho. Uvolni ji nejpozději s koncem linky."
     : drzeno.odchylkaRytmu < 0 ? "Tón začal příliš brzy. Počkej na úder."
       : "Tón začal pozdě. Zkus jej příště stisknout s kliknutím.";
-  zpetnaVazba(spravne ? (nota.delkaDoby === 4 ? "Celá zněla přesně čtyři doby! ✓" : nota.delkaDoby === 2 ? "Půlová zněla přesně dvě doby! ✓" : "Čtvrťová zněla přesně jednu dobu! ✓") : rada, spravne ? "good" : "bad");
+  zpetnaVazba(spravne ? (proud ? `${nota.delkaDoby === 4 ? "Celá — čtyři doby" : nota.delkaDoby === 2 ? "Půlová — dvě doby" : "Čtvrťová — jedna doba"}: stisk i uvolnění včas. ✓` : nota.delkaDoby === 4 ? "Celá zněla přesně čtyři doby! ✓" : nota.delkaDoby === 2 ? "Půlová zněla přesně dvě doby! ✓" : "Čtvrťová zněla přesně jednu dobu! ✓") : rada, spravne ? "good" : "bad");
 }
 
 function zahrajUkazkuDelky(tik, stav) {
@@ -2357,7 +2372,7 @@ function zahrajUkazkuDelky(tik, stav) {
   const cilMs = nota.delkaDoby * 60000 / RYTMUS_TEMPO;
   const delkaUkazky = typeof jeMelodieRytmu === "function" && jeMelodieRytmu() ? cviceni.length : Math.min(4,cviceni.length);
   const dalsi = tik + nota.delkaDoby < delkaUkazky;
-  const rezerva = dalsi && typeof rezervaUvolneni === "function" ? rezervaUvolneni(cilMs) : 0;
+  const rezerva = dalsi && typeof rezervaUvolneni === "function" ? rezervaUvolneni(cilMs, typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky()) : 0;
   stav.ukazkovyCasovac = setTimeout(() => {
     if (stav.ukazkovyHlas === hlas) {
       ukonciDrzenyZvuk(hlas, typeof dozvukRytmu === "function" ? dozvukRytmu(cilMs) : .035);
