@@ -80,3 +80,37 @@ test("Učitel: modul je načten před aplikací a uložen v offline cache",()=>{
   assert.ok(app.includes('if(typeof ucitelZaznamVstupu==="function"&&!ucitelZaznamVstupu(identifikator))return;'));
   assert.ok(app.includes('if(typeof dokoncPokusUcitel==="function")dokoncPokusUcitel();'));
 });
+
+test("Reset: vymaže pouze dotyk a společný pokrok, zachová MIDI i nastavení",()=>{
+  const d=U.prazdna();pokus(d,podminky());pokus(d,podminky("midi"),17);
+  const hodnoty=new Map([[U.KLIC,JSON.stringify(d)],["lubapiano-akademie-01",'{"zkousky":[2,2]}'],["lubapiano-trener-01",'{"lekce":[{}]}'],["lubapiano-postup-01",'{"best":100}'],["lubapiano-akademie-volby-01","nezmenit"],["cizi-app","nezmenit"]]);
+  const store={getItem:k=>hodnoty.get(k)??null,setItem:(k,v)=>hodnoty.set(k,v),removeItem:k=>hodnoty.delete(k)};
+  const vysledek=U.resetDotyk(store,36,[1,5,5,99]);
+  assert.equal(vysledek.ok,true);
+  assert.equal(U.prehled(U.nacti(store),"dotyk",29).pocet,0);
+  assert.equal(U.prehled(U.nacti(store),"midi",29).posledni.spravne,17);
+  assert.equal(JSON.stringify(JSON.parse(hodnoty.get("lubapiano-akademie-01")).zkousky),JSON.stringify(Array(36).fill(0)));
+  const nav=JSON.parse(hodnoty.get("lubapiano-akademie-navigace-01"));
+  assert.equal(nav.posledni,0);assert.equal(nav.otevrenaKapitola,"houslovy");
+  assert.equal(JSON.stringify(nav.oblibene),"[1,5]");
+  assert.equal(hodnoty.get("lubapiano-postup-01"),"{}");
+  assert.equal(hodnoty.get("lubapiano-akademie-volby-01"),"nezmenit");
+  assert.equal(hodnoty.get("cizi-app"),"nezmenit");
+});
+test("Reset: neúspěšný zápis vrátí již změněné klíče",()=>{
+  const hodnoty=new Map([["lubapiano-akademie-01","puvodni"],[U.KLIC,JSON.stringify(U.prazdna())]]);
+  const pred=JSON.stringify([...hodnoty]);
+  const store={getItem:k=>hodnoty.get(k)??null,setItem(k,v){if(k==="lubapiano-akademie-navigace-01")throw Error("quota");hodnoty.set(k,v);},removeItem:k=>hodnoty.delete(k)};
+  const v=U.resetDotyk(store,36);
+  assert.equal(v.ok,false);assert.equal(v.obnoveno,true);assert.equal(JSON.stringify([...hodnoty]),pred);
+});
+test("Reset: tlačítko má samostatné potvrzení a nenabízí se během hry nebo MIDI",()=>{
+  const html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
+  const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+  assert.ok(html.includes('id="resetProgressConfirm" class="reset-progress-confirm" hidden'));
+  assert.ok(html.includes('id="resetProgressYes"'));
+  assert.ok(html.includes('id="resetProgressNo"'));
+  assert.ok(app.includes('aktualniObrazovka==="play" || ucitelProfil()!=="dotyk"'));
+  assert.ok(app.includes('if(!ui.resetProgressConfirm || ui.resetProgressConfirm.hidden)return;'));
+  assert.ok(!app.includes("localStorage.clear()"));
+});
