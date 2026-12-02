@@ -2128,3 +2128,14 @@ h1,h2,h3,p { margin: 0; }
 .rest-mode .rhythm-note.is-correct .rest-block { fill:#79e5b2; }
 .rest-mode .rhythm-note.is-incorrect .rest-quarter { stroke:#ffabab; }
 .rest-mode .rhythm-note.is-incorrect .rest-block { fill:#ffabab; }
+
+/* Reset je součástí nastavení, nikoli náhodná akce u hraní. */
+.settings-progress-reset { display:grid; gap:9px; border-top:1px solid #326575; padding-top:12px; }
+.settings-progress-reset > strong { color:#e7fafa; font-size:15px; }
+.settings-progress-reset p { color:#b4d1d8; font-size:13px; line-height:1.45; }
+.reset-progress-button { border-color:#b86b70; color:#ffc3c3; }
+.reset-progress-button:disabled { opacity:.45; }
+.reset-progress-confirm { display:grid; gap:10px; padding:11px; border:1px solid #b86b70; border-radius:12px; background:#442d38; }
+.reset-progress-confirm[hidden], #resetProgress[hidden] { display:none !important; }
+.reset-progress-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.reset-progress-actions button { min-width:0; min-height:44px; white-space:normal; }
