@@ -155,6 +155,7 @@
       ["lubapiano-trener-01",{poradiOsmin:2,lekce:[]}],
       ["lubapiano-akademie-navigace-01",{oblibene:[...new Set(oblibene.filter(i=>cele(i,0,pocetLekci-1)))],posledni:0,otevrenaKapitola:"houslovy"}],
       ["lubapiano-postup-01",{}],
+      ["lubapiano-lekce0-dotyk-01",{stupen:0,otazka:0,chyba:false,hotovo:false}],
       [KLIC,data]
     ];
     const pred=[];
