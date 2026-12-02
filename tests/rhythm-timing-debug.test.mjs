@@ -172,11 +172,11 @@ test("20 BPM: čtvrťová trvá 3 s, půlová 6 s, dotyk okraje není signál HR
   linka(13000);
   assert.equal(label.textContent,"PUSŤ");
 });
-test("Předčasně přijatý stisk nesmí vést k pokynu držet předchozí notu",()=>{
+test("Včasný stisk před tikem dostane neutrální potvrzení a nezmění časovou osu",()=>{
   const {ctx,rytmusStav,linka}=voditkoRytmu();
   rytmusStav.drzeno={cislo:2,casStart:2800};
   linka(2800);
-  assert.equal(ctx.ui.rhythmHelpCue.textContent,"STISK PŘED TIKEM");
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"STISK VČAS · DRŽ");
   linka(3000);
   assert.equal(ctx.ui.rhythmHelpCue.textContent,"DRŽ DO KONCE");
 });
@@ -307,5 +307,48 @@ test("Samostatné držení: oranžová i u krátkých not při všech tempech",(
     f(1000+cil-ctx.rezervaUvolneni(cil)+.01);
     assert.equal(ctx.ui.durationGuideTarget.textContent,"ZVEDNI PRST");
     assert.equal(ctx.ui.durationReleaseZone.hidden,false);
+  }
+});
+
+test("20 BPM: reprodukce Debug Hubu – včasný stisk -659 ms a oranžové uvolnění -143 ms",()=>{
+  const {ctx,cviceni,rytmusStav,linka}=voditkoRytmu();
+  ctx.RYTMUS_TEMPO=20;ctx.DELKA_TOLERANCE_MS=320;ctx.DELKA_TOLERANCE_TRENING_MS=450;
+  ctx.toleranceDelky=funkce("toleranceDelky",ctx);
+  ctx.rezervaUvolneni=funkce("rezervaUvolneni",ctx);
+  ctx.vykresliZonuUvolneni=funkce("vykresliZonuUvolneni",ctx);
+  ctx.ui.rhythmReleaseZone={style:{},classList:{toggle(){}}};
+  assert.equal(ctx.toleranceDelky(),750);
+  const stisk=funkce("odpovezNaDelkuZacatek",ctx),pust=funkce("odpovezNaDelkuKonec",ctx);
+  stisk("dotyk:1",3341);assert.equal(rytmusStav.drzeno.cislo,1);
+  linka(6550);assert.equal(ctx.ui.rhythmHelpCue.textContent,"ZVEDNI PRST");
+  assert.equal(ctx.ui.rhythmReleaseZone.style.width,"15.000%");
+  pust("dotyk:1",6857);
+  assert.equal(cviceni[1].stav,"ok");assert.equal(cviceni[1].odchylkaDelky,-143);
+  assert.equal(ctx.posledniMereniDrzeni.drzeneMs,3516);
+});
+test("Mimo okno se stisk nepřijme, lze opravit; příliš krátká nota zůstává chybou",()=>{
+  const {ctx,cviceni,rytmusStav}=okno();ctx.RYTMUS_TEMPO=20;ctx.toleranceDelky=()=>750;
+  ctx.rezervaUvolneni=funkce("rezervaUvolneni",ctx);
+  const stisk=funkce("odpovezNaDelkuZacatek",ctx),pust=funkce("odpovezNaDelkuKonec",ctx);
+  stisk("midi:64",3199);assert.equal(rytmusStav.drzeno,undefined);
+  assert.equal(cviceni[1].stav,null);
+  stisk("midi:64",4000);pust("midi:64",6177);
+  assert.equal(cviceni[1].stav,"bad");assert.equal(cviceni[1].odchylkaDelky,-823);
+});
+test("Zkouška: okno stisku zůstává 320 ms, oranžová zóna je uznána i při 20 BPM",()=>{
+  const {ctx,cviceni,rytmusStav}=okno();
+  ctx.RYTMUS_TEMPO=20;ctx.lekceRezim="exam";ctx.DELKA_TOLERANCE_MS=320;ctx.DELKA_TOLERANCE_TRENING_MS=450;
+  ctx.toleranceDelky=funkce("toleranceDelky",ctx);ctx.rezervaUvolneni=funkce("rezervaUvolneni",ctx);
+  assert.equal(ctx.toleranceDelky(),320);
+  const stisk=funkce("odpovezNaDelkuZacatek",ctx),pust=funkce("odpovezNaDelkuKonec",ctx);
+  stisk("midi:64",3679);assert.equal(rytmusStav.drzeno,undefined);
+  stisk("midi:64",4000);pust("midi:64",6550);assert.equal(cviceni[1].stav,"ok");
+});
+test("Souvislá oranžová zóna odpovídá tempu, samostatné držení se nemění",()=>{
+  const rezerva=funkce("rezervaUvolneni",{});
+  for(const bpm of [20,30,40,50,60]) for(const d of [1,2,4]){
+    const cil=d*60000/bpm;
+    assert.equal(rezerva(cil,true),Math.min(450,cil*.15));
+    assert.equal(rezerva(cil),Math.min(150,cil*.15));
   }
 });
