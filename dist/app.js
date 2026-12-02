@@ -259,6 +259,7 @@ const ui = {
   resultSummary: document.getElementById("resultSummary"),
   resultAccuracy: document.getElementById("resultAccuracy"),
   resultCorrect: document.getElementById("resultCorrect"),
+  resultCorrectLabel: document.getElementById("resultCorrectLabel"),
   resultWrong: document.getElementById("resultWrong"),
   resultRecord: document.getElementById("resultRecord"),
   resultAgain: document.getElementById("resultAgain"),
@@ -321,7 +322,8 @@ let filtrLekci = "all";
 let otevrenaKapitola = navigaceAkademie.otevrenaKapitola;
 let dalsiKrokAkademie = "practice";
 // Jen volba tréninku pro tuto relaci; nesmí změnit uložené zkoušky.
-let melodieKrok = "onset";
+let melodieKrok = "read";
+let melodieVzor = null; // stejná neznámá melodie pro navazující kroky
 let aktualniObrazovka = "home";
 let navratPoHrani = "free";
 let navratFocusNastaveni = null;
@@ -331,7 +333,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.68";
+const DEBUG_VERZE = "0.1.8.69";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -751,6 +753,23 @@ function jeLekceRytmuBezLinky(cislo = vybranaLekce) {
 
 function jeMelodieRytmu(cislo = vybranaLekce, rezim = lekceRezim) {
   return cislo === 27 && rezim === "practice";
+}
+
+function jeMelodieCteni() {
+  return jeMelodieRytmu() && melodieKrok === "read";
+}
+
+function novaMelodieKeCteni() {
+  const tony = [60, 62, 64, 65, 67];
+  const delky = [1,1,1,1, 1,1,2, 1,1,1,1, 2,2];
+  let pozice = Math.floor(Math.random() * tony.length);
+  return delky.map((delka, i) => {
+    if (i) {
+      const moznosti = [-2,-1,0,1,2].map(d => pozice+d).filter(p => p>=0 && p<tony.length);
+      pozice = moznosti[Math.floor(Math.random()*moznosti.length)];
+    }
+    return [tony[pozice],delka];
+  });
 }
 
 function jeMelodieJenStisky() {
@@ -1210,7 +1229,7 @@ function vykresliAkademii() {
   ui.lessonPractice.textContent = postupAkademie.zkousky[vybranaLekce] === 2 ? "Procvičit znovu 🎹" : "Procvičovat 🎹";
   vykresliTempoVyukyDelek();
   if (typeof vykresliKrokMelodie === "function") vykresliKrokMelodie();
-  if (vybranaLekce === 27 && typeof melodieKrok !== "undefined") ui.lessonPractice.textContent = melodieKrok === "onset" ? "1. Tóny a rytmus 🎹" : "2. Rytmus a délky 🎹";
+  if (vybranaLekce === 27 && typeof melodieKrok !== "undefined") ui.lessonPractice.textContent = melodieKrok === "read" ? "1. Čtení v klidu 🎹" : melodieKrok === "onset" ? "2. Tóny a rytmus 🎹" : "3. Rytmus a délky 🎹";
   vykresliTrenera();
 }
 
@@ -1279,6 +1298,21 @@ function vyhodnotLekci(spravne, presnost) {
   const zkouska = lekceRezim === "exam";
   const hotovaPredPokusem = postupAkademie.zkousky[vybranaLekce] === 2;
   let ulozeno = true;
+  if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) {
+    const noty = cviceni.filter(n => n.delkaDoby);
+    const pocet = noty.filter(n => n.stav === "ok").length;
+    const pripraven = pocet >= Math.ceil(noty.length * .8);
+    dalsiKrokAkademie = pripraven ? "melody-onset" : "practice";
+    ui.resultTitle.textContent = pripraven ? "Melodii jsi přečetl! ✓" : "Čtení not se zlepšuje 🎵";
+    ui.resultSummary.textContent = `${pocet} z ${noty.length} not na první pokus. ${pripraven ? "Teď přidáme metronom ke stejné melodii." : "Zkus další krátkou melodii v klidu."}`;
+    ui.resultAgain.textContent = pripraven ? "2. Přidat rytmus 🎹" : "Nová melodie 🎹";
+    ui.resultRecord.hidden = true;
+    if (ui.resultCorrectLabel) ui.resultCorrectLabel.textContent = `Správně z ${noty.length}`;
+    if (ui.resultCorrect) ui.resultCorrect.textContent = String(pocet);
+    if (ui.resultWrong) ui.resultWrong.textContent = String(noty.length - pocet);
+    if (ui.resultAccuracy) ui.resultAccuracy.textContent = `${Math.round(pocet / noty.length * 100)} %`;
+    return;
+  }
   if (typeof jeMelodieJenStisky === "function" && jeMelodieJenStisky()) {
     // Počítáme skutečné noty, nikoli doby půlové. Nepřimícháváme jednodušší
     // pokus do statistik plného rytmu ani do zkoušek.
@@ -1288,7 +1322,11 @@ function vyhodnotLekci(spravne, presnost) {
     dalsiKrokAkademie = pripraven ? "melody-full" : "practice";
     ui.resultTitle.textContent = pripraven ? "Tóny a rytmus zvládáš! 🎵" : "Učíme se rytmus krok za krokem";
     ui.resultSummary.textContent = `${pocet} z ${noty.length} správných nástupů. Délku držení jsme nehodnotili. ${pripraven ? "Teď zkus přidat délky not." : "Poslouchej tik a zkus znovu; nikam nespěcháme."}`;
-    ui.resultAgain.textContent = pripraven ? "2. Přidat délky not 🎹" : "Zopakovat tóny a rytmus 🎹";
+    ui.resultAgain.textContent = pripraven ? "3. Přidat délky not 🎹" : "Zopakovat tóny a rytmus 🎹";
+    if (ui.resultCorrectLabel) ui.resultCorrectLabel.textContent = `Správně z ${noty.length}`;
+    if (ui.resultCorrect) ui.resultCorrect.textContent = String(pocet);
+    if (ui.resultWrong) ui.resultWrong.textContent = String(noty.length - pocet);
+    if (ui.resultAccuracy) ui.resultAccuracy.textContent = `${Math.round(pocet / noty.length * 100)} %`;
     ui.resultRecord.hidden = true;
     return;
   }
@@ -1322,7 +1360,7 @@ function vyhodnotLekci(spravne, presnost) {
         : brzy > pozde ? "Trochu předbíháš – vyčkej na kliknutí." : pozde ? "Hraj o chloupek dříve, přesně s kliknutím." : "Všechny doby sedí!";
     if (!zkouska && typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) {
       dalsiKrokAkademie = presnost === 100 && !hotova ? "exam" : "practice";
-      ui.resultTitle.textContent = presnost === 100 ? "Óda na radost zahraná! ✓" : "Zkusíme melodii znovu";
+      ui.resultTitle.textContent = presnost === 100 ? (typeof melodieVzor !== "undefined" && melodieVzor ? "Melodie zahraná! ✓" : "Óda na radost zahraná! ✓") : "Zkusíme melodii znovu";
       ui.resultSummary.textContent = `${spravne} z ${celkem} dob správně. ${rada} ${dalsiKrokAkademie === "exam" ? "Můžeš zkusit zkoušku rytmu." : "Teď můžeš stejnou melodii zopakovat."}`;
       ui.resultAgain.textContent = dalsiKrokAkademie === "exam" ? "Zkusit zkoušku 🎓" : "Zahrát melodii znovu 🎹";
     } else if (!zkouska) {
@@ -1575,6 +1613,26 @@ function vykresliOsnovuRytmu() {
   }
   ui.svg.append(svg("text", {x: 25, y: vrch + roztec * 4.4, "font-size": Math.min(82, roztec * 5), "font-family": "Noto Music, Segoe UI Symbol, serif", fill: "#eaf9fb"}, "𝄞"));
   const y = vrch + roztec * 3;
+  if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) {
+    // Jeden statický čtyřdobý takt; stránku změní pouze dokončení taktu.
+    const takt = Math.floor(Math.min(index, Math.max(0,cviceni.length-1))/4)*4;
+    const leva = Math.max(105, sirka*.23);
+    const prava = Math.min(sirka-30, leva+240);
+    const kroky = {60:0,62:1,64:2,65:3,67:4};
+    for (let i=takt;i<Math.min(takt+4,cviceni.length);i++) {
+      const n=cviceni[i];
+      if (!n.delkaDoby) continue;
+      const x=leva+(i-takt)*(prava-leva)/3;
+      const ny=vrch+roztec*(5-kroky[n.midi]/2);
+      const g=svg("g",{class:`rhythm-note${n.delkaDoby===2?" is-half":""}${i===index?" is-active":""}${n.stav==="ok"?" is-correct":n.stav==="bad"?" is-incorrect":""}`,"data-rhythm-note":i});
+      if(n.midi===60)g.append(svg("line",{x1:x-17,x2:x+17,y1:ny,y2:ny,stroke:"#bbdce2","stroke-width":1.6}));
+      g.append(svg("line",{class:"rhythm-note-stem",x1:x+11.1,x2:x+11.1,y1:ny-4.5,y2:ny-Math.min(43,roztec*2.9),"stroke-width":2.7,"stroke-linecap":"round"}));
+      g.append(svg("ellipse",{class:"rhythm-note-head",cx:x,cy:ny,rx:12,ry:7.5,transform:`rotate(-22 ${x} ${ny})`}));
+      ui.svg.append(g);
+    }
+    stavSvg=null;
+    return;
+  }
   if (osminy) {
     // Dva čtyřdobé takty, na obrazovce vždy jedna skupina osmi osmin.
     // Trámce spojují dvojice, ale barvíme každou zahranou notu zvlášť.
@@ -1742,7 +1800,7 @@ function vykresliPomocnouLinkuRytmu() {
   const lekce = jeLekceRytmuBezLinky();
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
   const zapnuta = melodie || akademieVolby.pomocnaLinkaRytmu !== false;
-  ui.rhythmHelpArea.hidden = !lekce;
+  ui.rhythmHelpArea.hidden = !lekce || (typeof jeMelodieCteni === "function" && jeMelodieCteni());
   ui.rhythmHelp.hidden = !zapnuta;
   ui.rhythmHelpToggle.hidden = melodie;
   ui.rhythmHelpToggle.textContent = zapnuta ? "📏 Skrýt" : "📏 Ukázat";
@@ -1751,6 +1809,7 @@ function vykresliPomocnouLinkuRytmu() {
 }
 
 function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
+  if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) return;
   if (!jeLekceRytmuBezLinky()) return;
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
   const ukazLinku = melodie || akademieVolby.pomocnaLinkaRytmu !== false;
@@ -1862,6 +1921,7 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
 }
 
 function zmenZvyraznenouDobu(cislo = -1) {
+  if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) return;
   if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) return;
   if (typeof jeLekceDrzeni === "function" && jeLekceDrzeni()) {
     // Po posledním uvolnění zůstane 1,2 s vidět právě poslední výsledek,
@@ -2268,6 +2328,22 @@ function odpovezNaDelkuZacatek(identifikator, casStisku = performance.now(), typ
   const stav = rytmusStav;
   if (!stav || stav.typ !== "run" || !bezi || rucnePozastaveno || hotovo) return;
   const cas = casStisku;
+  if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) {
+    const nota = cviceni[index];
+    if (!nota?.delkaDoby) return;
+    if (midi !== nota.midi) {
+      nota.prvniChyba = true;
+      zpetnaVazba("Zkus ještě jednou. Podívej se, na které lince nebo v mezeře nota leží.", "bad");
+      return;
+    }
+    oznacDelkuNoty(index, nota.prvniChyba ? "bad" : "ok");
+    index += nota.delkaDoby;
+    zmenaStatistik();
+    vykresliOsnovuRytmu();
+    zpetnaVazba("Správný tón! Pokračuj, až budeš připravený. ✓","good");
+    if (index >= cviceni.length) konciCviceni();
+    return;
+  }
   if (jeLekceDrzeni()) {
     if (stav.cekamNaDalsi) {
       zpetnaVazba("Chvilku počkej, než se ukáže další nota. 🎵");
@@ -2332,7 +2408,7 @@ function odpovezNaDelkuZacatek(identifikator, casStisku = performance.now(), typ
 function odpovezNaDelkuKonec(identifikator, casUvolneni = performance.now(), typUdalosti = "uvolnění") {
   const stav = rytmusStav;
   if (!stav || stav.typ !== "run") return;
-  if (typeof jeMelodieJenStisky === "function" && jeMelodieJenStisky()) return;
+  if ((typeof jeMelodieCteni === "function" && jeMelodieCteni()) || (typeof jeMelodieJenStisky === "function" && jeMelodieJenStisky())) return;
   if (!stav.drzeno || stav.drzeno.identifikator !== identifikator) {
     if (typeof debugRytmusUdalost === "function") debugRytmusUdalost("PUST", stav, casUvolneni, `${typUdalosti} · bez odpovídajícího přijatého stisku`);
     return;
@@ -2509,7 +2585,7 @@ function aktualizujRytmus(cas, token) {
     }
     if (stav.typ === "run" && stav.posledniTik === RYTMUS_ROZBEH) {
       const delky = typeof jeLekceDelek === "function" && jeLekceDelek();
-      zpetnaVazba(melodie ? "TEĎ! Začni E, E, F, G." : delky ? "TEĎ! Hraj notu u tyrkysové čáry. Další už přijíždějí zprava. 🎹" : "TEĎ! Hraj na první úder. Libovolnou klávesu. 🎹");
+      zpetnaVazba(melodie ? (typeof melodieVzor !== "undefined" && melodieVzor ? "TEĎ! Zahraj první notu na tik." : "TEĎ! Začni E, E, F, G.") : delky ? "TEĎ! Hraj notu u tyrkysové čáry. Další už přijíždějí zprava. 🎹" : "TEĎ! Hraj na první úder. Libovolnou klávesu. 🎹");
     }
   }
   if (stav.typ === "run" && stav.posledniTik >= 0 && !stav.zobrazenoTed && ubehlo >= delka / 2) {
@@ -2577,6 +2653,19 @@ function aktualizujRytmus(cas, token) {
 
 function spustRytmus(typ) {
   if (!jeRytmickaLekce() || aktualniObrazovka !== "play") return;
+  if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) {
+    if (typ !== "run") return;
+    zastavRytmus();
+    if (spusteno || hotovo) { melodieVzor = null; pripravCviceni(); }
+    spusteno=true;bezi=true;rucnePozastaveno=false;
+    rytmusStav={typ:"run",zacatek:performance.now(),posledniTik:-1};
+    ui.rhythmListen.disabled=true;
+    ui.rhythmTry.textContent="Pozastavit";
+    ui.instructions.textContent="Přečti zvýrazněnou notu. Nikam nespěchej.";
+    zpetnaVazba("Hraj ve vlastním tempu. Další nota počká. 🎵");
+    vykresliOsnovuRytmu();
+    return; // žádný metronom, odpočet ani animační smyčka
+  }
   zastavRytmus();
   if (jeLekceDrzeni()) {
     zapisDebug("CÍL", `lekce ${vybranaLekce + 1} · ${typ === "demo" ? "ukázka" : lekceRezim === "exam" ? "zkouška" : "trénink"} · ${dobyDrzeniSlovy()} = ${formatDebugMs(pocetDobDrzeni() * 60000 / RYTMUS_TEMPO)} · tolerance ±${toleranceDelky()} ms`);
@@ -2746,7 +2835,8 @@ function vygenerujDelkyNot() {
   // Óda na radost: první fráze, zjednodušený poslední takt
   // (bez tečkované čtvrťové a osminové). Čtyři takty po čtyřech dobách.
   if (typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) {
-    const melodie = [[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],
+    if (typeof jeMelodieCteni === "function" && jeMelodieCteni() && !melodieVzor) melodieVzor = novaMelodieKeCteni();
+    const melodie = (typeof melodieVzor !== "undefined" && melodieVzor) || [[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],
       [60,1],[60,1],[62,1],[64,1],[64,1],[62,1],[62,2]];
     const noty = [];
     for (const [midi,delka] of melodie) {
@@ -2867,6 +2957,7 @@ function skryjVysledky() {
 function zobrazVysledky(spravne, presnost, rekord, nejlepsi, otevrit = true) {
   ui.resultAccuracy.textContent = `${presnost} %`;
   ui.resultCorrect.textContent = String(spravne);
+  if (ui.resultCorrectLabel) ui.resultCorrectLabel.textContent = `Správně z ${cviceni.length}`;
   ui.resultWrong.textContent = String(cviceni.length - spravne);
   ui.resultTitle.textContent = presnost === 100 ? "Dokonalé čtení! 🎉" : presnost >= 80 ? "Skvělá práce! 🎉" : "Cvičení dokončeno! 🎹";
   ui.resultSummary.textContent = presnost === 100 ? `Všech ${cviceni.length} not na první pokus. Paráda!` : "Každá přečtená nota tě posouvá dál.";
@@ -2920,7 +3011,9 @@ function pripravCviceni() {
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
   ui.shell.classList.toggle("melody-mode", melodie);
   ui.rhythmBeats.hidden = !rytmus || drzeni || melodie;
-  if (melodie) ui.practiceTitle.textContent = typeof jeMelodieJenStisky === "function" && jeMelodieJenStisky() ? "Óda na radost · 1/2" : "Óda na radost · 2/2";
+  const cteniMelodie = typeof jeMelodieCteni === "function" && jeMelodieCteni();
+  ui.shell.classList.toggle("melody-read-mode",cteniMelodie);
+  if (melodie) ui.practiceTitle.textContent = cteniMelodie ? "Čtení melodie · 1/3" : `${typeof melodieVzor !== "undefined" && melodieVzor ? "Melodie" : "Óda na radost"} · ${typeof jeMelodieJenStisky === "function" && jeMelodieJenStisky() ? "2/3" : "3/3"}`;
   ui.rhythmActions.hidden = !rytmus;
   ui.durationGuide.hidden = !drzeni;
   vykresliPomocnouLinkuRytmu();
@@ -2948,8 +3041,18 @@ function pripravCviceni() {
   aktualizujPomocnouLinkuRytmu();
   if (delky) aktualizujVoditkoDelky();
   if (melodie) {
+    if (cteniMelodie) {
+      ui.clefCaption.textContent = "Čtení v klidu · C–G";
+      ui.modeCaption.textContent = "Bez metronomu";
+      ui.instructions.textContent = "Přečti zvýrazněnou notu ve vlastním tempu.";
+      ui.inputHint.textContent = "Zahraj správný tón C4–G4. Délku zatím nehodnotíme.";
+      ui.rhythmListen.disabled = true;
+      zpetnaVazba("Nová melodie. Stiskni Zkusit, potom čti jednu notu za druhou. ❤️");
+      return;
+    }
+    ui.clefCaption.textContent = typeof melodieVzor !== "undefined" && melodieVzor ? "Melodie · C–G" : "Óda na radost · C–G";
     const jenStisky = typeof jeMelodieJenStisky === "function" && jeMelodieJenStisky();
-    ui.instructions.textContent = jenStisky ? "Krok 1: zahraj správný tón na tik. Uvolnění zatím nehodnotíme." : "Krok 2: zahraj na tik a drž podle hodnoty noty.";
+    ui.instructions.textContent = jenStisky ? "Krok 2: zahraj správný tón na tik. Uvolnění zatím nehodnotíme." : "Krok 3: zahraj na tik a drž podle hodnoty noty.";
     ui.inputHint.textContent = jenStisky ? "Čti noty, poslouchej tik. Půlová zabírá dvě doby; na druhou znovu nemačkej." : "Hraj správné tóny C4–G4 na klaviatuře nebo MIDI; čtvrťová jedna doba, půlová dvě.";
     zpetnaVazba("Nejdřív poslechni známou melodii, potom si ji zkus. ❤️");
     return;
@@ -3023,7 +3126,7 @@ function pauza() {
       if (rytmusStav.drzeno) rytmusStav.drzeno.casStart += trvaniPauzy;
     }
     ui.rhythmTry.textContent = rucnePozastaveno ? "▶ Pokračovat" : "Pozastavit";
-    zpetnaVazba(rucnePozastaveno ? "Pauza. Pokračuj, až budeš připravený." : "A znovu do pravidelného rytmu! 🎵");
+    zpetnaVazba(rucnePozastaveno ? "Pauza. Pokračuj, až budeš připravený." : typeof jeMelodieCteni === "function" && jeMelodieCteni() ? "Pokračuj ve vlastním tempu. 🎵" : "A znovu do pravidelného rytmu! 🎵");
     return;
   }
   rucnePozastaveno = !rucnePozastaveno;
@@ -3912,8 +4015,10 @@ function pripravOvladani() {
         ulozNavigaciAkademie();
       }
       nastavKlicAktualniLekce();
-      if (dalsiKrokAkademie === "melody-full") melodieKrok = "full";
-      lekceRezim = ["next", "melody-full"].includes(dalsiKrokAkademie) ? "practice" : dalsiKrokAkademie;
+      if (dalsiKrokAkademie === "melody-onset") melodieKrok = "onset";
+      else if (dalsiKrokAkademie === "melody-full") melodieKrok = "full";
+      else if (dalsiKrokAkademie === "practice" && vybranaLekce===27 && melodieKrok==="read") melodieVzor=null;
+      lekceRezim = ["next", "melody-onset", "melody-full"].includes(dalsiKrokAkademie) ? "practice" : dalsiKrokAkademie;
       ui.academyCoach.textContent = LEKCE[vybranaLekce].rada;
       vykresliAkademii();
       pripravCviceni();
@@ -3959,7 +4064,10 @@ function pripravOvladani() {
   }));
   document.querySelectorAll("button[data-melody-step]").forEach(b => b.addEventListener("click", () => {
     if (vybranaLekce !== 27) return;
-    melodieKrok = b.dataset.melodyStep === "full" ? "full" : "onset";
+    melodieKrok = ["read","onset","full"].includes(b.dataset.melodyStep) ? b.dataset.melodyStep : "read";
+    // Ruční volba druhého či třetího kroku zpřístupní původní Ódu.
+    // Automatický postup si naopak nese stejnou neznámou melodii.
+    melodieVzor = null;
     vykresliAkademii();
     pripravCviceni();
   }));
