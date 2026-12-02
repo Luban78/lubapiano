@@ -352,3 +352,47 @@ test("Souvislá oranžová zóna odpovídá tempu, samostatné držení se nemě
     assert.equal(rezerva(cil),Math.min(150,cil*.15));
   }
 });
+
+test("Krok melodie 1 hodnotí jen správný nástup; krátké uvolnění výsledek nezmění",()=>{
+  const {ctx,cviceni,rytmusStav}=okno();
+  ctx.jeMelodieRytmu=()=>true;ctx.jeMelodieJenStisky=()=>true;
+  cviceni[1].midi=64;
+  const stisk=funkce("odpovezNaDelkuZacatek",ctx),pust=funkce("odpovezNaDelkuKonec",ctx);
+  stisk("midi:64",2000,"midi",64);
+  assert.equal(cviceni[1].stav,"ok");assert.equal(cviceni[1].odchylkaDelky,null);
+  assert.equal(rytmusStav.drzeno,undefined);
+  pust("midi:64",2050);assert.equal(cviceni[1].stav,"ok");
+});
+test("Krok melodie 1 odmítá nesprávný tón a nástup mimo okno; dovolí opravu",()=>{
+  const {ctx,cviceni}=okno();ctx.jeMelodieRytmu=()=>true;ctx.jeMelodieJenStisky=()=>true;
+  ctx.jmenoBezOktavy=()=>"E";cviceni[1].midi=64;
+  const stisk=funkce("odpovezNaDelkuZacatek",ctx);
+  stisk("midi:65",2000,"midi",65);assert.equal(cviceni[1].stav,null);
+  stisk("midi:64",1549,"midi",64);assert.equal(cviceni[1].stav,null);
+  stisk("midi:64",2100,"midi",64);assert.equal(cviceni[1].stav,"ok");
+});
+test("První krok melodie nemá oranžovou zónu ani pokyn držet",()=>{
+  const {ctx,cviceni,linka}=voditkoRytmu();
+  ctx.jeMelodieJenStisky=()=>true;ctx.rezervaUvolneni=funkce("rezervaUvolneni",ctx);
+  ctx.vykresliZonuUvolneni=funkce("vykresliZonuUvolneni",ctx);
+  ctx.ui.rhythmReleaseZone={style:{},classList:{toggle(){}}};
+  linka(1000);assert.equal(ctx.ui.rhythmHelpCue.textContent,"HRAJ NA TIK");
+  cviceni[0].stav="ok";linka(1600);
+  assert.equal(ctx.ui.rhythmHelpCue.textContent,"HRAJ NA TIK");
+  assert.equal(ctx.ui.rhythmReleaseZone.hidden,true);
+});
+test("Jednodušší krok patří výhradně tréninku melodie, ne zkoušce",()=>{
+  const ctx={jeMelodieRytmu:()=>true,melodieKrok:"onset"};
+  const jen=funkce("jeMelodieJenStisky",ctx);
+  assert.equal(jen(),true);ctx.melodieKrok="full";assert.equal(jen(),false);
+  ctx.jeMelodieRytmu=()=>false;ctx.melodieKrok="onset";assert.equal(jen(),false);
+});
+test("Výsledek prvního kroku nabídne další krok při 12 z 15 not, neukládá zkoušku",()=>{
+  const cviceni=Array.from({length:15},(_,i)=>({delkaDoby:1,stav:i<12?"ok":"miss"}));
+  const ctx={akademieAktivni:true,lekceRezim:"practice",postupAkademie:{zkousky:Array(36).fill(0)},vybranaLekce:27,
+    jeMelodieJenStisky:()=>true,cviceni,dalsiKrokAkademie:"practice",ui:{resultTitle:{},resultSummary:{},resultAgain:{},resultRecord:{}},
+    ulozVysledekTrenera:()=>{throw Error("neukládat lehčí krok")}};
+  const vyhodnot=funkce("vyhodnotLekci",ctx);vyhodnot(12,80);
+  assert.equal(ctx.dalsiKrokAkademie,"melody-full");assert.equal(ctx.postupAkademie.zkousky[27],0);
+  cviceni[11].stav="miss";vyhodnot(11,73);assert.equal(ctx.dalsiKrokAkademie,"practice");
+});
