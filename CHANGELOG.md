@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.72 – Souvislý proud not a pomlk
+- Odstraněno vykreslování pomlk po jednotlivých taktech. Lekce 30 používá stejný souvislý proud jako lekce 28–29, s pevnou osnovou a předstihem dalších not i pomlk.
+- Odpočet, tempo, poslech, trénink i zkoušky používají společné souřadnice. Mizení nápovědy nemění pohyb proudu.
+- Přidány regresní testy pohybu přes hranici taktu, ořezu a pevné herní čáry.
+
 ## 0.1.8.71 – Oprava nasazení lekce 30
 - Aktualizované regresní testy kontrolují nově dostupnou lekci 30, dosud připravované lekce 31–36, podmínku dvou zkoušek a zachování starých výsledků.
 - Testy uloženého nastavení zahrnují výchozí hlasitost metronomu, načtení uložené hodnoty a neplatnou hodnotu.
