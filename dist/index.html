@@ -6,11 +6,12 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.75 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.76 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./ucitel.js" defer></script>
+  <script src="./zaklady.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -20,7 +21,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.75</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.76</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -78,6 +79,7 @@
               <span id="academyOverview" class="academy-overview">0 / 17 lekcí</span>
             </div>
             <p class="academy-lead">Půjdeme od úplných základů, krok za krokem. Žádnou lekci nepřeskakujeme; zvládnuté si můžeš kdykoli zopakovat.</p>
+            <button type="button" class="secondary-button academy-intro-button" id="academyIntro">🎹 Lekce 0 · Úplné základy</button>
             <div class="academy-tools">
               <div class="academy-filters" role="group" aria-label="Rychlé zobrazení lekcí">
                 <button type="button" data-lesson-filter="all" aria-pressed="true">Všechny</button>
@@ -101,6 +103,7 @@
           <div class="academy-lessons" id="academyLessons" aria-label="Kapitoly Akademie"></div>
         </div>
       </section>
+      <section class="intro-panel" id="introPanel" aria-label="Lekce 0 – úplné základy" hidden></section>
       <section class="academy-panel lesson-panel" id="lessonPanel" aria-labelledby="academyLessonTitle" hidden>
         <p class="eyebrow">TVÁ VÝUKOVÁ LEKCE</p>
         <h2 class="lesson-landscape-title" id="lessonLandscapeTitle">Lekce 1: První tři noty</h2>
@@ -427,7 +430,7 @@
             <h3 class="settings-panel-title"><span class="settings-panel-free">Cvičení — Volný trénink</span><span class="settings-panel-academy">Cvičení — Akademie</span></h3>
             <div class="settings-progress-reset" id="settingsProgressReset">
               <strong>Pokrok výuky</strong>
-              <p>Začni dotykovou výuku znovu od první lekce. MIDI historie učitele, oblíbené lekce a nastavení zůstanou.</p>
+              <p>Začni dotykovou výuku znovu od lekce 0. MIDI historie učitele, oblíbené lekce a nastavení zůstanou.</p>
               <button type="button" class="secondary-button reset-progress-button" id="resetProgress">Vymazat pokrok</button>
               <div id="resetProgressConfirm" class="reset-progress-confirm" hidden>
                 <p><strong>Opravdu začít od začátku?</strong> Vymažou se zkoušky, původní společná historie Akademie, osobní rekordy a nové dotykové pokusy. Tuto akci nelze vrátit.</p>
@@ -492,7 +495,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.75</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.76</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
