@@ -2139,3 +2139,13 @@ h1,h2,h3,p { margin: 0; }
 .reset-progress-confirm[hidden], #resetProgress[hidden] { display:none !important; }
 .reset-progress-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .reset-progress-actions button { min-width:0; min-height:44px; white-space:normal; }
+
+/* Řízené čtení: jedna akce žáka, nastavení výuky spravuje učitel. */
+.teacher-plan { border-left:3px solid #61dce9; padding:7px 10px; color:#d5f5f8; font-size:14px; line-height:1.35; }
+.teacher-managed-note { display:none; color:#bce2e8; font-size:14px; line-height:1.45; }
+.settings-overlay.teacher-reading-mode #academySettings .teacher-managed-note { display:block; }
+.settings-overlay.teacher-reading-mode #academySettings > .academy-motion,
+.settings-overlay.teacher-reading-mode #academySettings > .academy-tempo,
+.settings-overlay.teacher-reading-mode #academySettings > .academy-answer,
+.app-shell.teacher-reading-mode .quick-tempo { display:none !important; }
+.app-shell.teacher-reading-mode #lessonPractice { flex:1 1 100%; }
