@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.71 – Oprava nasazení lekce 30
+- Aktualizované regresní testy kontrolují nově dostupnou lekci 30, dosud připravované lekce 31–36, podmínku dvou zkoušek a zachování starých výsledků.
+- Testy uloženého nastavení zahrnují výchozí hlasitost metronomu, načtení uložené hodnoty a neplatnou hodnotu.
+- Nové ovládací prvky používají společné reference ui stejně jako původní tempo; fungují i v izolovaném testovacím DOM.
+
 ## 0.1.8.70 – Základní pomlky a výraznější metronom
 - Lekce 30: čtvrťové, půlové a celé pomlky, čtyři stupně tréninku a dvě náhodné zkoušky bez nápovědy. Pevný takt; linka v režimu rozjezdu mizí po dvou dobách, bez změny rozložení.
 - Ticho kontrolujeme i u odmítnutých stisků a při přesahu držené klávesy. Malé přechodové okno u hranic respektuje rytmickou toleranci.
