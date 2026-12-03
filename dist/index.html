@@ -6,13 +6,14 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.83 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.84 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./ucitel.js" defer></script>
   <script src="./zaklady.js" defer></script>
   <script src="./statistiky.js" defer></script>
+  <script src="./prstoklad.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -22,7 +23,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.83</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.84</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -503,6 +504,8 @@
           <summary>🔌 MIDI zařízení <span aria-hidden="true">⌄</span></summary>
           <div class="settings-group-content" id="settingsMidiHost">
             <h3 class="settings-panel-title">MIDI zařízení</h3>
+            <button type="button" class="secondary-button" id="midiFingering" aria-pressed="true">Prstoklad: zapnuto</button>
+            <p class="settings-note">Doporučená čísla prstů pod notami při MIDI výuce (lekce 1–11). Na dotykové klaviatuře se nezobrazují.</p>
           </div>
         </details>
         <details class="settings-group" id="settingsDisplay">
@@ -545,7 +548,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.83</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.84</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
