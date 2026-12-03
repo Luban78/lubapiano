@@ -171,6 +171,7 @@ const ui = {
   freeTempoPlus: document.getElementById("freeTempoPlus"),
   freeTempoControl: document.querySelector(".free-tempo-control"),
   progressPanel: document.getElementById("progressPanel"),
+  statsPanel: document.getElementById("statsPanel"),
   progressOverview: document.getElementById("progressOverview"),
   progressLessons: document.getElementById("progressLessons"),
   inputCard: document.getElementById("inputCard"),
@@ -346,7 +347,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.81";
+const DEBUG_VERZE = "0.1.8.82";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -3994,10 +3995,10 @@ function nastavNahled(pocet) {
 
 // Navigace je pouze prezentační vrstva. Lekce, MIDI, generátor a
 // localStorage zůstávají stejné jako před rozdělením dlouhé stránky.
-const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress", "intro", "welcome"];
+const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress", "intro", "welcome", "stats"];
 const NAZVY_OBRAZOVEK = {
   home: "", academy: "🎓 Akademie", lesson: "🎓 Tvoje lekce", intro: "🎹 Lekce 0", welcome: "Vítej",
-  free: "🎹 Volný trénink", play: "🎼 Cvičení", progress: "📊 Můj pokrok",
+  free: "🎹 Volný trénink", play: "🎼 Cvičení", progress: "📊 Můj pokrok", stats: "📈 Statistiky",
 };
 
 function pripravRozlozeni() {
@@ -4182,6 +4183,14 @@ function vykresliPokrok() {
   });
 }
 
+let statistikyProfil="dotyk",statistikyRezim="still",statistikyObdobi="20";
+function vykresliStatistiky(){
+  if(!ui.statsPanel||typeof LubaStatistiky==="undefined")return;
+  for(const [atribut,hodnota] of [["stats-profile",statistikyProfil],["stats-mode",statistikyRezim],["stats-period",statistikyObdobi]]){
+    ui.statsPanel.querySelectorAll("button[data-"+atribut+"]").forEach(b=>b.setAttribute("aria-pressed",String(b.getAttribute("data-"+atribut)===hodnota)));
+  }
+  LubaStatistiky.vykresli(ui.statsPanel,ucitelData,statistikyProfil,statistikyRezim,statistikyObdobi,nazevNoty);
+}
 function zobrazObrazovku(obrazovka) {
   if (!OBRAZOVKY.includes(obrazovka)) return;
   if (aktualniObrazovka === "play" && obrazovka !== "play") {
@@ -4202,6 +4211,7 @@ function zobrazObrazovku(obrazovka) {
     free: [ui.freePanel], play: [ui.practiceArea, ui.inputCard], progress: [ui.progressPanel],
     intro: ui.introPanel?[ui.introPanel]:[],
     welcome: ui.welcomePanel?[ui.welcomePanel]:[],
+    stats: ui.statsPanel?[ui.statsPanel]:[],
   })) for (const uzel of uzly) uzel.hidden = jmeno !== obrazovka;
   const doma = obrazovka === "home";
   const hra = obrazovka === "play";
@@ -4212,6 +4222,7 @@ function zobrazObrazovku(obrazovka) {
   ui.focus.hidden = !hra || (typeof jeRytmickaLekce === "function" && jeRytmickaLekce());
   if (doma) vykresliDomov();
   if (obrazovka === "progress") vykresliPokrok();
+  if (obrazovka === "stats" && typeof vykresliStatistiky==="function") vykresliStatistiky();
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
   if (obrazovka === "free") zajistiVolnePole();
@@ -4427,6 +4438,13 @@ function pripravOvladani() {
   document.getElementById("academyIntro")?.addEventListener("click",otevriZaklady);
   document.getElementById("homeFree").addEventListener("click", () => { prepniVyuku("free"); zobrazObrazovku("free"); });
   document.getElementById("homeProgress").addEventListener("click", () => zobrazObrazovku("progress"));
+  document.getElementById("homeStats")?.addEventListener("click",()=>{statistikyProfil=ucitelProfil();zobrazObrazovku("stats");});
+  ui.statsPanel?.querySelectorAll("button[data-stats-profile],button[data-stats-mode],button[data-stats-period]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.statsProfile)statistikyProfil=b.dataset.statsProfile;
+    if(b.dataset.statsMode)statistikyRezim=b.dataset.statsMode;
+    if(b.dataset.statsPeriod)statistikyObdobi=b.dataset.statsPeriod;
+    vykresliStatistiky();
+  }));
   document.getElementById("homeContinue").addEventListener("click", () => {
     prepniVyuku("academy");
     if(zakladyPovinne())otevriZaklady();else vyberLekci(domaciCil());
