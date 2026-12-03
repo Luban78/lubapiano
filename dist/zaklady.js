@@ -148,12 +148,11 @@ function vytvor(panel,store,sound,hotovoFn){
     vysvetleni.setAttribute("aria-label","Vysvětlení učitele");
     vysvetleni.append(element("p",k.text));
     guide.append(element("h2",k.nazev),vysvetleni);
-    if(k.prehled)guide.append(celePiano());
     if(k.bas)guide.append(basovyPrehled());
     if(k.memo&&!k.test&&q.navod)guide.append(osnova(q,k.memo));
     const task=element("div",undefined,"intro-task");
     task.append(element("p","ÚKOL "+(stav.otazka+1)+" / "+k.otazky.length,"eyebrow"),element("h3",q.zadani));
-    const feedback=element("p",zprava||"Zkus to, máš dost času.","intro-feedback");feedback.setAttribute("role","status");
+    const feedback=element("p",zprava,"intro-feedback");feedback.setAttribute("role","status");
     function reakce(hodnota){
       if(ceka)return;
       const vys=odpovez(stav,hodnota);stav=vys.stav;
@@ -183,9 +182,9 @@ function vytvor(panel,store,sound,hotovoFn){
       const moznosti=element("div",undefined,"intro-options");
       q.moznosti.forEach((m,i)=>{const b=element("button",String(m),"secondary-button");b.type="button";b.onclick=()=>reakce(q.typ==="staff"?m:i);moznosti.append(b);});task.append(moznosti);
     }
+    task.append(feedback);
     panel.append(guide,task);
     if(klaviatura)panel.append(klaviatura);
-    panel.append(feedback);
   }
   return {aktualizuj,pozastav};
 }
