@@ -346,7 +346,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.90";
+const DEBUG_VERZE = "0.1.8.91";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -2528,8 +2528,8 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     ui.durationGuideTarget.textContent = vysledek ? vysledek.spravne ? "✓ SPRÁVNĚ" : "✕ PŘÍŠTÍ NOTA"
       : ukazka ? uvolnit ? "UVOLNĚNÍ KLÁVESY" : "POSLOUCHEJ" : stav?.drzeno
         ? drzeneMs > cilMs + toleranceDelky() ? "PUSŤ — UŽ JE PO DOBĚ"
-          : uvolnit || drzeneMs >= cilMs ? "ZVEDNI PRST" : pocetDob >= 2 && drzeneMs < cilMs / 2 ? "DRŽ — V PŮLCE NEPOUŠTĚJ" : "DRŽ DO ORANŽOVÉ"
-        : "STISKNI LIBOVOLNOU KLÁVESU";
+          : uvolnit || drzeneMs >= cilMs ? "ZVEDNI PRST" : pocetDob >= 2 && drzeneMs < cilMs / 2 ? "DRŽ — NEPOUŠTĚJ" : "DRŽ DO ORANŽOVÉ"
+        : "STISKNI KLÁVESU";
     ui.durationGuide.classList.toggle("is-correct", Boolean(vysledek?.spravne));
     ui.durationGuide.classList.toggle("is-incorrect", Boolean(vysledek && !vysledek.spravne));
     const nota = ui.svg.querySelector(".rhythm-note");
@@ -2793,7 +2793,7 @@ function odpovezNaDelkuZacatek(identifikator, casStisku = performance.now(), typ
     const pauzaMs = Number.isFinite(stav.posledniUvolneniCas) ? cas - stav.posledniUvolneniCas : null;
     if (typeof zapisDebug === "function") zapisDebug("STISK", `nota ${index + 1}/${cviceni.length} · ${typUdalosti} · ${identifikator.startsWith("midi:") ? "MIDI" : "dotyk"} · zpoždění obsluhy ${formatDebugMs(zpozdeni)}${pauzaMs === null ? "" : ` · pauza od předchozí noty ${formatDebugMs(pauzaMs)}`}`);
     aktualizujVoditkoDelky(cas);
-    zpetnaVazba(`Drž klávesu ${dobyDrzeniSlovy()}. ${pocetDobDrzeni() > 1 ? "V polovině ještě nepouštěj. " : ""}Sleduj linku a zvedni prst v oranžové zóně. 🎵`);
+    zpetnaVazba("Počítej pravidelně.");
     return;
   }
   const delka = 60000 / RYTMUS_TEMPO;
@@ -2878,10 +2878,8 @@ function odpovezNaDelkuKonec(identifikator, casUvolneni = performance.now(), typ
     if (typeof zapisDebug === "function") zapisDebug("DÉLKA", `nota ${index}/${cviceni.length} · ${typUdalosti} · cíl ${formatDebugMs(cilMs)} · skutečně ${formatDebugMs(delkaDrzeni)} · odchylka ${formatDebugMs(odchylkaPresne, true)} · ${spravne ? "OK" : "CHYBA"} · zpoždění uvolnění ${formatDebugMs(Math.max(0, performance.now() - cas))}`);
     zmenaStatistik();
     aktualizujVoditkoDelky(cas);
-    const mereni = `${(delkaDrzeni / 1000).toFixed(3).replace(".", ",")} s (cíl ${(cilMs / 1000).toFixed(3).replace(".", ",")} s, ${formatDebugMs(odchylkaPresne, true)})`;
-    zpetnaVazba(spravne ? `Správně! ${mereni} ✓`
-      : odchylka < 0 ? `Příliš krátce: ${mereni}. Počkej alespoň na oranžovou zónu.`
-        : `Příliš dlouho: ${mereni}. Pusť v oranžové zóně, případně na konci.`, spravne ? "good" : "bad");
+    const mereni = `${(delkaDrzeni / 1000).toFixed(3).replace(".", ",")} / ${(cilMs / 1000).toFixed(3).replace(".", ",")} s`;
+    zpetnaVazba(`${spravne ? "Správně!" : odchylka < 0 ? "Příliš krátce" : "Příliš dlouho"} · ${mereni}`, spravne ? "good" : "bad");
     if (index >= cviceni.length) konciCviceni();
     return;
   }
@@ -3133,9 +3131,7 @@ function spustRytmus(typ) {
       ui.instructions.textContent = jeSmisenaLekceDelek()
         ? "Každá nota má jinou délku. Nejdřív si ji přečti a pak drž podle linky."
         : `Stiskni libovolnou klávesu, až budeš připravený. Pak ji drž ${dobyDrzeniSlovy()}.`;
-      zpetnaVazba(akademieVolby.metronomDelek
-        ? "Začni kdykoli: první tik je RAZ, další měří dobu. V oranžové zóně zvedni prst. 🔊 můžeš vypnout. ❤️"
-        : "Máš času dost. Začni prvním tónem, až budeš připravený. ❤️");
+      zpetnaVazba("Začátek si určuješ sám.");
     } else {
       ui.rhythmListen.disabled = true;
       ui.rhythmTry.disabled = true;

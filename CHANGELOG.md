@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.91 – Čitelné pokyny při držení not
+- Samostatné držení: krátké pokyny a stručná zpětná vazba bez opakování textu u časové linky. Vysvětlení zůstává u Učitele; přesná měření a odchylky zůstávají v Debug Hubu.
+- Odstraněn duplicitní text o vypnutí metronomu; tlačítko zůstává funkční. Výška osnovy a klaviatura beze změny kvůli dřívějším regresím.
+- Kontrolní test ukládání důkazů Učitele a rozlišení krátkého/dlouhého držení Trenérem; pravidla výuky a hodnocení beze změny.
+
 ## 0.1.8.90 – Plynulý rytmus bez opakovaného odpočtu
 - Lekce 12: vynechaný nebo nepřesný první úder už nikdy automaticky nespustí nový odpočet. Označí se jako chyba a cvičení pokračuje na další dobu.
 - Odpočet, tempo 60, kruhová nápověda pouze v tréninku, tolerance, ostatní lekce a uložený pokrok beze změny.

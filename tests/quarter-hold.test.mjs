@@ -118,7 +118,7 @@ test("Půlová má prázdnou hlavičku a vodítko se značkou jedné ze dvou dob
   assert.equal(ui.durationGuideTarget.textContent, "✓ SPRÁVNĚ", "výsledek je vidět odděleně");
   assert.ok(tridy.has("is-correct"));
   aktualizuj(7851);
-  assert.equal(ui.durationGuideTarget.textContent, "STISKNI LIBOVOLNOU KLÁVESU");
+  assert.equal(ui.durationGuideTarget.textContent, "STISKNI KLÁVESU");
   assert.ok(!tridy.has("is-correct"));
   assert.match(css, /\.duration-guide\.is-correct #durationGuideTarget/);
 });
