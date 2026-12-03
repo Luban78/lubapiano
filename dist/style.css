@@ -2332,3 +2332,9 @@ h1,h2,h3,p { margin: 0; }
  .stats-summary { grid-template-columns:repeat(4,minmax(0,1fr)); }
  .stats-card { min-width:0; }
 }
+
+/* Prstoklad jen při MIDI. Výklad zachovává odstavce v posuvném panelu. */
+#academyCoach { white-space:pre-line; }
+#midiFingering[aria-pressed="true"] { border-color:#61dce9; color:#a5f2f4; }
+.intro-guide > .intro-finger-guide { height:clamp(70px,16dvh,140px); }
+@media(orientation:landscape) { .intro-guide > .intro-finger-guide { height:clamp(55px,25dvh,110px); } }
