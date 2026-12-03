@@ -347,7 +347,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.86";
+const DEBUG_VERZE = "0.1.8.87";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1757,7 +1757,9 @@ function presnaDotykovaOdpoved(sirkaKlaviatury, sirkaOkna, vyskaOkna, klic) {
 function rozvrhOsnovy(sirka, preview) {
   // O 7 % skutečné šířky více doprava než dříve, bez změny tempa nebo
   // počtu not v náhledu. Na širokém displeji stále zůstává většina prostoru vpravo.
-  const caraX = Math.max(104, Math.min(152, sirka * .31)) + sirka * .07;
+  // Nejmenší šířky musí stále pojmout čtyři noty s minimálním
+  // rozestupem 39. Poloha čáry zůstává stejná pro všechny volby náhledu.
+  const caraX = Math.min(sirka - 5 - 4 * 39, Math.max(104, Math.min(152, sirka * .31)) + sirka * .07);
   const nastup = Math.max(1, Math.min(4, Math.round(preview))) + 1;
   // U čtecí čáry zbývá místo pro daný počet následujících not.
   // Další nota (i první nota na startu) začíná za pravým okrajem.
