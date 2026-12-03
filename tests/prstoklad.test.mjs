@@ -75,7 +75,10 @@ test("Čtecí čára: posun o sedm procent šířky, zachované tempo/nástup",(
  for(const sirka of [280,320,375,600,834,1200]){
   for(const preview of [1,2,3,4]){
    const r=rozvrh(sirka,preview),puvodni=Math.max(104,Math.min(152,sirka*.31));
-   assert.ok(Math.abs(r.caraX-puvodni-sirka*.07)<1e-8);
+   assert.equal(r.caraX,Math.min(sirka-5-4*39,puvodni+sirka*.07));
+   assert.ok(r.caraX>puvodni);
+   assert.ok(r.caraX+preview*r.rozestup<=sirka-5+1e-8);
+   assert.ok(r.rozestup>=39);
    assert.equal(r.nastup,preview+1);
    assert.ok(r.caraX<sirka*.45);
    assert.ok(r.caraX+r.nastup*r.rozestup>=sirka+21.999);
