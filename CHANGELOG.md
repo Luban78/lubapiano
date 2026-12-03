@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.82 – Statistiky žáka
+- Domů: Můj pokrok a Statistiky vedle sebe jako dvě karty.
+- Samostatná offline obrazovka s profily DOTYK/MIDI, souhrnem uložených sérií, úspěšností, posledním bezchybným zkouškovým a nejvyšším vyzkoušeným tempem.
+- Graf skutečných temp čtení v pohybu, posledních 10/20/vše; oddělené měření klidu a kladných prodlev v pohybu, počet měření, zvýraznění opakovaného váhání a slovní souhrn.
+- Starší záznamy bez měření, prázdné profily a omezená historie jsou výslovně označeny. Žádné smíchání BPM s not/min ani dotyku s MIDI. Statistiky pouze čtou data; pokrok a výuka beze změny.
+
 ## 0.1.8.81 – Učitel rozpoznává váhání
 - V řízeném čtení DOTYK 1–11 se ukládá čas správné první odpovědi v klidu a mezera mezi sousedními správnými stisky v pohybu. Pauzy, chyby a vynechané noty nejsou měřením váhání.
 - Opakovaně pomalejší nota dostane vyšší váhu v tréninku i při 100% přesnosti. Po třech plynulých měřeních se váha obnoví; zkoušky zůstávají náhodné a hodnocení se nemění.
