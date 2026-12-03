@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.87 – Oprava regresí po posunu čtecí čáry
+- Posun čáry omezen pouze na nejmenších šířkách tak, aby se stále vešly všechny čtyři noty náhledu s minimálním rozestupem.
+- Starší izolovaný test dvojité osnovy dostává skutečnou pomocnou funkci pro úseky čtecí čáry. Původní kontroly deseti linek, obou klíčů a mezery zůstávají.
+- Prstoklad, pedagogika a rytmické lekce beze změny.
+
 ## 0.1.8.86 – Čtecí čára a čitelný prstoklad
 - Čtecí čára v režimech Klid a Pohyb posunuta doprava o 7 % šířky osnovy oproti předchozí poloze. Tempo, náhled a hodnocení beze změny.
 - Při prstokladu má každá osnova samostatný úsek čáry i podbarvení. Pevný řádek čísel je mimo tyto úseky, čísla se nepřesouvají nad noty.
