@@ -541,7 +541,7 @@ h1,h2,h3,p { margin: 0; }
 .settings-button { font-size: 23px; min-width: 43px; line-height: 1; }
 .app-shell:not([data-screen="home"]) .brand { display: none; }
 .app-shell[data-screen="home"] .topbar { padding-bottom: 17px; }
-.home-panel { display: grid; gap: 14px; max-width: 740px; margin: 0 auto; }
+.home-panel { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; max-width: 740px; margin: 0 auto; }
 .home-continue, .home-choice, .home-progress, .free-panel, .progress-panel {
   border: 1px solid var(--line); border-radius: 18px;
   background: linear-gradient(145deg, #184653 0%, #0a2e3b 100%);
@@ -2289,7 +2289,6 @@ h1,h2,h3,p { margin: 0; }
 }
 
 /* Statistiky žáka, samostatné od postupu Akademie. */
-.home-insights { grid-area:progress; }
 .stats-panel { display:grid; gap:12px; width:100%; max-width:860px; margin:0 auto; align-content:start; }
 .stats-panel[hidden] { display:none !important; }
 .stats-selector { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:5px; }
@@ -2319,10 +2318,15 @@ h1,h2,h3,p { margin: 0; }
 .app-shell[data-screen="stats"] { height:100dvh; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
 .app-shell[data-screen="stats"] .topbar { flex:0 0 auto; }
 .app-shell[data-screen="stats"] main { display:block; min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; }
-@media(orientation:landscape){
+/* Pojmenovaná oblast progress patří výhradně do stejného breakpointu
+   jako dvousloupcová mřížka Domů. Jinak vytváří implicitní sloupec. */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 650px) {
  .app-shell[data-screen="home"] .home-choices.home-insights { grid-area:progress; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); gap:8px; }
  .app-shell[data-screen="home"] .home-insights .home-choice { grid-template-columns:auto minmax(0,1fr); padding:7px 8px; gap:5px; }
+ .app-shell[data-screen="home"] .home-insights .home-choice strong { overflow-wrap:anywhere; }
  .app-shell[data-screen="home"] .home-insights .home-choice small,.app-shell[data-screen="home"] .home-insights .home-choice-chevron { display:none; }
+}
+@media(orientation:landscape){
  .stats-panel { max-width:1100px; grid-template-columns:repeat(2,minmax(0,1fr)); }
  .stats-panel>.stats-selector,.stats-summary,.stats-teacher,.stats-history-note { grid-column:1/-1; }
  .stats-summary { grid-template-columns:repeat(4,minmax(0,1fr)); }
