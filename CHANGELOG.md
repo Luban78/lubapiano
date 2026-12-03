@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.79 – Čitelné osnovy lekce 0
+- Na šířku mají samostatné noty a úlohy s polohou noty vyhrazený sloupec přes celou výšku panelu. Zadání a zpětná vazba jsou vedle, nikoli nad osnovou.
+- Jednonotová osnova má kompaktnější SVG souřadnice při zachování rozteče, polohy not a pomocných linek. Vzorové osnovy pro linky, mezery a oba klíče využívají zbývající výšku panelu učitele.
+- Rozměry klaviatury, úkoly, hodnocení a pokrok beze změny.
+
 ## 0.1.8.78 – Klaviatura lekce 0
 - Na šířku má klaviatura rezervovaný vlastní řádek o výšce 37 % viewportu (100–240 px); na výšku původní rozměr. Obsah učitele se přizpůsobí klaviatuře, nikoli opačně.
 - Odstraněn malý přehled 88 kláves a výchozí text „Zkus to, máš dost času.“ Skutečná zpětná vazba se zobrazuje v panelu úkolu.
