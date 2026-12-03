@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.81 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.82 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
   <script src="./ucitel.js" defer></script>
   <script src="./zaklady.js" defer></script>
+  <script src="./statistiky.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -21,7 +22,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.81</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.82</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -66,7 +67,16 @@
             <span class="home-choice-chevron" aria-hidden="true">›</span>
           </button>
         </div>
-        <button class="home-progress" id="homeProgress" type="button"><span>📊 Můj pokrok</span><span aria-hidden="true">›</span></button>
+        <div class="home-choices home-insights">
+          <button class="home-choice" id="homeProgress" type="button">
+            <span class="home-choice-icon" aria-hidden="true">📊</span><strong>Můj pokrok</strong>
+            <span class="home-choice-caption">Splněné lekce a zkoušky</span><small>Moje cesta</small><span class="home-choice-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="home-choice" id="homeStats" type="button">
+            <span class="home-choice-icon" aria-hidden="true">📈</span><strong>Statistiky</strong>
+            <span class="home-choice-caption">Rychlost, jistota a vývoj</span><small>Moje výsledky</small><span class="home-choice-chevron" aria-hidden="true">›</span>
+          </button>
+        </div>
       </section>
       <section class="academy-panel" id="academyPanel" aria-labelledby="academyTitle" hidden>
         <div class="academy-workspace">
@@ -214,6 +224,32 @@
         <div id="progressLessons" class="progress-lessons"></div>
       </section>
 
+      <section id="statsPanel" class="stats-panel" aria-label="Statistiky výuky" hidden>
+        <div class="segmented stats-selector" role="group" aria-label="Profil">
+          <button class="segment" type="button" data-stats-profile="dotyk" aria-pressed="true">📱 Dotyk</button>
+          <button class="segment" type="button" data-stats-profile="midi" aria-pressed="false">🎹 MIDI piano</button>
+        </div>
+        <div id="statsSummary" class="stats-summary"></div>
+        <section class="stats-card stats-tempo">
+          <h3>📈 Vývoj tempa</h3><p class="stats-caption">Noty za minutu · pouze čtení v pohybu</p>
+          <div class="segmented stats-selector" role="group" aria-label="Počet sérií v grafu">
+            <button type="button" class="segment" data-stats-period="10" aria-pressed="false">Posl. 10</button>
+            <button type="button" class="segment" data-stats-period="20" aria-pressed="true">Posl. 20</button>
+            <button type="button" class="segment" data-stats-period="all" aria-pressed="false">Vše</button>
+          </div>
+          <div id="statsTempoChart"></div>
+        </section>
+        <section class="stats-card stats-recognition">
+          <h3>🎯 Jistota rozpoznávání not</h3>
+          <div class="segmented stats-selector" role="group" aria-label="Režim měření">
+            <button type="button" class="segment" data-stats-mode="still" aria-pressed="true">Klid</button>
+            <button type="button" class="segment" data-stats-mode="moving" aria-pressed="false">Pohyb</button>
+          </div>
+          <p id="statsNoteCaption" class="stats-caption"></p><div id="statsNotes" class="stats-notes"></div>
+        </section>
+        <section class="stats-card stats-teacher"><h3>🧠 Co ti říká učitel</h3><div id="statsAdvice" aria-live="polite"></div></section>
+        <p class="stats-caption stats-history-note">Pouze uložená historie Akademie (max. 40 sérií na lekci a profil). Starší záznamy bez měření nemají individuální časy. Rytmická tempa nejsou v grafu čtení.</p>
+      </section>
       <div class="academy-config config-staging" id="academySettings">
         <p class="teacher-managed-note">Průběh této lekce řídí učitel. Tempo, režim a další krok vybere podle výsledků.</p>
         <div class="academy-motion">
@@ -509,7 +545,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.81</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.82</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
