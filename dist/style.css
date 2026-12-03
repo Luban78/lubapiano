@@ -2364,3 +2364,14 @@ h1,h2,h3,p { margin: 0; }
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
 }
+
+/* 0.1.8.92: v testu délky neprozrazujeme okamžik puštění. Prostor je
+   rezervovaný stejně jako v tréninku, aby se osnova a klaviatura nehýbaly. */
+.app-shell.hold-exam-mode .duration-guide-track,
+.app-shell.hold-exam-mode .duration-beat-numbers,
+.app-shell.hold-exam-mode #durationGuideTarget { visibility: hidden; }
+/* Ovládání aplikace není dokument k označování. Skutečné vstupy ponecháme
+   editovatelné a výpis Debug Hubu lze i nadále kopírovat tlačítkem. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+.debug-log { -webkit-user-select: none; user-select: none; }

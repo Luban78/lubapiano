@@ -346,7 +346,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.91";
+const DEBUG_VERZE = "0.1.8.92";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -426,6 +426,7 @@ function ucitelPodminky() {
   // nikoliv domněnku, že vypnutí jedné linky odstranilo všechny pomůcky.
   const pomoc=pomlky?(lekceRezim==="exam"||pomlkyKrok===3?"metronom":pomlkyKrok===2?"rozjezd":"plna"):
     cteni?"cteni-v-klidu":!rytmus?"cteni-"+volba.mode:
+    drzeni&&lekceRezim==="exam"?(zvukZapnuty&&akademieVolby.metronomDelek!==false?"metronom":"samostatne"):
     jeLekceRytmuBezLinky()&&!melodie&&akademieVolby.pomocnaLinkaRytmu===false?"cast":"plna";
   const profil=ucitelProfil();
   return {profil,lekce:vybranaLekce,rezim:lekceRezim,faze,pomoc,
@@ -1043,6 +1044,10 @@ function vykresliKrokMelodie() {
 
 function jeLekceDrzeni(cislo = vybranaLekce) {
   return jeLekceDelek(cislo) && ["quarter-only", "half-only", "whole-only", "mix-quarter-half", "mix-all", "eighth-hold", "mix-eighth-quarter", "mix-four", "sixteenth-hold", "mix-eighth-sixteenth", "mix-five", "thirtysecond-hold", "mix-short-three", "mix-six"].includes(LEKCE[cislo]?.krok);
+}
+
+function jeZkouskaDrzeni() {
+  return jeLekceDrzeni() && lekceRezim === "exam";
 }
 
 function jeUvodniDoba(cislo = vybranaLekce) {
@@ -3128,14 +3133,14 @@ function spustRytmus(typ) {
       if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
       ui.rhythmListen.disabled = true;
       ui.rhythmTry.textContent = "Pozastavit";
-      ui.instructions.textContent = jeSmisenaLekceDelek()
+      ui.instructions.textContent = lekceRezim === "exam" ? "Zahraj délku noty bez časové linky." : jeSmisenaLekceDelek()
         ? "Každá nota má jinou délku. Nejdřív si ji přečti a pak drž podle linky."
         : `Stiskni libovolnou klávesu, až budeš připravený. Pak ji drž ${dobyDrzeniSlovy()}.`;
       zpetnaVazba("Začátek si určuješ sám.");
     } else {
       ui.rhythmListen.disabled = true;
       ui.rhythmTry.disabled = true;
-      zpetnaVazba(`Poslechni si jednu ${nazevDrzeneNoty()} notu a sleduj, jak se linka naplní.`);
+      zpetnaVazba(lekceRezim === "exam" ? "Poslechni si délku noty." : `Poslechni si jednu ${nazevDrzeneNoty()} notu a sleduj, jak se linka naplní.`);
     }
     const ctx = ziskejZvukovyKontext();
     if (ctx?.state === "suspended") void ctx.resume();
@@ -3472,6 +3477,7 @@ function pripravCviceni() {
   ui.shell.classList.toggle("pulse-mode", rytmus && !osminy && !drzeni);
   ui.shell.classList.toggle("duration-mode", delky);
   ui.shell.classList.toggle("hold-mode", drzeni);
+  ui.shell.classList.toggle("hold-exam-mode", typeof jeZkouskaDrzeni === "function" ? jeZkouskaDrzeni() : drzeni && lekceRezim === "exam");
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
   const pomlky=typeof jeLekcePomlk==="function" && jeLekcePomlk();
   ui.shell.classList.toggle("melody-mode", melodie || pomlky);
@@ -3489,7 +3495,7 @@ function pripravCviceni() {
     ui.clefCaption.textContent = melodie ? "Óda na radost · C–G" : osminy ? "♪ = ½ doby · dvě na úder" : drzeni ? (jeSmisenaLekceDelek() ? "Různé délky not" : pocetDobDrzeni() === 0.125 ? "⅛ doby · tři praporky" : pocetDobDrzeni() === 0.25 ? "♬ = ¼ doby" : pocetDobDrzeni() === 0.5 ? "♪ = ½ doby" : pocetDobDrzeni() === 4 ? "𝅝 = 4 doby" : pocetDobDrzeni() === 2 ? "𝅗𝅥 = 2 doby" : "♩ = 1 doba") : jeLekceDelek() ? jeLekceRytmuBezLinky() && LEKCE[vybranaLekce].krok === "pulse-extended" ? "♩ 1 doba · 𝅗𝅥 2 doby · 𝅝 4 doby" : "♩ = 1 doba · 𝅗𝅥 = 2 doby" : "♩ = 1 doba";
     ui.modeCaption.textContent = `${RYTMUS_TEMPO} dob/min`;
     ui.instructions.textContent = typeof jeUvodniDoba === "function" && jeUvodniDoba() ? "Poslechni si čtyři kliky. Po odpočtu 4–3–2–1 hraj až na zelené HRAJ." : osminy ? "Dvě osminové na jednu dobu: raz-a, dva-a, tři-a, čtyř-a. Nejdřív si poslechni ukázku."
-      : drzeni ? (jeSmisenaLekceDelek() ? "Přečti délku aktuální noty. Stiskni, až budeš připravený, a pusť na konci linky." : `Stiskni, až budeš připravený. Drž ${dobyDrzeniSlovy()} a uvolni na konci linky.`)
+      : drzeni ? (lekceRezim === "exam" ? "Přečti notu a zahraj její délku bez časové linky." : jeSmisenaLekceDelek() ? "Přečti délku aktuální noty. Stiskni, až budeš připravený, a pusť na konci linky." : `Stiskni, až budeš připravený. Drž ${dobyDrzeniSlovy()} a uvolni na konci linky.`)
       : jeLekceRytmuBezLinky()
       ? `Čti dopředu zprava. U tyrkysové čáry zahraj s úderem: čtvrťová 1, půlová 2${LEKCE[vybranaLekce].krok === "pulse-extended" ? ", celá 4" : ""} doby.`
       : "Poslouchej pravidelnou dobu. Pak ji zkus držet na klaviatuře.";
@@ -3531,6 +3537,7 @@ function pripravCviceni() {
     zpetnaVazba("Nejdřív poslechni známou melodii, potom si ji zkus. ❤️");
     return;
   }
+  if (drzeni && lekceRezim === "exam") { zpetnaVazba("Zkouška bez časové nápovědy. Počítej si doby."); return; }
   zpetnaVazba(rytmus ? (osminy ? "Dvě osminové na každou dobu. Nejdřív poslouchej, potom zahraj RAZ–A spolu s metronomem. ❤️" : drzeni ? (jeSmisenaLekceDelek() ? "Střídáme délky not. Vždy se nejdřív podívej na značku v osnově. ❤️" : pocetDobDrzeni() === 0.5 ? `Osminová = půl doby, při ${RYTMUS_TEMPO} dob/min ${Math.round(30000 / RYTMUS_TEMPO)} ms. ❤️` : pocetDobDrzeni() === 4 ? "Jedna celá = čtyři pravidelné doby. Sleduj kruh RAZ–DVA–TŘI–ČTYŘI. ❤️" : pocetDobDrzeni() === 2 ? "Jedna půlová = dvě pravidelné doby. Sleduj kruh. ❤️" : "Jedna čtvrťová = jedna pravidelná doba. Sleduj kruh. ❤️") : jeLekceDelek() ? "Dvě čtvrťové a půlová = čtyři doby. Půlovou nepřerušuj! ❤️" : "Nejdřív si poslechni čtyři doby. Potom si je společně zahrajeme. ❤️") : akademieAktivni ? (volba.mode === "moving" ? `Připraveno! Noty pojedou tempem ${volba.tempo} not/min. 🎹` : lekceRezim === "exam" ? "Připraven na zkoušku. Žádný spěch. 🎓" : "Učíme se spolu. Klidně si dej na čas. ❤️") : "Připraveno. Stiskni „Začít“ a hraj.");
 }
 

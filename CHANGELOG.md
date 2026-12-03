@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.92 – Délky not: trénink s linkou, zkouška bez ní
+- Samostatné držení všech jednotlivých i smíšených délek: ve zkoušce není vidět časová linka, oranžová zóna, zvýrazňování dob ani časovaný pokyn k uvolnění. Rozměry plochy, nota, metronom a hodnocení zůstávají.
+- Učitel eviduje zkoušku s metronomem či bez něj odděleně od plné vizuální pomoci.
+- Zakázáno běžné označování textů a tlačítek; editovatelné vstupy a tlačítko Kopírovat v Debug Hubu zachovány. Lekce v pohybu, melodie a pomlky mají původní režimy.
+
 ## 0.1.8.91 – Čitelné pokyny při držení not
 - Samostatné držení: krátké pokyny a stručná zpětná vazba bez opakování textu u časové linky. Vysvětlení zůstává u Učitele; přesná měření a odchylky zůstávají v Debug Hubu.
 - Odstraněn duplicitní text o vypnutí metronomu; tlačítko zůstává funkční. Výška osnovy a klaviatura beze změny kvůli dřívějším regresím.
