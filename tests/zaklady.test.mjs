@@ -82,7 +82,7 @@ test("Lekce 0: nové zadání odstraní úspěch a klaviatura je mimo panel úko
   assert.ok(css.includes(".intro-panel>.intro-keyboard,.intro-panel>.intro-feedback { grid-column:1/-1; }"));
 });
 test("Lekce 0: popisky not mimo pomocné linky, dvojitá osnova s oddělenými popisky",()=>{
-  assert.ok(code.includes('viewBox:"0 0 340 160"'));
+  assert.ok(code.includes('viewBox:memo?"0 0 340 160":"0 0 240 160"'));
   assert.ok(code.includes('{x,y:153,"text-anchor":"middle"'));
   assert.ok(code.includes('viewBox:"0 0 340 210"'));
   assert.ok(code.includes('cx:155,cy:151'));
@@ -97,4 +97,16 @@ test("Lekce 0: bez miniaturního piana a výchozího popisku, zpětná vazba v �
   assert.ok(css.includes("--intro-key-height:clamp(100px,37dvh,240px)"));
   assert.ok(css.includes("grid-template-rows:auto 5px minmax(0,1fr) var(--intro-key-height)"));
   assert.ok(css.includes("min-height:var(--intro-key-height); max-height:var(--intro-key-height)"));
+});
+
+test("Lekce 0: všechny jednonotové úkoly mají společnou osnovu s vlastním sloupcem",()=>{
+  assert.ok(code.includes('if(q.typ==="note")task.classList.add("intro-note-task");'));
+  assert.ok(code.includes('if(q.typ==="staff")task.classList.add("intro-position-task");'));
+  assert.ok(code.includes('x2:memo?326:226'));
+  assert.ok(code.includes('kresli(i-2,145,q.navod?plne(q.cil):"")'));
+  const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+  assert.ok(css.includes('grid-template-areas:"counter staff" "question staff" "range staff" "feedback staff"'));
+  assert.ok(css.includes('grid-template-areas:"counter staff" "question staff" "options staff" "feedback staff"'));
+  assert.ok(css.includes('grid-area:staff; align-self:stretch; width:100%; height:100%; min-height:0; max-height:none;'));
+  assert.ok(css.includes('--intro-key-height:clamp(100px,37dvh,240px)'));
 });
