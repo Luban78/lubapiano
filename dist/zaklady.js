@@ -24,17 +24,20 @@ const STUPNE=[
  {nazev:"Pomůcka pro mezery: F A C E",text:"V mezerách houslového klíče jsou odspodu F4, A4, C5, E5. Dohromady tvoří anglické slovo FACE (obličej). Česká pomůcka: Fanda a Cyril experimentují. Nezapomeň počítat odspodu.",memo:{p:[1,3,5,7],n:["F","A","C","E"]},otazky:[65,69,72,76].map(n=>nota(n,true)).concat([72,65,76,69].map(n=>nota(n)))},
  {nazev:"Spoj notu, klávesu a zvuk",text:"Teď propojíme všechno od C4 po C5. Hraj krátkým stiskem svítící klávesy. Zatím nezáleží na délce noty ani na rychlosti. Později se naučíme rytmus, pomlky a různé délky.",otazky:[60,62,64,65,67,69,71,72].map(n=>nota(n,true))},
  {nazev:"Druhá osnova: basový klíč",text:"Klavírní noty mají často dvě osnovy. Horní s houslovým klíčem většinou hraje pravá ruka, spodní s basovým klíčem levá. Dvě tečky basového klíče obklopují čtvrtou linku F3. V basovém klíči platí jiné polohy not. Naučíme se je v basové kapitole. Na dotykové klaviatuře zatím budeme hrát vždy jednu notu.",bas:true,otazky:[vyber("Který klíč obvykle používá spodní osnova klavíru?",["Houslový","Basový"],1,"Spodní osnova má obvykle basový klíč."),vyber("Jsou polohy tónů v obou klíčích stejné?",["Ano","Ne"],1,"Klíč určuje, jaké tóny jednotlivé linky znamenají.")]},
+ {nazev:"Prsty a jejich čísla",text:"Na skutečném pianu používáme pět prstů každé ruky: 1 palec, 2 ukazovák, 3 prostředník, 4 prsteník, 5 malíček. Ruku nech uvolněnou, prsty mírně zakulacené. Pravá ruka: palec na C4, další prsty na D4, E4, F4, G4. Levá ruka: malíček na C3, prsteník na D3, prostředník na E3, ukazovák na F3 a palec na G3. Je to příklad polohy, ne pravidlo pro všechny skladby. Při MIDI cvičení ti učitel ukáže čísla pod notami. Na mobilu se učíme jen číst noty. MIDI pozná tón, ale ne použitý prst.",prstoklad:true,otazky:[vyber("Jaké číslo má palec levé ruky?",["1","3","5"],0,"Palec je vždy číslo 1."),vyber("Jaké číslo má malíček pravé ruky?",["1","4","5"],2,"Malíček je vždy číslo 5."),vyber("Kterým prstem pravé ruky zahraješ E4 v poloze C4–G4?",["2","3","4"],1,"E4 je třetí klávesa od palce, tedy prostředník."),vyber("Kterým prstem levé ruky zahraješ C3 v poloze C3–G3?",["1","3","5"],2,"V levé ruce leží na C3 malíček, číslo 5.")]},
  {nazev:"Zkus to samostatně",text:"Teď žádná svítící klávesa ani jméno noty. V klidu přečti polohu hlavičky a zahraj. Pomůcky pro linky a mezery si můžeš říkat v duchu. Když se spleteš, učitel ti pomůže; chybný úkol si potom zopakuješ bez pomoci.",test:true,otazky:[67,60,65,71,62,72,64,69,74,77,76].map(n=>nota(n))}
 ];
 const prazdny=()=>({stupen:0,otazka:0,chyba:false,hotovo:false});
 function nacti(store){
   try{
     const p=JSON.parse(store.getItem(KLIC)||"null");
+    // Původní závěrečná část se posunula z indexu 11 na 12.
+    if(p&&p.verze!==2&&p.stupen===11)p.stupen=12;
     if(p&&Number.isInteger(p.stupen)&&p.stupen>=0&&p.stupen<STUPNE.length&&Number.isInteger(p.otazka)&&p.otazka>=0&&p.otazka<STUPNE[p.stupen].otazky.length&&typeof p.chyba==="boolean"&&typeof p.hotovo==="boolean")return {...p};
   }catch{}
   return prazdny();
 }
-function uloz(store,p){try{store.setItem(KLIC,JSON.stringify(p));return true;}catch{return false;}}
+function uloz(store,p){try{store.setItem(KLIC,JSON.stringify({...p,verze:2}));return true;}catch{return false;}}
 function odpovez(p,hodnota){
   if(p.hotovo)return {stav:p,spravne:false};
   const k=STUPNE[p.stupen],q=k.otazky[p.otazka];
@@ -116,6 +119,19 @@ function basovyPrehled(){
     svg("text",{x:320,y:115,"text-anchor":"end","font-size":13,fill:"#d4edf1"},"Basový · obvykle levá ruka"));
   return v;
 }
+function prehledPrstokladu(){
+  const v=svg("svg",{viewBox:"0 0 340 118",class:"intro-staff intro-finger-guide",role:"img","aria-label":"Pravá ruka C4 až G4, prsty 1 až 5. Levá ruka C3 až G3, prsty 5 až 1."});
+  for(const [j,od,prava] of [[0,60,true],[1,48,false]]){
+    const x0=8+j*170;
+    v.append(svg("text",{x:x0+77,y:12,"text-anchor":"middle","font-size":11,fill:"#bcecf0"},prava?"Pravá ruka":"Levá ruka"));
+    [0,2,4,5,7].forEach((n,i)=>{
+      const x=x0+i*30;
+      v.append(svg("rect",{x,y:20,width:29,height:92,rx:2,fill:"#eaf4f5",stroke:"#68858e"}),svg("text",{x:x+14.5,y:85,"text-anchor":"middle","font-size":15,"font-weight":700,fill:"#176b7b"},prava?i+1:5-i),svg("text",{x:x+14.5,y:104,"text-anchor":"middle","font-size":10,fill:"#103542"},plne(od+n)));
+    });
+    for(const i of [0,1,3])v.append(svg("rect",{x:x0+i*30+21,y:20,width:17,height:45,rx:2,fill:"#142830"}));
+  }
+  return v;
+}
 function vytvor(panel,store,sound,hotovoFn){
   let stav=nacti(store),ukaz=false,zprava="",ceka=false,casovac=null;
   function pozastav(){
@@ -149,6 +165,7 @@ function vytvor(panel,store,sound,hotovoFn){
     vysvetleni.append(element("p",k.text));
     guide.append(element("h2",k.nazev),vysvetleni);
     if(k.bas)guide.append(basovyPrehled());
+    if(k.prstoklad)guide.append(prehledPrstokladu());
     if(k.memo&&!k.test&&q.navod)guide.append(osnova(q,k.memo));
     const task=element("div",undefined,"intro-task");
     if(q.typ==="note")task.classList.add("intro-note-task");
