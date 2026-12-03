@@ -66,7 +66,7 @@ function pripravProud(sirka = 350) {
     proud: osnova.querySelector(".rhythm-note-stream")};
 }
 
-test("Lekce 28–29 ukazují proud not s náhledem za hranici aktuálního taktu", () => {
+test("Lekce 29–30 ukazují proud not s náhledem za hranici aktuálního taktu", () => {
   const t = pripravProud(350);
   assert.ok(t.proud, "existuje jediná plynulá notová řada");
   assert.equal(t.noty.length, 13, "všech pět taktů je vykresleno před začátkem hry");
@@ -92,16 +92,16 @@ test("Celá i půlová nota v proudící osnově zachovává správný tvar", ()
   assert.deepEqual(pulova.children.map((u) => u.tag), ["ellipse", "line"]);
 });
 
-test("Pruh přejede dva rozestupy během 3–2–1 a první nota dorazí přesně na TEĎ", () => {
+test("Pruh přejede dva rozestupy během 4–3–2–1 a první nota dorazí přesně na TEĎ", () => {
   const t = pripravProud();
   const posun = funkce("aktualizujProudRytmu", {
     ui: t.ui, cviceni: t.cviceni, CELKEM: 20, RYTMUS_TEMPO: 40,
     rytmusStav: t.stav, jeLekceRytmuBezLinky: () => true,
   });
   const krok = Number(t.ui.svg.dataset.rhythmStreamStep);
-  posun(-3500);
+  posun(-5000);
   assert.equal(t.proud.attrs.transform, `translate(${(2 * krok).toFixed(2)} 0)`, "první nota ještě není na čáře HRAJ");
-  posun(-1250);
+  posun(-2000);
   assert.equal(t.proud.attrs.transform, `translate(${krok.toFixed(2)} 0)`, "uprostřed odpočtu je nota o rozestup blíž");
   posun(1000);
   assert.equal(t.proud.attrs.transform, "translate(0.00 0)", "přesně na začátku hry je první nota pod čárou");
@@ -135,7 +135,7 @@ test("Hodnocení a počítací kolečka zůstanou navázaná na skutečný takt 
   assert.ok(t.kruhy[3].classList.contains("is-half-tail"));
 });
 
-test("Odpočet lekcí 28–29 leží pod notami, na šířku vlevo od herní čáry", () => {
+test("Odpočet lekcí 29–30 leží pod notami, na šířku vlevo od herní čáry", () => {
   assert.match(css, /\.app-shell\.rhythm-mode\.duration-mode\.pulse-mode \.play-instruction\.is-countdown,[\s\S]*?top: 69%;/);
   assert.match(css, /\.app-shell\.focus\.rhythm-mode\.duration-mode\.pulse-mode \.play-instruction\.is-countdown,[\s\S]*?left: 58px;/);
   assert.match(js, /Na osnově je TYRKYSOVÁ ČÁRA/);

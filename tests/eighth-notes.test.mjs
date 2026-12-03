@@ -15,12 +15,12 @@ function funkce(jmeno, kontext = {}) {
   return vm.runInNewContext(`(${js.slice(zacatek, konec)})`, kontext);
 }
 
-test("Lekce 21 je rytmická výzva po třech pomalých lekcích a měří nástup, ne držení", () => {
-  assert.equal(LEKCE.length, 36);
-  assert.equal(LEKCE[20].nazev, "Osminová v rytmu");
-  assert.equal(LEKCE[20].krok, "eighth-only");
-  assert.equal(LEKCE[20].typ, "pulse");
-  assert.match(LEKCE[20].rada, /‚RAZ‘.*metronomu.*‚A‘.*půlce/);
+test("Lekce 22 je rytmická výzva po třech pomalých lekcích a měří nástup, ne držení", () => {
+  assert.equal(LEKCE.length, 37);
+  assert.equal(LEKCE[21].nazev, "Osminová v rytmu");
+  assert.equal(LEKCE[21].krok, "eighth-only");
+  assert.equal(LEKCE[21].typ, "pulse");
+  assert.match(LEKCE[21].rada, /‚RAZ‘.*metronomu.*‚A‘.*půlce/);
   assert.match(js, /const OSMINA_TOLERANCE_MS = 200;/);
   assert.match(js, /const OSMINA_TOLERANCE_TRENING_MS = 230;/);
   assert.match(js, /const OSMINA_UVODNI_DOBY = 0;/);
@@ -117,7 +117,7 @@ test("Při osminách se hodnotí šestnáct stisků a vynechaný meziúder se sk
   assert.ok(zpravy.some((z) => z.includes("osminová chyběla")));
 });
 
-test("Kruhový odpočet 3, 2, 1 ubývá plynule, přesně na konci ukáže TEĎ a hned se hraje", () => {
+test("Kruhový odpočet 4, 3, 2, 1 ubývá plynule, přesně na konci ukáže TEĎ a hned se hraje", () => {
   const cviceni = Array.from({length: 16}, () => ({stav: null}));
   const kliky = [];
   const tridy = new Set(["is-countdown"]);
@@ -131,7 +131,7 @@ test("Kruhový odpočet 3, 2, 1 ubývá plynule, přesně na konci ukáže TEĎ 
     vykresliOsnovuRytmu: () => {}, zmenaStatistik: () => {},
     aktualizujZvyrazneniOsmin: () => {}, requestAnimationFrame: () => {}, konciCviceni: () => {},
   });
-  for (const [cas, cislo] of [[-3000, "3"], [-2000, "2"], [-1000, "1"]]) {
+  for (const [cas, cislo] of [[-4000, "4"], [-3000, "3"], [-2000, "2"], [-1000, "1"]]) {
     animuj(cas, 1);
     assert.equal(pokyny.textContent, cislo);
     assert.equal(pokyny.progress, "360deg");
@@ -139,7 +139,7 @@ test("Kruhový odpočet 3, 2, 1 ubývá plynule, přesně na konci ukáže TEĎ 
     assert.equal(pokyny.progress, "180deg", "kruh je po půl sekundě napůl vyprázdněný");
   }
   animuj(0, 1);
-  assert.deepEqual(kliky, [false, false, false, true], "tři odpočtové kliky a zdůrazněný první herní úder");
+  assert.deepEqual(kliky, [false, false, false, false, true], "čtyři odpočtové kliky a zdůrazněný první herní úder");
   assert.equal(pokyny.textContent, "TEĎ!");
   assert.ok(tridy.has("is-go") && !tridy.has("is-countdown"));
   assert.equal(cviceni[0].stav, null, "první nota se nehodnotí jako zmeškaná před vlastním úderem");
@@ -148,7 +148,7 @@ test("Kruhový odpočet 3, 2, 1 ubývá plynule, přesně na konci ukáže TEĎ 
   assert.match(pokyny.textContent, /Dvě osminové na každou dobu/);
 });
 
-test("Kruhový odpočet se zobrazuje v lekcích 12 a 18 i na šířku", () => {
+test("Kruhový odpočet se zobrazuje v rytmických lekcích i na šířku", () => {
   const css = readFileSync(new URL("../dist/style.css", import.meta.url), "utf8");
   assert.match(js, /ui\.shell\.classList\.toggle\("eighth-mode", osminy\)/);
   assert.match(js, /ui\.shell\.classList\.toggle\("pulse-mode", rytmus && !osminy && !drzeni\)/);

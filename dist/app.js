@@ -90,7 +90,7 @@ const TRVANI_POSUNU_KLIDU = 320;
 // Jedno tempo pro všechny rytmické lekce v Akademii (i zkoušky).
 let RYTMUS_TEMPO = 60;
 const TEMPA_RYTMU_AKADEMIE = [20, 30, 40, 50, 60];
-// Lekce 12 začíná hned po viditelném odpočtu 4–3–2–1, bez skrytých úvodních dob.
+// Lekce 12–13 začínají hned po viditelném odpočtu 4–3–2–1, bez skrytých úvodních dob.
 const RYTMUS_ROZBEH = 0;
 // U osminových je odpočet 4 dob samotným rozběhem; žádné skryté čtyři doby navíc.
 const OSMINA_UVODNI_DOBY = 0;
@@ -2339,7 +2339,7 @@ function zmenZvyraznenouDobu(cislo = -1) {
   const delky = typeof jeLekceDelek === "function" && jeLekceDelek();
   const proud = typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky();
   const stav = typeof rytmusStav !== "undefined" ? rytmusStav : null;
-  // Lekce 12 kreslí stejné čtyři noty stále dokola; hodnocení však patří
+  // Lekce 12–13 kreslí stejné čtyři noty stále dokola; hodnocení však patří
   // vždy aktuální čtveřici, jinak zelená světla z prvního taktu nezmizí.
   const takt = (!delky || proud) && stav?.typ === "run" && stav.posledniTik >= RYTMUS_ROZBEH
     ? Math.max(0, Math.min(Math.floor((cviceni.length - 1) / 4), Math.floor((stav.posledniTik - RYTMUS_ROZBEH) / 4)))

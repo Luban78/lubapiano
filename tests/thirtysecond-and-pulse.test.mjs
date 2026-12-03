@@ -16,41 +16,41 @@ function funkce(jmeno, kontext = {}) {
   return vm.runInNewContext(`(${js.slice(zacatek, konec)})`, kontext);
 }
 
-test("Lekce 25–30 jsou hratelné; 31–36 zatím zůstává uzamčeno", () => {
-  assert.equal(LEKCE.length, 36);
-  assert.deepEqual(Array.from(LEKCE.slice(24, 29), (l) => l.krok), [
+test("Lekce 26–31 jsou hratelné; 32–37 zatím zůstává uzamčeno", () => {
+  assert.equal(LEKCE.length, 37);
+  assert.deepEqual(Array.from(LEKCE.slice(25, 30), (l) => l.krok), [
     "thirtysecond-hold", "mix-short-three", "mix-six", "pulse-basic", "pulse-extended",
   ]);
-  assert.ok(LEKCE.slice(24, 29).every((l) => l.typ === "duration" && !l.pripravujeme));
-  assert.equal(LEKCE[29].krok, "rests-basic");
-  assert.equal(LEKCE[29].typ, "duration");
-  assert.ok(!LEKCE[29].pripravujeme);
-  assert.ok(LEKCE.slice(30).every((l) => l.pripravujeme === true));
+  assert.ok(LEKCE.slice(25, 30).every((l) => l.typ === "duration" && !l.pripravujeme));
+  assert.equal(LEKCE[30].krok, "rests-basic");
+  assert.equal(LEKCE[30].typ, "duration");
+  assert.ok(!LEKCE[30].pripravujeme);
+  assert.ok(LEKCE.slice(31).every((l) => l.pripravujeme === true));
   const drzeni = funkce("jeLekceDrzeni", {LEKCE, jeLekceDelek: () => true});
-  for (const i of [24, 25, 26]) assert.equal(drzeni(i), true);
-  for (const i of [27, 28]) assert.equal(drzeni(i), false, "v rytmu bez linky se nečeká na volný stisk");
+  for (const i of [25, 26, 27]) assert.equal(drzeni(i), true);
+  for (const i of [28, 29]) assert.equal(drzeni(i), false, "v rytmu bez linky se nečeká na volný stisk");
   const puls = funkce("jeLekceRytmuBezLinky", {LEKCE, jeLekceDelek: () => true});
-  assert.equal(puls(27), true);
   assert.equal(puls(28), true);
   assert.equal(puls(29), true);
-  assert.equal(drzeni(29), false);
-  assert.equal(puls(26), false);
+  assert.equal(puls(30), true);
+  assert.equal(drzeni(30), false);
+  assert.equal(puls(27), false);
 });
 
 test("Dvaatřicetinová trvá osminu doby a dvě smíšené lekce využívají šest různých hodnot", () => {
-  const ctx = {LEKCE, vybranaLekce: 24, index: 0, cviceni: [{delkaDoby: 0.125}, {delkaDoby: 4}], rytmusStav: {cekamNaDalsi: false}};
+  const ctx = {LEKCE, vybranaLekce: 25, index: 0, cviceni: [{delkaDoby: 0.125}, {delkaDoby: 4}], rytmusStav: {cekamNaDalsi: false}};
   const pocet = funkce("pocetDobDrzeni", ctx);
   assert.equal(pocet(), 0.125);
-  ctx.vybranaLekce = 26;
+  ctx.vybranaLekce = 27;
   assert.equal(pocet(), 0.125);
   ctx.index = 1;
   assert.equal(pocet(), 4);
   const slovy = funkce("dobyDrzeniSlovy", {pocetDobDrzeni: () => 0.125});
-  assert.equal(slovy(24), "osminu doby");
+  assert.equal(slovy(25), "osminu doby");
   const vzory = [
-    [24, Array(10).fill(0.125)],
-    [25, [0.5, 0.25, 0.125, 0.5, 0.25, 0.125, 0.5, 0.25, 0.125, 0.5]],
-    [26, [0.125, 0.25, 0.5, 1, 2, 4, 0.125, 0.25, 0.5, 1]],
+    [25, Array(10).fill(0.125)],
+    [26, [0.5, 0.25, 0.125, 0.5, 0.25, 0.125, 0.5, 0.25, 0.125, 0.5]],
+    [27, [0.125, 0.25, 0.5, 1, 2, 4, 0.125, 0.25, 0.5, 1]],
   ];
   for (const [vybranaLekce, vzor] of vzory) {
     const kontext = {LEKCE, vybranaLekce, jeLekceDrzeni: () => true,
@@ -102,7 +102,7 @@ test("Osminka doby má pevné značky RAZ a ⅛ a tik přesně při konci", () =
   assert.deepEqual(kliky, [true, false]);
 });
 
-test("Jedno tempo 20/30/40/50/60 platí pro každou rytmickou lekci", () => {
+test("Jedno tempo 20/30/40/50/60 platí pro původní rytmické lekce", () => {
   const tlacitka = [20, 30, 40, 50, 60].map((tempo) => ({
     dataset: {rhythmTempo: String(tempo)}, firstChild: {textContent: `${tempo} `},
     attrs: {}, querySelector: () => ({set textContent(v) {}}),
@@ -153,13 +153,13 @@ test("Praporky tvoří barevně s hlavičkou a nožičkou jeden celek", () => {
   }
 });
 
-test("Odpočet 3–2–1 při 40 dob/min trvá přesně tři doby po 1,5 s", () => {
+test("Odpočet 4–3–2–1 při 40 dob/min trvá přesně čtyři doby po 1,5 s", () => {
   const kliky = [];
   const zmeny = [];
   const pokyny = {textContent: "", progress: "", style: {setProperty(_, hodnota) {this.progress = hodnota; pokyny.progress = hodnota;}},
     classList: {add() {}, remove() {}}};
   const ctx = {
-    rytmusStav: {typ: "run", zacatek: 4500, posledniTik: -1}, rytmusToken: 4,
+    rytmusStav: {typ: "run", zacatek: 6000, posledniTik: -1}, rytmusToken: 4,
     hotovo: false, rucnePozastaveno: false, index: 0,
     RYTMUS_TEMPO: 40, RYTMUS_ROZBEH: 0, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
     cviceni: Array.from({length: 20}, () => ({stav: null})),
@@ -169,7 +169,7 @@ test("Odpočet 3–2–1 při 40 dob/min trvá přesně tři doby po 1,5 s", () 
     zpetnaVazba: () => {}, zmenaStatistik: () => {}, konciCviceni: () => {},
   };
   const tik = funkce("aktualizujRytmus", ctx);
-  for (const [ms, cislo] of [[0, "3"], [1500, "2"], [3000, "1"]]) {
+  for (const [ms, cislo] of [[0, "4"], [1500, "3"], [3000, "2"], [4500, "1"]]) {
     tik(ms, 4);
     assert.equal(pokyny.textContent, cislo);
     assert.equal(pokyny.progress, "360deg");
@@ -177,9 +177,9 @@ test("Odpočet 3–2–1 při 40 dob/min trvá přesně tři doby po 1,5 s", () 
     assert.equal(pokyny.progress, "180deg", "kruh za polovinu doby ubude napůl");
     zmeny.push(cislo);
   }
-  tik(4500, 4);
-  assert.deepEqual(zmeny, ["3", "2", "1"]);
-  assert.deepEqual(kliky, [false, false, false, true], "první herní úder navazuje na stejný rytmus");
+  tik(6000, 4);
+  assert.deepEqual(zmeny, ["4", "3", "2", "1"]);
+  assert.deepEqual(kliky, [false, false, false, false, true], "první herní úder navazuje na stejný rytmus");
   assert.equal(pokyny.textContent, "TEĎ!");
   assert.match(js, /RYTMUS_POCET_ODPOCTOVYCH_DOB \* 60000 \/ RYTMUS_TEMPO/);
 });
@@ -189,7 +189,7 @@ test("Osminová v rytmu má také odpočet podle společného metronomu", () => 
   const pokyny = {textContent: "", progress: "", style: {setProperty(_, hodnota) {pokyny.progress = hodnota;}},
     classList: {add() {}, remove() {}}};
   const ctx = {
-    rytmusStav: {typ: "run", zacatek: 4500, posledniTik: -1}, rytmusToken: 5,
+    rytmusStav: {typ: "run", zacatek: 6000, posledniTik: -1}, rytmusToken: 5,
     hotovo: false, RYTMUS_TEMPO: 40, OSMINA_UVODNI_DOBY: 0,
     index: 0, cviceni: Array.from({length: 16}, () => ({stav: null})),
     ui: {instructions: pokyny}, requestAnimationFrame: () => {},
@@ -199,15 +199,17 @@ test("Osminová v rytmu má také odpočet podle společného metronomu", () => 
   };
   const tik = funkce("aktualizujOsminy", ctx);
   tik(0, 5);
-  assert.equal(pokyny.textContent, "3");
+  assert.equal(pokyny.textContent, "4");
   tik(750, 5);
   assert.equal(pokyny.progress, "180deg");
   tik(1500, 5);
-  assert.equal(pokyny.textContent, "2");
+  assert.equal(pokyny.textContent, "3");
   tik(3000, 5);
-  assert.equal(pokyny.textContent, "1");
+  assert.equal(pokyny.textContent, "2");
   tik(4500, 5);
-  assert.deepEqual(kliky, [false, false, false, true]);
+  assert.equal(pokyny.textContent, "1");
+  tik(6000, 5);
+  assert.deepEqual(kliky, [false, false, false, false, true]);
   assert.equal(pokyny.textContent, "TEĎ!");
 });
 
@@ -219,10 +221,10 @@ test("Bez progressbaru I používá čtvrťové a půlové, II přidá celou na 
     });
     return Array.from(generuj(), (n) => n.delkaDoby);
   }
-  const zaklad = vytvor(27);
+  const zaklad = vytvor(28);
   assert.equal(zaklad.length, 20);
   assert.ok(zaklad.filter((d) => d > 0).every((d) => d === 1 || d === 2));
-  const dalsi = vytvor(28);
+  const dalsi = vytvor(29);
   assert.equal(dalsi.length, 20);
   assert.deepEqual(dalsi.filter((d) => d > 0), [4, 4, 4, 4, 4]);
   assert.match(js, /ui\.durationGuide\.hidden = !drzeni;/, "linka je skrytá při obou rytmických lekcích");
@@ -249,19 +251,19 @@ test("Celá nota v rytmu bez linky se kreslí prázdnou hlavičkou bez nožičky
   assert.deepEqual(Array.from(noty[0].children, (n) => n.tag), ["ellipse"]);
 });
 
-test("Lekce 30 se odemkne až po dvou zkouškách 29 a lekce 31 zůstává plánovaná", () => {
-  const postupAkademie = {zkousky: Array(36).fill(0)};
-  postupAkademie.zkousky.fill(2, 0, 28);
+test("Lekce 31 se odemkne až po dvou zkouškách 30 a lekce 32 zůstává plánovaná", () => {
+  const postupAkademie = {zkousky: Array(37).fill(0)};
+  postupAkademie.zkousky.fill(2, 0, 29);
   const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie});
-  assert.equal(odemcena(28), true);
-  assert.equal(odemcena(29), false);
-  postupAkademie.zkousky[28] = 1;
-  assert.equal(odemcena(29), false);
-  postupAkademie.zkousky[28] = 2;
   assert.equal(odemcena(29), true);
-  postupAkademie.zkousky[29] = 2;
   assert.equal(odemcena(30), false);
-  assert.deepEqual(postupAkademie.zkousky.slice(0,30), Array(30).fill(2));
+  postupAkademie.zkousky[29] = 1;
+  assert.equal(odemcena(30), false);
+  postupAkademie.zkousky[29] = 2;
+  assert.equal(odemcena(30), true);
+  postupAkademie.zkousky[30] = 2;
+  assert.equal(odemcena(31), false);
+  assert.deepEqual(postupAkademie.zkousky.slice(0,31), Array(31).fill(2));
 });
 
 test("Nastavení pomlk a hlasitosti metronomu se zobrazí pouze v příslušných lekcích", () => {

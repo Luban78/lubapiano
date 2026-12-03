@@ -18,8 +18,9 @@ function funkce(jmeno, kontext = {}) {
 }
 
 test("Lekce 12 je první opravdová rytmická lekce za 11 dokončenými lekcemi", () => {
-  assert.equal(LEKCE.length, 36);
-  assert.equal(LEKCE[11].nazev, "Co je doba?");
+  assert.equal(LEKCE.length, 37);
+  assert.equal(LEKCE[11].nazev, "První pravidelná doba");
+  assert.equal(LEKCE[12].nazev, "Co je doba?");
   assert.equal(LEKCE[11].typ, "pulse");
   assert.ok(LEKCE.slice(0, 11).every((lekce) => lekce.typ !== "pulse"));
   const odemcena = funkce("lekceOdemcena", {postupAkademie: {zkousky: Array(12).fill(2)}});
@@ -130,7 +131,7 @@ test("Časová tolerance je symetrická, předčasný i pozdní úder se hodnot�
   for (const ms of [-321, -480, 321, 480]) assert.equal(hodnot(ms), "bad", `${ms} ms`);
 });
 
-test("Hned první doba po 3–2–1 se hodnotí, ale během odpočtu se nehodnotí nic", () => {
+test("Hned první doba po 4–3–2–1 se hodnotí, ale během odpočtu se nehodnotí nic", () => {
   const cviceni = Array.from({length: 20}, () => ({midi: 64, stav: null}));
   const reakce = [];
   const ctx = {
@@ -185,13 +186,13 @@ test("Metronom vynechané údery uzná jako chyby a nespustí falešný výslede
   assert.equal(hotovo, 1);
 });
 
-test("Lekce 12 ukazuje plynulý kruhový odpočet 3, 2, 1 a hned poté TEĎ", () => {
+test("Lekce 12 ukazuje plynulý kruhový odpočet 4, 3, 2, 1 a hned poté TEĎ", () => {
   const kliky = [];
   const zpravy = [];
   const promenne = {};
   const instrukce = {textContent: "", style: {setProperty: (klic, hodnota) => {promenne[klic] = hodnota;}}, classList: {remove: () => {}, add: () => {}}};
   const ctx = {
-    rytmusStav: {typ: "run", zacatek: 3000, posledniTik: -1}, rytmusToken: 7,
+    rytmusStav: {typ: "run", zacatek: 4000, posledniTik: -1}, rytmusToken: 7,
     hotovo: false, rucnePozastaveno: false, index: 0,
     RYTMUS_TEMPO: 60, RYTMUS_ROZBEH: 0, RYTMUS_TOLERANCE_MS: 320, CELKEM: 20,
     cviceni: Array.from({length: 20}, () => ({stav: null})),
@@ -203,31 +204,33 @@ test("Lekce 12 ukazuje plynulý kruhový odpočet 3, 2, 1 a hned poté TEĎ", ()
   };
   const tik = funkce("aktualizujRytmus", ctx);
   tik(100, 7);
-  assert.match(instrukce.textContent, /3/);
+  assert.match(instrukce.textContent, /4/);
   assert.equal(promenne["--countdown-progress"], "324deg");
   tik(1100, 7);
-  assert.match(instrukce.textContent, /2/);
+  assert.match(instrukce.textContent, /3/);
   tik(2100, 7);
+  assert.match(instrukce.textContent, /2/);
+  tik(3100, 7);
   assert.match(instrukce.textContent, /1/);
-  assert.equal(kliky.length, 3, "každé číslo odpočtu doprovází jeden klik");
+  assert.equal(kliky.length, 4, "každé číslo odpočtu doprovází jeden klik");
   assert.equal(ctx.index, 0, "odpočet se nesmí hodnotit jako chyba");
-  tik(3000, 7);
-  assert.equal(kliky.length, 4, "první hodnocený úder přijde hned po odpočtu");
+  tik(4000, 7);
+  assert.equal(kliky.length, 5, "první hodnocený úder přijde hned po odpočtu");
   assert.match(instrukce.textContent, /TEĎ/);
 });
 
 test("Trenér rytmu počítá brzy, pozdě a vynecháno, nezaměňuje je se slabou notou E4", () => {
-  const zaznamyTrenera = {lekce: Array.from({length: 12}, () => ({pocet: 0, posledni: null, noty: {}, rytmus: {brzy: 0, pozde: 0, zmeskane: 0}}))};
+  const zaznamyTrenera = {lekce: Array.from({length: 13}, () => ({pocet: 0, posledni: null, noty: {}, rytmus: {brzy: 0, pozde: 0, zmeskane: 0}}))};
   let ulozeni = 0;
   const uloz = funkce("ulozVysledekTrenera", {
     LEKCE, zaznamyTrenera, ulozZaznamyTrenera: () => { ulozeni++; return true; },
   });
-  uloz(11, [{stav: "bad", odchylkaRytmu: -390}, {stav: "bad", odchylkaRytmu: 430}, {stav: "miss"}, {stav: "ok"}], "practice", 25);
+  uloz(12, [{stav: "bad", odchylkaRytmu: -390}, {stav: "bad", odchylkaRytmu: 430}, {stav: "miss"}, {stav: "ok"}], "practice", 25);
   assert.equal(ulozeni, 1);
-  assert.deepEqual({...zaznamyTrenera.lekce[11].rytmus}, {brzy: 1, pozde: 1, zmeskane: 1});
-  assert.equal(zaznamyTrenera.lekce[11].pocet, 1);
+  assert.deepEqual({...zaznamyTrenera.lekce[12].rytmus}, {brzy: 1, pozde: 1, zmeskane: 1});
+  assert.equal(zaznamyTrenera.lekce[12].pocet, 1);
   const slabe = funkce("slabeNotyTrenera", {LEKCE, zaznamyTrenera});
-  assert.deepEqual(Array.from(slabe(11)), []);
+  assert.deepEqual(Array.from(slabe(12)), []);
 });
 
 test("Pauza neposune následující dobu a po pokračování zůstane stejná série", () => {
