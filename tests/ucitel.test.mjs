@@ -115,12 +115,12 @@ test("Reset: tlačítko má samostatné potvrzení a nenabízí se během hry ne
   assert.ok(!app.includes("localStorage.clear()"));
 });
 
-function rizenyPokus(d,lekce=0,ok=20){
+function rizenyPokus(d,lekce=0,ok=20,reakceMs){
   const p=U.planCteni(d,"dotyk",lekce);
   const meta=podminky("dotyk",{lekce,rezim:p.rezim,faze:p.faze,pomoc:"cteni-"+p.mode,tempo:p.tempo,metronom:false});
   const session=U.novyPokus(meta);
   U.prijmiVstup(session,"dotyk");
-  return U.dokoncit(d,session,Array.from({length:20},(_,i)=>({midi:64+i%3,stav:i<ok?"ok":"bad"})),123);
+  return U.dokoncit(d,session,Array.from({length:20},(_,i)=>({midi:64+i%3,stav:i<ok?"ok":"bad",reakceMs})),123);
 }
 test("Řízené čtení: dva jisté pokusy v každém stupni a dvě bezchybné zkoušky",()=>{
   const d=U.prazdna();
@@ -163,4 +163,65 @@ test("Řízené čtení: stav a slabiny přežijí načtení, reset vrátí prvn
   assert.equal(U.resetDotyk(store,36).ok,true);
   assert.equal(U.planCteni(U.nacti(store),"dotyk",0).jiste,0);
   assert.equal(U.cteniNoty(U.nacti(store),"dotyk",0).noty[64],undefined);
+});
+
+test("Adaptivní tempo: rychlá a pomalá reakce určují různý start",()=>{
+  const a=U.prazdna(),b=U.prazdna();
+  rizenyPokus(a,0,20,300);rizenyPokus(a,0,20,300);
+  rizenyPokus(b,0,20,1700);rizenyPokus(b,0,20,1700);
+  assert.equal(U.planCteni(a,"dotyk",0).tempo,100);
+  assert.equal(U.planCteni(b,"dotyk",0).tempo,20);
+  rizenyPokus(a);rizenyPokus(a);
+  assert.equal(U.planCteni(a,"dotyk",0).tempo,120);
+  rizenyPokus(a);rizenyPokus(a);
+  assert.equal(U.planCteni(a,"dotyk",0).rezim,"exam");
+  assert.equal(U.planCteni(a,"dotyk",0).tempo,120);
+});
+test("Adaptivní tempo: 85 % drží, 80 % zpomalí, pod 70 % výrazněji",()=>{
+  const d=U.prazdna();rizenyPokus(d,0,20,450);rizenyPokus(d,0,20,450);
+  const a=U.planCteni(d,"dotyk",0).tempo;
+  rizenyPokus(d,0,17);assert.equal(U.planCteni(d,"dotyk",0).tempo,a);
+  rizenyPokus(d,0,16);assert.equal(U.planCteni(d,"dotyk",0).tempo,a-5);
+  rizenyPokus(d,0,13);assert.equal(U.planCteni(d,"dotyk",0).tempo,a-20);
+});
+test("Adaptivní tempo: přenos z dokončené lekce a starý plán",()=>{
+  const d=U.prazdna();for(let i=0;i<8;i++)rizenyPokus(d,0,20,300);
+  assert.equal(U.planCteni(d,"dotyk",0).zkousky,2);
+  assert.equal(U.planCteni(d,"dotyk",0).zkouskoveTempo,120);
+  rizenyPokus(d,1);rizenyPokus(d,1);
+  assert.equal(U.planCteni(d,"dotyk",1).tempo,95);
+  assert.equal(U.planCteni(d,"midi",1).tempo,0);
+  d.profily.dotyk.cteni[2]={stupen:3,zkousky:1,jiste:0,obtizne:0};
+  assert.equal(U.planCteni(d,"dotyk",2).tempo,35);
+  assert.equal(U.planCteni(d,"dotyk",2).zkousky,1);
+  let txt="";const store={setItem:(k,v)=>txt=v,getItem:()=>txt};
+  U.uloz(d,store);
+  assert.equal(U.planCteni(U.nacti(store),"dotyk",1).tempo,95);
+});
+test("Adaptivní tempo: pomalé reakce mají přednost před předchozí rychlou lekcí",()=>{
+  const d=U.prazdna();for(let i=0;i<8;i++)rizenyPokus(d,0,20,300);
+  rizenyPokus(d,1,20,1500);rizenyPokus(d,1,20,1500);
+  assert.equal(U.planCteni(d,"dotyk",1).tempo,25);
+});
+test("Adaptivní tempo: malý vzorek, chyby a nereálné časy se nepoužívají",()=>{
+  const a=Array.from({length:20},(_,i)=>({stav:i<11?"ok":"bad",reakceMs:300}));
+  assert.equal(U.odhadTempa(a).tempo,0);
+  const b=Array.from({length:20},(_,i)=>({stav:"ok",reakceMs:i<4?30:i<15?300:900}));
+  assert.equal(U.odhadTempa(b).pocet,16);
+  assert.equal(U.odhadTempa(b).ms,900);
+});
+test("Adaptivní tempo: měření první odpovědi a pauzy v integraci",()=>{
+  const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+  const ctx=vm.createContext({ucitelPokus:{faze:"cteni-rizene-0"},spusteno:true,bezi:true,hotovo:false,rucnePozastaveno:false,animaceKlidu:null,stavSvg:{},cviceni:[{stav:null},{stav:null},{stav:null}],index:0});
+  for(const name of ["ucitelPripravenaNota","ucitelZmerNotu","ucitelPrerusMereni"]){
+    const i=app.indexOf("function "+name+"(");
+    vm.runInContext(app.slice(i,app.indexOf("\n}",i)+2),ctx);
+  }
+  ctx.ucitelPripravenaNota(1000);ctx.ucitelZmerNotu(ctx.cviceni[0],true,1400);
+  assert.equal(ctx.cviceni[0].reakceMs,400);
+  ctx.index=1;ctx.animaceKlidu={};ctx.ucitelPripravenaNota(1500);ctx.animaceKlidu=null;ctx.ucitelPripravenaNota(1800);
+  ctx.ucitelPrerusMereni();ctx.ucitelPripravenaNota(2500);ctx.ucitelZmerNotu(ctx.cviceni[1],true,2800);
+  assert.equal(ctx.cviceni[1].reakceMs,undefined);
+  ctx.index=2;ctx.ucitelPripravenaNota(3000);ctx.ucitelZmerNotu(ctx.cviceni[2],false,3300);ctx.ucitelZmerNotu(ctx.cviceni[2],true,3500);
+  assert.equal(ctx.cviceni[2].reakceMs,undefined);
 });
