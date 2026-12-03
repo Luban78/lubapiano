@@ -9,7 +9,7 @@
   const POMOCI=["plna","linka","rozjezd","metronom","samostatne"];
   const prazdna=()=>({verze:1,profily:{dotyk:{lekce:{},cteni:{}},midi:{lekce:{},cteni:{}}}});
   const STUPNE_CTENI=[{mode:"still",tempo:0,rezim:"practice"},{mode:"moving",tempo:25,rezim:"practice"},{mode:"moving",tempo:35,rezim:"practice"},{mode:"moving",tempo:35,rezim:"exam"}];
-  const prazdneCteni=()=>({stupen:0,zkousky:0,jiste:0,obtizne:0,tempo:0,odhad:0,zkouskoveTempo:0});
+  const prazdneCteni=()=>({stupen:0,zkousky:0,jiste:0,obtizne:0,tempo:0,odhad:0,zkouskoveTempo:0,jiste100:false,overenoRychleji:false});
   const omezTempo=t=>Math.max(20,Math.min(140,Math.round(t/5)*5));
   const platneTempo=t=>cele(t,20,140)&&t%5===0;
   function platneCteni(p){
@@ -19,14 +19,17 @@
     return {stupen:p.stupen,zkousky:p.zkousky,jiste:p.jiste,obtizne:p.obtizne,
       tempo:platneTempo(p.tempo)?p.tempo:STUPNE_CTENI[p.stupen].tempo,
       odhad:platneTempo(p.odhad)?p.odhad:0,
+      jiste100:p.jiste===1&&p.jiste100===true,
+      overenoRychleji:p.overenoRychleji===true,
       zkouskoveTempo:p.zkousky?(platneTempo(p.zkouskoveTempo)?p.zkouskoveTempo:35):0};
   }
   function predchoziTempo(data,profil,lekce){
-    for(let i=lekce-1;i>=0;i--){
+    let tempo=0,pocet=0;
+    for(let i=lekce-1;i>=0&&pocet<3;i--){
       const p=data.profily[profil]?.cteni?.[i];
-      if(platneCteni(p)&&p.zkousky===2)return normalizujCteni(p).zkouskoveTempo;
+      if(platneCteni(p)&&p.zkousky===2){tempo=Math.max(tempo,normalizujCteni(p).zkouskoveTempo);pocet++;}
     }
-    return 0;
+    return tempo;
   }
   function planCteni(data,profil,lekce){
     const p=data.profily[profil]?.cteni?.[lekce];
@@ -56,28 +59,36 @@
         q.stupen=2;
         if(procent<85)q.tempo=omezTempo(p.tempo-(procent<70?15:5));
       }
-      q.jiste=0;q.obtizne=0;
+      q.jiste=0;q.jiste100=false;q.obtizne=0;
     }else if(procent>=95){
       q.obtizne=0;
       if(p.stupen===0&&platneTempo(z.odhadTempa))q.odhad=p.jiste&&q.odhad?Math.min(q.odhad,z.odhadTempa):z.odhadTempa;
       if(q.jiste===1){
-        q.jiste=0;
+        const bezchybne=q.jiste100&&procent===100;
+        const pred=predchoziTempo(data,z.profil,z.lekce);
+        q.jiste=0;q.jiste100=false;
         if(p.stupen===0){
-          const pred=predchoziTempo(data,z.profil,z.lekce);
           // Nové noty mají vlastní měření, ověřená minulá rychlost je
           // výchozí bod pouze při nedostatku měření a strop prudkého skoku.
           q.tempo=q.odhad?omezTempo(Math.min(100,q.odhad,pred?pred+20:140)):pred?omezTempo(pred*.8):25;
           q.stupen=1;
         }else if(p.stupen===1){
-          q.tempo=omezTempo(p.tempo+(procent===100&&q.odhad>=p.tempo+15?20:10));
+          q.tempo=omezTempo(p.tempo+(bezchybne&&Math.max(q.odhad,pred)>=p.tempo+15?20:10));
           q.stupen=2;
-        }else if(q.zkousky<2)q.stupen=3;
-      }else q.jiste=1;
+        }else if(q.zkousky<2){
+          // Jeden dodatečný rychlejší pokus (dvě jisté série) před zkouškou.
+          // Pomalý odhad v klidu nemá zůstat stropem při bezchybném pohybu.
+          const cil=Math.min(140,Math.max(pred,q.odhad));
+          if(bezchybne&&!q.overenoRychleji&&cil>=p.tempo+10){
+            q.tempo=omezTempo(Math.min(cil,p.tempo+20));q.overenoRychleji=true;
+          }else q.stupen=3;
+        }
+      }else {q.jiste=1;q.jiste100=procent===100;}
     }else{
-      q.jiste=0;
+      q.jiste=0;q.jiste100=false;
       if(p.stupen===0)q.odhad=0;
       if(procent<60&&q.obtizne===1){
-        q.stupen=0;q.tempo=0;q.odhad=0;q.obtizne=0;
+        q.stupen=0;q.tempo=0;q.odhad=0;q.obtizne=0;q.overenoRychleji=false;
       }else{
         q.obtizne=procent<60?1:0;
         if(p.stupen>0&&procent<85)q.tempo=omezTempo(p.tempo-(procent<70?15:5));
@@ -87,21 +98,45 @@
     if(!profil.cteni)profil.cteni={};
     profil.cteni[z.lekce]=q;
   }
+  // V klidu porovnáváme reakci s typickou reakcí v téže sérii.
+  // V pohybu porovnáváme čas mezi dvěma po sobě správnými stisky
+  // s intervalem not při daném tempu. Bez měření nehodnotíme váhání.
+  function zaznamyNot(polozky,pokus){
+    const klid=pokus.faze==="cteni-rizene-0";
+    const hodnoty=polozky.filter(n=>n.stav==="ok"&&platnyCas(n.reakceMs)).map(n=>n.reakceMs).sort((a,b)=>a-b);
+    const stred=hodnoty.length>=6?hodnoty[Math.floor(hodnoty.length/2)]:0;
+    const interval=pokus.tempo>0?60000/pokus.tempo:0;
+    return polozky.map(n=>{
+      const ms=klid?n.reakceMs:n.mezeraMs;
+      const zaklad=klid?stred:interval;
+      if(n.stav!=="ok"||!platnyCas(ms)||!zaklad)return [n.midi,n.stav,null,null];
+      const pomer=ms/zaklad;
+      const vahani=klid?pomer>=1.5&&ms-zaklad>=250:pomer>=1.25&&ms-zaklad>=150;
+      // Střední odchylku nepovažujeme za potvrzení jistoty.
+      const plynule=klid?pomer<=1.2:pomer<=1.12;
+      return [n.midi,n.stav,Math.round(ms),vahani?1:plynule?0:null];
+    });
+  }
   function cteniNoty(data,profil,lekce){
     const vysledek={noty:{}};
     const pokusy=data.profily[profil]?.lekce?.[lekce]||[];
     for(const pokus of pokusy){
       if(!/^cteni-rizene-[0-3]$/.test(pokus.faze)||!Array.isArray(pokus.noty))continue;
-      for(const [midi,stav] of pokus.noty){
-        const n=vysledek.noty[midi]??={spravne:0,chyby:0,zmeskane:0,serie:0};
-        if(stav==="ok"){n.spravne++;n.serie=Math.min(3,n.serie+1);}
-        else{n.serie=0;if(stav==="miss")n.zmeskane++;else n.chyby++;}
+      for(const [midi,stav,ms,vahani] of pokus.noty){
+        const n=vysledek.noty[midi]??={spravne:0,chyby:0,zmeskane:0,serie:0,vahani:0,plynule:0};
+        if(stav==="ok"){
+          n.spravne++;n.serie=Math.min(3,n.serie+1);
+          if(vahani===1){n.vahani=Math.min(3,n.vahani+1);n.plynule=0;}
+          else if(vahani===0){n.plynule=Math.min(3,n.plynule+1);if(n.plynule===3)n.vahani=0;}
+          else n.plynule=0;
+        }else{n.serie=0;n.plynule=0;if(stav==="miss")n.zmeskane++;else n.chyby++;}
       }
     }
     return vysledek;
   }
+  function platnyCas(ms){return Number.isFinite(ms)&&ms>=100&&ms<=60000;}
   function bezpecneNoty(n){
-    return Array.isArray(n)?n.filter(a=>Array.isArray(a)&&cele(a[0],0,127)&&["ok","bad","miss"].includes(a[1])).slice(0,1000):[];
+    return Array.isArray(n)?n.filter(a=>Array.isArray(a)&&cele(a[0],0,127)&&["ok","bad","miss"].includes(a[1])).slice(0,1000).map(a=>[a[0],a[1],platnyCas(a[2])?Math.round(a[2]):null,a[1]==="ok"&&platnyCas(a[2])&&(a[3]===0||a[3]===1)?a[3]:null]):[];
   }
   const jeProfil=p=>PROFILY.includes(p);
   const cele=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
@@ -158,7 +193,7 @@
       pomlky:polozky.filter(n=>n.stav==="bad"&&n.pomlka).length};
     if(!platnyPokus(zaznam))return null;
     if(/^cteni-rizene-[0-3]$/.test(zaznam.faze)){
-      zaznam.noty=bezpecneNoty(polozky.map(n=>[n.midi,n.stav]));
+      zaznam.noty=bezpecneNoty(zaznamyNot(polozky,pokus));
       if(zaznam.faze==="cteni-rizene-0"){
         const o=odhadTempa(polozky);
         zaznam.reakcePocet=o.pocet;zaznam.reakceP75=o.ms;zaznam.odhadTempa=o.tempo;
