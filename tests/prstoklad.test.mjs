@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+const kod=readFileSync(new URL("../dist/prstoklad.js",import.meta.url),"utf8");
+const ctx=vm.createContext({});vm.runInContext(kod,ctx);
+const P=ctx.LubaPrstoklad;
+const n=(midi,klic)=>({midi,klic});
+test("Prstoklad lekce 10: pravá E–H a levá G–D, bez posunu",()=>{
+ const a=P.plan(9,[n(64,"treble"),n(43,"bass"),n(65,"treble"),n(45,"bass"),n(67,"treble"),n(47,"bass"),n(69,"treble"),n(48,"bass"),n(71,"treble"),n(50,"bass")]);
+ assert.equal(a.map(x=>x.prst).join(","),"1,5,2,4,3,3,4,2,5,1");
+ assert.ok(a.every(x=>!x.posun));
+});
+test("Prstoklad: větší rozsah mění polohu stejné ruky, překryv ji drží",()=>{
+ const a=P.plan(10,[n(64,"treble"),n(57,"bass"),n(77,"treble"),n(71,"treble"),n(43,"bass"),n(64,"treble")]);
+ assert.equal(a.map(x=>x.prst).join(","),"1,1,5,1,5,1");
+ assert.equal(a.map(x=>Number(x.posun)).join(","),"0,1,1,0,1,1");
+});
+test("Prstoklad: všechny noty lekcí 1–11 mají doporučený prst",()=>{
+ const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+ const start=app.indexOf("const LEKCE = ["),end=app.indexOf("\n];",start);
+ const lekce=vm.runInNewContext(app.slice(start+"const LEKCE = ".length,end+2));
+ for(let i=0;i<11;i++){
+  const l=lekce[i],k=l.klic||"treble";
+  for(const [kl,noty] of Object.entries(l.notyKlice||{[k]:l.noty})){
+   const a=P.plan(i,noty.map(m=>n(m,kl)));assert.ok(a.every(x=>x&&x.prst>=1&&x.prst<=5));
+  }
+ }
+});
+test("Prstoklad: pouze MIDI Akademie 1–11, přepínač se ukládá",()=>{
+ let txt=null;const store={getItem:()=>txt,setItem:(k,v)=>txt=v};
+ assert.equal(P.zapnuto(store),true);assert.equal(P.aktivni(true,true,9,true),true);
+ assert.equal(P.aktivni(false,true,9,true),false);assert.equal(P.aktivni(true,false,9,true),false);
+ assert.equal(P.aktivni(true,true,11,true),false);
+ P.uloz(store,false);assert.equal(P.zapnuto(store),false);assert.equal(P.aktivni(true,true,9,false),false);
+});
+test("Prstoklad: součást skupiny not, offline a nastavení",()=>{
+ const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8"),html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8"),sw=readFileSync(new URL("../dist/sw.js",import.meta.url),"utf8");
+ assert.ok(app.includes('class:"score-fingering"'));assert.ok(app.includes("prstoklady?.[i]"));
+ assert.ok(html.includes('id="midiFingering"'));assert.ok(html.indexOf('src="./prstoklad.js"')<html.indexOf('src="./app.js"'));assert.ok(sw.includes('"./prstoklad.js"'));
+});
