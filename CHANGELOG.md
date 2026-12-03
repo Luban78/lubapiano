@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.81 – Učitel rozpoznává váhání
+- V řízeném čtení DOTYK 1–11 se ukládá čas správné první odpovědi v klidu a mezera mezi sousedními správnými stisky v pohybu. Pauzy, chyby a vynechané noty nejsou měřením váhání.
+- Opakovaně pomalejší nota dostane vyšší váhu v tréninku i při 100% přesnosti. Po třech plynulých měřeních se váha obnoví; zkoušky zůstávají náhodné a hodnocení se nemění.
+- Při dvou bezchybných pohybových sériích může učitel před zkouškou jednou ověřit vyšší tempo, pokud předchozí ověřené tempo nebo aktuální odhad ukazují rezervu. Využívá až tři poslední zvládnuté lekce stejného profilu, pomalé čtení nadále respektuje.
+- Historie i splněné zkoušky zachovány. Dřívější záznamy bez individuálních časů se nehodnotí jako váhání.
+
 ## 0.1.8.80 – Adaptivní tempo čtení
 - V klidu měříme správnou první odpověď od připravení noty; bez doby přejezdu a přerušeného měření. Odhad je konzervativní 75. percentil, alespoň 60 % not.
 - Učitel volí počáteční tempo pohybu 20–100 not/min, po dvou jistých sériích zvyšuje o 10 nebo 20, při 70–84 % snižuje o 5, pod 70 % o 15, po dvou výsledcích pod 60 % vrací klid. Stabilní tempo druhého pohybového stupně slouží ke zkouškám, není nutné dosáhnout 140.
