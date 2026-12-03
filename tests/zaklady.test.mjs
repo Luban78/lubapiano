@@ -87,3 +87,14 @@ test("Lekce 0: popisky not mimo pomocné linky, dvojitá osnova s oddělenými p
   assert.ok(code.includes('viewBox:"0 0 340 210"'));
   assert.ok(code.includes('cx:155,cy:151'));
 });
+
+test("Lekce 0: bez miniaturního piana a výchozího popisku, zpětná vazba v úkolu",()=>{
+  assert.ok(!code.includes("if(k.prehled)guide.append(celePiano());"));
+  assert.ok(!code.includes("Zkus to, máš dost času."));
+  assert.ok(code.includes("task.append(feedback);"));
+  assert.ok(code.includes("feedback.textContent=zprava;"));
+  const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+  assert.ok(css.includes("--intro-key-height:clamp(100px,37dvh,240px)"));
+  assert.ok(css.includes("grid-template-rows:auto 5px minmax(0,1fr) var(--intro-key-height)"));
+  assert.ok(css.includes("min-height:var(--intro-key-height); max-height:var(--intro-key-height)"));
+});
