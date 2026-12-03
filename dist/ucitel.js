@@ -9,35 +9,79 @@
   const POMOCI=["plna","linka","rozjezd","metronom","samostatne"];
   const prazdna=()=>({verze:1,profily:{dotyk:{lekce:{},cteni:{}},midi:{lekce:{},cteni:{}}}});
   const STUPNE_CTENI=[{mode:"still",tempo:0,rezim:"practice"},{mode:"moving",tempo:25,rezim:"practice"},{mode:"moving",tempo:35,rezim:"practice"},{mode:"moving",tempo:35,rezim:"exam"}];
-  const prazdneCteni=()=>({stupen:0,zkousky:0,jiste:0,obtizne:0});
+  const prazdneCteni=()=>({stupen:0,zkousky:0,jiste:0,obtizne:0,tempo:0,odhad:0,zkouskoveTempo:0});
+  const omezTempo=t=>Math.max(20,Math.min(140,Math.round(t/5)*5));
+  const platneTempo=t=>cele(t,20,140)&&t%5===0;
   function platneCteni(p){
     return p&&cele(p.stupen,0,3)&&cele(p.zkousky,0,2)&&cele(p.jiste,0,1)&&cele(p.obtizne,0,1)&&!(p.zkousky===2&&p.stupen===3);
   }
+  function normalizujCteni(p){
+    return {stupen:p.stupen,zkousky:p.zkousky,jiste:p.jiste,obtizne:p.obtizne,
+      tempo:platneTempo(p.tempo)?p.tempo:STUPNE_CTENI[p.stupen].tempo,
+      odhad:platneTempo(p.odhad)?p.odhad:0,
+      zkouskoveTempo:p.zkousky?(platneTempo(p.zkouskoveTempo)?p.zkouskoveTempo:35):0};
+  }
+  function predchoziTempo(data,profil,lekce){
+    for(let i=lekce-1;i>=0;i--){
+      const p=data.profily[profil]?.cteni?.[i];
+      if(platneCteni(p)&&p.zkousky===2)return normalizujCteni(p).zkouskoveTempo;
+    }
+    return 0;
+  }
   function planCteni(data,profil,lekce){
     const p=data.profily[profil]?.cteni?.[lekce];
-    const stav=platneCteni(p)?p:prazdneCteni();
-    return {...stav,...STUPNE_CTENI[stav.stupen],faze:"cteni-rizene-"+stav.stupen};
+    const stav=platneCteni(p)?normalizujCteni(p):prazdneCteni();
+    return {...stav,...STUPNE_CTENI[stav.stupen],tempo:stav.stupen?(stav.tempo||STUPNE_CTENI[stav.stupen].tempo):0,faze:"cteni-rizene-"+stav.stupen};
+  }
+  // Konzervativní odhad z 75. percentilu správných prvních reakcí.
+  // Animace, chyby a pauzy nejsou měření; malé vzorky se nepoužijí.
+  function odhadTempa(polozky){
+    const hodnoty=polozky.filter(n=>n.stav==="ok"&&Number.isFinite(n.reakceMs)&&n.reakceMs>=100&&n.reakceMs<=60000).map(n=>n.reakceMs).sort((a,b)=>a-b);
+    if(hodnoty.length<Math.max(6,Math.ceil(polozky.length*.6)))return {pocet:hodnoty.length,ms:0,tempo:0};
+    const ms=Math.round(hodnoty[Math.ceil(hodnoty.length*.75)-1]);
+    return {pocet:hodnoty.length,ms,tempo:omezTempo(60000/(ms*1.7))};
   }
   function zpracujCteni(data,z){
     if(z.profil!=="dotyk"||!cele(z.lekce,0,10))return;
     const p=planCteni(data,z.profil,z.lekce);
     if(z.faze!==p.faze||z.rezim!==p.rezim||z.tempo!==p.tempo||z.odpoved!=="klaviatura"||z.pomoc!=="cteni-"+p.mode||z.metronom)return;
-    const q={stupen:p.stupen,zkousky:p.zkousky,jiste:p.jiste,obtizne:p.obtizne};
+    const q=normalizujCteni(p);
     const procent=presnost(z);
     if(p.rezim==="exam"){
-      if(procent===100){q.zkousky=Math.min(2,q.zkousky+1);if(q.zkousky===2)q.stupen=2;}
-      else q.stupen=2;
+      if(procent===100){
+        q.zkousky=Math.min(2,q.zkousky+1);
+        q.zkouskoveTempo=q.zkouskoveTempo?Math.min(q.zkouskoveTempo,p.tempo):p.tempo;
+        if(q.zkousky===2)q.stupen=2;
+      }else{
+        q.stupen=2;
+        if(procent<85)q.tempo=omezTempo(p.tempo-(procent<70?15:5));
+      }
       q.jiste=0;q.obtizne=0;
     }else if(procent>=95){
       q.obtizne=0;
-      if(q.jiste===1){q.jiste=0;if(q.stupen<2||q.zkousky<2)q.stupen++;}
-      else q.jiste=1;
+      if(p.stupen===0&&platneTempo(z.odhadTempa))q.odhad=p.jiste&&q.odhad?Math.min(q.odhad,z.odhadTempa):z.odhadTempa;
+      if(q.jiste===1){
+        q.jiste=0;
+        if(p.stupen===0){
+          const pred=predchoziTempo(data,z.profil,z.lekce);
+          // Nové noty mají vlastní měření, ověřená minulá rychlost je
+          // výchozí bod pouze při nedostatku měření a strop prudkého skoku.
+          q.tempo=q.odhad?omezTempo(Math.min(100,q.odhad,pred?pred+20:140)):pred?omezTempo(pred*.8):25;
+          q.stupen=1;
+        }else if(p.stupen===1){
+          q.tempo=omezTempo(p.tempo+(procent===100&&q.odhad>=p.tempo+15?20:10));
+          q.stupen=2;
+        }else if(q.zkousky<2)q.stupen=3;
+      }else q.jiste=1;
     }else{
       q.jiste=0;
-      if(procent<60){
-        if(q.obtizne===1){q.stupen=Math.max(0,q.stupen-1);q.obtizne=0;}
-        else q.obtizne=1;
-      }else q.obtizne=0;
+      if(p.stupen===0)q.odhad=0;
+      if(procent<60&&q.obtizne===1){
+        q.stupen=0;q.tempo=0;q.odhad=0;q.obtizne=0;
+      }else{
+        q.obtizne=procent<60?1:0;
+        if(p.stupen>0&&procent<85)q.tempo=omezTempo(p.tempo-(procent<70?15:5));
+      }
     }
     const profil=data.profily[z.profil];
     if(!profil.cteni)profil.cteni={};
@@ -78,7 +122,7 @@
       for(const profil of PROFILY){
         const stav=stare.profily?.[profil]?.cteni;
         if(stav&&typeof stav==="object")for(const [id,p] of Object.entries(stav)){
-          if(/^\d{1,2}$/.test(id)&&Number(id)<=10&&platneCteni(p))data.profily[profil].cteni[id]={stupen:p.stupen,zkousky:p.zkousky,jiste:p.jiste,obtizne:p.obtizne};
+          if(/^\d{1,2}$/.test(id)&&Number(id)<=10&&platneCteni(p))data.profily[profil].cteni[id]=normalizujCteni(p);
         }
         const lekce=stare.profily?.[profil]?.lekce;
         if(!lekce || typeof lekce!=="object")continue;
@@ -113,7 +157,13 @@
       vynechano:polozky.filter(n=>n.stav==="miss").length,
       pomlky:polozky.filter(n=>n.stav==="bad"&&n.pomlka).length};
     if(!platnyPokus(zaznam))return null;
-    if(/^cteni-rizene-[0-3]$/.test(zaznam.faze))zaznam.noty=bezpecneNoty(polozky.map(n=>[n.midi,n.stav]));
+    if(/^cteni-rizene-[0-3]$/.test(zaznam.faze)){
+      zaznam.noty=bezpecneNoty(polozky.map(n=>[n.midi,n.stav]));
+      if(zaznam.faze==="cteni-rizene-0"){
+        const o=odhadTempa(polozky);
+        zaznam.reakcePocet=o.pocet;zaznam.reakceP75=o.ms;zaznam.odhadTempa=o.tempo;
+      }
+    }
     pokus.dokonceny=true;
     const lekce=data.profily[pokus.profil].lekce;
     lekce[pokus.lekce]=[...(lekce[pokus.lekce]||[]),zaznam].slice(-MAX_POKUSU);
@@ -175,5 +225,5 @@
       return {ok:false,obnoveno};
     }
   }
-  root.LubaUcitel=Object.freeze({KLIC,POMOCI:Object.freeze(POMOCI),prazdna,nacti,uloz,novyPokus,prijmiVstup,zrus,dokoncit,presnost,prehled,rozhodni,resetDotyk,planCteni,cteniNoty});
+  root.LubaUcitel=Object.freeze({KLIC,POMOCI:Object.freeze(POMOCI),prazdna,nacti,uloz,novyPokus,prijmiVstup,zrus,dokoncit,presnost,prehled,rozhodni,resetDotyk,planCteni,cteniNoty,odhadTempa});
 })(globalThis);
