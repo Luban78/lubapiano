@@ -65,8 +65,12 @@ test("Výpis půlové ukazuje 2 000 ms, skutečný čas, odchylku i způsob vstu
   assert.equal(ctx.posledniMereniDrzeni.cilMs, 2000);
   assert.equal(ctx.posledniMereniDrzeni.drzeneMs, 2000);
   assert.equal(ctx.posledniMereniDrzeni.zdroj, "dotyk");
-  assert.ok(zapis.some((radek) => radek.includes("DÉLKA:") && radek.includes("2000,0 ms")));
-  assert.match(zpravy.at(-1), /2,000 s \(cíl 2,000 s, \+0,0 ms\)/);
+  assert.equal(ctx.posledniMereniDrzeni.odchylkaMs, 0);
+  const detail = zapis.find((radek) => radek.startsWith("DÉLKA:"));
+  assert.ok(detail, "Debug Hub musí zachovat podrobné měření");
+  assert.match(detail, /cíl 2000,0 ms · skutečně 2000,0 ms · odchylka \+0,0 ms/);
+  assert.match(zapis.find((radek) => radek.startsWith("STISK:")), /dotyk/);
+  assert.equal(zpravy.at(-1), "Správně! · 2,000 / 2,000 s");
 });
 
 test("Debug Hub je skrytý modal, lze zkopírovat výpis a systémové Zpět jej zavře jako první", () => {
