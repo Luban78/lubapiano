@@ -67,3 +67,38 @@ test("Prstoklad: pevný řádek mimo prostor stonků, i na krátkém displeji",(
   assert.ok(P.rozlozeni(false,v).singleY>=200);
  }
 });
+
+test("Čtecí čára: posun o sedm procent šířky, zachované tempo/nástup",()=>{
+ const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+ const i=app.indexOf("function rozvrhOsnovy("),end=app.indexOf("\n}",i)+2;
+ const rozvrh=vm.runInNewContext("("+app.slice(i,end)+")");
+ for(const sirka of [280,320,375,600,834,1200]){
+  for(const preview of [1,2,3,4]){
+   const r=rozvrh(sirka,preview),puvodni=Math.max(104,Math.min(152,sirka*.31));
+   assert.ok(Math.abs(r.caraX-puvodni-sirka*.07)<1e-8);
+   assert.equal(r.nastup,preview+1);
+   assert.ok(r.caraX<sirka*.45);
+   assert.ok(r.caraX+r.nastup*r.rozestup>=sirka+21.999);
+  }
+ }
+});
+test("Čtecí čára: pevné řádky prstokladu mimo čáru i její podbarvení",()=>{
+ const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+ const i=app.indexOf("function usekyCteciCary("),end=app.indexOf("\n}",i)+2;
+ const useky=vm.runInNewContext("("+app.slice(i,end)+")");
+ for(const vyska of [125,170,215,266,400,800]){
+  const r=P.rozlozeni(true,vyska),osnovy=[{top:r.trebleTop,roztec:r.dualRoztec},{top:r.bassTop,roztec:r.dualRoztec}];
+  const a=useky(osnovy,true,r.vyska,true);
+  assert.equal(a.length,2);
+  for(const y of [r.trebleY,r.bassY]){
+   // Rezerva i pro horní hranu 13px textu, dolní okraj a zaoblené konce čáry.
+   assert.ok(a.every(([od,doY])=>y-15>doY+1.4||y+4<od-1.4));
+  }
+  assert.equal(useky(osnovy,true,r.vyska,false).length,1);
+  const single=P.rozlozeni(false,vyska);
+  const b=useky([{top:64,roztec:17}],false,single.vyska,true);
+  assert.ok(single.singleY-17>b[0][1]+1.4);
+ }
+ assert.ok(app.includes('for(const [od,doY] of useky)podklad.append'));
+ assert.ok(app.includes('class:"score-read-line"'));
+});
