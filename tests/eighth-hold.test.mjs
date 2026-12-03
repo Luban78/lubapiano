@@ -29,7 +29,7 @@ test("Osminové jsou nejprve v klidu a až jako lekce 22 v rytmu", () => {
 });
 
 test("Učitel výslovně vysvětluje počítání všech známých délek", () => {
-  for (const index of [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]) {
+  for (const index of [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]) {
     assert.match(LEKCE[index].rada, /raz/i, "chybí nahlas vysvětlené počítání u lekce " + (index + 1));
   }
   assert.match(LEKCE[18].rada, /500|0,5/);
