@@ -2351,3 +2351,16 @@ h1,h2,h3,p { margin: 0; }
  .app-shell.rhythm-mode.pulse-mode.intro-pulse-mode .play-instruction.is-go { top: 19%; width: 58px; height: 58px; font-size: 24px; }
  .app-shell.rhythm-mode.pulse-mode.intro-pulse-mode .play-instruction.is-go { font-size: 15px; }
 }
+
+/* 0.1.8.89 – pouze trénink úvodního pulsu: ubývající kruh, bez změny rozměrů. */
+.app-shell.intro-pulse-mode .rhythm-beats.has-beat-progress span.is-active { position: relative; }
+.app-shell.intro-pulse-mode .rhythm-beats.has-beat-progress span.is-active::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from -90deg, #edffff var(--beat-progress, 360deg), #28505b 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}

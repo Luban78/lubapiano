@@ -35,7 +35,7 @@ const LEKCE = [
   {nazev: "Nejdřív poznej klíč", klic: "both", noty: [43, 45, 47, 64, 65, 67], notyKlice: {treble: [64, 65, 67], bass: [43, 45, 47]}, rada: "Teď poprvé propojíme oba klíče. Vidíš dvě osnovy, ale v každém kroku čteš jen jednu notu. Nejdřív se podívej, jestli je nota v houslovém, nebo basovém klíči. V houslovém poznávej E4, F4 a G4, v basovém G2, A2 a H2. Teprve potom zahraj. Začni v režimu Klid."},
   {nazev: "Přepínej bez počítání", klic: "both", noty: [43, 45, 47, 48, 50, 64, 65, 67, 69, 71], notyKlice: {treble: [64, 65, 67, 69, 71], bass: [43, 45, 47, 48, 50]}, rada: "Přidáme další dvě známé noty v každém klíči. V houslovém čteš E4 až H4, v basovém G2 až D3. Při každém střídání si nejprve uvědom, která osnova právě hraje. Pak hledej polohu hlavičky a snaž se reagovat bez odpočítávání linek."},
   {nazev: "Obě osnovy odspodu nahoru", klic: "both", noty: [43, 45, 47, 48, 50, 52, 53, 55, 57, 64, 65, 67, 69, 71, 72, 74, 76, 77], notyKlice: {treble: [64, 65, 67, 69, 71, 72, 74, 76, 77], bass: [43, 45, 47, 48, 50, 52, 53, 55, 57]}, rada: "Teď se může objevit jakákoli nota uvnitř houslové nebo basové osnovy. Houslový klíč se opírá o G4 na druhé lince, basový o F3 na čtvrté lince mezi tečkami. Všímej si těchto orientačních bodů a najdi nejbližší známou notu. Začni pomalu; rychlost přijde s jistotou."},
-  {nazev: "První pravidelná doba", typ: "pulse", krok: "pulse-intro", klic: "treble", noty: [64], rada: "Nejdřív si poslechni čtyři stejně vzdálené kliky. Při 40 dobách/min mezi dvěma kliky uplyne 1,5 sekundy; při pomalejším nastavení ještě více. Po stisknutí Zkusit počítej 4–3–2–1 s metronomem. Na DALŠÍ klik se rozsvítí HRAJ, první nota a první kolečko: tehdy stiskni libovolnou klávesu. Nehraj na číslo 1 v odpočtu. Na první herní klik řekni RAZ, na další DVA, TŘI, ČTYŘI. Pak pokračuj na každý klik a mezi údery klávesu uvolni. V tréninku je časové okno širší a nezdařený první nástup zopakujeme bez chyby. Ve zkoušce se počítá všech dvacet úderů; dvě bezchybné zkoušky odemknou původní lekci Co je doba?"},
+  {nazev: "První pravidelná doba", typ: "pulse", krok: "pulse-intro", klic: "treble", noty: [64], rada: "Nejdřív si poslechni čtyři stejně vzdálené kliky. Při 60 dobách/min mezi dvěma kliky uplyne přesně jedna sekunda. Po stisknutí Zkusit počítej 4–3–2–1 s metronomem. Na DALŠÍ klik se rozsvítí HRAJ, první nota a první kolečko: tehdy stiskni libovolnou klávesu. Nehraj na číslo 1 v odpočtu. Na první herní klik řekni RAZ, na další DVA, TŘI, ČTYŘI. Pak pokračuj na každý klik a mezi údery klávesu uvolni. V tréninku kolem aktivního kolečka ubývá kruh: až zmizí, zazní další klik a stiskneš další dobu. Ve zkoušce kruh není. V tréninku je časové okno širší a nezdařený první nástup zopakujeme bez chyby. Ve zkoušce se počítá všech dvacet úderů; dvě bezchybné zkoušky odemknou původní lekci Co je doba?"},
   {nazev: "Co je doba?", typ: "pulse", klic: "treble", noty: [64], rada: "Počítej nahlas RAZ, DVA, TŘI, ČTYŘI a každé slovo patří na jeden úder. Hudba má pravidelný tep – dobu. Poslechni si čtyři údery a vnímej stejné rozestupy. Pak hraj libovolnou klávesu přesně na každý další úder. Neřeš, kterou notu hraješ; dnes se učíme čas. Při zkoušení sleduj velký kruhový odpočet 4, 3, 2, 1. Hned po jedničce, zároveň s prvním úderem metronomu, stiskni klávesu. Žádné další čekání! Následuje dvacet hodnocených úderů. Dvě bezchybné zkoušky odemknou další lekci."},
   {nazev: "Čtvrťová nota", typ: "duration", krok: "quarter-only", klic: "treble", noty: [64], rada: "Čtvrťová trvá JEDNU pravidelnou dobu. RAZ je její začátek, DVA začátek další doby: klávesu drž od RAZ až do DVA. Slova sama rychlost neurčují — tu udává tempo. Při 60 dobách/min trvá čtvrťová 1 sekundu, při 40 dobách/min 1,5 sekundy. Poslechni si ukázku, sleduj délkovou linku i velké pevné číslo 1 a teprve až budeš připravený, zkus držet klávesu. Hodnotíme délku, ne čas začátku. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Půlová nota", typ: "duration", krok: "half-only", klic: "treble", noty: [64], rada: "Půlová má prázdnou hlavičku s nožičkou a trvá DVĚ doby. Počítej s pravidelným tepem RAZ–DVA; pusť teprve tam, kde by začalo TŘI. Nad linkou jsou dvě VELKÁ PEVNÁ čísla 1 a 2: při držení postupně svítí, ale nikam necestují. Linka ukazuje celou půlovou. Při 60 dobách/min ji drž dvě sekundy, při pomalejším tempu déle. Poslechni ukázku a začni, až budeš připravený. Nehodnotíme přesný okamžik stisku. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
@@ -346,7 +346,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.88";
+const DEBUG_VERZE = "0.1.8.89";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1050,8 +1050,8 @@ function jeUvodniDoba(cislo = vybranaLekce) {
 }
 
 function tempoRytmuProLekci() {
-  // Jen nová úvodní lekce je nejvýše 40; pomalejší volbu respektujeme.
-  return jeRytmickaLekce() ? (typeof jeUvodniDoba === "function" && jeUvodniDoba() ? Math.min(40, akademieVolby.rytmusTempo) : akademieVolby.rytmusTempo) : 60;
+  // Úvodní doba má pevný pravidelný tep 60; ostatní lekce respektují nastavení.
+  return jeRytmickaLekce() ? (typeof jeUvodniDoba === "function" && jeUvodniDoba() ? 60 : akademieVolby.rytmusTempo) : 60;
 }
 
 function vykresliTempoVyukyDelek() {
@@ -1059,7 +1059,7 @@ function vykresliTempoVyukyDelek() {
   ui.lessonRhythmTempo.hidden = !jeRytmickaLekce();
   const tempa = TEMPA_RYTMU_AKADEMIE;
   const uvod = typeof jeUvodniDoba === "function" && jeUvodniDoba();
-  const vybrane = uvod ? Math.min(40, akademieVolby.rytmusTempo) : akademieVolby.rytmusTempo;
+  const vybrane = uvod ? 60 : akademieVolby.rytmusTempo;
   const pomlky=ui.lessonRestStep;
   if(pomlky){
     pomlky.hidden=!(typeof jeLekcePomlk==="function" && jeLekcePomlk());
@@ -1071,12 +1071,12 @@ function vykresliTempoVyukyDelek() {
     hlas.querySelectorAll("button[data-metronome-volume]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.metronomeVolume)===(akademieVolby.metronomHlasitost??2))));
   }
   const popisek = ui.lessonRhythmTempo.querySelector("span");
-  if (popisek) popisek.textContent = uvod ? `Úvodní lekce · nejvýše 40 dob/min · nyní ${vybrane}` : `Stejné tempo při tréninku i zkoušce · ${vybrane} dob/min`;
+  if (popisek) popisek.textContent = uvod ? `Úvodní lekce · 60 dob/min · jedna doba = 1 s` : `Stejné tempo při tréninku i zkoušce · ${vybrane} dob/min`;
   document.querySelectorAll("button[data-rhythm-tempo]").forEach((tlacitko, i) => {
     tlacitko.dataset.rhythmTempo = String(tempa[i]);
     tlacitko.firstChild.textContent = `${tempa[i]} `;
     tlacitko.querySelector("small").textContent = ["velmi pomalu", "pomalu", "středně", "svižně", "běžně"][i];
-    tlacitko.disabled = uvod && tempa[i] > 40;
+    tlacitko.disabled = uvod && tempa[i] !== 60;
     tlacitko.setAttribute("aria-pressed", String(tempa[i] === vybrane));
   });
 }
@@ -2588,11 +2588,30 @@ function zahrajKlikRytmu(duraz) {
   } catch { /* Bez Web Audio zůstává vizuální metronom použitelný. */ }
 }
 
+function aktualizujKruhDoby(cas, stav = null) {
+  const kolecka = ui.rhythmBeats;
+  if (!kolecka?.classList || !kolecka.style) return;
+  const ubehlo = stav ? cas - stav.zacatek : -1;
+  const delka = 60000 / RYTMUS_TEMPO;
+  const aktivni = typeof jeUvodniDoba === "function" && jeUvodniDoba()
+    && lekceRezim === "practice" && stav?.typ === "run"
+    && ubehlo >= 0 && ubehlo < CELKEM * delka;
+  kolecka.classList.toggle("has-beat-progress", Boolean(aktivni));
+  if (!aktivni) {
+    kolecka.style.removeProperty("--beat-progress");
+    return;
+  }
+  // Stejný časový základ jako metronom; na začátku plný kruh, pak ubývá.
+  const faze = (ubehlo % delka) / delka;
+  kolecka.style.setProperty("--beat-progress", `${(1 - faze) * 360}deg`);
+}
+
 function zastavRytmus() {
   rytmusToken += 1;
   if (rytmusStav?.ukazkovyCasovac) clearTimeout(rytmusStav.ukazkovyCasovac);
   if (rytmusStav?.ukazkovyHlas) ukonciDrzenyZvuk(rytmusStav.ukazkovyHlas, typeof jeLekceDelek === "function" && jeLekceDelek() ? .035 : jeLekceDrzeni());
   rytmusStav = null;
+  if (typeof aktualizujKruhDoby === "function") aktualizujKruhDoby(0);
   if (ui.durationBeatNumbers) {
     for (const prvek of ui.durationBeatNumbers.children) prvek.classList.remove("is-active", "is-done");
   }
@@ -3011,6 +3030,7 @@ function aktualizujRytmus(cas, token) {
       zpetnaVazba(pomlky ? "TEĎ! Počítej doby, během pomlky nehraj." : melodie ? (typeof melodieVzor !== "undefined" && melodieVzor ? "TEĎ! Zahraj první notu na tik." : "TEĎ! Začni E, E, F, G.") : delky ? "TEĎ! Hraj notu u tyrkysové čáry. Další už přijíždějí zprava. 🎹" : "TEĎ! Hraj na první úder. Libovolnou klávesu. 🎹");
     }
   }
+  if (typeof aktualizujKruhDoby === "function" && typeof jeUvodniDoba === "function" && jeUvodniDoba()) aktualizujKruhDoby(cas, stav);
   if (stav.typ === "run" && stav.posledniTik >= 0 && !stav.zobrazenoTed && ubehlo >= delka / 2) {
     stav.zobrazenoTed = true;
     ui.instructions.classList.remove("is-go");
@@ -3079,6 +3099,7 @@ function aktualizujRytmus(cas, token) {
         ui.instructions.textContent = "4";
         ui.instructions.style.setProperty("--countdown-progress", "360deg");
         zmenZvyraznenouDobu(-1);
+        if (typeof aktualizujKruhDoby === "function") aktualizujKruhDoby(0);
         zpetnaVazba("Zkusíme nástup znovu, bez chyby. Hraj až na zelené HRAJ a kliknutí.");
         requestAnimationFrame((dalsiCas) => aktualizujRytmus(dalsiCas, token));
         return;
@@ -4734,7 +4755,7 @@ function pripravOvladani() {
   document.querySelectorAll("button[data-rhythm-tempo]").forEach((tlacitko) => tlacitko.addEventListener("click", () => {
     if (!akademieAktivni || !jeRytmickaLekce()) return;
     const tempo = Number(tlacitko.dataset.rhythmTempo);
-    if (!TEMPA_RYTMU_AKADEMIE.includes(tempo) || (jeUvodniDoba() && tempo > 40)) return;
+    if (!TEMPA_RYTMU_AKADEMIE.includes(tempo) || jeUvodniDoba()) return; // pevné úvodní tempo nesmí přepsat nastavení dalších lekcí
     akademieVolby.rytmusTempo = tempo;
     ulozVolbyAkademie();
     vykresliTempoVyukyDelek();
