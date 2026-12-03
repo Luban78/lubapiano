@@ -2252,3 +2252,38 @@ h1,h2,h3,p { margin: 0; }
  .intro-range { font-size:10px; }
  .intro-panel > .intro-feedback { font-size:12px; }
 }
+
+/* Lekce 0: osnova má na šířku vlastní celý sloupec, klaviatura beze změny. */
+@media(orientation:landscape) {
+ .intro-panel.intro-has-keys.intro-has-staff .intro-task.intro-note-task {
+   grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+   grid-template-rows:auto auto auto minmax(0,1fr);
+   grid-template-areas:"counter staff" "question staff" "range staff" "feedback staff";
+   align-content:stretch; align-items:start; column-gap:8px;
+ }
+ .intro-note-task > .eyebrow { grid-area:counter; }
+ .intro-note-task > h3 { grid-area:question; }
+ .intro-note-task > .intro-range { grid-area:range; }
+ .intro-note-task > .intro-feedback { grid-area:feedback; align-self:start; }
+ .intro-panel .intro-note-task > .intro-single-staff {
+   grid-area:staff; align-self:stretch; width:100%; height:100%; min-height:0; max-height:none;
+ }
+ .intro-panel .intro-position-task {
+   grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+   grid-template-rows:auto auto auto minmax(0,1fr);
+   grid-template-areas:"counter staff" "question staff" "options staff" "feedback staff";
+   align-content:stretch; align-items:start; column-gap:8px;
+ }
+ .intro-position-task > .eyebrow { grid-area:counter; }
+ .intro-position-task > h3 { grid-area:question; }
+ .intro-position-task > .intro-options { grid-area:options; grid-template-columns:repeat(auto-fit,minmax(38px,1fr)); }
+ .intro-position-task > .intro-feedback { grid-area:feedback; }
+ .intro-panel .intro-position-task > .intro-single-staff {
+   grid-area:staff; align-self:stretch; width:100%; height:100%; min-height:0; max-height:none;
+ }
+ .intro-guide:has(> .intro-memo-staff) { grid-template-rows:auto minmax(0,1fr) minmax(0,1.5fr); }
+ .intro-guide:has(> .intro-dual-staff) { grid-template-rows:auto minmax(0,1fr) minmax(0,1.5fr); }
+ .intro-guide > .intro-memo-staff, .intro-guide > .intro-dual-staff {
+   width:100%; height:100%; min-height:0; max-height:none;
+ }
+}
