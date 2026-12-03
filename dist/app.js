@@ -346,7 +346,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.79";
+const DEBUG_VERZE = "0.1.8.80";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -381,7 +381,7 @@ function pouzijPlanCteniUcitel() {
   prepniOdpoved();
 }
 function textPlanuCteni(p) {
-  if(p.rezim==="exam")return p.zkousky===1?"Čeká nás druhá zkouška: nové pořadí not, 35 not/min.":"Jsi připravený na první zkoušku: nové pořadí not, 35 not/min.";
+  if(p.rezim==="exam")return p.zkousky===1?`Čeká nás druhá zkouška: nové pořadí not, ${p.tempo} not/min.`:`Jsi připravený na první zkoušku: nové pořadí not, ${p.tempo} not/min.`;
   if(p.stupen===0)return "Nejdřív budeme poznávat noty v klidu. Každá počká na tvoji odpověď.";
   return `Teď budeme číst v pohybu při ${p.tempo} not/min. Sleduj noty dopředu, učíme se plynulost.`;
 }
@@ -403,7 +403,9 @@ function vyhodnotCteniUcitel(spravne,presnost) {
     :stary===3&&presnost===100?"První zkouška je hotová. Zopakujeme ji s jinými notami."
     :stary===3?"Zkouška nám ukázala, co ještě procvičit. Vrátíme se k tréninku."
     :p.stupen>stary?"Dva jisté pokusy, můžeme zvýšit obtížnost."
-    :p.stupen<stary?"Na chvíli zpomalíme a upevníme čtení."
+    :p.stupen<stary?"Vrátíme se ke čtení v klidu a upevníme noty."
+    :p.tempo>ucitelPokus.tempo?"Noty poznáváš dobře. Zrychlíme."
+    :p.tempo<ucitelPokus.tempo?"Zpomalíme, abys měl více času na rozpoznání not."
     :p.jiste===1?"Jeden jistý pokus. Potvrdíme ho další sérií."
     :"Ještě procvičíme stejný stupeň.";
   ui.resultTitle.textContent=dalsi?"Lekce zvládnuta! 🏆":"Učitel vybral další krok";
@@ -432,6 +434,22 @@ function ucitelPodminky() {
 }
 function zacniPokusUcitel() {
   ucitelPokus=akademieAktivni&&ucitelData?LubaUcitel.novyPokus(ucitelPodminky()):null;
+}
+// Měříme jen první skutečnou odpověď na připravenou klidnou notu.
+function ucitelPripravenaNota(cas=performance.now()) {
+  const p=ucitelPokus;
+  if(!p||p.faze!=="cteni-rizene-0"||!spusteno||!bezi||hotovo||rucnePozastaveno||animaceKlidu||!stavSvg||!cviceni[index])return;
+  if(p.casNoty?.index!==index)p.casNoty={index,od:cas};
+}
+function ucitelZmerNotu(nota,spravne,cas) {
+  const p=ucitelPokus,m=p?.casNoty;
+  if(!p||p.faze!=="cteni-rizene-0"||!m||m.index!==index||!Number.isFinite(m.od))return;
+  const ms=cas-m.od;
+  m.od=null;
+  if(spravne&&!nota.stav&&ms>=100&&ms<=60000)nota.reakceMs=ms;
+}
+function ucitelPrerusMereni(){
+  if(ucitelPokus?.casNoty)ucitelPokus.casNoty.od=null;
 }
 function ucitelZaznamVstupu(identifikator) {
   if(!ucitelPokus||!spusteno||hotovo)return true;
@@ -3071,6 +3089,7 @@ function odpovezNaDobu(casStisku = performance.now(), identifikator = "klavesa",
 
 function posunNot() {
   if (!stavSvg) return;
+  if(typeof ucitelPripravenaNota==="function")ucitelPripravenaNota();
   const posun = volba.mode === "moving"
     ? stavSvg.caraX + (stavSvg.nastup - pozice) * stavSvg.rozestup
     : animaceKlidu?.osnova === stavSvg ? animaceKlidu.aktualniX : stavSvg.caraX - index * stavSvg.rozestup;
@@ -3435,6 +3454,7 @@ function spustCviceni() {
   ui.start.disabled = true;
   ui.pause.disabled = false;
   ui.pause.textContent = "Pauza";
+  if(typeof ucitelPripravenaNota==="function")ucitelPripravenaNota();
   zpetnaVazba(volba.mode === "moving" ? "Jedeme! Očima sleduj noty, které přicházejí. 🎹" : "Hraj první zvýrazněnou notu. 🎹");
   if (volba.mode === "moving") spustAnimaci();
 }
@@ -3457,6 +3477,7 @@ function pauza() {
   }
   rucnePozastaveno = !rucnePozastaveno;
   bezi = !rucnePozastaveno;
+  if(typeof ucitelPrerusMereni==="function")ucitelPrerusMereni();
   posledniSnimek = 0;
   ui.pause.textContent = rucnePozastaveno ? "Pokračovat" : "Pauza";
   zpetnaVazba(rucnePozastaveno ? "Pauza. Až budeš připravený, pokračuj." : "Pokračujeme! 🎹");
@@ -3533,6 +3554,7 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
     }
   }
   const spravne = sediNota(midi, nota.midi, jenNazev);
+  if(typeof ucitelZmerNotu==="function")ucitelZmerNotu(nota,spravne,casStisku??performance.now());
   if (spravne) {
     const bylaChyba = Boolean(nota.stav);
     if (!nota.stav) nota.stav = "ok";
