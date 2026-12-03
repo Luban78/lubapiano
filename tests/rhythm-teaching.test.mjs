@@ -94,12 +94,12 @@ test("Ve všech rytmických lekcích a zkouškách platí jediné společné tem
   assert.match(html, /id="durationBeatNumbers"/);
   assert.doesNotMatch(html, /id="durationBeatPulse"/);
   assert.match(css, /\.duration-beat-numbers\[hidden\] \{ display: none; \}/);
-  assert.equal(LEKCE[17].krok, "eighth-hold", "nejprve přijde klidná lekce 18");
-  assert.equal(LEKCE[20].krok, "eighth-only", "rytmus se zkouší teprve v lekci 21");
+  assert.equal(LEKCE[18].krok, "eighth-hold", "nejprve přijde klidná lekce 19");
+  assert.equal(LEKCE[21].krok, "eighth-only", "rytmus se zkouší teprve v lekci 22");
 });
 
 test("Opakování splněné délkové lekce nikdy nesníží počet hotových zkoušek", () => {
-  const postupAkademie = {zkousky: LEKCE.map((_, i) => i <= 18 ? 2 : 0)};
+  const postupAkademie = {zkousky: LEKCE.map((_, i) => i <= 19 ? 2 : 0)};
   const ulozeni = [];
   const ui = {
     resultTitle: {textContent: ""}, resultSummary: {textContent: ""},
@@ -109,7 +109,7 @@ test("Opakování splněné délkové lekce nikdy nesníží počet hotových zk
   let rezim = "practice";
   const kontext = {
     akademieAktivni: true, get lekceRezim() {return rezim;},
-    vybranaLekce: 13, postupAkademie, LEKCE, ui, CELKEM: 20,
+    vybranaLekce: 14, postupAkademie, LEKCE, ui, CELKEM: 20,
     cviceni: Array.from({length: 10}, () => ({midi: 64, stav: "ok", odchylkaDelky: 0})),
     jmenoBezOktavy: () => "E", nazevNoty: () => "E4",
     slabeNotyTrenera: () => [], ulozVysledekTrenera: () => true,
@@ -121,12 +121,12 @@ test("Opakování splněné délkové lekce nikdy nesníží počet hotových zk
   };
   const vyhodnot = funkce("vyhodnotLekci", kontext);
   vyhodnot(10, 100);
-  assert.equal(postupAkademie.zkousky[13], 2);
+  assert.equal(postupAkademie.zkousky[14], 2);
   assert.equal(kontext.dalsiKrokAkademie, "practice");
   assert.match(ui.resultAgain.textContent, /Procvičit znovu/);
   rezim = "exam";
   vyhodnot(10, 100);
-  assert.equal(postupAkademie.zkousky[13], 2);
+  assert.equal(postupAkademie.zkousky[14], 2);
   assert.equal(ulozeni.length, 0, "opakování nesmí přepisovat postup Akademie");
   assert.match(ui.resultSummary.textContent, /Opakovací|opakovací/);
   assert.match(ui.resultAgain.textContent, /Procvičit znovu/);

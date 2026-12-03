@@ -17,15 +17,15 @@ function ukazkoveCviceni() {
   return funkce("vygenerujDelkyNot", {CELKEM: 20, lekceRezim: "practice", Math})();
 }
 
-test("Lekce 13 učí nejdřív jednu čtvrťovou, smíšené délky zůstávají připravené pro další lekci", () => {
+test("Lekce 14 učí nejdřív jednu čtvrťovou, smíšené délky zůstávají připravené pro další lekci", () => {
   const a = js.indexOf("const LEKCE = [");
   const b = js.indexOf("\n];", a) + 3;
   const lekce = vm.runInNewContext(`${js.slice(a, b)}\nLEKCE`);
-  assert.equal(lekce.length, 36);
-  assert.equal(lekce[11].typ, "pulse");
-  assert.equal(lekce[12].typ, "duration");
-  assert.equal(lekce[12].nazev, "Čtvrťová nota");
-  assert.equal(lekce[12].krok, "quarter-only");
+  assert.equal(lekce.length, 37);
+  assert.equal(lekce[12].typ, "pulse");
+  assert.equal(lekce[13].typ, "duration");
+  assert.equal(lekce[13].nazev, "Čtvrťová nota");
+  assert.equal(lekce[13].krok, "quarter-only");
   assert.match(css, /\.rhythm-beats span\.is-half-start/);
   assert.match(css, /\.rhythm-note\.is-half \.rhythm-note-head/);
   assert.match(js, /ui\.rhythmTry\.textContent = "🎹 Zkusit"/);

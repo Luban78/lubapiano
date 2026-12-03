@@ -18,22 +18,22 @@ const zac = js.indexOf("const LEKCE = [");
 const konec = js.indexOf("\n];", zac) + 3;
 const LEKCE = vm.runInNewContext(`${js.slice(zac, konec)}\nLEKCE`);
 
-test("Lekce 15 navazuje po půlové: celá nota má čtyři doby, dřívější indexy zůstávají", () => {
-  assert.equal(LEKCE.length, 36);
-  assert.deepEqual(Array.from(LEKCE.slice(11, 15).map((l) => l.krok ?? l.typ)),
+test("Lekce 16 navazuje po půlové: celá nota má čtyři doby, dřívější indexy zůstávají", () => {
+  assert.equal(LEKCE.length, 37);
+  assert.deepEqual(Array.from(LEKCE.slice(12, 16).map((l) => l.krok ?? l.typ)),
     ["pulse", "quarter-only", "half-only", "whole-only"]);
-  assert.equal(LEKCE[14].nazev, "Celá nota");
-  assert.match(LEKCE[14].rada, /čtyři sekundy/);
+  assert.equal(LEKCE[15].nazev, "Celá nota");
+  assert.match(LEKCE[15].rada, /čtyři sekundy/);
   const jeDelka = (cislo) => LEKCE[cislo]?.typ === "duration";
   const jeDrzeni = funkce("jeLekceDrzeni", {
     jeLekceDelek: jeDelka, LEKCE,
   });
   const pocet = funkce("pocetDobDrzeni", {LEKCE});
-  assert.equal(jeDrzeni(11), false);
-  assert.equal(jeDrzeni(12), true);
+  assert.equal(jeDrzeni(12), false);
   assert.equal(jeDrzeni(13), true);
   assert.equal(jeDrzeni(14), true);
-  assert.deepEqual([pocet(12), pocet(13), pocet(14)], [1, 2, 4]);
+  assert.equal(jeDrzeni(15), true);
+  assert.deepEqual([pocet(13), pocet(14), pocet(15)], [1, 2, 4]);
   assert.match(js, /lekce: \[11, 12, 13, 14, 15, 16, 17, 18/);
 });
 
@@ -92,14 +92,14 @@ test("Nožičky houslové i basové noty začínají na okraji hlavičky v obou 
   }
 });
 
-test("Lekce 15 se odemkne teprve po dvou správných zkouškách z lekce 14", () => {
-  const postup = {zkousky: Array.from({length: 15}, (_, i) => i < 13 ? 2 : 0)};
+test("Lekce 16 se odemkne teprve po dvou správných zkouškách z lekce 15", () => {
+  const postup = {zkousky: Array.from({length: 16}, (_, i) => i < 14 ? 2 : 0)};
   const odemcena = funkce("lekceOdemcena", {postupAkademie: postup});
-  assert.equal(odemcena(14), false);
-  postup.zkousky[13] = 1;
-  assert.equal(odemcena(14), false);
-  postup.zkousky[13] = 2;
-  assert.equal(odemcena(14), true);
+  assert.equal(odemcena(15), false);
+  postup.zkousky[14] = 1;
+  assert.equal(odemcena(15), false);
+  postup.zkousky[14] = 2;
+  assert.equal(odemcena(15), true);
 });
 
 test("Vodítko celé má značky 1, 2, 3 a konec ve čtvrté době", () => {

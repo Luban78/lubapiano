@@ -17,18 +17,18 @@ const zacatek = js.indexOf("const LEKCE = [");
 const konec = js.indexOf("\n];", zacatek) + 3;
 const LEKCE = vm.runInNewContext(`${js.slice(zacatek, konec)}\nLEKCE`);
 
-test("Lekce 16 a 17 navazují na celou notu a učí střídání, nikoli pomlky", () => {
-  assert.equal(LEKCE.length, 36);
-  assert.equal(LEKCE[14].krok, "whole-only");
-  assert.equal(LEKCE[15].krok, "mix-quarter-half");
-  assert.equal(LEKCE[16].krok, "mix-all");
-  assert.match(LEKCE[15].rada, /Čtvrťovou drž jednu dobu a půlovou dvě/);
-  assert.match(LEKCE[16].rada, /čtvrťová.*půlová.*celá/);
+test("Lekce 17 a 18 navazují na celou notu a učí střídání, nikoli pomlky", () => {
+  assert.equal(LEKCE.length, 37);
+  assert.equal(LEKCE[15].krok, "whole-only");
+  assert.equal(LEKCE[16].krok, "mix-quarter-half");
+  assert.equal(LEKCE[17].krok, "mix-all");
+  assert.match(LEKCE[16].rada, /Čtvrťovou drž jednu dobu a půlovou dvě/);
+  assert.match(LEKCE[17].rada, /čtvrťová.*půlová.*celá/);
 });
 
-test("V tréninku má 16 čitelný vzor 1–2 a 17 postupně 1–2–4 doby", () => {
-  const vzory = [[15, [1, 2, 1, 2, 1, 2, 1, 2, 1, 2]],
-    [16, [1, 2, 4, 2, 1, 4, 1, 2, 4, 1]]];
+test("V tréninku má 17 čitelný vzor 1–2 a 18 postupně 1–2–4 doby", () => {
+  const vzory = [[16, [1, 2, 1, 2, 1, 2, 1, 2, 1, 2]],
+    [17, [1, 2, 4, 2, 1, 4, 1, 2, 4, 1]]];
   for (const [cislo, doby] of vzory) {
     const generuj = funkce("vygenerujCviceni", {
       jeLekceDrzeni: () => true, CELKEM_DRZENI: 10,
@@ -41,7 +41,7 @@ test("V tréninku má 16 čitelný vzor 1–2 a 17 postupně 1–2–4 doby", ()
 });
 
 test("Zkoušky zachovají počet délek, ale pořadí na rozdíl od tréninku promíchají", () => {
-  for (const [cislo, cetnosti] of [[15, {1: 5, 2: 5}], [16, {1: 4, 2: 3, 4: 3}]]) {
+  for (const [cislo, cetnosti] of [[16, {1: 5, 2: 5}], [17, {1: 4, 2: 3, 4: 3}]]) {
     const generuj = funkce("vygenerujCviceni", {
       jeLekceDrzeni: () => true, CELKEM_DRZENI: 10,
       LEKCE, vybranaLekce: cislo, lekceRezim: "exam",
@@ -59,7 +59,7 @@ test("Zkoušky zachovají počet délek, ale pořadí na rozdíl od tréninku pr
 
 test("Aktuální nota určuje dobu držení, při zpětné vazbě zůstane předchozí", () => {
   const kontext = {
-    LEKCE, vybranaLekce: 16,
+    LEKCE, vybranaLekce: 17,
     cviceni: [1, 2, 4].map((delkaDoby) => ({delkaDoby})),
     index: 0, rytmusStav: {cekamNaDalsi: false},
   };

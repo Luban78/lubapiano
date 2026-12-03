@@ -43,17 +43,17 @@ function priprav(rezim = "practice", pocetDob = 1) {
     dokonceni: () => dokonceni};
 }
 
-test("Zachováme 12 předchozích lekcí a navážeme půlovou notou po čtvrťové", () => {
+test("Zachováme 13 předchozích lekcí a navážeme půlovou notou po čtvrťové", () => {
   const a = js.indexOf("const LEKCE = [");
   const b = js.indexOf("\n];", a) + 3;
   const lekce = vm.runInNewContext(`${js.slice(a, b)}\nLEKCE`);
-  assert.equal(lekce.length, 36);
-  assert.equal(lekce[11].nazev, "Co je doba?");
-  assert.equal(lekce[11].typ, "pulse");
-  assert.equal(lekce[12].nazev, "Čtvrťová nota");
-  assert.equal(lekce[12].krok, "quarter-only");
-  assert.equal(lekce[13].nazev, "Půlová nota");
-  assert.equal(lekce[13].krok, "half-only");
+  assert.equal(lekce.length, 37);
+  assert.equal(lekce[12].nazev, "Co je doba?");
+  assert.equal(lekce[12].typ, "pulse");
+  assert.equal(lekce[13].nazev, "Čtvrťová nota");
+  assert.equal(lekce[13].krok, "quarter-only");
+  assert.equal(lekce[14].nazev, "Půlová nota");
+  assert.equal(lekce[14].krok, "half-only");
   const generator = funkce("vygenerujCviceni", {
     jeLekceDrzeni: () => true, pocetDobDrzeni: () => 1, CELKEM_DRZENI: 10,
   });
@@ -62,7 +62,7 @@ test("Zachováme 12 předchozích lekcí a navážeme půlovou notou po čtvrťo
   assert.ok(serie.every((nota) => nota.delkaDoby === 1 && nota.stav === null));
 });
 
-test("Lekce 14 vytváří deset dvoudobých půlových not a zachová rytmickou kapitolu", () => {
+test("Lekce 15 vytváří deset dvoudobých půlových not a zachová rytmickou kapitolu", () => {
   const generator = funkce("vygenerujCviceni", {
     jeLekceDrzeni: () => true, pocetDobDrzeni: () => 2, CELKEM_DRZENI: 10,
   });

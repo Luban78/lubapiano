@@ -17,58 +17,58 @@ function funkce(jmeno, kontext = {}) {
   return vm.runInNewContext(`(${js.slice(zacatek, konec)})`, kontext);
 }
 
-test("Lekce 22–24 jsou skutečné délkové lekce a navazují na ně další", () => {
-  assert.equal(LEKCE.length, 36);
-  assert.deepEqual(Array.from(LEKCE.slice(21, 24), (l) => l.krok), ["sixteenth-hold", "mix-eighth-sixteenth", "mix-five"]);
-  assert.ok(LEKCE.slice(21, 24).every((l) => l.typ === "duration" && !l.pripravujeme));
-  assert.equal(LEKCE[29].krok, "rests-basic");
-  assert.ok(!LEKCE[29].pripravujeme);
-  assert.ok(LEKCE.slice(30).every((l) => l.pripravujeme === true));
+test("Lekce 23–25 jsou skutečné délkové lekce a navazují na ně další", () => {
+  assert.equal(LEKCE.length, 37);
+  assert.deepEqual(Array.from(LEKCE.slice(22, 25), (l) => l.krok), ["sixteenth-hold", "mix-eighth-sixteenth", "mix-five"]);
+  assert.ok(LEKCE.slice(22, 25).every((l) => l.typ === "duration" && !l.pripravujeme));
+  assert.equal(LEKCE[30].krok, "rests-basic");
+  assert.ok(!LEKCE[30].pripravujeme);
+  assert.ok(LEKCE.slice(31).every((l) => l.pripravujeme === true));
   const jeDrzeni = funkce("jeLekceDrzeni", {jeLekceDelek: () => true, LEKCE});
-  assert.ok([21, 22, 23].every((i) => jeDrzeni(i)));
-  assert.equal(jeDrzeni(24), true, "25 rozšiřuje klidné délky o dvaatřicetinovou");
+  assert.ok([22, 23, 24].every((i) => jeDrzeni(i)));
+  assert.equal(jeDrzeni(25), true, "26 rozšiřuje klidné délky o dvaatřicetinovou");
   const jeSmes = funkce("jeSmisenaLekceDelek", {LEKCE});
-  assert.equal(jeSmes(21), false);
-  assert.equal(jeSmes(22), true);
+  assert.equal(jeSmes(22), false);
   assert.equal(jeSmes(23), true);
+  assert.equal(jeSmes(24), true);
 });
 
 test("Další šestnáctinové se odemknou až po dvou zkouškách předchozí lekce", () => {
-  const postupAkademie = {zkousky: Array(36).fill(0)};
-  postupAkademie.zkousky.fill(2, 0, 21);
+  const postupAkademie = {zkousky: Array(37).fill(0)};
+  postupAkademie.zkousky.fill(2, 0, 22);
   const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie});
-  assert.equal(odemcena(21), true);
-  assert.equal(odemcena(22), false);
-  postupAkademie.zkousky[21] = 1;
-  assert.equal(odemcena(22), false);
-  postupAkademie.zkousky[21] = 2;
   assert.equal(odemcena(22), true);
+  assert.equal(odemcena(23), false);
+  postupAkademie.zkousky[22] = 1;
+  assert.equal(odemcena(23), false);
   postupAkademie.zkousky[22] = 2;
   assert.equal(odemcena(23), true);
   postupAkademie.zkousky[23] = 2;
-  assert.equal(odemcena(24), true, "dvaatřicetinová už navazuje na šest délek");
-  assert.equal(odemcena(25), false, "lekce 26 počká na dvě zkoušky z lekce 25");
+  assert.equal(odemcena(24), true);
+  postupAkademie.zkousky[24] = 2;
+  assert.equal(odemcena(25), true, "dvaatřicetinová už navazuje na šest délek");
+  assert.equal(odemcena(26), false, "lekce 27 počká na dvě zkoušky z lekce 26");
 });
 
 test("Šestnáctinová je opravdu čtvrt doby; smíšená nota mění délku s aktuálním krokem", () => {
-  const ctx = {LEKCE, vybranaLekce: 21, index: 0, cviceni: [{delkaDoby: 0.25}, {delkaDoby: 0.5}], rytmusStav: {cekamNaDalsi: false}};
+  const ctx = {LEKCE, vybranaLekce: 22, index: 0, cviceni: [{delkaDoby: 0.25}, {delkaDoby: 0.5}], rytmusStav: {cekamNaDalsi: false}};
   const pocet = funkce("pocetDobDrzeni", ctx);
   assert.equal(pocet(), 0.25);
-  ctx.vybranaLekce = 22;
+  ctx.vybranaLekce = 23;
   assert.equal(pocet(), 0.25);
   ctx.index = 1;
   assert.equal(pocet(), 0.5);
   ctx.rytmusStav.cekamNaDalsi = true;
   assert.equal(pocet(), 0.25, "dokud je vidět minulá nota, zůstává správné vodítko");
   const slovy = funkce("dobyDrzeniSlovy", {pocetDobDrzeni: () => 0.25});
-  assert.equal(slovy(21), "čtvrtinu doby");
+  assert.equal(slovy(22), "čtvrtinu doby");
 });
 
 test("Trénink učí pravidelný vzor a zkouška míchá stejné délky", () => {
   const vzory = [
-    [21, Array(10).fill(0.25)],
-    [22, [0.5, 0.25, 0.5, 0.25, 0.5, 0.25, 0.5, 0.25, 0.5, 0.25]],
-    [23, [0.25, 0.5, 1, 2, 4, 0.25, 1, 0.5, 4, 2]],
+    [22, Array(10).fill(0.25)],
+    [23, [0.5, 0.25, 0.5, 0.25, 0.5, 0.25, 0.5, 0.25, 0.5, 0.25]],
+    [24, [0.25, 0.5, 1, 2, 4, 0.25, 1, 0.5, 4, 2]],
   ];
   for (const [vybranaLekce, vzor] of vzory) {
     const ctx = {jeLekceOsminova: () => false, jeLekceDrzeni: () => true,
