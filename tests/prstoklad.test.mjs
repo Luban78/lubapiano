@@ -12,7 +12,7 @@ test("Prstoklad lekce 10: pravá E–H a levá G–D, bez posunu",()=>{
  assert.ok(a.every(x=>!x.posun));
 });
 test("Prstoklad: větší rozsah mění polohu stejné ruky, překryv ji drží",()=>{
- const a=P.plan(10,[n(64,"treble"),n(57,"bass"),n(77,"treble"),n(71,"treble"),n(43,"bass"),n(64,"treble")]);
+ const a=P.plan(10,[{...n(64,"treble"),polohaPrstu:0},{...n(57,"bass"),polohaPrstu:1},{...n(77,"treble"),polohaPrstu:1},{...n(71,"treble"),polohaPrstu:1},{...n(43,"bass"),polohaPrstu:0},{...n(64,"treble"),polohaPrstu:0}]);
  assert.equal(a.map(x=>x.prst).join(","),"1,1,5,1,5,1");
  assert.equal(a.map(x=>Number(x.posun)).join(","),"0,1,1,0,1,1");
 });
@@ -38,4 +38,32 @@ test("Prstoklad: součást skupiny not, offline a nastavení",()=>{
  const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8"),html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8"),sw=readFileSync(new URL("../dist/sw.js",import.meta.url),"utf8");
  assert.ok(app.includes('class:"score-fingering"'));assert.ok(app.includes("prstoklady?.[i]"));
  assert.ok(html.includes('id="midiFingering"'));assert.ok(html.indexOf('src="./prstoklad.js"')<html.indexOf('src="./app.js"'));assert.ok(sw.includes('"./prstoklad.js"'));
+});
+
+test("Prstoklad: samostatné polohy a řízené bloky, ne náhodné skoky",()=>{
+ const rozsahy={treble:[64,65,67,69,71,72,74,76,77],bass:[43,45,47,48,50,52,53,55,57]};
+ for(let k=0;k<4;k++){
+  const a=P.serie(10,k,20,rozsahy,()=>.31),b=P.plan(10,a);
+  assert.equal(a.length,20);assert.ok(b.every(x=>x&&x.prst>=1&&x.prst<=5));
+  for(const kl of ["treble","bass"]){
+   const pol=a.filter(n=>n.klic===kl).map(n=>n.polohaPrstu);
+   assert.equal(pol.join(","),k===0?"0,0,0,0,0,0,0,0,0,0":k===1?"1,1,1,1,1,1,1,1,1,1":"0,0,0,0,0,1,1,1,1,1");
+  }
+ }
+});
+test("Prstoklad: fáze uložena zvlášť, nelze přeskočit krok",()=>{
+ const m=new Map(),store={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};
+ assert.equal(P.krok(store,10),0);assert.equal(P.posunKroku(store,10,1),false);
+ assert.equal(P.posunKroku(store,10,0),true);assert.equal(P.krok(store,10),1);
+ assert.equal(P.krok(store,2),0);assert.equal(P.posunKroku(store,9,0),false);
+});
+test("Prstoklad: pevný řádek mimo prostor stonků, i na krátkém displeji",()=>{
+ for(const v of [125,170,215,266,400,800]){
+  const r=P.rozlozeni(true,v);
+  assert.ok(r.trebleY-r.trebleTop-4*r.dualRoztec>=30);
+  assert.ok(r.bassTop-r.trebleY>=28);
+  assert.ok(r.vyska-r.bassY>=10);
+  assert.ok(r.trebleTop>=15);
+  assert.ok(P.rozlozeni(false,v).singleY>=200);
+ }
 });
