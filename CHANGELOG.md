@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.78 – Klaviatura lekce 0
+- Na šířku má klaviatura rezervovaný vlastní řádek o výšce 37 % viewportu (100–240 px); na výšku původní rozměr. Obsah učitele se přizpůsobí klaviatuře, nikoli opačně.
+- Odstraněn malý přehled 88 kláves a výchozí text „Zkus to, máš dost času.“ Skutečná zpětná vazba se zobrazuje v panelu úkolu.
+- Obsah výuky, pokrok a ostatní lekce beze změny.
+
 ## 0.1.8.77 – Doladění lekce 0 (AP01–08)
 - Domů rozlišuje začátek, rozpracování a přechod do další lekce. Nový čtyřkrokový průvodce vysvětluje Akademii, trenéra, volný trénink a MIDI; lze otevřít v Nastavení → Zobrazení.
 - Odpovědi u oktáv zjednodušeny na C, A, H. Popisky not mají rezervovaný prostor mimo hlavičky a pomocné linky.
