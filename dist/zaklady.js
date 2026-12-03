@@ -71,10 +71,10 @@ function klavesnice(q,od,doMidi,ukaz,odp,sound){
   return box;
 }
 function osnova(q,memo){
-  const v=svg("svg",{viewBox:"0 0 340 160",class:"intro-staff",role:"img","aria-label":q.typ==="staff"?"Nota v osnově":q.navod?"Nota "+plne(q.cil):"Nota v houslovém klíči"});
+  const v=svg("svg",{viewBox:memo?"0 0 340 160":"0 0 240 160",class:memo?"intro-staff intro-memo-staff":"intro-staff intro-single-staff",role:"img","aria-label":q.typ==="staff"?"Nota v osnově":q.navod?"Nota "+plne(q.cil):"Nota v houslovém klíči"});
   const y=p=>106-p*10;
   for(let i=0;i<5;i++){
-    v.append(svg("line",{x1:22,x2:326,y1:y(i*2),y2:y(i*2),stroke:"#b8dce2","stroke-width":1.4}));
+    v.append(svg("line",{x1:22,x2:memo?326:226,y1:y(i*2),y2:y(i*2),stroke:"#b8dce2","stroke-width":1.4}));
     if(q.typ==="staff")v.append(svg("text",{x:10,y:y(i*2)+4,"font-size":10,fill:"#badce2","text-anchor":"middle"},i+1));
   }
   if(q.typ==="note")v.append(svg("text",{x:25,y:108,"font-size":68,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eefafa"},"𝄞"));
@@ -86,8 +86,8 @@ function osnova(q,memo){
     if(popis)v.append(svg("text",{x,y:153,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#dff7fa"},popis));
   };
   if(memo){memo.p.forEach((p,i)=>kresli(p,110+i*46,memo.n[i]));}
-  else if(q.typ==="staff")kresli(q.p,175,"");
-  else {const i=(Math.floor(q.cil/12)-5)*7+bile.indexOf(q.cil%12);kresli(i-2,180,q.navod?plne(q.cil):"");}
+  else if(q.typ==="staff")kresli(q.p,133,"");
+  else {const i=(Math.floor(q.cil/12)-5)*7+bile.indexOf(q.cil%12);kresli(i-2,145,q.navod?plne(q.cil):"");}
   return v;
 }
 function celePiano(){
@@ -151,6 +151,8 @@ function vytvor(panel,store,sound,hotovoFn){
     if(k.bas)guide.append(basovyPrehled());
     if(k.memo&&!k.test&&q.navod)guide.append(osnova(q,k.memo));
     const task=element("div",undefined,"intro-task");
+    if(q.typ==="note")task.classList.add("intro-note-task");
+    if(q.typ==="staff")task.classList.add("intro-position-task");
     task.append(element("p","ÚKOL "+(stav.otazka+1)+" / "+k.otazky.length,"eyebrow"),element("h3",q.zadani));
     const feedback=element("p",zprava,"intro-feedback");feedback.setAttribute("role","status");
     function reakce(hodnota){
