@@ -190,8 +190,8 @@ test("Skrytí linky nesmí vypnout časově správný nápis u čáry",()=>{
 });
 
 
-test("Lekce 28: známá melodie má 15 nástupů, 16 dob, zkouška zůstává 20 dob",()=>{
-  const ctx={vybranaLekce:27,lekceRezim:"practice",CELKEM:20,jeLekceRytmuBezLinky:()=>true};
+test("Lekce 29: známá melodie má 15 nástupů, 16 dob, zkouška zůstává 20 dob",()=>{
+  const ctx={vybranaLekce:28,lekceRezim:"practice",CELKEM:20,jeLekceRytmuBezLinky:()=>true};
   ctx.jeMelodieRytmu=funkce("jeMelodieRytmu",ctx);
   const generuj=funkce("vygenerujDelkyNot",ctx);
   const melodie=generuj();
@@ -199,7 +199,7 @@ test("Lekce 28: známá melodie má 15 nástupů, 16 dob, zkouška zůstává 20
   assert.deepEqual(Array.from(melodie.filter(n=>n.delkaDoby),n=>n.midi),[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62]);
   assert.equal(melodie[14].delkaDoby,2);assert.equal(melodie[15].zacatekNoty,14);
   ctx.lekceRezim="exam";assert.equal(generuj().length,20);
-  ctx.lekceRezim="practice";ctx.vybranaLekce=28;assert.equal(generuj().length,20);
+  ctx.lekceRezim="practice";ctx.vybranaLekce=29;assert.equal(generuj().length,20);
 });
 test("Melodie posouvá noty i po prvním úderu",()=>{
   const {ctx,cviceni}=okno();ctx.jeMelodieRytmu=()=>true;
@@ -389,11 +389,11 @@ test("Jednodušší krok patří výhradně tréninku melodie, ne zkoušce",()=>
 });
 test("Výsledek prvního kroku nabídne další krok při 12 z 15 not, neukládá zkoušku",()=>{
   const cviceni=Array.from({length:15},(_,i)=>({delkaDoby:1,stav:i<12?"ok":"miss"}));
-  const ctx={akademieAktivni:true,lekceRezim:"practice",postupAkademie:{zkousky:Array(36).fill(0)},vybranaLekce:27,
+  const ctx={akademieAktivni:true,lekceRezim:"practice",postupAkademie:{zkousky:Array(37).fill(0)},vybranaLekce:28,
     jeMelodieJenStisky:()=>true,cviceni,dalsiKrokAkademie:"practice",ui:{resultTitle:{},resultSummary:{},resultAgain:{},resultRecord:{}},
     ulozVysledekTrenera:()=>{throw Error("neukládat lehčí krok")}};
   const vyhodnot=funkce("vyhodnotLekci",ctx);vyhodnot(12,80);
-  assert.equal(ctx.dalsiKrokAkademie,"melody-full");assert.equal(ctx.postupAkademie.zkousky[27],0);
+  assert.equal(ctx.dalsiKrokAkademie,"melody-full");assert.equal(ctx.postupAkademie.zkousky[28],0);
   cviceni[11].stav="miss";vyhodnot(11,73);assert.equal(ctx.dalsiKrokAkademie,"practice");
 });
 
@@ -432,10 +432,10 @@ test("Čtení se nenabízí při zkoušce a neodemyká lekce",()=>{
   const ctx={jeMelodieRytmu:()=>true,melodieKrok:"read"};
   const cti=funkce("jeMelodieCteni",ctx);assert.equal(cti(),true);
   ctx.jeMelodieRytmu=()=>false;assert.equal(cti(),false);
-  const c={akademieAktivni:true,lekceRezim:"practice",postupAkademie:{zkousky:Array(36).fill(0)},vybranaLekce:27,jeMelodieCteni:()=>true,
+  const c={akademieAktivni:true,lekceRezim:"practice",postupAkademie:{zkousky:Array(37).fill(0)},vybranaLekce:28,jeMelodieCteni:()=>true,
     cviceni:[{delkaDoby:2,stav:"ok"},{delkaDoby:0,stav:"ok"}],dalsiKrokAkademie:"practice",ui:{resultTitle:{},resultSummary:{},resultAgain:{},resultRecord:{},resultCorrect:{},resultCorrectLabel:{},resultWrong:{},resultAccuracy:{}}};
   funkce("vyhodnotLekci",c)(2,100);
-  assert.equal(c.dalsiKrokAkademie,"melody-onset");assert.equal(c.postupAkademie.zkousky[27],0);
+  assert.equal(c.dalsiKrokAkademie,"melody-onset");assert.equal(c.postupAkademie.zkousky[28],0);
   assert.equal(c.ui.resultCorrectLabel.textContent,"Správně z 1");assert.equal(c.ui.resultCorrect.textContent,"1");
 });
 test("Výsledek používá skutečný počet položek, ne pevně dvacet",()=>{
@@ -492,7 +492,7 @@ test("Pomlky používají společný proud přes hranici taktu bez skoku či př
   const posuny=[];
   ctx.ui.svg={dataset:{rhythmStreamStep:"50"},querySelector:()=>({setAttribute:(k,v)=>posuny.push(v)})};
   const proud=funkce("aktualizujProudRytmu",ctx);
-  proud(-2000);proud(1000);proud(4990);proud(5000);proud(5010);
+  proud(-3000);proud(1000);proud(4990);proud(5000);proud(5010);
   assert.deepEqual(posuny,["translate(100.00 0)","translate(0.00 0)","translate(-199.50 0)","translate(-200.00 0)","translate(-200.50 0)"]);
 });
 test("Pomlky: celá sekvence je uvnitř společného ořezu, pevná čára mimo proud",()=>{
