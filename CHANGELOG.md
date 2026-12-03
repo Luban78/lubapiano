@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.83 – Oprava rozložení Domů
+- Na výšku a mimo kompaktní landscape je Domů opět jednosloupcové: aktuální lekce nahoře, pod ní dvě dvojice karet.
+- Oblast progress je omezena na stejný landscape breakpoint jako pojmenovaná mřížka Domů; nevytváří implicitní sloupce.
+- Statistiky, učitel a uložený pokrok beze změny.
+
 ## 0.1.8.82 – Statistiky žáka
 - Domů: Můj pokrok a Statistiky vedle sebe jako dvě karty.
 - Samostatná offline obrazovka s profily DOTYK/MIDI, souhrnem uložených sérií, úspěšností, posledním bezchybným zkouškovým a nejvyšším vyzkoušeným tempem.
