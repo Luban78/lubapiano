@@ -347,7 +347,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.83";
+const DEBUG_VERZE = "0.1.8.84";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -492,7 +492,7 @@ function zmenaProfiluUcitel() {
     pripravCviceni();
     zpetnaVazba("Změnil se způsob hraní. Spusť nový pokus v odpovídajícím profilu.");
   }
-  if(aktualniObrazovka==="lesson"){if(typeof pouzijPlanCteniUcitel==="function")pouzijPlanCteniUcitel();vykresliAkademii();}
+  if(aktualniObrazovka==="lesson"){if(typeof pouzijPlanCteniUcitel==="function")pouzijPlanCteniUcitel();vykresliAkademii();if(typeof aktualizujRaduPrstokladu==="function")aktualizujRaduPrstokladu();}
   if(!ui.settingsOverlay.hidden && typeof nastavDostupnostResetu==="function")nastavDostupnostResetu();
 }
 function vykresliProfilUcitel() {
@@ -1798,7 +1798,21 @@ function kresliJednuNotu(midi, klic, horni, roztec, mala = false) {
   return {skupina, hlavicka, stonek, klic};
 }
 
-function vytvorNotu(polozka, rozvrh) {
+function zobrazitPrstokladMidi(){
+  return typeof LubaPrstoklad!=="undefined"&&LubaPrstoklad.aktivni(ucitelProfil()==="midi",akademieAktivni,vybranaLekce,LubaPrstoklad.zapnuto(localStorage));
+}
+function aktualizujRaduPrstokladu(){
+  if(!ui.academyCoach||!LEKCE[vybranaLekce])return;
+  const rada=zobrazitPrstokladMidi()?LubaPrstoklad.rada(vybranaLekce,nazevNoty):"";
+  ui.academyCoach.textContent=(rada?rada+"\n\n":"")+LEKCE[vybranaLekce].rada;
+}
+function aktualizujTlacitkoPrstokladu(){
+  const b=document.getElementById("midiFingering");
+  if(!b||typeof LubaPrstoklad==="undefined")return;
+  const zap=LubaPrstoklad.zapnuto(localStorage);
+  b.setAttribute("aria-pressed",String(zap));b.textContent=zap?"Prstoklad: zapnuto":"Prstoklad: vypnuto";
+}
+function vytvorNotu(polozka, rozvrh, prstoklad=null) {
   const skupina = svg("g");
   const klic = polozka.klic || volba.clef;
   // Obě osnovy jsou stále viditelné, ale jedno místo obsahuje pouze
@@ -1807,6 +1821,10 @@ function vytvorNotu(polozka, rozvrh) {
     ? [kresliJednuNotu(polozka.midi, klic, klic === "treble" ? rozvrh.trebleTop : rozvrh.bassTop, rozvrh.dualRoztec, true)]
     : [kresliJednuNotu(polozka.midi, klic, HORE, VYSKA_LINKY)];
   for (const nota of noty) skupina.append(nota.skupina);
+  if(prstoklad){
+    const y=volba.clef==="both"?(klic==="treble"?rozvrh.trebleTop:rozvrh.bassTop)+4*rozvrh.dualRoztec+15:185;
+    skupina.append(svg("text",{x:0,y,"text-anchor":"middle","font-size":volba.clef==="both"?13:15,"font-weight":700,fill:"#bcecf0",class:"score-fingering"},(prstoklad.posun?"↔ ":"")+prstoklad.prst));
+  }
   polozka.kresba = {skupina, noty};
   return skupina;
 }
@@ -1820,15 +1838,16 @@ function vykresliOsnovu() {
   // přesunout nově vytvořenou SVG osnovu.
   animaceKlidu = null;
   const sirka = Math.max(280, Math.round(ui.svg.getBoundingClientRect().width || 720));
-  const vyska = Math.max(125, Math.round(ui.svg.getBoundingClientRect().height || 215));
+  const prstoklad=typeof zobrazitPrstokladMidi==="function"&&zobrazitPrstokladMidi();
+  const vyska = Math.max(prstoklad?(volba.clef==="both"?170:215):125, Math.round(ui.svg.getBoundingClientRect().height || 215));
   const {caraX, rozestup, nastup} = rozvrhOsnovy(sirka, volba.preview);
   const dvojita = volba.clef === "both";
   // Velké fontové symboly klíčů nesmí zasahovat do druhé osnovy.
   // Na krátkém landscape se proto zmenšuje rozteč, mezera mezi
   // osnovami však zůstává větší než dva řádky notové osnovy.
-  const dualRoztec = Math.max(9, Math.min(17, (vyska - 42) / 11));
+  const dualRoztec = Math.max(9, Math.min(17, (vyska - (prstoklad?62:42)) / 11));
   const mezera = Math.max(25, dualRoztec * 2.6);
-  const trebleTop = Math.max(8, (vyska - 8 * dualRoztec - mezera) / 2);
+  const trebleTop = Math.max(8, (vyska - (prstoklad?20:0) - 8 * dualRoztec - mezera) / 2);
   const bassTop = trebleTop + 4 * dualRoztec + mezera;
   const rozvrh = {trebleTop, bassTop, dualRoztec};
   if (stavSvg && spusteno && !hotovo && volba.mode === "moving") {
@@ -1860,8 +1879,9 @@ function vykresliOsnovu() {
   ui.svg.append(podklad);
 
   const skupinaNot = svg("g", {class: "score-notes"});
+  const prstoklady=prstoklad?LubaPrstoklad.plan(vybranaLekce,cviceni):null;
   for (let i = 0; i < cviceni.length; i += 1) {
-    const skupina = vytvorNotu(cviceni[i], rozvrh);
+    const skupina = vytvorNotu(cviceni[i], rozvrh, prstoklady?.[i]);
     // Každá nota zůstane na pevné místní souřadnici. V každém snímku
     // pak posouváme jen společného rodiče, ne všech 20 SVG skupin.
     skupina.setAttribute("transform", `translate(${(i * rozestup).toFixed(2)} 0)`);
@@ -4225,6 +4245,7 @@ function zobrazObrazovku(obrazovka) {
   if (obrazovka === "stats" && typeof vykresliStatistiky==="function") vykresliStatistiky();
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
+  if (obrazovka === "lesson" && typeof aktualizujRaduPrstokladu==="function")aktualizujRaduPrstokladu();
   if (obrazovka === "free") zajistiVolnePole();
   if (obrazovka !== "free") zavriVolnaPole();
   if (hra) requestAnimationFrame(() => { vykresliOsnovu(); vytvorKlaviaturu(); prepniOdpoved(); });
@@ -4388,6 +4409,16 @@ function zavriNastaveni() {
 
 function pripravOvladani() {
   ui.back.addEventListener("click", jdiZpet);
+  aktualizujTlacitkoPrstokladu();
+  document.getElementById("midiFingering")?.addEventListener("click",()=>{
+    if(typeof LubaPrstoklad==="undefined")return;
+    if(!LubaPrstoklad.uloz(localStorage,!LubaPrstoklad.zapnuto(localStorage))){
+      ui.settingsStatus.hidden=false;ui.settingsStatus.textContent="Nastavení prstokladu se nepodařilo uložit.";return;
+    }
+    aktualizujTlacitkoPrstokladu();
+    if(aktualniObrazovka==="lesson")aktualizujRaduPrstokladu();
+    if(aktualniObrazovka==="play"&&!jeRytmickaLekce())vykresliOsnovu();
+  });
   // Trojí klepnutí na nadpis/branding otevře skryté měření, bez tlačítka
   // v běžném rozhraní. Funguje na Domů i uvnitř Akademie a cvičení.
   const trojiKlepnuti = vytvorTrojiKlepnuti(otevriDebugHub);
