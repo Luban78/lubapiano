@@ -2287,3 +2287,44 @@ h1,h2,h3,p { margin: 0; }
    width:100%; height:100%; min-height:0; max-height:none;
  }
 }
+
+/* Statistiky žáka, samostatné od postupu Akademie. */
+.home-insights { grid-area:progress; }
+.stats-panel { display:grid; gap:12px; width:100%; max-width:860px; margin:0 auto; align-content:start; }
+.stats-panel[hidden] { display:none !important; }
+.stats-selector { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:5px; }
+.stats-selector button { min-width:0; min-height:40px; white-space:normal; padding:7px 5px; }
+.stats-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.stats-metric,.stats-card { background:linear-gradient(145deg,#153f4d,#0b303d); border:1px solid #326575; border-radius:15px; padding:13px; min-width:0; }
+.stats-metric { display:grid; align-content:start; gap:4px; }
+.stats-metric > span { font-size:12px; color:#bcdbe2; min-height:2.6em; line-height:1.3; }
+.stats-metric strong { font-size:26px; color:#83d9e3; font-variant-numeric:tabular-nums; }
+.stats-metric small,.stats-caption { font-size:12px; color:#b8d4dc; line-height:1.4; }
+.stats-card { display:grid; gap:10px; align-content:start; }
+.stats-card h3 { font-size:18px; line-height:1.2; }
+.stats-chart { display:block; width:100%; max-height:260px; }
+.stats-notes { display:grid; gap:8px; }
+.stats-note-row { display:grid; grid-template-columns:48px minmax(0,1fr) 76px; gap:8px; align-items:center; }
+.stats-note-label { display:grid; gap:1px; }
+.stats-note-label strong { font-size:15px; }
+.stats-note-label small { font-size:10px; color:#a9cbd3; }
+.stats-note-track { height:13px; border-radius:4px; background:#082630; overflow:hidden; }
+.stats-note-track span { display:block; height:100%; border-radius:4px; background:#61c5b8; }
+.stats-note-track span.is-hesitant { background:#e8ad55; }
+.stats-note-value { text-align:right; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.stats-note-value.is-hesitant { color:#e8ad55; }
+.stats-empty { font-size:14px; color:#bcdbe2; padding:12px 0; line-height:1.45; }
+.stats-teacher #statsAdvice { display:grid; gap:7px; color:#d5eef1; font-size:14px; line-height:1.45; }
+.stats-history-note { padding:0 3px 8px; }
+.app-shell[data-screen="stats"] { height:100dvh; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+.app-shell[data-screen="stats"] .topbar { flex:0 0 auto; }
+.app-shell[data-screen="stats"] main { display:block; min-height:0; flex:1; overflow-y:auto; overscroll-behavior:contain; }
+@media(orientation:landscape){
+ .app-shell[data-screen="home"] .home-choices.home-insights { grid-area:progress; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); gap:8px; }
+ .app-shell[data-screen="home"] .home-insights .home-choice { grid-template-columns:auto minmax(0,1fr); padding:7px 8px; gap:5px; }
+ .app-shell[data-screen="home"] .home-insights .home-choice small,.app-shell[data-screen="home"] .home-insights .home-choice-chevron { display:none; }
+ .stats-panel { max-width:1100px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .stats-panel>.stats-selector,.stats-summary,.stats-teacher,.stats-history-note { grid-column:1/-1; }
+ .stats-summary { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .stats-card { min-width:0; }
+}
