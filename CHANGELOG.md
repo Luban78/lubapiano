@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.84 – Prstoklad MIDI
+- Lekce 0: číslování prstů, ukázka obou rukou a čtyři otázky. Původní pokrok zachován, bez přečíslování Akademie.
+- MIDI lekce 1–11: doporučené pětiprstové polohy před cvičením, čísla pod pohyblivými i klidnými notami. U větších rozsahů změna polohy podle předchozí noty stejné ruky (↔). Nastavení MIDI umožňuje vypnout, výchozí zapnuto.
+- Dotyk, vyhodnocení, generování not a statistiky beze změny. Prstoklad je doporučení, ne kontrola použitého prstu. Rytmické lekce a současné hraní rukou později.
+
 ## 0.1.8.83 – Oprava rozložení Domů
 - Na výšku a mimo kompaktní landscape je Domů opět jednosloupcové: aktuální lekce nahoře, pod ní dvě dvojice karet.
 - Oblast progress je omezena na stejný landscape breakpoint jako pojmenovaná mřížka Domů; nevytváří implicitní sloupce.
