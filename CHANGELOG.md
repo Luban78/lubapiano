@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.80 – Adaptivní tempo čtení
+- V klidu měříme správnou první odpověď od připravení noty; bez doby přejezdu a přerušeného měření. Odhad je konzervativní 75. percentil, alespoň 60 % not.
+- Učitel volí počáteční tempo pohybu 20–100 not/min, po dvou jistých sériích zvyšuje o 10 nebo 20, při 70–84 % snižuje o 5, pod 70 % o 15, po dvou výsledcích pod 60 % vrací klid. Stabilní tempo druhého pohybového stupně slouží ke zkouškám, není nutné dosáhnout 140.
+- Nová lekce může využít dříve ověřené tempo stejného profilu. Nové měření má přednost. Dvě bezchybné zkoušky zůstávají, pro další lekci evidujeme nižší z ověřených temp.
+- Staré plány, pokrok a historie zůstávají. Původní zkouškové tempo 35 je platný historický údaj. Změna pouze v řízeném čtení DOTYK lekcí 1–11.
+
 ## 0.1.8.79 – Čitelné osnovy lekce 0
 - Na šířku mají samostatné noty a úlohy s polohou noty vyhrazený sloupec přes celou výšku panelu. Zadání a zpětná vazba jsou vedle, nikoli nad osnovou.
 - Jednonotová osnova má kompaktnější SVG souřadnice při zachování rozteče, polohy not a pomocných linek. Vzorové osnovy pro linky, mezery a oba klíče využívají zbývající výšku panelu učitele.
