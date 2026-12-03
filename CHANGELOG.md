@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.86 – Čtecí čára a čitelný prstoklad
+- Čtecí čára v režimech Klid a Pohyb posunuta doprava o 7 % šířky osnovy oproti předchozí poloze. Tempo, náhled a hodnocení beze změny.
+- Při prstokladu má každá osnova samostatný úsek čáry i podbarvení. Pevný řádek čísel je mimo tyto úseky, čísla se nepřesouvají nad noty.
+- Samostatný rytmický renderer, výukové polohy a uložený pokrok beze změny.
+
 ## 0.1.8.85 – Systematické MIDI polohy a prostor pro prstoklad
 - Pevné řádky prstokladu s rezervou pro nožičky a pomocné linky, samostatně pro každou osnovu.
 - MIDI lekce 3, 4, 7, 8, 11: první a druhá pětiprstová poloha samostatně, poté řízené propojení v klidu po pěti tónech každé ruky; každý krok vyžaduje bezchybnou sérii. Následují běžné zkoušky s bloky poloh. Stav průpravy samostatně uložen; předchozí splněné zkoušky neměníme.
