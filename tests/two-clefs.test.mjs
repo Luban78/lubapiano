@@ -122,7 +122,7 @@ test("vykreslení dvou osnov vytvoří deset linek a oba notové klíče", () =>
   const kresliOsnovu = funkce("vykresliOsnovu", {
     ui: {svg: svgElement}, volba: {clef: "both", preview: 3, mode: "moving"},
     cviceni: [], stavSvg: null, spusteno: false, hotovo: false, pozice: 0,
-    rozvrhOsnovy: funkce("rozvrhOsnovy"), svg: kresli, posunNot: () => {},
+    rozvrhOsnovy: funkce("rozvrhOsnovy"), usekyCteciCary: funkce("usekyCteciCary"), svg: kresli, posunNot: () => {},
   });
   kresliOsnovu();
   assert.equal(atributy.viewBox, "0 0 900 225");
