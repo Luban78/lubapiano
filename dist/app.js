@@ -347,7 +347,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.85";
+const DEBUG_VERZE = "0.1.8.86";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -1755,7 +1755,9 @@ function presnaDotykovaOdpoved(sirkaKlaviatury, sirkaOkna, vyskaOkna, klic) {
 // Rozestupy přizpůsobujeme šířce tak, aby se další nota vždy přihnala
 // zpoza pravého okraje, a ne náhle objevila uprostřed osnovy.
 function rozvrhOsnovy(sirka, preview) {
-  const caraX = Math.max(104, Math.min(152, sirka * .31));
+  // O 7 % skutečné šířky více doprava než dříve, bez změny tempa nebo
+  // počtu not v náhledu. Na širokém displeji stále zůstává většina prostoru vpravo.
+  const caraX = Math.max(104, Math.min(152, sirka * .31)) + sirka * .07;
   const nastup = Math.max(1, Math.min(4, Math.round(preview))) + 1;
   // U čtecí čáry zbývá místo pro daný počet následujících not.
   // Další nota (i první nota na startu) začíná za pravým okrajem.
@@ -1861,6 +1863,14 @@ function vytvorNotu(polozka, rozvrh, prstoklad=null) {
   return skupina;
 }
 
+// U prstokladu má každá osnova vlastní čtecí úsek. Mezi nimi je
+// bezpečný pás pro čísla: svislá čára ani její podbarvení tam nepatří.
+function usekyCteciCary(osnovy,dvojita,vyska,prstoklad){
+  const horni=dvojita?Math.max(4,osnovy[0].top-9):34;
+  const dolni=dvojita?Math.min(vyska-4,osnovy.at(-1).top+4*osnovy.at(-1).roztec+9):165;
+  if(!prstoklad||!dvojita)return [[horni,dolni]];
+  return osnovy.map(o=>[Math.max(4,o.top-9),Math.min(vyska-4,o.top+4*o.roztec+9)]);
+}
 function vykresliOsnovu() {
   if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) {
     vykresliOsnovuRytmu();
@@ -1899,7 +1909,12 @@ function vykresliOsnovu() {
     : [{klic: volba.clef, top: HORE, roztec: VYSKA_LINKY}];
   const prvniTop = osnovy[0].top;
   const posledniSpodek = osnovy.at(-1).top + 4 * osnovy.at(-1).roztec;
-  podklad.append(svg("rect", {x: caraX - 17, y: prvniTop - 9, width: 34, height: posledniSpodek - prvniTop + 18, rx: 14, fill: "#55d6e6", opacity: ".12"}));
+  const useky=usekyCteciCary(osnovy,dvojita,vyska,prstoklad);
+  if(prstoklad){
+    for(const [od,doY] of useky)podklad.append(svg("rect",{x:caraX-17,y:od,width:34,height:doY-od,rx:14,fill:"#55d6e6",opacity:".12"}));
+  }else{
+    podklad.append(svg("rect", {x: caraX - 17, y: prvniTop - 9, width: 34, height: posledniSpodek - prvniTop + 18, rx: 14, fill: "#55d6e6", opacity: ".12"}));
+  }
   for (const osnova of osnovy) {
     for (let i = 0; i < 5; i += 1) {
       podklad.append(svg("line", {x1: 12, x2: sirka - 12, y1: osnova.top + i * osnova.roztec, y2: osnova.top + i * osnova.roztec, stroke: "#abc2c8", "stroke-width": 1.35}));
@@ -1922,9 +1937,10 @@ function vykresliOsnovu() {
     skupinaNot.append(skupina);
   }
   ui.svg.append(skupinaNot);
-  const caraHorni = dvojita ? Math.max(4, prvniTop - 9) : 34;
-  const caraDolni = dvojita ? Math.min(vyska - 4, posledniSpodek + 9) : 165;
-  ui.svg.append(svg("line", {x1: caraX, x2: caraX, y1: caraHorni, y2: caraDolni, stroke: "#61dce9", "stroke-width": 2.8, "stroke-linecap": "round"}));
+  const caraHorni=useky[0][0];
+  for(const [od,doY] of useky){
+    ui.svg.append(svg("line",{class:"score-read-line",x1:caraX,x2:caraX,y1:od,y2:doY,stroke:"#61dce9","stroke-width":2.8,"stroke-linecap":"round"}));
+  }
   ui.svg.append(svg("path", {d: `M ${caraX-7} ${caraHorni-4} L ${caraX+7} ${caraHorni-4} L ${caraX} ${caraHorni+5} Z`, fill: "#61dce9"}));
   stavSvg = {sirka, caraX, rozestup, nastup, skupinaNot};
   posunNot();
