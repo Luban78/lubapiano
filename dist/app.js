@@ -346,7 +346,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.80";
+const DEBUG_VERZE = "0.1.8.81";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -397,7 +397,8 @@ function vyhodnotCteniUcitel(spravne,presnost) {
   const dalsi=platny&&stary===3&&p.zkousky===2&&vybranaLekce+1<LEKCE.length&&!LEKCE[vybranaLekce+1].pripravujeme;
   dalsiKrokAkademie=dalsi?"next":p.rezim;
   const slabiny=LubaUcitel.cteniNoty(ucitelData,"dotyk",vybranaLekce);
-  const slabe=LEKCE[vybranaLekce].noty.filter(m=>{const n=slabiny.noty[m];return n&&n.serie<3&&(n.chyby||n.zmeskane);}).slice(0,3);
+  const slabe=slabeNotyTrenera(vybranaLekce).slice(0,3);
+  const vahave=slabe.filter(m=>slabiny.noty[m]?.vahani>=2);
   let vysvetleni=!platny?"Podmínky pokusu nebyly spolehlivě ověřeny, zopakujeme ho."
     :dalsi?"Dvě bezchybné zkoušky. Přecházíme na další lekci."
     :stary===3&&presnost===100?"První zkouška je hotová. Zopakujeme ji s jinými notami."
@@ -409,7 +410,7 @@ function vyhodnotCteniUcitel(spravne,presnost) {
     :p.jiste===1?"Jeden jistý pokus. Potvrdíme ho další sérií."
     :"Ještě procvičíme stejný stupeň.";
   ui.resultTitle.textContent=dalsi?"Lekce zvládnuta! 🏆":"Učitel vybral další krok";
-  ui.resultSummary.textContent=`${spravne} z ${cviceni.length} not správně. ${vysvetleni} ${!dalsi?textPlanuCteni(p):""}${slabe.length&&p.rezim==="practice"&&!dalsi?" Zaměříme se na "+slabe.map(nazevNoty).join(", ")+".":""}${!ulozeno?" Postup se nepodařilo uložit.":""}`;
+  ui.resultSummary.textContent=`${spravne} z ${cviceni.length} not správně. ${vysvetleni} ${!dalsi?textPlanuCteni(p):""}${slabe.length&&p.rezim==="practice"&&!dalsi?" Zaměříme se na "+slabe.map(nazevNoty).join(", ")+"."+(vahave.length?" U "+vahave.map(nazevNoty).join(", ")+" zatím déle váháš.":""):""}${!ulozeno?" Postup se nepodařilo uložit.":""}`;
   ui.resultAgain.textContent=dalsi?"Další lekce 🎹":p.rezim==="exam"?"Zkouška 🎓":"Pokračovat ve výuce 🎹";
   ui.resultRecord.hidden=true;
   vykresliAkademii();
@@ -443,13 +444,24 @@ function ucitelPripravenaNota(cas=performance.now()) {
 }
 function ucitelZmerNotu(nota,spravne,cas) {
   const p=ucitelPokus,m=p?.casNoty;
-  if(!p||p.faze!=="cteni-rizene-0"||!m||m.index!==index||!Number.isFinite(m.od))return;
+  if(!p||!/^cteni-rizene-[0-3]$/.test(p.faze))return;
+  if(p.faze!=="cteni-rizene-0"){
+    const minuly=p.posledniStisk;
+    p.posledniStisk=spravne&&!nota.stav?{index,cas}:null;
+    if(spravne&&!nota.stav&&minuly?.index===index-1){
+      const ms=cas-minuly.cas;
+      if(ms>=100&&ms<=60000)nota.mezeraMs=ms;
+    }
+    return;
+  }
+  if(!m||m.index!==index||!Number.isFinite(m.od))return;
   const ms=cas-m.od;
   m.od=null;
   if(spravne&&!nota.stav&&ms>=100&&ms<=60000)nota.reakceMs=ms;
 }
 function ucitelPrerusMereni(){
   if(ucitelPokus?.casNoty)ucitelPokus.casNoty.od=null;
+  if(ucitelPokus)ucitelPokus.posledniStisk=null;
 }
 function ucitelZaznamVstupu(identifikator) {
   if(!ucitelPokus||!spusteno||hotovo)return true;
@@ -1116,8 +1128,9 @@ function vahaNotyTrenera(zaznam) {
   // Neprocvičené noty mají mírnou prioritu. Po chybě dostane nota
   // větší váhu, ale po třech správných prvních pokusech zase běžnou.
   if (!zaznam.spravne && !zaznam.chyby && !zaznam.zmeskane) return 2;
-  if ((!zaznam.chyby && !zaznam.zmeskane) || zaznam.serie >= 3) return 1;
-  return Math.min(9, 1 + 2 * (3 - zaznam.serie) + (zaznam.zmeskane > 0 ? 1 : 0));
+  const vahani=zaznam.vahani>=2?1+zaznam.vahani:1;
+  if ((!zaznam.chyby && !zaznam.zmeskane) || zaznam.serie >= 3) return vahani;
+  return Math.max(vahani,Math.min(9, 1 + 2 * (3 - zaznam.serie) + (zaznam.zmeskane > 0 ? 1 : 0)));
 }
 
 function nahodnaTrenerskaNota(rozsah, lekceTrenera) {
@@ -1206,7 +1219,7 @@ function slabeNotyTrenera(cisloLekce) {
   return LEKCE[cisloLekce].noty
     .filter((midi) => {
       const zaznam = lekce.noty[midi];
-      return zaznam && zaznam.serie < 3 && (zaznam.chyby > 0 || zaznam.zmeskane > 0);
+      return zaznam && (zaznam.vahani>=2 || (zaznam.serie < 3 && (zaznam.chyby > 0 || zaznam.zmeskane > 0)));
     })
     .sort((a, b) => vahaNotyTrenera(lekce.noty[b]) - vahaNotyTrenera(lekce.noty[a]));
 }
@@ -1219,7 +1232,9 @@ function vykresliTrenera() {
     ui.lessonTrainerRuns.textContent=String(prehled.pocet);
     ui.lessonTrainerAccuracy.textContent=prehled.posledni?LubaUcitel.presnost(prehled.posledni)+" %":"—";
     ui.trainerAdvice.textContent=slabe.length?"Příští trénink dá více prostoru notám, které ještě potřebuješ upevnit.":"Procvičíme všechny noty této lekce. Učitel určuje další stupeň.";
-    ui.trainerFocus.textContent=slabe.length?"🎯 Zaměření: "+slabe.slice(0,3).map(nazevNoty).join(", "):"Zatím nemáme konkrétní slabé noty v nové řízené výuce.";
+    const noty=LubaUcitel.cteniNoty(ucitelData,"dotyk",vybranaLekce).noty;
+    const vahave=slabe.filter(m=>noty[m]?.vahani>=2);
+    ui.trainerFocus.textContent=slabe.length?"🎯 Zaměření: "+slabe.slice(0,3).map(nazevNoty).join(", ")+(vahave.length?" · Váhání: "+vahave.slice(0,3).map(nazevNoty).join(", "):""):"Zatím nemáme konkrétní slabé noty v nové řízené výuce.";
     ui.trainerFocus.dataset.focusKind=slabe.length?"weak":"general";
     return;
   }
