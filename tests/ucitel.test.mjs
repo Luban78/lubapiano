@@ -225,3 +225,64 @@ test("Adaptivní tempo: měření první odpovědi a pauzy v integraci",()=>{
   ctx.index=2;ctx.ucitelPripravenaNota(3000);ctx.ucitelZmerNotu(ctx.cviceni[2],false,3300);ctx.ucitelZmerNotu(ctx.cviceni[2],true,3500);
   assert.equal(ctx.cviceni[2].reakceMs,undefined);
 });
+
+test("Tempo: dvě perfektní série ověří vyšší tempo i při pomalém odhadu",()=>{
+  const d=U.prazdna();for(let i=0;i<8;i++)rizenyPokus(d,0,20,300);
+  rizenyPokus(d,1,20,1500);rizenyPokus(d,1,20,1500);
+  assert.equal(U.planCteni(d,"dotyk",1).tempo,25);
+  rizenyPokus(d,1);rizenyPokus(d,1);
+  assert.equal(U.planCteni(d,"dotyk",1).tempo,45);
+  rizenyPokus(d,1);rizenyPokus(d,1);
+  assert.equal(U.planCteni(d,"dotyk",1).tempo,65);
+  assert.equal(U.planCteni(d,"dotyk",1).rezim,"practice");
+  rizenyPokus(d,1);rizenyPokus(d,1);
+  assert.equal(U.planCteni(d,"dotyk",1).rezim,"exam");
+});
+function casovanaSerie(d,lekce,ms,mezery){
+  const p=U.planCteni(d,"dotyk",lekce);
+  const session=U.novyPokus(podminky("dotyk",{lekce,rezim:p.rezim,faze:p.faze,pomoc:"cteni-"+p.mode,tempo:p.tempo,metronom:false}));
+  U.prijmiVstup(session,"dotyk");
+  return U.dokoncit(d,session,Array.from({length:20},(_,i)=>({midi:i%5===0?64:67,stav:"ok",reakceMs:ms?.(i),mezeraMs:mezery?.(i,p.tempo)})),123);
+}
+test("Váhání: správná pomalá nota je slabina a plynulé opakování ji odstraní",()=>{
+  const d=U.prazdna();
+  const a=casovanaSerie(d,0,i=>i%5===0?950:300);
+  assert.equal(a.spravne,20);
+  assert.equal(U.cteniNoty(d,"dotyk",0).noty[64].vahani,3);
+  assert.equal(U.cteniNoty(d,"dotyk",0).noty[67].vahani,0);
+  casovanaSerie(d,0,()=>300);
+  assert.equal(U.cteniNoty(d,"dotyk",0).noty[64].vahani,0);
+});
+test("Váhání: mezery v pohybu se hodnotí relativně k tempu a zachovají se po načtení",()=>{
+  const d=U.prazdna();rizenyPokus(d);rizenyPokus(d);
+  const a=casovanaSerie(d,0,null,(i,tempo)=>i%5===0?60000/tempo*1.5:60000/tempo);
+  assert.equal(a.spravne,20);
+  assert.equal(U.cteniNoty(d,"dotyk",0).noty[64].vahani,3);
+  let txt="";const store={setItem:(k,v)=>txt=v,getItem:()=>txt};
+  U.uloz(d,store);
+  assert.equal(U.cteniNoty(U.nacti(store),"dotyk",0).noty[64].vahani,3);
+  assert.equal(U.cteniNoty(U.nacti(store),"midi",0).noty[64],undefined);
+});
+test("Váhání: měření pohybu pouze mezi sousedními správnými stisky, ne přes pauzu",()=>{
+  const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+  const ctx=vm.createContext({ucitelPokus:{faze:"cteni-rizene-1"},index:0});
+  for(const name of ["ucitelZmerNotu","ucitelPrerusMereni"]){
+    const i=app.indexOf("function "+name+"(");
+    vm.runInContext(app.slice(i,app.indexOf("\n}",i)+2),ctx);
+  }
+  const n=()=>({stav:null});
+  const a=n();ctx.ucitelZmerNotu(a,true,1000);assert.equal(a.mezeraMs,undefined);
+  ctx.index=1;const b=n();ctx.ucitelZmerNotu(b,true,2300);assert.equal(b.mezeraMs,1300);
+  ctx.index=2;ctx.ucitelPrerusMereni();const c=n();ctx.ucitelZmerNotu(c,true,9000);assert.equal(c.mezeraMs,undefined);
+  ctx.index=4;const d=n();ctx.ucitelZmerNotu(d,true,12000);assert.equal(d.mezeraMs,undefined);
+  ctx.index=5;ctx.ucitelZmerNotu(n(),false,13000);
+  ctx.index=6;const e=n();ctx.ucitelZmerNotu(e,true,14000);assert.equal(e.mezeraMs,undefined);
+});
+test("Váhání: váha trenéra roste i po správných odpovědích, zkouška zůstává nevážená",()=>{
+  const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+  const i=app.indexOf("function vahaNotyTrenera("),ctx=vm.createContext({});
+  vm.runInContext(app.slice(i,app.indexOf("\n}",i)+2),ctx);
+  assert.equal(ctx.vahaNotyTrenera({spravne:5,chyby:0,zmeskane:0,serie:3,vahani:3}),4);
+  assert.equal(ctx.vahaNotyTrenera({spravne:5,chyby:0,zmeskane:0,serie:3,vahani:0}),1);
+  assert.ok(app.includes('akademieAktivni && lekceRezim === "practice"'));
+});
