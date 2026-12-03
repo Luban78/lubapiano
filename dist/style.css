@@ -2338,3 +2338,16 @@ h1,h2,h3,p { margin: 0; }
 #midiFingering[aria-pressed="true"] { border-color:#61dce9; color:#a5f2f4; }
 .intro-guide > .intro-finger-guide { height:clamp(70px,16dvh,140px); }
 @media(orientation:landscape) { .intro-guide > .intro-finger-guide { height:clamp(55px,25dvh,110px); } }
+
+/* 0.1.8.88: jasný první nástup, původní rytmické rozložení jinak beze změny. */
+.app-shell.rhythm-mode.pulse-mode.intro-pulse-mode .play-instruction.is-countdown,
+.app-shell.rhythm-mode.pulse-mode.intro-pulse-mode .play-instruction.is-go { top: 22%; width: clamp(72px, 13vh, 104px); height: clamp(72px, 13vh, 104px); }
+.app-shell.intro-pulse-mode .play-instruction.is-go { font-size: clamp(19px, 4vw, 32px); }
+.app-shell.intro-pulse-mode:has(.play-instruction.is-go) .rhythm-note.is-active .rhythm-note-head { fill: #79e5b2; filter: drop-shadow(0 0 5px #79e5b2); }
+.app-shell.intro-pulse-mode:has(.play-instruction.is-go) .rhythm-note.is-active .rhythm-note-stem { stroke: #79e5b2; }
+.app-shell.intro-pulse-mode:has(.play-instruction.is-go) .rhythm-beats span.is-active { background: #79e5b2; color: #082c35; }
+@media (orientation: landscape) and (max-height: 650px) {
+ .app-shell.rhythm-mode.pulse-mode.intro-pulse-mode .play-instruction.is-countdown,
+ .app-shell.rhythm-mode.pulse-mode.intro-pulse-mode .play-instruction.is-go { top: 19%; width: 58px; height: 58px; font-size: 24px; }
+ .app-shell.rhythm-mode.pulse-mode.intro-pulse-mode .play-instruction.is-go { font-size: 15px; }
+}

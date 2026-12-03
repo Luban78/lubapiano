@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.88 – První pravidelná doba
+- Nová lekce 12: nejvýše 40 dob/min, trénink ±450 ms, opakování nezdařeného prvního nástupu bez penalizace, zelený HRAJ a první doba.
+- Původní lekce 12–36 zůstávají obsahově zachované jako 13–37. Jednorázový převod zkoušek, trenéra a navigace.
+- Souvislé rytmické lekce používají odpočet 4–3–2–1 s přesnou návazností prvního úderu. Tempo ostatních lekcí se nemění.
+
 ## 0.1.8.87 – Oprava regresí po posunu čtecí čáry
 - Posun čáry omezen pouze na nejmenších šířkách tak, aby se stále vešly všechny čtyři noty náhledu s minimálním rozestupem.
 - Starší izolovaný test dvojité osnovy dostává skutečnou pomocnou funkci pro úseky čtecí čáry. Původní kontroly deseti linek, obou klíčů a mezery zůstávají.
