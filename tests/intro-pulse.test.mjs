@@ -44,18 +44,57 @@ test("Jen úvodní lekce má pevné tempo 60 a širší časové okno tréninku"
   ctx.jeUvodniDoba=()=>false;ctx.lekceRezim="practice";
   assert.equal(tempo(),20); assert.equal(tolerance(),320);
 });
-test("Zmeškaný první úder tréninku znovu spustí čtyři doby, ve zkoušce se počítá chyba",()=>{
+function pripravPuls(rezim) {
   const cviceni=Array.from({length:20},()=>({stav:null}));
+  const flags=new Set(), props=new Map(), kliky=[], aktivniDoby=[], zpravy=[];
   const pokyny={textContent:"",classList:{add(){},remove(){}},style:{setProperty(){}}};
-  const ctx={rytmusStav:{typ:"run",zacatek:4000,posledniTik:-1},rytmusToken:1,hotovo:false,rucnePozastaveno:false,index:0,
+  const rhythmBeats={classList:{toggle:(k,v)=>v?flags.add(k):flags.delete(k)},style:{setProperty:(k,v)=>props.set(k,v),removeProperty:k=>props.delete(k)}};
+  let konce=0;
+  const ctx={rytmusStav:{typ:"run",zacatek:4000,posledniTik:-1},rytmusToken:1,hotovo:false,rucnePozastaveno:false,index:0,bezi:true,
     RYTMUS_TEMPO:60,RYTMUS_ROZBEH:0,RYTMUS_TOLERANCE_MS:320,RYTMUS_POCET_ODPOCTOVYCH_DOB:4,CELKEM:20,cviceni,
-    jeLekceDrzeni:()=>false,jeUvodniDoba:()=>true,lekceRezim:"practice",toleranceDoby:()=>450,
-    ui:{instructions:pokyny},requestAnimationFrame:()=>{},zahrajKlikRytmu:()=>{},zmenZvyraznenouDobu:()=>{},zpetnaVazba:()=>{},zmenaStatistik:()=>{},konciCviceni:()=>{}};
-  const tik=fn("aktualizujRytmus",ctx);
-  tik(4000,1); assert.equal(pokyny.textContent,"HRAJ!");
-  tik(4451,1); assert.equal(cviceni[0].stav,null);assert.equal(ctx.index,0);assert.equal(ctx.rytmusStav.zacatek,8451);assert.equal(pokyny.textContent,"4");
-  ctx.lekceRezim="exam";ctx.toleranceDoby=()=>320;
-  tik(8451,1);tik(8772,1);assert.equal(cviceni[0].stav,"miss");assert.equal(ctx.index,1);
+    jeLekceDrzeni:()=>false,jeUvodniDoba:()=>true,lekceRezim:rezim,toleranceDoby:()=>rezim==="practice"?450:320,
+    ui:{instructions:pokyny,rhythmBeats},requestAnimationFrame:()=>{},zahrajKlikRytmu:(duraz)=>kliky.push(duraz),zmenZvyraznenouDobu:(i)=>aktivniDoby.push(i),zpetnaVazba:(s)=>zpravy.push(s),zmenaStatistik:()=>{},konciCviceni:()=>{konce++;ctx.hotovo=true;},performance:{now:()=>4000}};
+  ctx.aktualizujKruhDoby=fn("aktualizujKruhDoby",ctx);
+  ctx.vyhodnotDobu=fn("vyhodnotDobu",ctx);
+  const tik=fn("aktualizujRytmus",ctx), odpovez=fn("odpovezNaDobu",ctx);
+  return {ctx,cviceni,pokyny,kliky,aktivniDoby,zpravy,flags,props,tik,odpovez,konce:()=>konce};
+}
+test("Trénink i zkouška mají jediný odpočet a všech 20 dob doběhne i bez stisku",()=>{
+  for(const rezim of ["practice","exam"]){
+    const p=pripravPuls(rezim),{ctx,tik,pokyny,cviceni,kliky,flags,aktivniDoby}=p;
+    for(let i=0;i<4;i++){tik(i*1000,1);assert.equal(pokyny.textContent,String(4-i));}
+    tik(4000,1);assert.equal(pokyny.textContent,"HRAJ!");
+    assert.equal(flags.has("has-beat-progress"),rezim==="practice");
+    for(let cas=4050;cas<=24000;cas+=50){
+      tik(cas,1);
+      assert.equal(ctx.rytmusStav.zacatek,4000,"časová osa se nesmí restartovat");
+      assert.ok(!["4","3","2","1"].includes(pokyny.textContent),"odpočet se nesmí vrátit");
+    }
+    assert.equal(p.konce(),1);
+    assert.equal(ctx.index,20);
+    assert.ok(cviceni.every(n=>n.stav==="miss"));
+    assert.equal(kliky.length,24,"čtyři odpočtové a dvacet herních kliků");
+    assert.deepEqual(aktivniDoby,Array.from({length:20},(_,i)=>i%4));
+  }
+});
+test("Po vynechané první době je možné zahrát druhou; kruh pokračuje bez skoku",()=>{
+  const {ctx,tik,odpovez,cviceni,props,pokyny}=pripravPuls("practice");
+  tik(4000,1);tik(4451,1);
+  assert.equal(cviceni[0].stav,"miss");assert.equal(ctx.index,1);
+  tik(4500,1);assert.equal(props.get("--beat-progress"),"180deg");
+  tik(5000,1);assert.equal(props.get("--beat-progress"),"360deg");
+  ctx.performance.now=()=>5050;odpovez();
+  assert.equal(cviceni[1].stav,"ok");
+  assert.equal(ctx.rytmusStav.zacatek,4000);
+  assert.ok(!["4","3","2","1"].includes(pokyny.textContent));
+});
+test("Nepřesný první stisk se normálně zaznamená a nepřeruší rytmus",()=>{
+  const {ctx,tik,odpovez,cviceni}=pripravPuls("practice");
+  tik(4000,1);
+  ctx.performance.now=()=>4460;odpovez();
+  assert.equal(cviceni[0].stav,"bad");
+  tik(4461,1);assert.equal(ctx.index,1);assert.equal(ctx.rytmusStav.zacatek,4000);
+  tik(5000,1);ctx.performance.now=()=>5000;odpovez();assert.equal(cviceni[1].stav,"ok");
 });
 
 test("Kruh ubývá od 360 do 0 na každé době a je skrytý před startem, po konci a mimo trénink 12",()=>{

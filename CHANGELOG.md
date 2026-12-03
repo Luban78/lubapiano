@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.90 – Plynulý rytmus bez opakovaného odpočtu
+- Lekce 12: vynechaný nebo nepřesný první úder už nikdy automaticky nespustí nový odpočet. Označí se jako chyba a cvičení pokračuje na další dobu.
+- Odpočet, tempo 60, kruhová nápověda pouze v tréninku, tolerance, ostatní lekce a uložený pokrok beze změny.
+- Regresní test: celý trénink i zkouška doběhnou s jedním odpočtem i bez jediného stisku; po vynechaném prvním úderu lze správně zahrát druhý.
+
 ## 0.1.8.89 – Kruhová nápověda první doby
 - Lekce 12: pevné tempo 60 dob/min v tréninku i zkoušce, bez změny uloženého tempa dalších lekcí.
 - Pouze v tréninku lekce 12 po odpočtu ubývá kruh kolem právě aktivní doby 1–4 synchronně s metronomem. Barvy hodnocení zůstávají, při pauze kruh stojí, při ukončení či novém odpočtu zmizí.
