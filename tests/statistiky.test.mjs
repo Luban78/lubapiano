@@ -42,3 +42,14 @@ test("Statistiky: navigace, karty Domů a offline cache",()=>{
  assert.ok(html.indexOf('src="./statistiky.js"')<html.indexOf('src="./app.js"'));
  assert.ok(app.includes('stats: ui.statsPanel?[ui.statsPanel]:[]'));assert.ok(app.includes('zobrazObrazovku("stats")'));assert.ok(sw.includes('"./statistiky.js"'));
 });
+
+test("Domů: jednosloupcové výchozí rozložení, pojmenovaná oblast Statistiky pouze v kompaktním landscape",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+ assert.ok(css.includes(".home-panel { display: grid; grid-template-columns: minmax(0,1fr);"));
+ assert.ok(!/^\.home-insights\s*\{[^}]*grid-area\s*:/m.test(css));
+ const selector='.app-shell[data-screen="home"] .home-choices.home-insights';
+ const i=css.indexOf(selector);
+ assert.ok(i>=0);
+ assert.equal(css.lastIndexOf("@media",i),css.lastIndexOf("@media (orientation: landscape) and (min-width: 600px) and (max-height: 650px)",i));
+ assert.ok(css.slice(i,css.indexOf("}",i)).includes("grid-template-columns:repeat(2,minmax(0,1fr))"));
+});
