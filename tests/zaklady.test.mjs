@@ -6,7 +6,7 @@ const code=readFileSync(new URL("../dist/zaklady.js",import.meta.url),"utf8");
 const ctx=vm.createContext({});vm.runInContext(code,ctx);
 const Z=ctx.LubaZaklady;
 test("Lekce 0 má nejprve klaviaturu, potom osnovu, klíč a samostatnou kontrolu",()=>{
-  assert.equal(Z.STUPNE.length,12);
+  assert.equal(Z.STUPNE.length,13);
   assert.ok(Z.STUPNE[0].otazky.every(q=>q.typ==="key"&&q.navod));
   assert.equal(Z.STUPNE.at(-1).test,true);
   assert.ok(Z.STUPNE.at(-1).otazky.every(q=>q.typ==="note"&&!q.navod));
@@ -22,11 +22,11 @@ test("Lekce 0: každý úkol má správnou odpověď, bez ní nepostoupí",()=>{
   assert.equal(p.hotovo,true);
 });
 test("Lekce 0: závěrečná chyba vyžaduje nový samostatný blok",()=>{
-  let p={stupen:11,otazka:0,chyba:false,hotovo:false};
+  let p={stupen:12,otazka:0,chyba:false,hotovo:false};
   p=Z.odpovez(p,-1).stav;
-  for(const q of Z.STUPNE[11].otazky)p=Z.odpovez(p,q.cil).stav;
+  for(const q of Z.STUPNE[12].otazky)p=Z.odpovez(p,q.cil).stav;
   assert.equal(p.hotovo,false);assert.equal(p.otazka,0);assert.equal(p.chyba,false);
-  for(const q of Z.STUPNE[11].otazky)p=Z.odpovez(p,q.cil).stav;
+  for(const q of Z.STUPNE[12].otazky)p=Z.odpovez(p,q.cil).stav;
   assert.equal(p.hotovo,true);
 });
 test("Lekce 0: rozpracovaný stav přežije restart, neplatná data bezpečně začnou od začátku",()=>{
@@ -109,4 +109,13 @@ test("Lekce 0: všechny jednonotové úkoly mají společnou osnovu s vlastním 
   assert.ok(css.includes('grid-template-areas:"counter staff" "question staff" "options staff" "feedback staff"'));
   assert.ok(css.includes('grid-area:staff; align-self:stretch; width:100%; height:100%; min-height:0; max-height:none;'));
   assert.ok(css.includes('--intro-key-height:clamp(100px,37dvh,240px)'));
+});
+
+test("Lekce 0: výuka prstokladu a zachování dokončeného starého úvodu",()=>{
+  assert.equal(Z.STUPNE[11].prstoklad,true);assert.equal(Z.STUPNE[11].otazky.length,4);
+  const old={stupen:11,otazka:10,chyba:false,hotovo:true};
+  let txt=JSON.stringify(old);const store={getItem:()=>txt,setItem:(k,v)=>txt=v};
+  assert.equal(Z.nacti(store).stupen,12);assert.equal(Z.nacti(store).hotovo,true);
+  Z.uloz(store,{stupen:11,otazka:1,chyba:false,hotovo:false});
+  assert.equal(Z.nacti(store).stupen,11);
 });
