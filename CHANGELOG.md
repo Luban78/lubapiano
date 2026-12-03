@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.85 – Systematické MIDI polohy a prostor pro prstoklad
+- Pevné řádky prstokladu s rezervou pro nožičky a pomocné linky, samostatně pro každou osnovu.
+- MIDI lekce 3, 4, 7, 8, 11: první a druhá pětiprstová poloha samostatně, poté řízené propojení v klidu po pěti tónech každé ruky; každý krok vyžaduje bezchybnou sérii. Následují běžné zkoušky s bloky poloh. Stav průpravy samostatně uložen; předchozí splněné zkoušky neměníme.
+- Čísla lze vypnout nezávisle na metodice. Dotykový generátor beze změny. Lekce 0 doplněna o uvolněný přirozený pohyb.
+
 ## 0.1.8.84 – Prstoklad MIDI
 - Lekce 0: číslování prstů, ukázka obou rukou a čtyři otázky. Původní pokrok zachován, bez přečíslování Akademie.
 - MIDI lekce 1–11: doporučené pětiprstové polohy před cvičením, čísla pod pohyblivými i klidnými notami. U větších rozsahů změna polohy podle předchozí noty stejné ruky (↔). Nastavení MIDI umožňuje vypnout, výchozí zapnuto.
