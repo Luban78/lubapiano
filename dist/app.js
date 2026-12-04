@@ -440,7 +440,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.103";
+const DEBUG_VERZE = "0.1.8.104";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2532,7 +2532,7 @@ function vykresliOsnovuRytmu() {
     // další noty včetně začátku následujícího taktu.
     const caraX = Math.max(108, Math.min(145, sirka * .19));
     const kratke=typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25;
-    const rozestup = kratke?Math.max(20,Math.min(30,(sirka-caraX-35)/7)):Math.max(34, Math.min(64, (sirka - caraX - 28) / 4));
+    const rozestup = kratke?Math.max(24,Math.min(34,(sirka-caraX-35)/6)):Math.max(34, Math.min(64, (sirka - caraX - 28) / 4));
     const orezZleva = caraX - 24;
     const definice = svg("defs");
     const orez = svg("clipPath", {id: "rhythm-stream-clip"});
@@ -2569,7 +2569,6 @@ function vykresliOsnovuRytmu() {
           nota.append(svg("path",{class:"rhythm-eighth-flag",d:`M ${x+11} ${yy} Q ${x+28} ${yy+7} ${x+20} ${yy+19}`,fill:"none",stroke:"#eaf9fb","stroke-width":3,"stroke-linecap":"round"}));
         }
       }
-      if(kratke)nota.setAttribute("transform",`translate(${x} 0) scale(.72 1) translate(${-x} 0)`);
       proud.append(nota);
       // Drobná značka nad přesným středem hlavičky, nikoliv nad nožičkou.
       // Při průchodu touto značkou čárou nastává plánovaný stisk.
