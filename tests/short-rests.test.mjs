@@ -68,3 +68,32 @@ test("Krátké pomlky: v klidu jen 1. a 3. krok, mezikliky nikdy ve zkoušce",()
  for(let i=0;i<6;i++){ctx.pomlkyKrok=i;assert.equal(klid(),i===0||i===2);assert.equal(deleni(),i<2?2:i<4?4:1);}
  ctx.lekceRezim="exam";ctx.pomlkyKrok=0;assert.equal(klid(),false);assert.equal(deleni(),1);
 });
+
+test("Krátké pomlky: ideální i mírně předčasné skutečné stisky projdou všemi stupni a tempy",()=>{
+ const gen=fn("vygenerujKratkePomlky");
+ for(const tempo of [20,30,40,50,60])for(const exam of [false,true])for(const krok of [0,1,2,3,4,5]){
+  const n=gen(krok,exam,()=>.23), jednotka=60000/tempo*.25, start=1000;
+  let now=start-100,koncu=0;
+  const stav={typ:"run",zacatek:start,posledniTik:-1};
+  const ctx={cviceni:n,RYTMUS_TEMPO:tempo,RYTMUS_ROZBEH:0,CELKEM:20,lekceRezim:exam?"exam":"practice",pomlkyKrok:krok,kratkePomlkyMezikliky:true,jednotkaKratkychPomlk:()=>.25,rytmusStav:stav,rytmusToken:1,hotovo:false,rucnePozastaveno:false,bezi:true,index:0,posledniMereniDrzeni:null,
+   performance:{now:()=>now},jeLekceOsminova:()=>false,jeLekceDrzeni:()=>false,jeLekceRytmuBezLinky:()=>true,jeLekceDelek:()=>true,jeLekcePomlk:()=>true,jeMelodieRytmu:()=>false,
+   aktualizujPomocnouLinkuRytmu(){},aktualizujProudRytmu(){},aktualizujVoditkoDelky(){},zahrajKlikRytmu(){},zmenZvyraznenouDobu(){},requestAnimationFrame(){},zpetnaVazba(){},zmenaStatistik(){},
+   ui:{instructions:{classList:{add(){},remove(){}},style:{setProperty(){}},textContent:""}},
+   konciCviceni(){koncu++;ctx.hotovo=true;}
+  };
+  for(const name of ["toleranceDelky","kratkePomlkyNastup","kratkePomlkyDeleni","pomlkyOznacPresah","pomlkyStisk","pomlkyPust","rezervaUvolneni","oznacDelkuNoty"])ctx[name]=fn(name,ctx);
+  const stisk=fn("odpovezNaDelkuZacatek",ctx),pust=fn("odpovezNaDelkuKonec",ctx),tik=fn("aktualizujRytmus",ctx);
+  const akce=[];
+  for(let i=0;i<n.length;i++)if(n[i].delkaDoby&&!n[i].pomlka){
+   const odch=Math.min(40,ctx.toleranceDelky()*.3);
+   akce.push({cas:start+i*jednotka-odch,stisk:true},{cas:start+(i+n[i].delkaDoby)*jednotka-odch-5,stisk:false});
+  }
+  akce.sort((a,b)=>a.cas-b.cas);
+  let p=0;for(let ms=start-100;ms<=start+n.length*jednotka+400;ms+=10){
+    while(p<akce.length&&akce[p].cas<=ms){const e=akce[p++];now=e.cas;if(e.stisk)stisk("midi:60",now,"MIDI",60);else pust("midi:60",now,"MIDI");}
+    now=ms;tik(ms,1);
+  }
+  assert.equal(koncu,1,"dokončení "+tempo+"/"+krok+"/"+exam);
+  assert.ok(n.every(x=>x.stav==="ok"),"hodnocení "+tempo+"/"+krok+"/"+exam+" chyby: "+n.map((x,i)=>x.stav!=="ok"?i+":"+x.stav:null).filter(Boolean).join(","));
+ }
+});
