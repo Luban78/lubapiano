@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.103 – Krátké pomlky krok za krokem
+- Lekce 32: šest stupňů, první a třetí krátký nehybný takt, pomalejší posuv, jemné volitelné mezikliky v prvních čtyřech stupních. Počítání skutečných not a pomlk, okna nástupu a ticha sjednocena. Dvě bezchybné zkoušky bez pomoci. Lekce 1–31 a uložený postup beze změny.
+
 ## 0.1.8.102 – Krátké pomlky
 - Lekce 32: osminové a šestnáctinové pomlky, čtyři stupně pomoci, dvě náhodné zkoušky. Časová mřížka po čtvrtinách doby, metronom zachovává čtvrťový puls, samostatné značky krátkých not a pomlk. Hodnocení v čtvrtinách doby, tolerance přiměřená krátkým hodnotám.
 - Po dokončení všech dostupných lekcí Akademie oznámí konec dostupné výuky a nevyžaduje další opakování. Uložený pokrok beze změny.
