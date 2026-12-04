@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.110 – Vázání not
+- Lekce 33: deset samostatných dvojic not stejné výšky s ligaturou. Jeden souvislý stisk, součet délek, poslech, linka v tréninku a dvě náhodné zkoušky bez linky. Lekce 1–32 i uložený postup beze změny.
+
 ## 0.1.8.109 – Noty s tečkou v klidu
 - Lekce 32: samostatné držení půlové, čtvrťové a osminové s tečkou, poslech a časová linka, náhodné zkoušky bez linky. Krátké pomlky odloženy do připravované pokročilé kapitoly; původní lekce 1–31 a jejich výsledky zachovány. Jednorázově vyčištěny neplatné výsledky původní lekce 32.
 

@@ -2475,3 +2475,10 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 }
 
 .academy-intro-button.is-review { width:auto; align-self:flex-end; min-height:30px; margin:0 0 2px; font-size:12px; padding:4px 10px; }
+
+/* 0.1.8.110 – ligatura: nezávislé hlavičky, společné hodnocení. */
+.rhythm-note.is-tied .tied-half .rhythm-note-head {fill:#0e3541;stroke:#f4fafb;stroke-width:2.6;}
+.rhythm-note.is-tied.is-correct .tied-half .rhythm-note-head {fill:#0e3541;stroke:#79e5b2;}
+.rhythm-note.is-tied.is-incorrect .tied-half .rhythm-note-head {fill:#0e3541;stroke:#ffabab;}
+.rhythm-note.is-tied.is-correct .rhythm-tie {stroke:#79e5b2;}
+.rhythm-note.is-tied.is-incorrect .rhythm-tie {stroke:#ffabab;}

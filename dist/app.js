@@ -58,7 +58,7 @@ const LEKCE = [
   // Každou skutečně spustíme až s vlastním nástrojem, učitelem a testy.
   {nazev: "Základní pomlky", typ: "duration", krok: "rests-basic", klic: "treble", noty: [64], rada: "I ticho má délku. Čtvrťová pomlka: jednu dobu nehraj. Půlová: dvě doby (obdélník leží na prostřední lince). Celá: v našem 4/4 taktu čtyři doby (obdélník visí pod druhou linkou shora). Metronom stále tiká. Před pomlkou uvolni klávesu. Hraj libovolný tón, sleduj délky a počítej RAZ–DVA–TŘI–ČTYŘI. Nejprve čtvrťové pomlky, poté všechny tři druhy s nápovědou, potom nápověda pouze první dvě doby a nakonec bez ní. Ve zkouškách jsou náhodné takty bez nápovědy."},
   {nazev: "Noty s tečkou", typ: "duration", krok: "dotted-hold", klic: "treble", noty: [64], rada: "Tečka za notou prodlužuje její délku o polovinu původní hodnoty. Půlová s tečkou = 2 + 1 = 3 doby. Čtvrťová s tečkou = 1 + ½ = 1½ doby. Osminová s tečkou = ½ + ¼ = ¾ doby. Nejprve si notu prohlédni a poslechni. Stiskni klávesu, až budeš připravený; teprve tím začíná měření. Drž podle linky a pravidelných úderů. Po uvolnění další nota počká na tvůj stisk. V tréninku se nejprve opakují stejné hodnoty, ve zkoušce se pořadí promíchá a linka zmizí. Žádné hraní v pohybu, učíme se jen délku."},
-  {nazev: "Vázání not", typ: "planned", pripravujeme: true, noty: [64], rada: "Spojené noty stejné výšky se drží jako jeden delší tón."},
+  {nazev: "Vázání not", typ: "duration", krok: "tie-hold", klic: "treble", noty: [64], rada: "Ligatura je oblouček spojující dvě noty stejné výšky. Jejich délky se sčítají: dvě čtvrťové = 2 doby, půlová a čtvrťová = 3 doby, čtvrťová a osminová = 1½ doby. Stiskni klávesu jen jednou, u druhé noty prst nezvedej! Pusť až na konci součtu obou délek. Oblouček mezi různými tóny může znamenat legato, to se naučíme později. Nejprve poslech a držení v klidu s linkou, potom dvě zkoušky bez linky. Začínáš vlastním stiskem."},
   {nazev: "Trioly", typ: "planned", pripravujeme: true, noty: [64], rada: "Tři rovnoměrné tóny místo dvou: nejprve je uslyšíš a až potom zahraješ."},
   {nazev: "Takt 2/4, 3/4 a 4/4", typ: "planned", pripravujeme: true, noty: [64], rada: "Naučíme se, kolik dob patří do jednoho taktu a jak je rozpočítat."},
   {nazev: "Takt 6/8", typ: "planned", pripravujeme: true, noty: [64], rada: "Šest osmin v taktu a přirozené skupiny po třech."},
@@ -440,7 +440,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.109";
+const DEBUG_VERZE = "0.1.8.110";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1454,7 +1454,7 @@ function vykresliKrokMelodie() {
 }
 
 function jeLekceDrzeni(cislo = vybranaLekce) {
-  return jeLekceDelek(cislo) && ["quarter-only", "half-only", "whole-only", "mix-quarter-half", "mix-all", "eighth-hold", "mix-eighth-quarter", "mix-four", "sixteenth-hold", "mix-eighth-sixteenth", "mix-five", "thirtysecond-hold", "mix-short-three", "mix-six", "dotted-hold"].includes(LEKCE[cislo]?.krok);
+  return jeLekceDelek(cislo) && ["quarter-only", "half-only", "whole-only", "mix-quarter-half", "mix-all", "eighth-hold", "mix-eighth-quarter", "mix-four", "sixteenth-hold", "mix-eighth-sixteenth", "mix-five", "thirtysecond-hold", "mix-short-three", "mix-six", "dotted-hold", "tie-hold"].includes(LEKCE[cislo]?.krok);
 }
 
 function jeZkouskaDrzeni() {
@@ -1507,12 +1507,12 @@ function vykresliTempoVyukyDelek() {
 }
 
 function jeSmisenaLekceDelek(cislo = vybranaLekce) {
-  return ["mix-quarter-half", "mix-all", "mix-eighth-quarter", "mix-four", "mix-eighth-sixteenth", "mix-five", "mix-short-three", "mix-six", "dotted-hold"].includes(LEKCE[cislo]?.krok);
+  return ["mix-quarter-half", "mix-all", "mix-eighth-quarter", "mix-four", "mix-eighth-sixteenth", "mix-five", "mix-short-three", "mix-six", "dotted-hold", "tie-hold"].includes(LEKCE[cislo]?.krok);
 }
 
 function pocetDobDrzeni(cislo = vybranaLekce) {
   // Funkce musí být použitelná i samostatně při ověřování starších lekcí.
-  if (["mix-quarter-half", "mix-all", "mix-eighth-quarter", "mix-four", "mix-eighth-sixteenth", "mix-five", "mix-short-three", "mix-six", "dotted-hold"].includes(LEKCE[cislo]?.krok)) {
+  if (["mix-quarter-half", "mix-all", "mix-eighth-quarter", "mix-four", "mix-eighth-sixteenth", "mix-five", "mix-short-three", "mix-six", "dotted-hold", "tie-hold"].includes(LEKCE[cislo]?.krok)) {
     const poradi = typeof index === "undefined" ? 0
       : typeof rytmusStav !== "undefined" && rytmusStav?.cekamNaDalsi ? Math.max(0, index - 1) : index;
     const delka = typeof cviceni !== "undefined" ? cviceni[Math.min(poradi, cviceni.length - 1)]?.delkaDoby : null;
@@ -2535,6 +2535,22 @@ function vykresliOsnovuRytmu() {
     return;
   }
   if (samostatnaDelka) {
+    const poradi=typeof rytmusStav!=="undefined"&&rytmusStav?.cekamNaDalsi?Math.max(0,index-1):index;
+    const vazba=typeof cviceni!=="undefined"?cviceni[Math.min(poradi,cviceni.length-1)]?.vazba:null;
+    if(vazba){
+      const x1=Math.max(108,sirka*.43),x2=Math.min(sirka-45,x1+Math.min(96,sirka*.24));
+      const skupina=svg("g",{class:"rhythm-note is-tied","data-rhythm-note":poradi});
+      for(const [j,x] of [x1,x2].entries()){
+        const d=vazba[j],g=svg("g",{class:d===2?"tied-half":"tied-filled"});
+        g.append(svg("line",{class:"rhythm-note-stem",x1:x+13,x2:x+13,y1:y-4.6,y2:y-Math.min(43,roztec*2.9),"stroke-width":3,"stroke-linecap":"round"}));
+        if(d===.5){const yy=y-Math.min(43,roztec*2.9);g.append(svg("path",{class:"rhythm-eighth-flag",d:`M ${x+13} ${yy} Q ${x+38} ${yy+11} ${x+23} ${yy+25}`,fill:"none",stroke:"#eaf9fb","stroke-width":4,"stroke-linecap":"round"}));}
+        g.append(svg("ellipse",{class:"rhythm-note-head",cx:x,cy:y,rx:14,ry:8.5,transform:`rotate(-22 ${x} ${y})`}));
+        skupina.append(g);
+      }
+      skupina.append(svg("path",{class:"rhythm-tie",d:`M ${x1+8} ${y+12} Q ${(x1+x2)/2} ${y+31} ${x2-8} ${y+12}`,fill:"none",stroke:"#eaf9fb","stroke-width":2.5,"stroke-linecap":"round"}));
+      ui.svg.setAttribute("aria-label","Dvě noty stejné výšky spojené ligaturou. Drž jeden tón "+(vazba[0]+vazba[1])+" doby.");
+      ui.svg.append(skupina);stavSvg=null;return;
+    }
     const x = sirka * .55;
     const skutecneDoby = pocetDobDrzeni();
     const tecka=[3,1.5,.75].includes(skutecneDoby);
@@ -3053,6 +3069,8 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
   const stav = rytmusStav;
   if (jeLekceDrzeni()) {
     const pocetDob = pocetDobDrzeni();
+    const poradiVazby=stav?.cekamNaDalsi?Math.max(0,(typeof index==="number"?index:0)-1):typeof index==="number"?index:0;
+    const vazba=typeof cviceni!=="undefined"?cviceni[Math.min(poradiVazby,cviceni.length-1)]?.vazba:null;
     const cilMs = pocetDob * 60000 / RYTMUS_TEMPO;
     const ukazka = stav?.typ === "demo";
     const vysledek = stav?.vysledekVoditka && !stav.drzeno && cas - stav.vysledekVoditka.cas < 850
@@ -3085,6 +3103,11 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     if(ui.durationGuideQuarter3?.style)ui.durationGuideQuarter3.style.left=pocetDob===3?"66.667%":"";
     if(pocetDob===3&&ui.durationGuideQuarter3)ui.durationGuideQuarter3.hidden=false;
     ui.durationGuideLabel.textContent = pocetDob === 3 ? "Půlová s tečkou · 3 doby" : pocetDob === 1.5 ? "Čtvrťová s tečkou · 1½ doby" : pocetDob === .75 ? "Osminová s tečkou · ¾ doby" : pocetDob === 0.125 ? "Dvaatřicetinová · ⅛ doby" : pocetDob === 0.25 ? "♬ Šestnáctinová · ¼ doby" : pocetDob === 0.5 ? "♪ Osminová · ½ doby" : pocetDob === 4 ? "𝅝 Celá · 4 doby" : pocetDob === 2 ? "𝅗𝅥 Půlová · 2 doby" : "♩ Čtvrťová · 1 doba";
+    if(vazba){
+      const cislo=n=>String(n).replace(".",",");
+      ui.durationGuideLabel.textContent=`Ligatura · ${cislo(vazba[0])} + ${cislo(vazba[1])} = ${cislo(pocetDob)} doby`;
+      // Značky ukazují pravidelné celé doby, nikoli nový stisk.
+    }
     const rezerva = typeof rezervaUvolneni === "function" ? rezervaUvolneni(cilMs) : 0;
     const uvolnit = rezerva > 0 && drzeneMs >= cilMs - rezerva && drzeneMs < cilMs;
     if (typeof vykresliZonuUvolneni === "function") vykresliZonuUvolneni(ui.durationReleaseZone, cilMs, rezerva, uvolnit);
@@ -3094,6 +3117,7 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
         ? drzeneMs > cilMs + toleranceDelky() ? "PUSŤ — UŽ JE PO DOBĚ"
           : uvolnit || drzeneMs >= cilMs ? "ZVEDNI PRST" : pocetDob >= 2 && drzeneMs < cilMs / 2 ? "DRŽ — NEPOUŠTĚJ" : "DRŽ DO ORANŽOVÉ"
         : "STISKNI KLÁVESU";
+    if(vazba&&!vysledek&&(stav?.drzeno||ukazka)&&drzeneMs>=vazba[0]*60000/RYTMUS_TEMPO&&!uvolnit&&drzeneMs<cilMs)ui.durationGuideTarget.textContent=ukazka?"TÓN ZNÍ DÁL":"DRŽ DÁL — NESTISKEJ ZNOVU";
     ui.durationGuide.classList.toggle("is-correct", Boolean(vysledek?.spravne));
     ui.durationGuide.classList.toggle("is-incorrect", Boolean(vysledek && !vysledek.spravne));
     const nota = ui.svg.querySelector(".rhythm-note");
@@ -3940,6 +3964,11 @@ function vygenerujCviceni() {
   }
   if (typeof jeLekceDrzeni === "function" && jeLekceDrzeni()) {
     const krok = typeof LEKCE !== "undefined" && typeof vybranaLekce !== "undefined" ? LEKCE[vybranaLekce]?.krok : null;
+    if(krok==="tie-hold"){
+      const dvojice=[[1,1],[1,1],[2,1],[2,1],[1,2],[1,.5],[1,.5],[.5,1],[.5,.5],[2,2]];
+      if(lekceRezim==="exam")for(let i=dvojice.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dvojice[i],dvojice[j]]=[dvojice[j],dvojice[i]];}
+      return dvojice.map((vazba,i)=>({midi:64,klic:"treble",stav:null,odchylkaRytmu:null,odchylkaDelky:null,delkaDoby:vazba[0]+vazba[1],vazba,zacatekNoty:i,kresba:null}));
+    }
     const vzor = krok === "mix-quarter-half" ? [1, 2, 1, 2, 1, 2, 1, 2, 1, 2]
       : krok === "mix-all" ? [1, 2, 4, 2, 1, 4, 1, 2, 4, 1]
       : krok === "mix-eighth-quarter" ? [0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1]

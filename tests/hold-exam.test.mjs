@@ -21,7 +21,7 @@ test("Zkouška bez časové linky je omezena na všechny lekce samostatného dr�
     ctx.lekceRezim="exam";assert.equal(zkouska(),ctx.jeLekceDrzeni(i));
     if(zkouska())pocet++;
   }
-  assert.equal(pocet,15);
+  assert.equal(pocet,16);
   ctx.vybranaLekce=31;ctx.lekceRezim="exam";assert.equal(zkouska(),true,"noty s tečkou mají zkoušku bez linky");
   ctx.lekceRezim="practice";assert.equal(zkouska(),false);
   assert.match(js,/ui\.shell\.classList\.toggle\("hold-exam-mode",/);
