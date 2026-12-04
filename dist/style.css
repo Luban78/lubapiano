@@ -2406,3 +2406,13 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 /* 0.1.8.95: dokončený úvod nezabírá místo v Akademii. */
 #academyIntro[hidden] { display:none !important; }
 #progressIntro { flex: 0 0 auto; }
+
+/* 0.1.8.96 – bonus je součástí stávajícího scrollujícího panelu Trenéra. */
+.lesson-bonus { border:1px solid #58cbd4; border-radius:12px; padding:10px; margin:6px 0; background:#123d47; color:#d5f2f5; }
+.lesson-bonus[hidden] { display:none !important; }
+.lesson-bonus strong { display:block; color:#8ee4e9; margin-bottom:5px; }
+.lesson-bonus p { margin:4px 0; }
+.lesson-bonus small { color:#b3e1e6; }
+
+.lesson-bonus-manual { width:100%; min-height:40px; margin:4px 0; }
+.lesson-bonus-manual[hidden] { display:none !important; }

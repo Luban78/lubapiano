@@ -1,5 +1,11 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.96 – První adaptivní bonus rytmu
+- Lekce 29–30: při pěti neúspěšných srovnatelných sériích bez výrazného zlepšení a opakovaném předčasném/pozdním uvolnění (nejméně 4 z 5) Učitel připraví povinný bonus. Starší historie může doporučení nastartovat; přesný druh chyby v ní není po sériích, používá se převládající historický údaj.
+- Čtyři stupně: držení v klidu, pravidelný rytmus, náhodný rytmus, dvě bezchybné ověřovací série za sebou bez linky a poslechu. První tři stupně vyžadují 90 %. Bonus využívá stávající rytmické jádro a jedinou výšku tónu.
+- K dispozici je i ruční spuštění bonusu v lekcích 29–30, např. při nedostatku přesných starších dat. Ověření vyžaduje dvě série za sebou ve stejném tempu.
+- Bonus má vlastní uložený stav podle profilu a lekce, nemění běžný postup ani statistiky. Po dokončení či odchodu se obnoví původní lekce. Další typy adaptivních bonusů budou navazovat.
+
 ## 0.1.8.95 – Akademie, Slabiny a PWA
 - PWA ověřuje verzi aktivního service workeru proti běžící aplikaci, shodná/starší verze už nezobrazuje výzvu.
 - Akademie a Domů pokračují první nezvládnutou dostupnou lekcí, po úvodu se lekce 0 přesouvá do Mého pokroku. Filtry neporuší původně otevřenou kapitolu.
