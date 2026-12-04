@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.108 – Přiměřená tolerance krátkých pomlk
+- Lekce 32: tolerance roste s pomalejším tempem, nepřekrývá sousední nejkratší hodnoty. První šestnáctinové pomlky na konci doby. Pokyny podle skutečného stisku a uvolnění, žádná výzva DRŽ po již uvolněné notě. Plynulý proud a proporce not zachovány.
+
 ## 0.1.8.107 – Plynulá osnova krátkých pomlk
 - Lekce 32: jediný souvislý proud všech not, žádné výměny taktů. Rozestupy vycházejí z délky symbolu s čitelným minimem, plynulá interpolace polohy podle metronomu a navazující odpočet. Jednoduché vzory s jednou krátkou pomlkou na takt, původní velikost not, tolerance a hodnocení beze změny.
 

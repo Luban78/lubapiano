@@ -71,7 +71,7 @@ test("Krátké pomlky: samostatné noty a pomlky se počítají jen jednou",()=>
 });
 test("Krátké pomlky: osminový trénink má širší okno; šestnáctiny a zkouška zachovají oddělená okna",()=>{
  const ctx={jednotkaKratkychPomlk:()=>.25,RYTMUS_TEMPO:60,lekceRezim:"practice",pomlkyKrok:0};
- const f=fn("toleranceDelky",ctx);assert.equal(f(),230);ctx.pomlkyKrok=2;assert.equal(f(),120);ctx.lekceRezim="exam";assert.equal(f(),100);
+ const f=fn("toleranceDelky",ctx);assert.equal(f(),240);ctx.pomlkyKrok=2;assert.equal(f(),120);ctx.lekceRezim="exam";assert.equal(f(),100);
 });
 test("Krátké pomlky: mezikliky jen při výuce, nikdy ve zkoušce",()=>{
  const ctx={jednotkaKratkychPomlk:()=>.25,lekceRezim:"practice",pomlkyKrok:0,kratkePomlkyMezikliky:true};
@@ -168,4 +168,36 @@ test("Krátké pomlky: jeden plynulý pruh se nezastaví a nepřepne na hranici 
    assert.ok(px<=pred);pred=px;
    assert.equal(proud.attrs.transform,`translate(${(-ctx.kratkePomlkyPosun(body,(cas-8000)/500)).toFixed(2)} 0)`);
  }
+});
+
+test("Krátké pomlky: pomalejší tempo rozšiřuje okno a logované malé odchylky jsou přijatelné",()=>{
+ const ctx={jednotkaKratkychPomlk:()=>.25,RYTMUS_TEMPO:20,lekceRezim:"practice",pomlkyKrok:2};
+ const f=fn("toleranceDelky",ctx);
+ assert.equal(f(),360);
+ for(const d of [251,-203,226,-341,-349])assert.ok(Math.abs(d)<=f());
+ assert.ok(f()<750/2);
+ ctx.pomlkyKrok=0;assert.equal(f(),450);
+ ctx.pomlkyKrok=2;ctx.RYTMUS_TEMPO=40;assert.equal(f(),180);
+ ctx.RYTMUS_TEMPO=60;assert.equal(f(),120);
+ ctx.RYTMUS_TEMPO=20;ctx.lekceRezim="exam";assert.equal(f(),300);
+});
+test("Krátké pomlky: šestnáctinová pomlka je na konci doby, další nota začíná na hlavní tik",()=>{
+ const gen=fn("vygenerujKratkePomlky");
+ for(const krok of [2,3,4,5])for(let j=0;j<20;j++){
+   const n=gen(krok,false);
+   for(let i=0;i<n.length;i++)if(n[i].pomlka&&n[i].delkaDoby===1)assert.equal((i+1)%4,0);
+ }
+});
+test("Krátké pomlky: nápověda respektuje skutečné držení a uvolnění klávesy",()=>{
+ const n=fn("vygenerujKratkePomlky")(2,false);
+ const stav={typ:"run",zacatek:1000,drzeno:{cislo:0}};
+ const cue={textContent:"",dataset:{}},label={textContent:""};
+ const ctx={cviceni:n,rytmusStav:stav,RYTMUS_TEMPO:20,jednotkaKratkychPomlk:()=>.25,jeLekceRytmuBezLinky:()=>true,jeLekcePomlk:()=>true,pomlkyNapoveda:()=>true,toleranceDelky:()=>360,rezervaUvolneni:()=>450,vykresliZonuUvolneni(){},ui:{rhythmHelpArea:{style:{}},rhythmHelpLabel:{},rhythmHelpNext:{},rhythmHelpFill:{style:{}},rhythmHelpTrack:{dataset:{}},rhythmHelpCue:cue,svg:{querySelector:()=>label}}};
+ const f=fn("aktualizujPomocnouLinkuRytmu",ctx);
+ f(1200);assert.equal(cue.textContent,"DRŽ DO ORANŽOVÉ");
+ f(3800);assert.equal(cue.textContent,"ZVEDNI PRST");
+ n[0].stav="ok";stav.drzeno=null;f(3900);assert.equal(cue.textContent,"ČEKEJ NA DALŠÍ NOTU");
+ f(4100);assert.equal(cue.textContent,"STISKNI");
+ stav.drzeno={cislo:6};f(5500);assert.equal(cue.textContent,"DRŽ DO ORANŽOVÉ");
+ stav.drzeno=null;f(6500);assert.equal(cue.textContent,"POMLKA – NEHRAJ");
 });

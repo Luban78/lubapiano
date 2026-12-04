@@ -440,7 +440,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.107";
+const DEBUG_VERZE = "0.1.8.108";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1253,7 +1253,7 @@ function vygenerujKratkePomlky(krok,zkouska,nahoda=Math.random) {
   // Každý takt má čtyři doby. V jednom taktu nejvýše jedna krátká
   // pomlka; ostatní hodnoty žák už zná. Žádné rytmické běhy.
   const osminy=[[4,2,-2,8],[8,-2,2,4],[4,-2,2,8],[8,2,-2,4]];
-  const sestnactiny=[[4,2,-1,1,8],[8,2,1,-1,4],[4,-1,1,2,8],[8,1,-1,2,4]];
+  const sestnactiny=[[4,2,1,-1,8],[8,2,1,-1,4]];
   const zname=[[4,4,8],[8,4,4],[4,4,4,4],[8,8]];
   const los=a=>a[Math.floor(nahoda()*a.length)];
   let takty;
@@ -2723,10 +2723,22 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
     vykresliZonuUvolneni(ui.rhythmReleaseZone,delka,rez,pust);
     const kratke=(typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25;
     const nastup=od<Math.min(240,kratke?toleranceDelky():doba*.25);
-    ui.rhythmHelpCue.textContent=t<0?"PŘIPRAV SE":t>=cviceni.length*doba?"KONEC":p.pomlka?"POMLKA – NEHRAJ":pust?"ZVEDNI PRST":nastup?(kratke?"STISKNI":"HRAJ NA TIK"):"DRŽ";
-    ui.rhythmHelpCue.dataset.phase=p.pomlka?"wait":pust?"lift":"hold";
+    let pokyn=t<0?"PŘIPRAV SE":t>=cviceni.length*doba?"KONEC":p.pomlka?"POMLKA – NEHRAJ":pust?"ZVEDNI PRST":nastup?(kratke?"STISKNI":"HRAJ NA TIK"):"DRŽ";
+    let faze=p.pomlka?"wait":pust?"lift":"hold";
+    let cara=t<0?"ČEKEJ":p.pomlka?"TICHO":pust?"PUSŤ":nastup?"HRAJ":"DRŽ";
+    if(kratke&&stav?.typ==="run"&&t>=0&&t<cviceni.length*doba){
+      const drzeno=stav.drzeno;
+      if(drzeno?.cislo>i){pokyn="STISK VČAS · DRŽ";cara="DRŽ";faze="hold";}
+      else if(drzeno?.cislo<i){pokyn=p.pomlka?"ZVEDNI PRST · POMLKA":"PUSŤ → HRAJ";cara="PUSŤ";faze="release";}
+      else if(p.pomlka){pokyn="POMLKA – NEHRAJ";cara="TICHO";faze="wait";}
+      else if(drzeno){pokyn=pust?"ZVEDNI PRST":"DRŽ DO ORANŽOVÉ";cara=pust?"PUSŤ":"DRŽ";faze=pust?"lift":"hold";}
+      else if(!p.stav&&od<=toleranceDelky()){pokyn="STISKNI";cara="HRAJ";faze="start";}
+      else{pokyn="ČEKEJ NA DALŠÍ NOTU";cara="ČEKEJ";faze="wait";}
+    }
+    ui.rhythmHelpCue.textContent=pokyn;
+    ui.rhythmHelpCue.dataset.phase=faze;
     const popisek=ui.svg.querySelector(".rhythm-read-label");
-    if(popisek)popisek.textContent=t<0?"ČEKEJ":p.pomlka?"TICHO":pust?"PUSŤ":nastup?"HRAJ":"DRŽ";
+    if(popisek)popisek.textContent=cara;
     return;
   }
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
@@ -2933,7 +2945,7 @@ function toleranceDelky() {
   if((typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25){
     const osminy=lekceRezim!=="exam"&&typeof pomlkyKrok!=="undefined"&&pomlkyKrok<2;
     const nejkratsi=60000/RYTMUS_TEMPO*(osminy?.5:.25);
-    return Math.min(lekceRezim==="exam"?100:osminy?230:160,nejkratsi*(lekceRezim==="exam"?.40:.48));
+    return Math.min(lekceRezim==="exam"?320:450,nejkratsi*(lekceRezim==="exam"?.40:.48));
   }
   // Krátká osminová (500 ms) nesmí mít původní toleranci 450 ms.
   // Jinak by šlo uvolnit klávesu téměř ihned a aplikace by to uznala.
