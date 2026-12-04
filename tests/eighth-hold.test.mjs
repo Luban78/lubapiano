@@ -23,7 +23,10 @@ test("Osminové jsou nejprve v klidu a až jako lekce 22 v rytmu", () => {
   assert.equal(LEKCE[21].krok, "eighth-only");
   assert.equal(LEKCE[30].krok, "rests-basic");
   assert.ok(!LEKCE[30].pripravujeme);
-  assert.ok(LEKCE.slice(31).every((lekce) => lekce.pripravujeme === true));
+  assert.equal(LEKCE[31].krok, "rests-short");
+  assert.equal(LEKCE[31].typ, "duration");
+  assert.ok(!LEKCE[31].pripravujeme);
+  assert.ok(LEKCE.slice(32).every((lekce) => lekce.pripravujeme === true));
   assert.ok(LEKCE.slice(18, 21).every((lekce) => lekce.typ === "duration"));
   assert.equal(LEKCE[21].typ, "pulse");
 });
@@ -115,7 +118,8 @@ test("Starý postup se při přesunu lekcí přiřadí správným cvičením", (
   assert.equal(odemcena(22), true, "nová lekce 23 navazuje na osminovou v rytmu");
   assert.equal(odemcena(25), true, "lekce 26 už učí dvaatřicetinovou");
   assert.equal(odemcena(30), true, "lekce 31 navazuje na dokončenou 30");
-  assert.equal(odemcena(31), false, "lekce 32 zůstává připravovaná");
+  assert.equal(odemcena(31), true, "lekce 32 navazuje na dokončenou 31");
+  assert.equal(odemcena(32), false, "lekce 33 zůstává připravovaná");
 });
 
 test("Odemykání jde přes klidné osminy a jejich míchání teprve k rytmické zkoušce", () => {
