@@ -513,16 +513,60 @@ test("Pomlky používají společný proud přes hranici taktu bez skoku či př
   proud(-3000);proud(1000);proud(4990);proud(5000);proud(5010);
   assert.deepEqual(posuny,["translate(100.00 0)","translate(0.00 0)","translate(-199.50 0)","translate(-200.00 0)","translate(-200.50 0)"]);
 });
-test("Pomlky: celá sekvence je uvnitř společného ořezu, pevná čára mimo proud",()=>{
-  assert.ok(!js.includes("function vykresliPomlkovyTakt("));
-  assert.ok(!js.includes("function aktualizujPomlkovyTakt("));
-  const zac=js.indexOf("// Všechny souvislé rytmické lekce včetně pomlk:");
-  const konec=js.indexOf("// Čtyři čtvrťové noty",zac);
-  const blok=js.slice(zac,konec);
-  assert.match(blok,/for \(let i = 0; i < cviceni.length; i \+= 1\)/);
-  assert.match(blok,/if\(cviceni\[i\]\.pomlka\)/);
-  assert.match(blok,/nota\.append\(vytvorSymbolPomlky/);
-  assert.match(blok,/orezanyPruh\.append\(proud\);\s*ui\.svg\.append\(orezanyPruh\);\s*ui\.svg\.append\(svg\("line", \{class: "rhythm-read-line"/);
+test("Pomlky: lekce 31 má společný ořez a pevnou čáru, lekce 32 celé nehybné takty",()=>{
+  function uzel(tag,attrs={},text){
+    return {tag,attrs:{...attrs},text,children:[],
+      append(...items){this.children.push(...items);},
+      setAttribute(k,v){this.attrs[k]=v;}
+    };
+  }
+  const vsechny=root=>[root,...root.children.flatMap(vsechny)];
+  for(const kratke of [false,true]){
+    const cviceni=kratke?funkce("vygenerujKratkePomlky",{})(4,false,()=>.23):funkce("vygenerujPomlky",{})(1,false,()=>.23);
+    const root=uzel("svg");
+    root.dataset={};
+    root.getBoundingClientRect=()=>({width:375,height:138});
+    root.replaceChildren=()=>{root.children=[];};
+    const ctx={ui:{svg:root},svg:uzel,cviceni,stavSvg:null,rytmusStav:null,
+      performance:{now:()=>0},jeLekceDelek:()=>true,jeLekceDrzeni:()=>false,
+      jeLekceOsminova:()=>false,jeLekceRytmuBezLinky:()=>true,
+      jednotkaKratkychPomlk:()=>kratke?.25:1,aktualizujProudRytmu(){},zmenZvyraznenouDobu(){}};
+    ctx.vytvorSymbolPomlky=funkce("vytvorSymbolPomlky",ctx);
+    ctx.kratkePomlkyStranky=funkce("kratkePomlkyStranky",ctx);
+    funkce("vykresliOsnovuRytmu",ctx)();
+    const vse=vsechny(root);
+    const proud=vse.find(n=>n.attrs.class==="rhythm-note-stream");
+    assert.ok(proud);
+    const orez=root.children.find(n=>n.attrs["clip-path"]==="url(#rhythm-stream-clip)");
+    assert.ok(orez&&orez.children.includes(proud),"proud patří dovnitř společného ořezu");
+    assert.ok(vse.some(n=>n.tag==="clipPath"&&n.attrs.id==="rhythm-stream-clip"));
+    const symboly=vsechny(proud).filter(n=>n.attrs["data-rhythm-note"]!==undefined);
+    const ocek=[];
+    for(let i=0;i<cviceni.length;i++)if(cviceni[i].delkaDoby)ocek.push(i);
+    assert.deepEqual(symboly.map(n=>Number(n.attrs["data-rhythm-note"])),ocek,"všechny skutečné noty a pomlky, právě jednou");
+    for(const n of symboly){
+      const p=cviceni[Number(n.attrs["data-rhythm-note"])];
+      if(p.pomlka)assert.ok(vsechny(n).some(u=>String(u.attrs.class||"").split(" ").includes("rest-symbol")));
+    }
+    const cara=vse.filter(n=>n.attrs.class==="rhythm-read-line");
+    if(!kratke){
+      assert.equal(cara.length,1);
+      assert.ok(root.children.includes(cara[0]),"pevná čára musí být mimo posouvaný proud");
+      assert.ok(!vsechny(proud).includes(cara[0]));
+      assert.equal(proud.children.filter(n=>n.attrs["data-short-rest-page"]!==undefined).length,0);
+    }else{
+      assert.equal(cara.length,0,"nehybné takty nepotřebují čáru pro posuv");
+      const stranky=proud.children.filter(n=>n.attrs["data-short-rest-page"]!==undefined);
+      assert.equal(stranky.length,cviceni.length/16);
+      for(let j=0;j<stranky.length;j++){
+        const stranka=stranky[j];
+        assert.equal(Number(stranka.attrs["data-page-start"]),j*16);
+        assert.equal(stranka.attrs.visibility,j===0?"visible":"hidden");
+        const poradi=vsechny(stranka).filter(n=>n.attrs["data-rhythm-note"]!==undefined).map(n=>Number(n.attrs["data-rhythm-note"]));
+        assert.deepEqual(poradi,ocek.filter(i=>i>=j*16&&i<(j+1)*16));
+      }
+    }
+  }
 });
 test("Pomlky: vypnutí nápovědy skryje čáru a značky, nepřemístí noty",()=>{
   const {ctx,rytmusStav}=okno();ctx.jeLekcePomlk=()=>true;
