@@ -77,7 +77,13 @@ test("Učitel: modul je načten před aplikací a uložen v offline cache",()=>{
   assert.ok(html.indexOf('src="./ucitel.js"')>=0&&html.indexOf('src="./ucitel.js"')<html.indexOf('src="./app.js"'));
   assert.ok(sw.includes('"./ucitel.js"'));
   assert.equal((app.match(/if\(typeof zacniPokusUcitel==="function"\)zacniPokusUcitel\(\);/g)||[]).length,4);
-  assert.ok(app.includes('if(typeof ucitelZaznamVstupu==="function"&&!ucitelZaznamVstupu(identifikator))return;'));
+  // Odmítnutý vstup smí být diagnostikován, ale nesmí být vyhodnocen.
+  const zacatek=app.indexOf("function odpovez("),konec=app.indexOf("\n}",zacatek)+2;
+  const udalosti=[];
+  const kontext={ucitelZaznamVstupu:()=>false,debugCteni:(d)=>udalosti.push(d),jeRytmickaLekce:()=>{throw Error("Odmítnutý vstup nesmí pokračovat do hodnocení");}};
+  const odpovez=vm.runInNewContext("("+app.slice(zacatek,konec)+")",kontext);
+  odpovez(64,false,"midi:0:64",1000,"MIDI note-on");
+  assert.deepEqual(udalosti,["STISK","ODMÍTNUTÝ PROFIL"]);
   assert.ok(app.includes('if(typeof dokoncPokusUcitel==="function")dokoncPokusUcitel();'));
 });
 
