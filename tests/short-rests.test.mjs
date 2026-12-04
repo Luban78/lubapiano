@@ -97,3 +97,28 @@ test("Krátké pomlky: ideální i mírně předčasné skutečné stisky projdo
   assert.ok(n.every(x=>x.stav==="ok"),"hodnocení "+tempo+"/"+krok+"/"+exam+" chyby: "+n.map((x,i)=>x.stav!=="ok"?i+":"+x.stav:null).filter(Boolean).join(","));
  }
 });
+
+test("Krátké pomlky: hlavičky, nožičky a pomlky se kreslí v přirozeném poměru",()=>{
+ const gen=fn("vygenerujKratkePomlky");
+ const vytvor=(tag,attrs={},text)=>({tag,attrs:{...attrs},text,children:[],append(...items){this.children.push(...items);},setAttribute(k,v){this.attrs[k]=v;}});
+ const najdi=(root,pred)=>[...(pred(root)?[root]:[]),...root.children.flatMap(n=>najdi(n,pred))];
+ function kresba(kratke,krok,sirka){
+   const root=vytvor("svg");root.dataset={};root.getBoundingClientRect=()=>({width:sirka,height:138});root.replaceChildren=()=>{root.children=[];};
+   const cviceni=kratke?gen(krok,false):[{midi:64,delkaDoby:1,zacatekNoty:0,pomlka:false}];
+   const ctx={ui:{svg:root},svg:vytvor,cviceni,stavSvg:null,rytmusStav:null,performance:{now:()=>0},jeLekceDelek:()=>true,jeLekceDrzeni:()=>false,jeLekceOsminova:()=>false,jeLekceRytmuBezLinky:()=>true,jednotkaKratkychPomlk:()=>kratke?.25:1,aktualizujProudRytmu(){},zmenZvyraznenouDobu(){}};
+   ctx.vytvorSymbolPomlky=fn("vytvorSymbolPomlky",ctx);fn("vykresliOsnovuRytmu",ctx)();
+   return root;
+ }
+ for(const sirka of [320,375,720]){
+   const zaklad=kresba(false,0,sirka);
+   const hlavicka=najdi(zaklad,n=>n.tag==="ellipse")[0];
+   for(const krok of [0,2]){
+     const root=kresba(true,krok,sirka);
+     const symboly=najdi(root,n=>n.tag==="g"&&n.attrs["data-rhythm-note"]!==undefined);
+     assert.ok(symboly.length>0);
+     assert.ok(symboly.every(n=>!n.attrs.transform),"celý symbol se nesmí deformovat");
+     assert.ok(najdi(root,n=>n.tag==="ellipse").every(n=>n.attrs.rx===hlavicka.attrs.rx&&n.attrs.ry===hlavicka.attrs.ry));
+     assert.ok(Number(root.dataset.rhythmStreamStep)>=24);
+   }
+ }
+});
