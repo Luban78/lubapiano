@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.100 – Plynulé čtení po chybě a přehledné volby
+- Při opožděném vstupu se uzavřou prošlé noty a tentýž stisk se posoudí vůči skutečně aktuální notě. Ve volném pohybu s pokračováním se časová okna sousedních not nepřekrývají.
+- V režimu Volného tréninku je viditelná volba Pokračovat dál / Zastavit a opravit. Klid a rytmické lekce zachovávají metodiku.
+- Na mobilu se možnosti rozkládají do dvou sloupců, dlouhé názvy se zalamují a nezobrazuje se pomocný text pro pravý panel na šířku.
+
 ## 0.1.8.99 – Volný trénink obou rukou a tablet
 - Volný trénink: MIDI náhodně střídá jednotlivé tóny a dvojice obou rukou na stejné čtecí čáře; dvojice vyžaduje oba tóny současně. Volba rozsahu, tempo 5–140 not/min, 20 kroků nebo 1–30 minut aktivního hraní; čas se při pauze zastavuje. Doplňování not bez nové série, prstoklad podle pětiprstových poloh.
 - Lekce 0 je dostupná přímo v Akademii i po dokončení, MIDI tónové úkoly jsou napojené; znalostní otázky zůstávají dotykové. Reset společného postupu/dotyku je po potvrzení dostupný i s připojeným MIDI (historie MIDI zůstává).

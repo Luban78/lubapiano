@@ -2441,6 +2441,20 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
   .app-shell[data-screen="academy"] .academy-chapter-toggle {min-height:clamp(43px,8.5dvh,76px);}
   .app-shell[data-screen="academy"] .academy-intro-button {width:auto;align-self:flex-end;min-height:30px;margin:0;font-size:12px;}
 }
+
+/* Volný trénink: přehledné volby bez vodorovného přetékání. */
+#freePanel .free-setting, #freePanel .free-setting-options { min-width:0; max-width:100%; }
+#freePanel .free-setting-options .segment { min-width:0; white-space:normal; overflow-wrap:anywhere; line-height:1.25; }
+#freePanel .free-error-control { display:grid; gap:5px; min-width:0; }
+#freePanel .free-error-control[hidden] { display:none !important; }
+#freePanel .free-error-control .segmented { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+@media (orientation:portrait), (max-width:599px) {
+  #freePanel .free-summary > .free-choice-placeholder { display:none; }
+  #freePanel .free-setting-toggle { min-height:66px; padding:10px; }
+  #freePanel .free-setting-options { padding:10px; }
+  #freePanel .free-setting-options .segmented { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; box-sizing:border-box; }
+  #freePanel .free-setting-options .segment { min-height:42px; padding:7px 4px; }
+}
 .free-clock {display:none;text-align:right;font-size:14px;color:#a8e8ed;font-variant-numeric:tabular-nums;}
 .app-shell.focus .free-clock:not([hidden]) {display:block;flex:0 0 auto;padding:2px 6px;}
 @media (orientation: landscape) and (min-height:651px) {

@@ -439,7 +439,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.99";
+const DEBUG_VERZE = "0.1.8.100";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1900,7 +1900,7 @@ function prepniVyuku(rezim) {
   bezi = false;
   if (ui.shell.classList.contains("focus")) nastavSoustredeni(false);
   ui.shell.classList.toggle("academy-mode", akademieAktivni);
-  for (const typ of ["mode", "clef", "answer"]) vyberTlacitko(typ, volba[typ]);
+  for (const typ of ["mode", "clef", "answer", "error"]) vyberTlacitko(typ, volba[typ]);
   document.querySelectorAll("button[data-academy-answer]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.academyAnswer === volba.answer)));
   aktualizujRezimAkademie();
   nastavTempo(volba.tempo);
@@ -4063,7 +4063,8 @@ function pauza() {
 function zaznamenejZmeskanou() {
   const nota = cviceni[index];
   if (!nota) return;
-  nota.stav = "miss";
+  if (!nota.stav) nota.stav = "miss";
+  nota.parPrvni = null;
   if (volba.error === "stop") {
     bezi = false;
     cekamNaOpravu = true;
@@ -4116,20 +4117,25 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
   // Během přejezdu v klidném režimu čekáme na další notu;
   // rychlé opakované klepnutí nesmí přeskočit dva kroky.
   if (volba.mode === "still" && typeof animaceKlidu !== "undefined" && animaceKlidu) return;
-  const nota = cviceni[index];
-  if (!nota) return;
   if (volba.mode === "moving" && !cekamNaOpravu) {
-    const predstih = index + (stavSvg?.nastup ?? 3) - pozice;
-    if (predstih > 1.2) {
-      zpetnaVazba("Ještě chvilku počkej, až nota přijede blíž k modré čáře.");
-      return;
-    }
-    if (predstih < -.42) {
+    // Mezi snímky může přijít vstup: uzavři prošlé noty, pak vyhodnoť tentýž stisk.
+    let predstih = index + (stavSvg?.nastup ?? 3) - pozice;
+    while (predstih < -.42 && !hotovo && cviceni[index]) {
       zaznamenejZmeskanou();
       posunNot();
+      if (hotovo || cekamNaOpravu) return;
+      predstih = index + (stavSvg?.nastup ?? 3) - pozice;
+    }
+    if (hotovo || !cviceni[index]) return;
+    // Volný pohyb: okna sousedních not se nepřekrývají.
+    const volnyPohyb = typeof akademieAktivni !== "undefined" && !akademieAktivni && volba.error === "continue";
+    if (predstih > (volnyPohyb ? .58 : 1.2)) {
+      zpetnaVazba("Počkej na další notu u modré čáry.");
       return;
     }
   }
+  const nota = cviceni[index];
+  if (!nota) return;
   let spravne = sediNota(midi, nota.midi, jenNazev);
   if(Number.isInteger(nota.druhaMidi)&&typeof odpovedNaPar==="function"){
     const stavParu=odpovedNaPar(nota,midi,identifikator,midiAktivni);
@@ -4152,6 +4158,7 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
     if (!nota.stav) nota.stav = "bad";
     const zahrana = jenNazev ? jmenoBezOktavy(midi) : nazevNoty(midi);
     if (volba.mode === "moving" && volba.error === "continue" && !cekamNaOpravu) {
+      nota.parPrvni = null;
       index += 1;
       zpetnaVazba(`Zahráno ${zahrana}, správně bylo ${nazevNoty(nota.midi)}${Number.isInteger(nota.druhaMidi)?" + "+nazevNoty(nota.druhaMidi):""}. Čti dál.`, "bad");
     } else {
@@ -4303,7 +4310,7 @@ function zmenNastaveni(typ, hodnota) {
   volba[typ] = hodnota;
   vyberTlacitko(typ, hodnota);
   if (typ === "answer") { prepniOdpoved(); aktualizujShrnutiNastaveni(); return; }
-  if (typ === "error") { aktualizujShrnutiNastaveni(); return; }
+  if (typ === "error") { if(!akademieAktivni)volnaNastaveni.error=hodnota; aktualizujShrnutiNastaveni(); return; }
   if (typ === "clef") { vytvorKlaviaturu(); vytvorNazvy(); prepniOdpoved(); }
   pripravCviceni();
   aktualizujShrnutiNastaveni();
@@ -4627,6 +4634,7 @@ function aktualizujShrnutiNastaveni() {
   ui.freeTempoMinus.disabled = volba.tempo <= (typeof akademieAktivni!=="undefined"&&akademieAktivni?20:5);
   ui.freeTempoPlus.disabled = volba.tempo >= 140;
   ui.freeTempoControl.hidden = volba.mode !== "moving";
+  if(typeof document!=="undefined"){const ch=document.getElementById("freeErrorControl");if(ch)ch.hidden=volba.mode!=="moving";}
   if(typeof volneVolby!=="undefined"){
     const d=document.getElementById("freeLengthValue"),r=document.getElementById("freeRangeValue"),b=document.getElementById("freeBothHands");
     if(d)d.textContent=volneVolby.minuty?volneVolby.minuty+" min":"20 kroků";
