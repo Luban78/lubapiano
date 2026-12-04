@@ -23,7 +23,10 @@ test("Lekce 23–25 jsou skutečné délkové lekce a navazují na ně další",
   assert.ok(LEKCE.slice(22, 25).every((l) => l.typ === "duration" && !l.pripravujeme));
   assert.equal(LEKCE[30].krok, "rests-basic");
   assert.ok(!LEKCE[30].pripravujeme);
-  assert.ok(LEKCE.slice(31).every((l) => l.pripravujeme === true));
+  assert.equal(LEKCE[31].krok, "rests-short");
+  assert.equal(LEKCE[31].typ, "duration");
+  assert.ok(!LEKCE[31].pripravujeme);
+  assert.ok(LEKCE.slice(32).every((l) => l.pripravujeme === true));
   const jeDrzeni = funkce("jeLekceDrzeni", {jeLekceDelek: () => true, LEKCE});
   assert.ok([22, 23, 24].every((i) => jeDrzeni(i)));
   assert.equal(jeDrzeni(25), true, "26 rozšiřuje klidné délky o dvaatřicetinovou");
