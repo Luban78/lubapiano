@@ -7,7 +7,7 @@ const sw=readFileSync(new URL("../dist/sw.js",import.meta.url),"utf8");
 function fn(name,ctx={}){const a=js.indexOf("function "+name+"("),b=js.indexOf("\n}",a)+2;return vm.runInNewContext("("+js.slice(a,b)+")",ctx);}
 test("PWA upozorňuje jen na skutečně vyšší verzi",()=>{
  const f=fn("jeNovejsiVerze");assert.equal(f("0.1.8.95","0.1.8.95"),false);assert.equal(f("0.1.8.94","0.1.8.95"),false);assert.equal(f("0.1.8.100","0.1.8.95"),true);assert.equal(f(null,"0.1.8.95"),false);
- assert.match(sw,/type:"APP_VERSION",version:APP_VERSION/);assert.match(js,/!jeNovejsiVerze\(event.data.version, DEBUG_VERZE\)/);
+ assert.match(sw,/type:"APP_VERSION",version:APP_VERSION/);assert.match(js,/const novejsi = jeNovejsiVerze\(event.data.version, DEBUG_VERZE\)/);assert.match(js,/ui.updateNotice.hidden = !novejsi/);
 });
 test("Slabiny používají rytmické pokusy a po třech bezchybných sériích ustoupí",()=>{
  const historie=[{celkem:20,spravne:12},{celkem:20,spravne:20},{celkem:20,spravne:20}];

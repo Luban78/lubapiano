@@ -316,6 +316,8 @@ let rytmusToken = 0;
 let casovacVysledku = null;
 let midiPristup = null;
 let midiVstup = null;
+let midiObnova = null;
+let midiObnovaZnovu = false;
 let midiAktivni = new Set();
 let ucitelData = typeof LubaUcitel !== "undefined" ? LubaUcitel.nacti(localStorage) : null;
 let ucitelPokus = null;
@@ -358,7 +360,8 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.97";
+const DEBUG_VERZE = "0.1.8.98";
+const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
   try {
@@ -745,6 +748,8 @@ function obsahDebugVypisu() {
     `Obrazovka: ${aktualniObrazovka} · ${kontext}`,
     `Displej: ${window.innerWidth} × ${window.innerHeight} · DPR ${window.devicePixelRatio || 1}`,
     `Prohlížeč: ${navigator.userAgent}`,
+    `PWA: HTML ${pwaDiagnostika.html} · JS ${pwaDiagnostika.js} · SW ${pwaDiagnostika.worker} · ${pwaDiagnostika.duvod}`,
+    `MIDI: ${midiVstup?.name || "nepřipojeno"} · ${midiVstup?.state || "—"} / ${midiVstup?.connection || "—"} · vstupy ${midiPristup?.inputs?.size ?? 0}`,
     `Metronom: ${RYTMUS_TEMPO} dob/min · tolerance aktuální lekce ±${toleranceDelky()} ms · ${lekceRezim === "exam" ? "zkouška" : "trénink"}`,
     "Rytmus 28–29: časy t jsou v ms od první herní doby; +odchylka = pozdě. Linka/čára = poslední vykreslený snímek, tik = skutečné volání zvuku (ne měření reproduktoru).",
     "--- POSLEDNÍ UDÁLOSTI (nejnovější dole) ---", ...debugRadky].join("\n");
@@ -4312,6 +4317,19 @@ function prijmiMidi(event) {
 
 async function obnovMidi() {
   if (!midiPristup) return;
+  if (midiObnova) { midiObnovaZnovu = true; return midiObnova; }
+  // open() vyvolává statechange: další pokus nesmí současně měnit vstup.
+  midiObnova = Promise.resolve().then(async () => {
+    do {
+      midiObnovaZnovu = false;
+      await obnovMidiJednou();
+    } while (midiObnovaZnovu);
+  }).finally(() => { midiObnova = null; });
+  return midiObnova;
+}
+
+async function obnovMidiJednou() {
+  if (!midiPristup) return;
   const vstupy = [...midiPristup.inputs.values()].filter((v) => v.state !== "disconnected");
   if (!vstupy.length) {
     if (midiVstup) midiVstup.removeEventListener("midimessage", prijmiMidi);
@@ -4324,10 +4342,14 @@ async function obnovMidi() {
     return;
   }
   const vstup = vstupy[0];
-  if (midiVstup && midiVstup.id === vstup.id && midiVstup.connection === "open") return;
+  if (midiVstup === vstup && midiVstup.connection === "open") return;
   if (midiVstup) midiVstup.removeEventListener("midimessage", prijmiMidi);
+  midiVstup = null;
+  midiAktivni.clear();
+  ui.shell.classList.remove("midi-ready");
   try {
     await vstup.open();
+    if(vstup.state === "disconnected") { midiObnovaZnovu = true; return; }
     midiVstup = vstup;
     midiVstup.addEventListener("midimessage", prijmiMidi);
     ui.midiStatus.textContent = `Připojeno: ${vstup.name || "USB MIDI"}`;
@@ -4338,6 +4360,8 @@ async function obnovMidi() {
     requestAnimationFrame(vykresliOsnovu);
   } catch (chyba) {
     ui.midiStatus.textContent = `Nelze otevřít MIDI: ${chyba.message || chyba}`;
+    if(typeof zmenaProfiluUcitel==="function")zmenaProfiluUcitel();
+    midiObnovaZnovu = false;
   }
 }
 
@@ -4346,12 +4370,13 @@ async function pripojMidi() {
     ui.midiStatus.textContent = "Web MIDI není v tomto prohlížeči dostupné. Zkus Chrome na Androidu.";
     return;
   }
+  if(ui.midi.disabled) return;
   ui.midi.disabled = true;
   ui.midi.textContent = "Připojuji…";
   try {
     if (!midiPristup) {
       midiPristup = await navigator.requestMIDIAccess({sysex: false});
-      midiPristup.addEventListener("statechange", () => void obnovMidi());
+      midiPristup.addEventListener("statechange", (event) => { if (!event.port || event.port.type === "input") void obnovMidi(); });
     }
     await obnovMidi();
   } catch (chyba) {
@@ -5194,12 +5219,22 @@ function pripravOvladani() {
     if (document.hidden && rytmusStav?.typ === "demo") zastavRytmus();
   });
   window.addEventListener("blur", uvolniVsechnyZvuky);
+  // V hlavičce uvádíme skutečně spuštěný JS, ne potenciálně novější HTML.
+  const znackaVerze=document.querySelector(".brand-version");
+  if(znackaVerze)znackaVerze.textContent=DEBUG_VERZE;
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     ui.reload.addEventListener("click", () => location.reload());
-    const overVerzi = () => navigator.serviceWorker.controller?.postMessage({type:"GET_APP_VERSION"});
+    const overVerzi = () => {
+      pwaDiagnostika.duvod = navigator.serviceWorker.controller ? "čekám na odpověď SW" : "bez aktivního SW";
+      navigator.serviceWorker.controller?.postMessage({type:"GET_APP_VERSION"});
+    };
     navigator.serviceWorker.addEventListener("message", (event) => {
       if (event.source !== navigator.serviceWorker.controller || event.data?.type !== "APP_VERSION") return;
-      ui.updateNotice.hidden = !jeNovejsiVerze(event.data.version, DEBUG_VERZE);
+      pwaDiagnostika.worker = String(event.data.version || "?");
+      const novejsi = jeNovejsiVerze(event.data.version, DEBUG_VERZE);
+      pwaDiagnostika.duvod = novejsi ? "SW novější než JS" : "SW není novější než JS";
+      ui.updateNotice.hidden = !novejsi;
+      if(ui.debugOverlay?.hidden===false)obnovDebugHub();
     });
     navigator.serviceWorker.addEventListener("controllerchange", overVerzi);
     overVerzi();

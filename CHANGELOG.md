@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.98 – Akademie na tabletu a MIDI
+- Dvousloupcová Akademie na šířku od 600 CSS px bez omezení výšky; mimo ni se rozbalené kapitoly nesmí smrštit. Telefonní rozložení zůstává.
+- MIDI otevření je serializované, událost statechange při open nezpůsobí souběžné připojování. Odpojené vstupy nejsou považované za připojené.
+- Debug Hub ukazuje HTML, JS, SW a důvod upozornění; hlavička ukazuje skutečnou verzi JS. Přidán stav MIDI.
+
 ## 0.1.8.97 – Přirozený zvuk klaviatury mimo hodnocení
 - Akademie před startem, při pauze a po výsledku používá stejný přirozený dozvuk jako volný trénink. Čtení melodie a nácvik samotných nástupů rovněž nezkracují dozvuk.
 - Při hodnocení držení zůstává původní přesný dozvuk, včetně poslední noty; zvukové vzorky, tempo a tolerance beze změny.
