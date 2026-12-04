@@ -358,7 +358,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.96";
+const DEBUG_VERZE = "0.1.8.97";
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
   try {
@@ -440,8 +440,11 @@ function bonusVzor(krok,cela,nahoda=Math.random) {
   const moznosti=cela?[[1,1,2],[2,1,1],[1,2,1],[2,2],[4]]:[[1,1,2],[2,1,1],[1,2,1],[2,2]];
   const takty=Array.from({length:5},(_,i)=>krok===1?moznosti[i%moznosti.length]:moznosti[Math.floor(nahoda()*moznosti.length)]);
   // Vždy se procvičí obě základní délky i v náhodném ověření.
-  if(!takty.flat().includes(1)||!takty.flat().includes(2))takty[0]=[1,1,2];
-  if(cela&&!takty.flat().includes(4))takty[4]=[4];
+  const hodnoty=takty.flat();
+  if(!hodnoty.includes(1)||!hodnoty.includes(2)||(cela&&!hodnoty.includes(4))){
+    takty[0]=[1,1,2];
+    if(cela&&!takty.flat().includes(4))takty[4]=[4];
+  }
   return takty.flat();
 }
 function bonusRucne() {
@@ -4056,6 +4059,14 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
   if (index >= CELKEM) konciCviceni();
 }
 
+// Krátké artikulační ukončení patří jen do právě probíhajícího
+// hodnocení délek, nikoliv k rozehrání před startem nebo po výsledku.
+function dozvukDotykoveKlavesy() {
+  if (!jeLekceDelek() || !spusteno || !bezi || hotovo || rucnePozastaveno ||
+      rytmusStav?.typ !== "run" || jeMelodieCteni() || jeMelodieJenStisky()) return false;
+  return dozvukRytmu((jeLekceDrzeni() ? pocetDobDrzeni() : 1) * 60000 / RYTMUS_TEMPO);
+}
+
 function vytvorKlaviaturu() {
   // Při otočení, změně klíče nebo přepnutí režimu staré klávesy zmizí;
   // žádný jejich tón proto nesmí zůstat viset.
@@ -4109,8 +4120,11 @@ function vytvorKlaviaturu() {
     });
     const uvolniKlavesu = (event) => {
       if (!drzeneKlavesy.has(event.pointerId)) return;
+      // Zachytíme režim před vyhodnocením: poslední nota může právě
+      // dokončit sérii, ale její dozvuk musí zůstat stejně přesný.
+      const dozvuk = typeof dozvukDotykoveKlavesy === "function" ? dozvukDotykoveKlavesy() : false;
       if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuKonec(`dotyk:${event.pointerId}`, casVstupu(event), event.type);
-      ukonciDrzenyZvuk(drzeneKlavesy.get(event.pointerId), typeof jeLekceDelek === "function" && jeLekceDelek() ? (typeof dozvukRytmu === "function" ? dozvukRytmu((jeLekceDrzeni() ? pocetDobDrzeni() : 1) * 60000 / RYTMUS_TEMPO) : .035) : false);
+      ukonciDrzenyZvuk(drzeneKlavesy.get(event.pointerId), dozvuk);
       drzeneKlavesy.delete(event.pointerId);
       if (!drzeneKlavesy.size) klavesa.classList.remove("active");
     };

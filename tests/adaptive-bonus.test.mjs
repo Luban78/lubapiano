@@ -60,3 +60,9 @@ test("Bonus: výsledek zapíše pouze bonusový krok, návrat obnoví původní 
  fn("bonusVyhodnot",ctx)(2,100);assert.equal(z.plan,null);assert.ok(z.dokonceno>0);assert.match(ui.resultAgain.textContent,/původní/);
  fn("ukonciBonus",ctx)();assert.equal(ctx.vybranaLekce,28);assert.equal(ctx.melodieKrok,"full");assert.equal(ctx.lekceRezim,"practice");assert.equal(ctx.bonusAktivni,null);
 });
+
+test("Bonus s celou notou zachová čtvrťovou i půlovou po doplnění posledního taktu",()=>{
+ const f=fn("bonusVzor");let i=0;const a=f(3,true,()=>i++===4?0:.65);
+ assert.ok(a.includes(1)&&a.includes(2)&&a.includes(4));assert.equal(a.reduce((s,n)=>s+n,0),20);
+ i=0;const b=f(3,true,()=>i++===0?.95:.65);assert.ok(b.includes(1)&&b.includes(2)&&b.includes(4));
+});

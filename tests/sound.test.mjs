@@ -238,3 +238,24 @@ test("Zapnuto a vypnuto se ukládá lokálně; bez úložiště zvuk stále fung
   context.localStorage.setItem = () => { throw new Error("ukládání zakázáno"); };
   assert.doesNotThrow(() => context.zvuk.nastavZvuk(false));
 });
+
+test("Krátký dozvuk patří pouze do aktivního hodnocení délek",()=>{
+ const ctx={jeLekceDelek:()=>true,spusteno:false,bezi:false,hotovo:false,rucnePozastaveno:false,rytmusStav:null,jeMelodieCteni:()=>false,jeMelodieJenStisky:()=>false,jeLekceDrzeni:()=>true,pocetDobDrzeni:()=>2,RYTMUS_TEMPO:60};
+ ctx.dozvukRytmu=vm.runInNewContext("("+kodFunkce("dozvukRytmu")+")",{rezervaUvolneni:vm.runInNewContext("("+kodFunkce("rezervaUvolneni")+")")});
+ const f=vm.runInNewContext("("+kodFunkce("dozvukDotykoveKlavesy")+")",ctx);
+ assert.equal(f(),false,"před startem");ctx.spusteno=true;ctx.bezi=true;ctx.rytmusStav={typ:"run"};
+ assert.equal(f(),.035,"aktivní délka");
+ ctx.pocetDobDrzeni=()=>.125;assert.equal(f(),.009375,"krátká nota při 60 BPM");
+ ctx.rucnePozastaveno=true;assert.equal(f(),false,"pauza");ctx.rucnePozastaveno=false;
+ ctx.jeMelodieCteni=()=>true;assert.equal(f(),false);ctx.jeMelodieCteni=()=>false;
+ ctx.jeMelodieJenStisky=()=>true;assert.equal(f(),false);ctx.jeMelodieJenStisky=()=>false;
+ ctx.hotovo=true;assert.equal(f(),false,"po dokončení");ctx.hotovo=false;
+ ctx.rytmusStav={typ:"demo"};assert.equal(f(),false,"poslech");
+ ctx.rytmusStav={typ:"run"};ctx.jeLekceDelek=()=>false;assert.equal(f(),false,"volný trénink");
+});
+test("Dozvuk poslední noty je zachycen před vyhodnocením a dokončením série",()=>{
+ const kod=kodFunkce("vytvorKlaviaturu");
+ const release=kod.slice(kod.indexOf("const uvolniKlavesu ="),kod.indexOf('klavesa.addEventListener("pointerup"'));
+ assert.ok(release.indexOf("dozvukDotykoveKlavesy()")<release.indexOf("odpovezNaDelkuKonec("));
+ assert.match(release,/ukonciDrzenyZvuk\(drzeneKlavesy.get\(event.pointerId\), dozvuk\)/);
+});

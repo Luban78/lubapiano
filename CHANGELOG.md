@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.97 – Přirozený zvuk klaviatury mimo hodnocení
+- Akademie před startem, při pauze a po výsledku používá stejný přirozený dozvuk jako volný trénink. Čtení melodie a nácvik samotných nástupů rovněž nezkracují dozvuk.
+- Při hodnocení držení zůstává původní přesný dozvuk, včetně poslední noty; zvukové vzorky, tempo a tolerance beze změny.
+- Drobné zajištění generátoru bonusu: při doplnění celé noty zůstane zachovaná i čtvrťová a půlová.
+
 ## 0.1.8.96 – První adaptivní bonus rytmu
 - Lekce 29–30: při pěti neúspěšných srovnatelných sériích bez výrazného zlepšení a opakovaném předčasném/pozdním uvolnění (nejméně 4 z 5) Učitel připraví povinný bonus. Starší historie může doporučení nastartovat; přesný druh chyby v ní není po sériích, používá se převládající historický údaj.
 - Čtyři stupně: držení v klidu, pravidelný rytmus, náhodný rytmus, dvě bezchybné ověřovací série za sebou bez linky a poslechu. První tři stupně vyžadují 90 %. Bonus využívá stávající rytmické jádro a jedinou výšku tónu.
