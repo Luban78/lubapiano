@@ -22,7 +22,8 @@ test("Převod pokroku, trenéra a navigace proběhne právě jednou",()=>{
   const ctx={LEKCE,AKADEMIE_KLIC:"x",localStorage:{getItem:()=>JSON.stringify(raw)}};
   const load=fn("nactiPostupAkademie",ctx);
   const old=raw.zkousky; const result=load();
-  assert.deepEqual(Array.from(result.zkousky),[...old.slice(0,11),0,...old.slice(11)]);
+  const poVlozeni=[...old.slice(0,11),0,...old.slice(11)];
+  assert.deepEqual(Array.from(result.zkousky),[...poVlozeni.slice(0,31),...Array(6).fill(0)],"původní převod zachová lekce 1–31; zrušená lekce 32 a dosud nehratelné lekce se nepřenášejí");
   raw=result;
   assert.deepEqual(Array.from(load().zkousky),Array.from(result.zkousky));
   let trainer={poradiOsmin:2,lekce:Array.from({length:36},(_,i)=>({pocet:i+1}))};

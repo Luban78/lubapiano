@@ -23,7 +23,7 @@ test("Osminové jsou nejprve v klidu a až jako lekce 22 v rytmu", () => {
   assert.equal(LEKCE[21].krok, "eighth-only");
   assert.equal(LEKCE[30].krok, "rests-basic");
   assert.ok(!LEKCE[30].pripravujeme);
-  assert.equal(LEKCE[31].krok, "rests-short");
+  assert.equal(LEKCE[31].krok, "dotted-hold");
   assert.equal(LEKCE[31].typ, "duration");
   assert.ok(!LEKCE[31].pripravujeme);
   assert.ok(LEKCE.slice(32).every((lekce) => lekce.pripravujeme === true));

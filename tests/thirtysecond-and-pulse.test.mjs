@@ -37,8 +37,8 @@ test("Lekce 26–32 jsou hratelné; 33–37 zatím zůstává uzamčeno", () => 
   assert.equal(puls(29), true);
   assert.equal(puls(30), true);
   assert.equal(drzeni(30), false);
-  assert.equal(puls(31), true);
-  assert.equal(drzeni(31), false);
+  assert.equal(puls(31), false,"noty s tečkou nemají souvislý proud");
+  assert.equal(drzeni(31), true,"noty s tečkou se drží ve vlastním tempu");
   assert.equal(puls(27), false);
 });
 

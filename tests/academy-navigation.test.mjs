@@ -30,7 +30,9 @@ test("Kapitoly přidávají střídání obou klíčů až po osmi původních l
   assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4, 5, 6, 7]);
   assert.deepEqual(Array.from(KAPITOLY[2].lekce), [8, 9, 10]);
   assert.deepEqual(Array.from(KAPITOLY[3].lekce), Array.from({length: 25}, (_, i) => i + 11));
-  assert.equal(KAPITOLY.slice(4).every((kapitola) => kapitola.lekce.length === 0), true);
+  assert.deepEqual(Array.from(KAPITOLY[4].lekce), [36], "krátké pomlky jsou odložené do pokročilé kapitoly");
+  assert.equal(LEKCE[36].pripravujeme,true);
+  assert.equal(KAPITOLY[5].lekce.length,0);
   assert.equal(LEKCE.length, 37, "plán výuky stále obsahuje 37 lekcí");
   assert.equal(LEKCE[30].krok, "rests-basic");
   assert.equal(LEKCE[30].typ, "duration");

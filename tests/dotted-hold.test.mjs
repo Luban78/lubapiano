@@ -51,3 +51,17 @@ test("Tečky: měření je od vlastního stisku, bez nutnosti trefit tik",()=>{
   assert.equal(n.stav,"ok");assert.equal(n.odchylkaDelky,0);
  }
 });
+
+test("Tečky: převod trenéra a záložek zachová výsledky lekcí 1–31 a nepřenese slabinu krátkých pomlk",()=>{
+ const data={poradiOsmin:2,poradiDoby:1,lekce:Array.from({length:37},(_,i)=>({pocet:i+1,posledni:{presnost:100,typ:"practice"},rytmus:{prerusenaSlabina:i===31}}))};
+ let raw=data;
+ const read=fn("nactiZaznamyTrenera",{LEKCE,TRENER_KLIC:"x",localStorage:{getItem:()=>JSON.stringify(raw)},bezpecnyPocet:n=>Number.isSafeInteger(n)?n:0});
+ const t=read();
+ assert.equal(t.lekce.slice(0,31).map(x=>x.pocet).join(","),data.lekce.slice(0,31).map(x=>x.pocet).join(","));
+ assert.equal(t.lekce[31].pocet,0);assert.equal(t.lekce[31].posledni,null);assert.equal(t.lekce[31].rytmus.prerusenaSlabina,false);
+ t.lekce[31].pocet=4;raw=t;assert.equal(read().lekce[31].pocet,4,"převod se nesmí opakovat");
+ let nav={poradiDoby:1,posledni:31,oblibene:[0,30,31,32,36],otevrenaKapitola:"rytmus"};
+ const readNav=fn("nactiNavigaciAkademie",{LEKCE,KAPITOLY:[{id:"rytmus"}],AKADEMIE_NAVIGACE_KLIC:"x",localStorage:{getItem:()=>JSON.stringify(nav)},postupAkademie:{prechodZPoradiV1:false}});
+ const n=readNav();assert.equal(n.posledni,31);assert.equal(n.oblibene.join(","),"0,30,36,31,35");
+ nav=n;assert.equal(readNav().oblibene.join(","),n.oblibene.join(","));
+});
