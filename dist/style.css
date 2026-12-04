@@ -2375,3 +2375,25 @@ h1,h2,h3,p { margin: 0; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 .debug-log { -webkit-user-select: none; user-select: none; }
+
+/* 0.1.8.93 – jeden tep rozdělený na dvě osminy, stejná plocha ve zkoušce. */
+.eighth-guide { flex: 0 0 auto; width: min(100% - 32px, 620px); margin: 0 auto 6px; min-width: 0; }
+.eighth-guide[hidden] { display: none; }
+.eighth-guide-labels { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 13px; font-weight: 750; color: #b7edf0; margin-bottom: 4px; }
+.eighth-guide-labels span:nth-child(2) { text-align: center; color: #ffc98c; }
+.eighth-guide-labels span:last-child { text-align: right; }
+.eighth-guide-track { position: relative; height: 10px; background: #1d4653; border: 1px solid #5b97a4; border-radius: 999px; }
+.eighth-guide-fill { position: relative; width: 0%; height: 100%; background: #61dce9; border-radius: inherit; }
+.eighth-guide-fill::after { content: ""; position: absolute; right: -4px; top: 50%; width: 8px; height: 8px; background: #efffff; border-radius: 50%; transform: translateY(-50%); }
+.eighth-guide-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: #ffc98c; transform: translateX(-50%); }
+.app-shell.rhythm-exam-mode .eighth-guide { visibility: hidden; }
+.app-shell.beat-guide-mode:not(.intro-pulse-mode) .rhythm-beats.has-beat-progress span.is-active { position: relative; }
+.app-shell.beat-guide-mode:not(.intro-pulse-mode) .rhythm-beats.has-beat-progress span.is-active::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; pointer-events: none; background: conic-gradient(from -90deg, #edffff var(--beat-progress, 360deg), #28505b 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+.app-shell.rhythm-exam-mode:not(.rest-mode) .rhythm-read-label,
+.app-shell.rhythm-exam-mode:not(.rest-mode) .rhythm-onset-marker { visibility: hidden; }
+.app-shell.rhythm-exam-mode:not(.rest-mode) .rhythm-read-line { stroke: #76a3ad; stroke-width: 2.8; }
+@media (orientation: landscape) and (max-height: 650px) {
+  .eighth-guide { width: min(100% - 32px, 420px); margin-bottom: 3px; }
+  .eighth-guide-labels { font-size: 11px; margin-bottom: 2px; }
+  .eighth-guide-track { height: 7px; }
+}

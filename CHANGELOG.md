@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.93 – Rytmus: nápověda v tréninku, samostatná zkouška
+- Lekce 22: plynulá časová linka jedné doby, RAZ–A–DVA, synchronní s metronomem a osminami. Ve zkoušce se skryje bez změny rozměrů; časové zvýraznění not i koleček se vypne, výsledkové barvy zůstávají.
+- Lekce 12–13: kruhový progress v tréninku, ve zkoušce bez časového zvýraznění. Lekce 29–30: ve zkoušce se časová linka automaticky skryje, včetně ovládání a pokynů; pohyb not a neutrální čtecí čára zůstávají jako částečná pomoc.
+- Samostatné délky a odstupňovaná výuka pomlk zachovány. Učitel rozlišuje podmínky zkoušky; tempo, tolerance, uložené výsledky a odemykání beze změny.
+
 ## 0.1.8.92 – Délky not: trénink s linkou, zkouška bez ní
 - Samostatné držení všech jednotlivých i smíšených délek: ve zkoušce není vidět časová linka, oranžová zóna, zvýrazňování dob ani časovaný pokyn k uvolnění. Rozměry plochy, nota, metronom a hodnocení zůstávají.
 - Učitel eviduje zkoušku s metronomem či bez něj odděleně od plné vizuální pomoci.

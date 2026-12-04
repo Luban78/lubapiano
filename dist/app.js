@@ -35,8 +35,8 @@ const LEKCE = [
   {nazev: "Nejdřív poznej klíč", klic: "both", noty: [43, 45, 47, 64, 65, 67], notyKlice: {treble: [64, 65, 67], bass: [43, 45, 47]}, rada: "Teď poprvé propojíme oba klíče. Vidíš dvě osnovy, ale v každém kroku čteš jen jednu notu. Nejdřív se podívej, jestli je nota v houslovém, nebo basovém klíči. V houslovém poznávej E4, F4 a G4, v basovém G2, A2 a H2. Teprve potom zahraj. Začni v režimu Klid."},
   {nazev: "Přepínej bez počítání", klic: "both", noty: [43, 45, 47, 48, 50, 64, 65, 67, 69, 71], notyKlice: {treble: [64, 65, 67, 69, 71], bass: [43, 45, 47, 48, 50]}, rada: "Přidáme další dvě známé noty v každém klíči. V houslovém čteš E4 až H4, v basovém G2 až D3. Při každém střídání si nejprve uvědom, která osnova právě hraje. Pak hledej polohu hlavičky a snaž se reagovat bez odpočítávání linek."},
   {nazev: "Obě osnovy odspodu nahoru", klic: "both", noty: [43, 45, 47, 48, 50, 52, 53, 55, 57, 64, 65, 67, 69, 71, 72, 74, 76, 77], notyKlice: {treble: [64, 65, 67, 69, 71, 72, 74, 76, 77], bass: [43, 45, 47, 48, 50, 52, 53, 55, 57]}, rada: "Teď se může objevit jakákoli nota uvnitř houslové nebo basové osnovy. Houslový klíč se opírá o G4 na druhé lince, basový o F3 na čtvrté lince mezi tečkami. Všímej si těchto orientačních bodů a najdi nejbližší známou notu. Začni pomalu; rychlost přijde s jistotou."},
-  {nazev: "První pravidelná doba", typ: "pulse", krok: "pulse-intro", klic: "treble", noty: [64], rada: "Nejdřív si poslechni čtyři stejně vzdálené kliky. Při 60 dobách/min mezi dvěma kliky uplyne přesně jedna sekunda. Po stisknutí Zkusit počítej 4–3–2–1 s metronomem. Na DALŠÍ klik se rozsvítí HRAJ, první nota a první kolečko: tehdy stiskni libovolnou klávesu. Nehraj na číslo 1 v odpočtu. Na první herní klik řekni RAZ, na další DVA, TŘI, ČTYŘI. Pak pokračuj na každý klik a mezi údery klávesu uvolni. V tréninku kolem aktivního kolečka ubývá kruh: až zmizí, zazní další klik a stiskneš další dobu. Ve zkoušce kruh není. V tréninku je časové okno širší. Pokud první úder nestihneš, nic znovu neodpočítáváme: pokračuj na druhou nebo další dobu. Vynechaný úder se označí, ale rytmus běží dál. Ve zkoušce se počítá všech dvacet úderů; dvě bezchybné zkoušky odemknou původní lekci Co je doba?"},
-  {nazev: "Co je doba?", typ: "pulse", klic: "treble", noty: [64], rada: "Počítej nahlas RAZ, DVA, TŘI, ČTYŘI a každé slovo patří na jeden úder. Hudba má pravidelný tep – dobu. Poslechni si čtyři údery a vnímej stejné rozestupy. Pak hraj libovolnou klávesu přesně na každý další úder. Neřeš, kterou notu hraješ; dnes se učíme čas. Při zkoušení sleduj velký kruhový odpočet 4, 3, 2, 1. Hned po jedničce, zároveň s prvním úderem metronomu, stiskni klávesu. Žádné další čekání! Následuje dvacet hodnocených úderů. Dvě bezchybné zkoušky odemknou další lekci."},
+  {nazev: "První pravidelná doba", typ: "pulse", krok: "pulse-intro", klic: "treble", noty: [64], rada: "Nejdřív si poslechni čtyři stejně vzdálené kliky. Při 60 dobách/min mezi dvěma kliky uplyne přesně jedna sekunda. Po stisknutí Zkusit počítej 4–3–2–1 s metronomem. Na DALŠÍ klik se rozsvítí HRAJ, první nota a první kolečko: tehdy stiskni libovolnou klávesu. Nehraj na číslo 1 v odpočtu. Na první herní klik řekni RAZ, na další DVA, TŘI, ČTYŘI. Pak pokračuj na každý klik a mezi údery klávesu uvolni. V tréninku kolem aktivního kolečka ubývá kruh: až zmizí, zazní další klik a stiskneš další dobu. Ve zkoušce kruh ani časové zvýraznění není. V tréninku je časové okno širší. Pokud první úder nestihneš, nic znovu neodpočítáváme: pokračuj na druhou nebo další dobu. Vynechaný úder se označí, ale rytmus běží dál. Ve zkoušce se počítá všech dvacet úderů; dvě bezchybné zkoušky odemknou původní lekci Co je doba?"},
+  {nazev: "Co je doba?", typ: "pulse", klic: "treble", noty: [64], rada: "Počítej nahlas RAZ, DVA, TŘI, ČTYŘI a každé slovo patří na jeden úder. Hudba má pravidelný tep – dobu. Poslechni si čtyři údery a vnímej stejné rozestupy. Pak hraj libovolnou klávesu přesně na každý další úder. Neřeš, kterou notu hraješ; dnes se učíme čas. Při zkoušení sleduj velký kruhový odpočet 4, 3, 2, 1. Hned po jedničce, zároveň s prvním úderem metronomu, stiskni klávesu. Žádné další čekání! V tréninku kruh ukazuje čas do dalšího úderu. Ve zkoušce časové zvýraznění zmizí. Následuje dvacet hodnocených úderů. Dvě bezchybné zkoušky odemknou další lekci."},
   {nazev: "Čtvrťová nota", typ: "duration", krok: "quarter-only", klic: "treble", noty: [64], rada: "Čtvrťová trvá JEDNU pravidelnou dobu. RAZ je její začátek, DVA začátek další doby: klávesu drž od RAZ až do DVA. Slova sama rychlost neurčují — tu udává tempo. Při 60 dobách/min trvá čtvrťová 1 sekundu, při 40 dobách/min 1,5 sekundy. Poslechni si ukázku, sleduj délkovou linku i velké pevné číslo 1 a teprve až budeš připravený, zkus držet klávesu. Hodnotíme délku, ne čas začátku. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Půlová nota", typ: "duration", krok: "half-only", klic: "treble", noty: [64], rada: "Půlová má prázdnou hlavičku s nožičkou a trvá DVĚ doby. Počítej s pravidelným tepem RAZ–DVA; pusť teprve tam, kde by začalo TŘI. Nad linkou jsou dvě VELKÁ PEVNÁ čísla 1 a 2: při držení postupně svítí, ale nikam necestují. Linka ukazuje celou půlovou. Při 60 dobách/min ji drž dvě sekundy, při pomalejším tempu déle. Poslechni ukázku a začni, až budeš připravený. Nehodnotíme přesný okamžik stisku. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Celá nota", typ: "duration", krok: "whole-only", klic: "treble", noty: [64], rada: "Celá nota nemá nožičku a trvá ČTYŘI pravidelné doby. S každým úderem počítej RAZ–DVA–TŘI–ČTYŘI, ale pusť až na začátku dalšího RAZ. Při 60 dobách/min jsou to čtyři sekundy; při 40 dobách/min šest sekund. Čtyři velká čísla zůstávají na svém místě a postupně se rozsvěcují, tři značky dělí celou linku na čtyři části. Poslechni ukázku, začni kdykoli a uvolni klávesu na konci celé linky. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
@@ -45,15 +45,15 @@ const LEKCE = [
   {nazev: "Osminová v klidu", typ: "duration", krok: "eighth-hold", klic: "treble", noty: [64], rada: "Osminová je POLOVINA čtvrťové. Představ si pravidelný úder RAZ a další DVA; ‚A‘ leží přesně uprostřed mezi nimi. Osminovou drž od RAZ do A, tedy půl jedné doby. Při 60 dobách/min je to 0,5 s (500 ms), při 40 dobách/min 0,75 s. Nezáleží na rychlosti mluvení: sleduj dvě pevná místa RAZ a A a linku, která ukazuje polovinu doby. Začni kdykoli, bez odpočtu a bez známkování začátku. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Střídej osminovou a čtvrťovou", typ: "duration", krok: "mix-eighth-quarter", klic: "treble", noty: [64], rada: "Dvě délky poznáš podle praporku. ♪ Osminová = půl doby: od RAZ do A, linka skončí v polovině jedné doby. ♩ Čtvrťová = jedna celá doba: od RAZ až do dalšího DVA, linka se naplní celá. Nad linkou svítí velká pevná čísla či slabiky. Slova RAZ–A jsou dvě poloviny JEDNÉ doby, ne dvě doby. Při 60 dobách/min jde o 0,5 s a 1 s; pomalejší tempo vše prodlouží. Nejdřív přečti notu a začni kdykoli. Ve zkoušce se pořadí promíchá. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Střídej všechny čtyři délky", typ: "duration", krok: "mix-four", klic: "treble", noty: [64], rada: "Čtyři délky v jednom tempu: ♪ osminová = ½ doby (RAZ→A), ♩ čtvrťová = 1 doba (RAZ→DVA), 𝅗𝅥 půlová = 2 doby (RAZ–DVA→TŘI), 𝅝 celá = 4 doby (RAZ–DVA–TŘI–ČTYŘI→nové RAZ). Jednotlivé slabiky bez pravidelného tepu nestačí: pevná zvýrazněná čísla ukazují každou dobu a linka celkovou délku noty. Začni, až budeš připravený; u známých lekcí se kdykoli můžeš vrátit k opakování. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
-  {nazev: "Osminová v rytmu", typ: "pulse", krok: "eighth-only", klic: "treble", noty: [64], rada: "Teď už znáš osminovou i všechny čtyři délky z klidných lekcí. Při této závěrečné rytmické výzvě hraj DVĚ osminové na jednu dobu: ‚RAZ‘ s úderem metronomu a ‚A‘ přesně v půlce do dalšího úderu ‚DVA‘. Jedno kolečko 1–4 tedy znamená jednu DOBU, ne jednu notu. Poslechni si ukázku; po kruhovém odpočtu 4, 3, 2, 1 začni hned na prvním úderu. Hodnotíme čas stisku, nikoli délku držení. Kdykoli se můžeš vrátit k lekci 19 a procvičit osminové bez spěchu."},
+  {nazev: "Osminová v rytmu", typ: "pulse", krok: "eighth-only", klic: "treble", noty: [64], rada: "Teď už znáš osminovou i všechny čtyři délky z klidných lekcí. Při této závěrečné rytmické výzvě hraj DVĚ osminové na jednu dobu: ‚RAZ‘ s úderem metronomu a ‚A‘ přesně v půlce do dalšího úderu ‚DVA‘. Jedno kolečko 1–4 tedy znamená jednu DOBU, ne jednu notu. Poslechni si ukázku; po kruhovém odpočtu 4, 3, 2, 1 začni hned na prvním úderu. Hodnotíme čas stisku, nikoli délku držení. V tréninku se časová linka naplní za jednu dobu: začátek = RAZ, prostřední značka = A, konec = DVA. Ve zkoušce linka i časové zvýraznění zmizí; řiď se metronomem. Kdykoli se můžeš vrátit k lekci 19 a procvičit osminové bez spěchu."},
   {nazev: "Šestnáctinová v klidu", typ: "duration", krok: "sixteenth-hold", klic: "treble", noty: [64], rada: "Šestnáctinová má DVA praporky a trvá ČTVRTINU jedné doby. Čtyři takové noty by se vešly mezi dva údery RAZ a DVA. Na lince sleduj jen první čtvrtinu doby: od RAZ k značce ¼. Při 40 dobách/min trvá 375 ms, při 60 dobách/min 250 ms. Nejprve si několikrát poslechni ukázku, potom stiskni, až budeš připravený. Pomalá výuka je v nastavení. Nejde o rychlost čtení, trénujeme jen délku jediného tónu. ❤️ Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Osminová a šestnáctinová", typ: "duration", krok: "mix-eighth-sixteenth", klic: "treble", noty: [64], rada: "Dnes střídáme dvě krátké hodnoty. Osminová ♪ má JEDEN praporek a vydrží ½ doby (RAZ→A). Šestnáctinová ♬ má DVA praporky a vydrží ¼ doby (RAZ→¼). Neříkej slabiky rychleji: obě délky se řídí stejným pravidelným tempem. Nejprve poznej počet praporků, pak klávesu stiskni kdykoli a pusť na konci linky. V procvičování se noty střídají pravidelně, ve zkoušce náhodně. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Střídej pět délek", typ: "duration", krok: "mix-five", klic: "treble", noty: [64], rada: "Teď spolu poznáváme pět délek, které už znáš: šestnáctinová ¼, osminová ½, čtvrťová 1, půlová 2 a celá 4 doby. Dva praporky = ¼, jeden praporek = ½, plná hlavička s nožičkou = 1, prázdná hlavička s nožičkou = 2 a prázdná bez nožičky = 4. Nejdřív čti tvar noty a potom drž klávesu podle stejné linky a metronomu jako dřív. Máš času dost, první stisk sám spustí odměřování. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Dvaatřicetinová v klidu", typ: "duration", krok: "thirtysecond-hold", klic: "treble", noty: [64], rada: "Dvaatřicetinová má TŘI praporky a vydrží jen OSMINU jedné doby (⅛). To jsou dvě dvaatřicetinové během jedné šestnáctinové! Při tempu 20 dob/min trvá 375 ms; při 40 dob/min 187,5 ms a při 60 dob/min 125 ms. Není žádné tajné rychlejší tempo: společné tempo celé rytmické výuky zvolíš v nastavení a zůstane i pro zkoušku. Začni, až budeš připravený. První tik je začátek RAZ, konec linky je ⅛. Učíme se jednu notu, ne závodíme. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Krátké hodnoty vedle sebe", typ: "duration", krok: "mix-short-three", klic: "treble", noty: [64], rada: "Podle počtu praporků poznáš délku: ♪ jeden = osminová ½ doby, ♬ dva = šestnáctinová ¼ doby, tři praporky = dvaatřicetinová ⅛ doby. Celá doba má pořád stejnou délku; nerozhoduje, jak rychle vyslovíš RAZ. Nejdřív si všimni, jestli má nota jeden, dva nebo tři praporky, potom kdykoli zahraj a pusť na konci linky. Je to stejné tempo jako u předchozích not; kdykoli ho můžeš pro všechny lekce změnit v nastavení. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Všechny délky not", typ: "duration", krok: "mix-six", klic: "treble", noty: [64], rada: "Šest známých délek v jedné lekci: dvaatřicetinová ⅛, šestnáctinová ¼, osminová ½, čtvrťová 1, půlová 2 a celá 4 doby. Všímej si tří, dvou či jednoho praporku, plné nebo prázdné hlavičky a nožičky. Před každou notou máš času dost. Vše měří stejná linka a metronom, stejně rychlý jako u čtvrťové a půlové. Ve zkoušce zůstane stejné nastavení. Nespěchej, cílem je bezpečně číst délky. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
-  {nazev: "Rytmus v pohybu I", typ: "duration", krok: "pulse-basic", klic: "treble", noty: [64], rada: "V procvičování hrajeme první čtyři takty Ódy na radost v C dur. Poslední takt je zjednodušený na dvě čtvrťové a půlovou. Nejprve Poslechnout, potom Zkusit; hraj tóny C4 až G4. Zkouška zůstává souvislá: ♩ trvá jednu dobu, 𝅗𝅥 dvě doby. Na osnově je TYRKYSOVÁ ČÁRA: první nota začíná napravo, během 4–3–2–1 se přiblíží a přesně na TEĎ dorazí k čáře. Další noty vidíš předem. Drobná tečka nad středem hlavičky označuje přesný okamžik stisku: počkej na HRAJ a tik metronomu, nestačí dotyk okraje noty s čárou. Pomocná tyrkysová linka pod osnovou ukazuje, jak dlouho má aktuální nota znít; pokud ji zatím potřebuješ, nech ji zapnutou. Až získáš jistotu, klepni na 📏 Skrýt. Hraj s kliknutím metronomu, půlovou drž dvě doby. Na rychlost nespěcháme. ❤️ Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
-  {nazev: "Rytmus v pohybu II", typ: "duration", krok: "pulse-extended", klic: "treble", noty: [64], rada: "Přidáme i 𝅝 celou notu na čtyři doby. ♩ jedna, 𝅗𝅥 dvě, 𝅝 čtyři. U celé počítej RAZ–DVA–TŘI–ČTYŘI a pusť až na příští RAZ. První nota přijíždí k tyrkysové čáře už během 4–3–2–1; následující vidíš napravo. Pod notami najdeš pomocnou linku, která ukazuje délku právě znějící noty podle metronomu. Sleduj malou značku nad středem hlavičky a pokyn HRAJ, ne její první dotyk s čárou. Tlačítkem 📏 Skrýt / Ukázat ji můžeš kdykoli přepnout. Teprve až se budeš cítit jistě, zkus bez ní. ❤️ Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
+  {nazev: "Rytmus v pohybu I", typ: "duration", krok: "pulse-basic", klic: "treble", noty: [64], rada: "V procvičování hrajeme první čtyři takty Ódy na radost v C dur. Poslední takt je zjednodušený na dvě čtvrťové a půlovou. Nejprve Poslechnout, potom Zkusit; hraj tóny C4 až G4. Zkouška zůstává souvislá: ♩ trvá jednu dobu, 𝅗𝅥 dvě doby. Na osnově je TYRKYSOVÁ ČÁRA: první nota začíná napravo, během 4–3–2–1 se přiblíží a přesně na TEĎ dorazí k čáře. Další noty vidíš předem. Drobná tečka nad středem hlavičky označuje přesný okamžik stisku: počkej na HRAJ a tik metronomu, nestačí dotyk okraje noty s čárou. Pomocná tyrkysová linka pod osnovou ukazuje, jak dlouho má aktuální nota znít; pokud ji zatím potřebuješ, nech ji zapnutou. Až získáš jistotu, klepni na 📏 Skrýt. Ve zkoušce se pomocná linka, časované pokyny a zvýraznění vypnou automaticky; noty dále přijíždějí k pevné čáře. Hraj s kliknutím metronomu, půlovou drž dvě doby. Na rychlost nespěcháme. ❤️ Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
+  {nazev: "Rytmus v pohybu II", typ: "duration", krok: "pulse-extended", klic: "treble", noty: [64], rada: "Přidáme i 𝅝 celou notu na čtyři doby. ♩ jedna, 𝅗𝅥 dvě, 𝅝 čtyři. U celé počítej RAZ–DVA–TŘI–ČTYŘI a pusť až na příští RAZ. První nota přijíždí k tyrkysové čáře už během 4–3–2–1; následující vidíš napravo. Pod notami najdeš pomocnou linku, která ukazuje délku právě znějící noty podle metronomu. Sleduj malou značku nad středem hlavičky a pokyn HRAJ, ne její první dotyk s čárou. Tlačítkem 📏 Skrýt / Ukázat ji můžeš kdykoli přepnout. Ve zkoušce se pomocná linka, časované pokyny a zvýraznění vypnou automaticky; noty dále přijíždějí k pevné čáře. ❤️ Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   // Další lekce jsou viditelné jako osnova výuky, ale zatím nepřístupné.
   // Každou skutečně spustíme až s vlastním nástrojem, učitelem a testy.
   {nazev: "Základní pomlky", typ: "duration", krok: "rests-basic", klic: "treble", noty: [64], rada: "I ticho má délku. Čtvrťová pomlka: jednu dobu nehraj. Půlová: dvě doby (obdélník leží na prostřední lince). Celá: v našem 4/4 taktu čtyři doby (obdélník visí pod druhou linkou shora). Metronom stále tiká. Před pomlkou uvolni klávesu. Hraj libovolný tón, sleduj délky a počítej RAZ–DVA–TŘI–ČTYŘI. Nejprve čtvrťové pomlky, poté všechny tři druhy s nápovědou, potom nápověda pouze první dvě doby a nakonec bez ní. Ve zkouškách jsou náhodné takty bez nápovědy."},
@@ -212,6 +212,10 @@ const ui = {
   rhythmActions: document.getElementById("rhythmActions"),
   durationBeatNumbers: document.getElementById("durationBeatNumbers"),
   durationMetronomeToggle: document.getElementById("durationMetronomeToggle"),
+  eighthGuide: document.getElementById("eighthGuide"),
+  eighthGuideFill: document.getElementById("eighthGuideFill"),
+  eighthGuideStart: document.getElementById("eighthGuideStart"),
+  eighthGuideEnd: document.getElementById("eighthGuideEnd"),
   rhythmHelpArea: document.getElementById("rhythmHelpArea"),
   rhythmHelp: document.getElementById("rhythmHelp"),
   rhythmHelpLabel: document.getElementById("rhythmHelpLabel"),
@@ -346,7 +350,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.92";
+const DEBUG_VERZE = "0.1.8.93";
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -427,6 +431,7 @@ function ucitelPodminky() {
   const pomoc=pomlky?(lekceRezim==="exam"||pomlkyKrok===3?"metronom":pomlkyKrok===2?"rozjezd":"plna"):
     cteni?"cteni-v-klidu":!rytmus?"cteni-"+volba.mode:
     drzeni&&lekceRezim==="exam"?(zvukZapnuty&&akademieVolby.metronomDelek!==false?"metronom":"samostatne"):
+    lekceRezim==="exam"?(jeLekceRytmuBezLinky()?"cast":zvukZapnuty?"metronom":"samostatne"):
     jeLekceRytmuBezLinky()&&!melodie&&akademieVolby.pomocnaLinkaRytmu===false?"cast":"plna";
   const profil=ucitelProfil();
   return {profil,lekce:vybranaLekce,rezim:lekceRezim,faze,pomoc,
@@ -2184,11 +2189,12 @@ function vykresliPomocnouLinkuRytmu() {
   const lekce = jeLekceRytmuBezLinky();
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
   const pomlky=typeof jeLekcePomlk==="function" && jeLekcePomlk();
-  const zapnuta = pomlky || melodie || akademieVolby.pomocnaLinkaRytmu !== false;
+  const zkouska = typeof lekceRezim !== "undefined" && lekceRezim === "exam" && !pomlky;
+  const zapnuta = !zkouska && (pomlky || melodie || akademieVolby.pomocnaLinkaRytmu !== false);
   ui.rhythmHelpArea.hidden = !lekce || (typeof jeMelodieCteni === "function" && jeMelodieCteni());
-  if(ui.rhythmHelpArea.style)ui.rhythmHelpArea.style.visibility=pomlky&&!pomlkyNapoveda(rytmusStav,0)?"hidden":"";
-  ui.rhythmHelp.hidden = !zapnuta;
-  ui.rhythmHelpToggle.hidden = melodie || pomlky;
+  if(ui.rhythmHelpArea.style)ui.rhythmHelpArea.style.visibility=zkouska || (pomlky&&!pomlkyNapoveda(rytmusStav,0))?"hidden":"";
+  ui.rhythmHelp.hidden = !zapnuta && !zkouska;
+  ui.rhythmHelpToggle.hidden = melodie || pomlky || zkouska;
   ui.rhythmHelpToggle.textContent = zapnuta ? "📏 Skrýt" : "📏 Ukázat";
   ui.rhythmHelpToggle.setAttribute("aria-pressed", String(zapnuta));
   ui.rhythmHelpToggle.setAttribute("aria-label", zapnuta ? "Skrýt pomocnou časovou linku" : "Ukázat pomocnou časovou linku");
@@ -2221,7 +2227,7 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
     return;
   }
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
-  const ukazLinku = melodie || akademieVolby.pomocnaLinkaRytmu !== false;
+  const ukazLinku = (typeof lekceRezim === "undefined" || lekceRezim !== "exam") && (melodie || akademieVolby.pomocnaLinkaRytmu !== false);
   const dobaMs = 60000 / RYTMUS_TEMPO;
   const stav = rytmusStav;
   const ubehlo = stav && (stav.typ === "run" || stav.typ === "demo") ? cas - stav.zacatek : -1;
@@ -2351,9 +2357,10 @@ function zmenZvyraznenouDobu(cislo = -1) {
     : Number(ui.svg.dataset?.rhythmBar || 0);
   if (ui.svg.dataset) ui.svg.dataset.rhythmBar = String(takt);
   const vysledky = typeof cviceni !== "undefined" && (stav?.typ === "run" || (typeof hotovo !== "undefined" && hotovo));
+  const ukazCas = typeof lekceRezim === "undefined" || lekceRezim !== "exam";
   for (const prvek of ui.rhythmBeats.children) {
     const doba = Number(prvek.dataset.rhythmBeat);
-    prvek.classList.toggle("is-active", doba === cislo);
+    prvek.classList.toggle("is-active", ukazCas && doba === cislo);
     const hodnoceni = vysledky ? cviceni[takt * 4 + doba]?.stav : null;
     prvek.classList.toggle("is-correct", hodnoceni === "ok");
     prvek.classList.toggle("is-incorrect", hodnoceni === "bad" || hodnoceni === "miss");
@@ -2371,7 +2378,7 @@ function zmenZvyraznenouDobu(cislo = -1) {
   for (const nota of ui.svg.querySelectorAll(".rhythm-note")) {
     const poradi = Number(nota.dataset.rhythmNote);
     const odpovidajici = proud ? aktualniZacatek : delky && cislo >= 0 ? cviceni[takt * 4 + cislo]?.zacatekNoty - takt * 4 : cislo;
-    nota.classList.toggle("is-active", videtNapovedu && poradi === odpovidajici);
+    nota.classList.toggle("is-active", ukazCas && videtNapovedu && poradi === odpovidajici);
     const hodnoceni = vysledky ? cviceni[proud ? poradi : takt * 4 + poradi]?.stav : null;
     nota.classList.toggle("is-correct", hodnoceni === "ok");
     nota.classList.toggle("is-incorrect", hodnoceni === "bad" || hodnoceni === "miss");
@@ -2383,21 +2390,40 @@ function aktualizujZvyrazneniOsmin(cas = performance.now()) {
   const stav = rytmusStav;
   const dobaMs = 60000 / RYTMUS_TEMPO;
   const polovinaMs = dobaMs / 2;
-  const ubehlo = stav ? cas - stav.zacatek : -1;
+  const snimek = stav?.pauzaOd && typeof rucnePozastaveno !== "undefined" && rucnePozastaveno ? stav.pauzaOd : cas;
+  const ubehlo = stav ? snimek - stav.zacatek : -1;
   const aktivni = stav?.typ === "demo" ? Math.floor(ubehlo / polovinaMs)
     : stav?.typ === "run" ? Math.floor((ubehlo - OSMINA_UVODNI_DOBY * dobaMs) / polovinaMs) : -1;
   const jeVIntervalu = aktivni >= 0 && (stav.typ === "demo" ? aktivni < 8 : aktivni < cviceni.length);
   const takt = stav?.typ === "run" ? Math.min(1, Math.max(0, Math.floor(aktivni / 8))) : 0;
+  const ukazCas = typeof lekceRezim === "undefined" || lekceRezim !== "exam";
   for (const [i, prvek] of [...ui.svg.querySelectorAll(".rhythm-note.is-eighth")].entries()) {
     const stavNoty = stav?.typ === "run" ? cviceni[takt * 8 + i]?.stav : null;
-    prvek.classList.toggle("is-active", jeVIntervalu && i === aktivni % 8);
+    prvek.classList.toggle("is-active", ukazCas && jeVIntervalu && i === aktivni % 8);
     prvek.classList.toggle("is-correct", stavNoty === "ok");
     prvek.classList.toggle("is-incorrect", stavNoty === "bad" || stavNoty === "miss");
   }
   for (const [i, prvek] of [...ui.rhythmBeats.children].entries()) {
-    prvek.classList.toggle("is-active", jeVIntervalu && i === Math.floor(aktivni % 8 / 2));
+    prvek.classList.toggle("is-active", ukazCas && jeVIntervalu && i === Math.floor(aktivni % 8 / 2));
     prvek.classList.remove("is-correct", "is-incorrect", "is-half-start", "is-half-tail");
   }
+  if (typeof aktualizujVoditkoOsmin === "function") aktualizujVoditkoOsmin(snimek, stav);
+}
+
+// Jedna doba, dvě osminy, společný časový základ s metronomem.
+function aktualizujVoditkoOsmin(cas, stav = null) {
+  if (!ui.eighthGuide || !ui.eighthGuideFill || typeof jeLekceOsminova !== "function" || !jeLekceOsminova()) return;
+  const doba = 60000 / RYTMUS_TEMPO;
+  const casDoby = stav ? cas - stav.zacatek - (stav.typ === "run" ? OSMINA_UVODNI_DOBY * doba : 0) : -1;
+  const pocet = stav?.typ === "demo" ? 4 : cviceni.length / 2;
+  const aktivni = casDoby >= 0 && casDoby < pocet * doba && (stav?.typ === "run" || stav?.typ === "demo");
+  const cislo = aktivni ? Math.floor(casDoby / doba) % 4 : 0;
+  const faze = aktivni ? (casDoby % doba) / doba : 0;
+  const slabiky = ["RAZ", "DVA", "TŘI", "ČTYŘI"];
+  ui.eighthGuideFill.style.width = (faze * 100).toFixed(2) + "%";
+  ui.eighthGuideStart.textContent = slabiky[cislo];
+  ui.eighthGuideEnd.textContent = slabiky[(cislo + 1) % 4];
+  ui.eighthGuide.style.visibility = lekceRezim === "exam" ? "hidden" : "";
 }
 
 function toleranceDelky() {
@@ -2598,7 +2624,9 @@ function aktualizujKruhDoby(cas, stav = null) {
   if (!kolecka?.classList || !kolecka.style) return;
   const ubehlo = stav ? cas - stav.zacatek : -1;
   const delka = 60000 / RYTMUS_TEMPO;
-  const aktivni = typeof jeUvodniDoba === "function" && jeUvodniDoba()
+  const jednoduchyPuls = (typeof jeUvodniDoba === "function" && jeUvodniDoba()) ||
+    (typeof jeRytmickaLekce === "function" && jeRytmickaLekce() && typeof jeLekceDelek === "function" && !jeLekceDelek() && !(typeof jeLekceOsminova === "function" && jeLekceOsminova()));
+  const aktivni = jednoduchyPuls
     && lekceRezim === "practice" && stav?.typ === "run"
     && ubehlo >= 0 && ubehlo < CELKEM * delka;
   kolecka.classList.toggle("has-beat-progress", Boolean(aktivni));
@@ -2617,6 +2645,7 @@ function zastavRytmus() {
   if (rytmusStav?.ukazkovyHlas) ukonciDrzenyZvuk(rytmusStav.ukazkovyHlas, typeof jeLekceDelek === "function" && jeLekceDelek() ? .035 : jeLekceDrzeni());
   rytmusStav = null;
   if (typeof aktualizujKruhDoby === "function") aktualizujKruhDoby(0);
+  if (typeof aktualizujVoditkoOsmin === "function") aktualizujVoditkoOsmin(0);
   if (ui.durationBeatNumbers) {
     for (const prvek of ui.durationBeatNumbers.children) prvek.classList.remove("is-active", "is-done");
   }
@@ -3033,11 +3062,11 @@ function aktualizujRytmus(cas, token) {
       zpetnaVazba(pomlky ? "TEĎ! Počítej doby, během pomlky nehraj." : melodie ? (typeof melodieVzor !== "undefined" && melodieVzor ? "TEĎ! Zahraj první notu na tik." : "TEĎ! Začni E, E, F, G.") : delky ? "TEĎ! Hraj notu u tyrkysové čáry. Další už přijíždějí zprava. 🎹" : "TEĎ! Hraj na první úder. Libovolnou klávesu. 🎹");
     }
   }
-  if (typeof aktualizujKruhDoby === "function" && typeof jeUvodniDoba === "function" && jeUvodniDoba()) aktualizujKruhDoby(cas, stav);
+  if (typeof aktualizujKruhDoby === "function") aktualizujKruhDoby(cas, stav);
   if (stav.typ === "run" && stav.posledniTik >= 0 && !stav.zobrazenoTed && ubehlo >= delka / 2) {
     stav.zobrazenoTed = true;
     ui.instructions.classList.remove("is-go");
-    ui.instructions.textContent = melodie ? (typeof jeMelodieJenStisky === "function" && jeMelodieJenStisky() ? "Hraj správný tón na tik. Délku zatím nehodnotíme." : "Hraj známou melodii společně s metronomem.") : typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky() ? "Zahraj u čáry na tik. V oranžové zóně zvedni prst, další stisk až na tik." : "Hraj na každý další úder metronomu.";
+    ui.instructions.textContent = melodie ? (typeof jeMelodieJenStisky === "function" && jeMelodieJenStisky() ? "Hraj správný tón na tik. Délku zatím nehodnotíme." : "Hraj známou melodii společně s metronomem.") : typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky() ? (typeof lekceRezim !== "undefined" && lekceRezim === "exam" ? "Čti noty, počítej doby a hraj s metronomem." : "Zahraj u čáry na tik. V oranžové zóně zvedni prst, další stisk až na tik.") : "Hraj na každý další úder metronomu.";
   }
   // Samostatný závěrečný klik je hranice pro uvolnění poslední noty,
   // nikoli další hodnocená doba. Stejně funguje i v krátké ukázce.
@@ -3188,7 +3217,7 @@ function spustRytmus(typ) {
   rytmusStav = {typ, zacatek: performance.now() + (typ === "run" ? RYTMUS_POCET_ODPOCTOVYCH_DOB * 60000 / RYTMUS_TEMPO : 180), posledniTik: -1};
   if (typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky() && typeof debugRytmusUdalost === "function") {
     const rozpis = cviceni.map((n, i) => n.delkaDoby ? `${i + 1}:${n.delkaDoby}${typeof jeMelodieRytmu === "function" && jeMelodieRytmu() ? `@${n.midi}` : ""}` : null).filter(Boolean).join(" ");
-    debugRytmusUdalost("START", rytmusStav, performance.now(), `lekce ${vybranaLekce + 1} · ${typ} · ${RYTMUS_TEMPO} BPM · tolerance ±${toleranceDelky()} ms · linka ${(typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) || akademieVolby.pomocnaLinkaRytmu !== false ? "ON" : "OFF"} · zvuk ${zvukZapnuty ? "ON" : "OFF"} · audio base/output ${formatDebugMs((ctx?.baseLatency ?? NaN) * 1000)}/${formatDebugMs((ctx?.outputLatency ?? NaN) * 1000)} · noty (doba:délka) ${rozpis}`);
+    debugRytmusUdalost("START", rytmusStav, performance.now(), `lekce ${vybranaLekce + 1} · ${typ} · ${RYTMUS_TEMPO} BPM · tolerance ±${toleranceDelky()} ms · linka ${lekceRezim !== "exam" && ((typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) || akademieVolby.pomocnaLinkaRytmu !== false) ? "ON" : "OFF"} · zvuk ${zvukZapnuty ? "ON" : "OFF"} · audio base/output ${formatDebugMs((ctx?.baseLatency ?? NaN) * 1000)}/${formatDebugMs((ctx?.outputLatency ?? NaN) * 1000)} · noty (doba:délka) ${rozpis}`);
   }
   const token = rytmusToken;
   requestAnimationFrame((cas) => aktualizujRytmus(cas, token));
@@ -3474,6 +3503,12 @@ function pripravCviceni() {
   ui.shell.classList.toggle("rhythm-mode", rytmus);
   ui.shell.classList.toggle("intro-pulse-mode", rytmus && typeof jeUvodniDoba === "function" && jeUvodniDoba());
   ui.shell.classList.toggle("eighth-mode", osminy);
+  ui.shell.classList.toggle("beat-guide-mode", rytmus && !delky && !osminy);
+  ui.shell.classList.toggle("rhythm-exam-mode", rytmus && lekceRezim === "exam");
+  if (ui.eighthGuide) {
+    ui.eighthGuide.hidden = !osminy;
+    if (osminy && typeof aktualizujVoditkoOsmin === "function") aktualizujVoditkoOsmin(0);
+  }
   ui.shell.classList.toggle("pulse-mode", rytmus && !osminy && !drzeni);
   ui.shell.classList.toggle("duration-mode", delky);
   ui.shell.classList.toggle("hold-mode", drzeni);
@@ -3494,7 +3529,7 @@ function pripravCviceni() {
   if (rytmus) {
     ui.clefCaption.textContent = melodie ? "Óda na radost · C–G" : osminy ? "♪ = ½ doby · dvě na úder" : drzeni ? (jeSmisenaLekceDelek() ? "Různé délky not" : pocetDobDrzeni() === 0.125 ? "⅛ doby · tři praporky" : pocetDobDrzeni() === 0.25 ? "♬ = ¼ doby" : pocetDobDrzeni() === 0.5 ? "♪ = ½ doby" : pocetDobDrzeni() === 4 ? "𝅝 = 4 doby" : pocetDobDrzeni() === 2 ? "𝅗𝅥 = 2 doby" : "♩ = 1 doba") : jeLekceDelek() ? jeLekceRytmuBezLinky() && LEKCE[vybranaLekce].krok === "pulse-extended" ? "♩ 1 doba · 𝅗𝅥 2 doby · 𝅝 4 doby" : "♩ = 1 doba · 𝅗𝅥 = 2 doby" : "♩ = 1 doba";
     ui.modeCaption.textContent = `${RYTMUS_TEMPO} dob/min`;
-    ui.instructions.textContent = typeof jeUvodniDoba === "function" && jeUvodniDoba() ? "Poslechni si čtyři kliky. Po odpočtu 4–3–2–1 hraj až na zelené HRAJ." : osminy ? "Dvě osminové na jednu dobu: raz-a, dva-a, tři-a, čtyř-a. Nejdřív si poslechni ukázku."
+    ui.instructions.textContent = typeof jeUvodniDoba === "function" && jeUvodniDoba() ? "Poslechni si čtyři kliky. Po odpočtu 4–3–2–1 hraj až na zelené HRAJ." : osminy ? (lekceRezim === "exam" ? "Hraj dvě osminové na dobu pouze podle metronomu." : "Sleduj linku: začátek RAZ, uprostřed A, konec další doba.")
       : drzeni ? (lekceRezim === "exam" ? "Přečti notu a zahraj její délku bez časové linky." : jeSmisenaLekceDelek() ? "Přečti délku aktuální noty. Stiskni, až budeš připravený, a pusť na konci linky." : `Stiskni, až budeš připravený. Drž ${dobyDrzeniSlovy()} a uvolni na konci linky.`)
       : jeLekceRytmuBezLinky()
       ? `Čti dopředu zprava. U tyrkysové čáry zahraj s úderem: čtvrťová 1, půlová 2${LEKCE[vybranaLekce].krok === "pulse-extended" ? ", celá 4" : ""} doby.`
@@ -3537,7 +3572,7 @@ function pripravCviceni() {
     zpetnaVazba("Nejdřív poslechni známou melodii, potom si ji zkus. ❤️");
     return;
   }
-  if (drzeni && lekceRezim === "exam") { zpetnaVazba("Zkouška bez časové nápovědy. Počítej si doby."); return; }
+  if (rytmus && lekceRezim === "exam") { zpetnaVazba("Zkouška bez časové linky. Počítej si doby."); return; }
   zpetnaVazba(rytmus ? (osminy ? "Dvě osminové na každou dobu. Nejdřív poslouchej, potom zahraj RAZ–A spolu s metronomem. ❤️" : drzeni ? (jeSmisenaLekceDelek() ? "Střídáme délky not. Vždy se nejdřív podívej na značku v osnově. ❤️" : pocetDobDrzeni() === 0.5 ? `Osminová = půl doby, při ${RYTMUS_TEMPO} dob/min ${Math.round(30000 / RYTMUS_TEMPO)} ms. ❤️` : pocetDobDrzeni() === 4 ? "Jedna celá = čtyři pravidelné doby. Sleduj kruh RAZ–DVA–TŘI–ČTYŘI. ❤️" : pocetDobDrzeni() === 2 ? "Jedna půlová = dvě pravidelné doby. Sleduj kruh. ❤️" : "Jedna čtvrťová = jedna pravidelná doba. Sleduj kruh. ❤️") : jeLekceDelek() ? "Dvě čtvrťové a půlová = čtyři doby. Půlovou nepřerušuj! ❤️" : "Nejdřív si poslechni čtyři doby. Potom si je společně zahrajeme. ❤️") : akademieAktivni ? (volba.mode === "moving" ? `Připraveno! Noty pojedou tempem ${volba.tempo} not/min. 🎹` : lekceRezim === "exam" ? "Připraven na zkoušku. Žádný spěch. 🎓" : "Učíme se spolu. Klidně si dej na čas. ❤️") : "Připraveno. Stiskni „Začít“ a hraj.");
 }
 
@@ -4756,7 +4791,7 @@ function pripravOvladani() {
     vykresliMetronomDelek();
   });
   ui.rhythmHelpToggle.addEventListener("click", () => {
-    if (typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) return;
+    if (lekceRezim === "exam" || (typeof jeMelodieRytmu === "function" && jeMelodieRytmu())) return;
     akademieVolby.pomocnaLinkaRytmu = akademieVolby.pomocnaLinkaRytmu === false;
     ulozVolbyAkademie();
     vykresliPomocnouLinkuRytmu();
