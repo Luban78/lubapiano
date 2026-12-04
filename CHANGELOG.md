@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.105 – Pevná osnova krátkých pomlk
+- Lekce 32: ve všech stupních i zkoušce pevné čitelné skupiny symbolů bez posuvu při odpočtu nebo hraní. Poslední symbol skupiny je náhledem začátku následující skupiny. Rozložení podle šířky displeje, původní proporce not. Časování a hodnocení beze změny.
+
 ## 0.1.8.104 – Přirozené tvary not
 - Lekce 32: odstraněno vodorovné zúžení not a pomlk, zvětšeny rozestupy mezi symboly. Časování, hodnocení, stupně výuky a uložený postup beze změny.
 
