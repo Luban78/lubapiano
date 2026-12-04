@@ -25,7 +25,7 @@ test("Lekce 26–32 jsou hratelné; 33–37 zatím zůstává uzamčeno", () => 
   assert.equal(LEKCE[30].krok, "rests-basic");
   assert.equal(LEKCE[30].typ, "duration");
   assert.ok(!LEKCE[30].pripravujeme);
-  assert.equal(LEKCE[31].krok, "rests-short");
+  assert.equal(LEKCE[31].krok, "dotted-hold");
   assert.equal(LEKCE[31].typ, "duration");
   assert.ok(!LEKCE[31].pripravujeme);
   assert.ok(LEKCE.slice(32).every((l) => l.pripravujeme === true));

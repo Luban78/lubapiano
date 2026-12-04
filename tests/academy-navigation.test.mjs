@@ -29,13 +29,13 @@ test("Kapitoly přidávají střídání obou klíčů až po osmi původních l
   assert.equal(KAPITOLY.length, 6);
   assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4, 5, 6, 7]);
   assert.deepEqual(Array.from(KAPITOLY[2].lekce), [8, 9, 10]);
-  assert.deepEqual(Array.from(KAPITOLY[3].lekce), Array.from({length: 26}, (_, i) => i + 11));
+  assert.deepEqual(Array.from(KAPITOLY[3].lekce), Array.from({length: 25}, (_, i) => i + 11));
   assert.equal(KAPITOLY.slice(4).every((kapitola) => kapitola.lekce.length === 0), true);
   assert.equal(LEKCE.length, 37, "plán výuky stále obsahuje 37 lekcí");
   assert.equal(LEKCE[30].krok, "rests-basic");
   assert.equal(LEKCE[30].typ, "duration");
   assert.ok(!LEKCE[30].pripravujeme);
-  assert.equal(LEKCE[31].krok, "rests-short");
+  assert.equal(LEKCE[31].krok, "dotted-hold");
   assert.ok(!LEKCE[31].pripravujeme);
   assert.ok(LEKCE.slice(32).every((lekce) => lekce.pripravujeme), "lekce 33–37 ještě nejsou hratelné");
   assert.match(html, /id="academyLessons"/);

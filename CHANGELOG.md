@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.109 – Noty s tečkou v klidu
+- Lekce 32: samostatné držení půlové, čtvrťové a osminové s tečkou, poslech a časová linka, náhodné zkoušky bez linky. Krátké pomlky odloženy do připravované pokročilé kapitoly; původní lekce 1–31 a jejich výsledky zachovány. Jednorázově vyčištěny neplatné výsledky původní lekce 32.
+
 ## 0.1.8.108 – Přiměřená tolerance krátkých pomlk
 - Lekce 32: tolerance roste s pomalejším tempem, nepřekrývá sousední nejkratší hodnoty. První šestnáctinové pomlky na konci doby. Pokyny podle skutečného stisku a uvolnění, žádná výzva DRŽ po již uvolněné notě. Plynulý proud a proporce not zachovány.
 

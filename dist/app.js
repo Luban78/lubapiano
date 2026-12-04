@@ -57,12 +57,12 @@ const LEKCE = [
   // Další lekce jsou viditelné jako osnova výuky, ale zatím nepřístupné.
   // Každou skutečně spustíme až s vlastním nástrojem, učitelem a testy.
   {nazev: "Základní pomlky", typ: "duration", krok: "rests-basic", klic: "treble", noty: [64], rada: "I ticho má délku. Čtvrťová pomlka: jednu dobu nehraj. Půlová: dvě doby (obdélník leží na prostřední lince). Celá: v našem 4/4 taktu čtyři doby (obdélník visí pod druhou linkou shora). Metronom stále tiká. Před pomlkou uvolni klávesu. Hraj libovolný tón, sleduj délky a počítej RAZ–DVA–TŘI–ČTYŘI. Nejprve čtvrťové pomlky, poté všechny tři druhy s nápovědou, potom nápověda pouze první dvě doby a nakonec bez ní. Ve zkouškách jsou náhodné takty bez nápovědy."},
-  {nazev: "Krátké pomlky", typ: "duration", krok: "rests-short", klic: "treble", noty: [64], rada: "Pomlka je ticho. Osminová trvá půl doby (RAZ–A), šestnáctinová čtvrt doby (RAZ–e–A–a). V každém taktu bude jen jedna krátká pomlka; ostatní noty už znáš. Nejprve jedna osminová pomlka v jednoduchém taktu, potom dva takty. Stejně se naučíš šestnáctinovou. Nakonec obě, po jedné v každém taktu. Poslechni si ukázku, sleduj linku a klidně začni pomalu. Zkouška má jen dva takty, dvě krátké pomlky a žádnou nápovědu."},
-  {nazev: "Noty s tečkou", typ: "planned", pripravujeme: true, noty: [64], rada: "Tečka prodlužuje notu o polovinu její hodnoty. Ukážeme si to na přehledném měřítku."},
+  {nazev: "Noty s tečkou", typ: "duration", krok: "dotted-hold", klic: "treble", noty: [64], rada: "Tečka za notou prodlužuje její délku o polovinu původní hodnoty. Půlová s tečkou = 2 + 1 = 3 doby. Čtvrťová s tečkou = 1 + ½ = 1½ doby. Osminová s tečkou = ½ + ¼ = ¾ doby. Nejprve si notu prohlédni a poslechni. Stiskni klávesu, až budeš připravený; teprve tím začíná měření. Drž podle linky a pravidelných úderů. Po uvolnění další nota počká na tvůj stisk. V tréninku se nejprve opakují stejné hodnoty, ve zkoušce se pořadí promíchá a linka zmizí. Žádné hraní v pohybu, učíme se jen délku."},
   {nazev: "Vázání not", typ: "planned", pripravujeme: true, noty: [64], rada: "Spojené noty stejné výšky se drží jako jeden delší tón."},
   {nazev: "Trioly", typ: "planned", pripravujeme: true, noty: [64], rada: "Tři rovnoměrné tóny místo dvou: nejprve je uslyšíš a až potom zahraješ."},
   {nazev: "Takt 2/4, 3/4 a 4/4", typ: "planned", pripravujeme: true, noty: [64], rada: "Naučíme se, kolik dob patří do jednoho taktu a jak je rozpočítat."},
   {nazev: "Takt 6/8", typ: "planned", pripravujeme: true, noty: [64], rada: "Šest osmin v taktu a přirozené skupiny po třech."},
+  {nazev: "Krátké pomlky (pokročilé)", typ: "planned", pripravujeme: true, noty: [64], rada: "Krátké pomlky si necháme až na pokročilou rytmickou výuku."},
 ];
 // Lekce 18–21 mají od této verze pedagogické pořadí: nejprve délky v klidu,
 // až potom osminové s metronomem. Při čtení starého uložení se indexy převedou.
@@ -71,8 +71,8 @@ const KAPITOLY = [
   {id: "houslovy", nazev: "Houslový klíč", popis: "První noty a orientace v osnově", lekce: [0, 1, 2, 3]},
   {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4, 5, 6, 7]},
   {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: [8, 9, 10]},
-  {id: "rytmus", nazev: "Délky not a rytmus", popis: "Od první doby přes všechny délky až po rytmus", lekce: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]},
-  {id: "tempo", nazev: "Plynulost a tempo", popis: "Čtení dopředu bez zastavování", lekce: []},
+  {id: "rytmus", nazev: "Délky not a rytmus", popis: "Od první doby přes všechny délky až po rytmus", lekce: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]},
+  {id: "tempo", nazev: "Plynulost a tempo", popis: "Čtení dopředu bez zastavování", lekce: [36]},
   {id: "skladby", nazev: "Skutečné skladby", popis: "Krátké úryvky z notového zápisu", lekce: []},
 ];
 const IKONY_KAPITOL = {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"};
@@ -415,9 +415,9 @@ let zaznamyTrenera = nactiZaznamyTrenera();
 let navigaceAkademie = nactiNavigaciAkademie();
 // Jednorázový převod starého pořadí osminových lekcí. Dvě zkoušky patří
 // konkrétnímu cvičení, takže po přesunutí zůstávají u správné látky.
-if (postupAkademie.prechodZPoradiV1 || postupAkademie.prechodZPoradiDoby) ulozPostupAkademie();
-if (navigaceAkademie.prechodZPoradiDoby || postupAkademie.prechodZPoradiV1) ulozNavigaciAkademie();
-if (zaznamyTrenera.prechodZPoradiV1 || zaznamyTrenera.prechodZPoradiDoby) ulozZaznamyTrenera();
+if (postupAkademie.prechodZPoradiV1 || postupAkademie.prechodZPoradiDoby || postupAkademie.prechodTeckovanych) ulozPostupAkademie();
+if (navigaceAkademie.prechodZPoradiDoby || postupAkademie.prechodZPoradiV1 || navigaceAkademie.prechodTeckovanych) ulozNavigaciAkademie();
+if (zaznamyTrenera.prechodZPoradiV1 || zaznamyTrenera.prechodZPoradiDoby || zaznamyTrenera.prechodTeckovanych) ulozZaznamyTrenera();
 let bonusAktivni = null;
 const BONUS_KLIC = "lubapiano-bonus-01";
 let bonusData = nactiBonusy();
@@ -440,7 +440,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.108";
+const DEBUG_VERZE = "0.1.8.109";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1141,14 +1141,15 @@ function nactiPostupAkademie() {
     const prechod = ulozene.poradiOsmin !== 2;
     const prechodDoby = ulozene.poradiDoby !== 1;
     const poradiV1 = [18, 19, 20, 17];
-    return {poradiOsmin: 2, poradiDoby: 1, prechodZPoradiV1: prechod, prechodZPoradiDoby: prechodDoby,
+    return {poradiOsmin: 2, poradiDoby: 1, poradiTeckovanych: 1, prechodZPoradiV1: prechod, prechodZPoradiDoby: prechodDoby, prechodTeckovanych: ulozene.poradiTeckovanych!==1,
       zkousky: LEKCE.map((_, i) => {
+        if(ulozene.poradiTeckovanych!==1&&i>=31)return 0;
         if (prechodDoby && i === 11) return 0;
         const predVlozenim = prechodDoby && i > 11 ? i - 1 : i;
         const puvodni = prechod && predVlozenim >= 17 && predVlozenim <= 20 ? poradiV1[predVlozenim - 17] : predVlozenim;
         return Number.isInteger(zkousky[puvodni]) ? Math.max(0, Math.min(2, zkousky[puvodni])) : 0;
       })};
-  } catch { return {poradiOsmin: 2, poradiDoby: 1, prechodZPoradiV1: false, prechodZPoradiDoby: false, zkousky: LEKCE.map(() => 0)}; }
+  } catch { return {poradiOsmin: 2, poradiDoby: 1, poradiTeckovanych: 1, prechodZPoradiV1: false, prechodZPoradiDoby: false, zkousky: LEKCE.map(() => 0)}; }
 }
 
 function ulozPostupAkademie() {
@@ -1181,12 +1182,12 @@ function nactiNavigaciAkademie() {
       : KAPITOLY.some((kapitola) => kapitola.id === ulozenaKapitola)
         ? ulozenaKapitola : kapitolaProLekci(posledni);
     return {
-      poradiDoby: 1, prechodZPoradiDoby: prechodDoby,
-      oblibene: [...new Set((Array.isArray(data.oblibene) ? data.oblibene : []).filter(validniLekce).map(premapuj))],
+      poradiDoby: 1, poradiTeckovanych: 1, prechodZPoradiDoby: prechodDoby, prechodTeckovanych:data.poradiTeckovanych!==1,
+      oblibene: [...new Set((Array.isArray(data.oblibene) ? data.oblibene : []).filter(validniLekce).map(premapuj).map(n=>data.poradiTeckovanych!==1&&n>=31?(n===31?36:n-1):n))],
       posledni,
       otevrenaKapitola,
     };
-  } catch { return {poradiDoby: 1, prechodZPoradiDoby: false, oblibene: [], posledni: null, otevrenaKapitola: "houslovy"}; }
+  } catch { return {poradiDoby: 1, poradiTeckovanych: 1, prechodZPoradiDoby: false, oblibene: [], posledni: null, otevrenaKapitola: "houslovy"}; }
 }
 
 function ulozNavigaciAkademie() {
@@ -1453,7 +1454,7 @@ function vykresliKrokMelodie() {
 }
 
 function jeLekceDrzeni(cislo = vybranaLekce) {
-  return jeLekceDelek(cislo) && ["quarter-only", "half-only", "whole-only", "mix-quarter-half", "mix-all", "eighth-hold", "mix-eighth-quarter", "mix-four", "sixteenth-hold", "mix-eighth-sixteenth", "mix-five", "thirtysecond-hold", "mix-short-three", "mix-six"].includes(LEKCE[cislo]?.krok);
+  return jeLekceDelek(cislo) && ["quarter-only", "half-only", "whole-only", "mix-quarter-half", "mix-all", "eighth-hold", "mix-eighth-quarter", "mix-four", "sixteenth-hold", "mix-eighth-sixteenth", "mix-five", "thirtysecond-hold", "mix-short-three", "mix-six", "dotted-hold"].includes(LEKCE[cislo]?.krok);
 }
 
 function jeZkouskaDrzeni() {
@@ -1506,43 +1507,45 @@ function vykresliTempoVyukyDelek() {
 }
 
 function jeSmisenaLekceDelek(cislo = vybranaLekce) {
-  return ["mix-quarter-half", "mix-all", "mix-eighth-quarter", "mix-four", "mix-eighth-sixteenth", "mix-five", "mix-short-three", "mix-six"].includes(LEKCE[cislo]?.krok);
+  return ["mix-quarter-half", "mix-all", "mix-eighth-quarter", "mix-four", "mix-eighth-sixteenth", "mix-five", "mix-short-three", "mix-six", "dotted-hold"].includes(LEKCE[cislo]?.krok);
 }
 
 function pocetDobDrzeni(cislo = vybranaLekce) {
   // Funkce musí být použitelná i samostatně při ověřování starších lekcí.
-  if (["mix-quarter-half", "mix-all", "mix-eighth-quarter", "mix-four", "mix-eighth-sixteenth", "mix-five", "mix-short-three", "mix-six"].includes(LEKCE[cislo]?.krok)) {
+  if (["mix-quarter-half", "mix-all", "mix-eighth-quarter", "mix-four", "mix-eighth-sixteenth", "mix-five", "mix-short-three", "mix-six", "dotted-hold"].includes(LEKCE[cislo]?.krok)) {
     const poradi = typeof index === "undefined" ? 0
       : typeof rytmusStav !== "undefined" && rytmusStav?.cekamNaDalsi ? Math.max(0, index - 1) : index;
     const delka = typeof cviceni !== "undefined" ? cviceni[Math.min(poradi, cviceni.length - 1)]?.delkaDoby : null;
-    return [0.125, 0.25, 0.5, 1, 2, 4].includes(delka) ? delka : 1;
+    return [0.125, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4].includes(delka) ? delka : 1;
   }
   return LEKCE[cislo]?.krok === "thirtysecond-hold" ? 0.125 : LEKCE[cislo]?.krok === "sixteenth-hold" ? 0.25 : LEKCE[cislo]?.krok === "eighth-hold" ? 0.5 : LEKCE[cislo]?.krok === "whole-only" ? 4 : LEKCE[cislo]?.krok === "half-only" ? 2 : 1;
 }
 
 function dobyDrzeniSlovy(cislo = vybranaLekce) {
-  return pocetDobDrzeni(cislo) === 0.125 ? "osminu doby" : pocetDobDrzeni(cislo) === 0.25 ? "čtvrtinu doby" : pocetDobDrzeni(cislo) === 0.5 ? "půl doby" : pocetDobDrzeni(cislo) === 4 ? "čtyři doby" : pocetDobDrzeni(cislo) === 2 ? "dvě doby" : "jednu dobu";
+  return pocetDobDrzeni(cislo) === 3 ? "tři doby" : pocetDobDrzeni(cislo) === 1.5 ? "jednu a půl doby" : pocetDobDrzeni(cislo) === .75 ? "tři čtvrtiny doby" : pocetDobDrzeni(cislo) === 0.125 ? "osminu doby" : pocetDobDrzeni(cislo) === 0.25 ? "čtvrtinu doby" : pocetDobDrzeni(cislo) === 0.5 ? "půl doby" : pocetDobDrzeni(cislo) === 4 ? "čtyři doby" : pocetDobDrzeni(cislo) === 2 ? "dvě doby" : "jednu dobu";
 }
 
 function nazevDrzeneNoty(cislo = vybranaLekce) {
-  return pocetDobDrzeni(cislo) === 0.125 ? "dvaatřicetinovou" : pocetDobDrzeni(cislo) === 0.25 ? "šestnáctinovou" : pocetDobDrzeni(cislo) === 0.5 ? "osminovou" : pocetDobDrzeni(cislo) === 4 ? "celou" : pocetDobDrzeni(cislo) === 2 ? "půlovou" : "čtvrťovou";
+  return pocetDobDrzeni(cislo) === 3 ? "půlovou s tečkou" : pocetDobDrzeni(cislo) === 1.5 ? "čtvrťovou s tečkou" : pocetDobDrzeni(cislo) === .75 ? "osminovou s tečkou" : pocetDobDrzeni(cislo) === 0.125 ? "dvaatřicetinovou" : pocetDobDrzeni(cislo) === 0.25 ? "šestnáctinovou" : pocetDobDrzeni(cislo) === 0.5 ? "osminovou" : pocetDobDrzeni(cislo) === 4 ? "celou" : pocetDobDrzeni(cislo) === 2 ? "půlovou" : "čtvrťovou";
 }
 
 function nactiZaznamyTrenera() {
   let ulozene = [];
   let prechod = false;
   let prechodDoby = false;
+  let prechodTeckovanych=true;
   try {
     const data = JSON.parse(localStorage.getItem(TRENER_KLIC) || "{}");
     if (Array.isArray(data.lekce)) ulozene = data.lekce;
+    prechodTeckovanych=data.poradiTeckovanych!==1;
     prechod = data.poradiOsmin !== 2;
     prechodDoby = data.poradiDoby !== 1;
   } catch { /* Poškozené úložiště nesmí zastavit výuku. */ }
   const poradiV1 = [18, 19, 20, 17];
-  return {poradiOsmin: 2, poradiDoby: 1, prechodZPoradiV1: prechod, prechodZPoradiDoby: prechodDoby, lekce: LEKCE.map((lekce, i) => {
+  return {poradiOsmin: 2, poradiDoby: 1, poradiTeckovanych: 1, prechodZPoradiV1: prechod, prechodZPoradiDoby: prechodDoby, prechodTeckovanych, lekce: LEKCE.map((lekce, i) => {
     const predVlozenim = prechodDoby ? (i === 11 ? -1 : i > 11 ? i - 1 : i) : i;
     const indexV1 = prechod && predVlozenim >= 17 && predVlozenim <= 20 ? poradiV1[predVlozenim - 17] : predVlozenim;
-    const puvodni = ulozene[indexV1] && typeof ulozene[indexV1] === "object" ? ulozene[indexV1] : {};
+    const puvodni = !(prechodTeckovanych&&i>=31)&&ulozene[indexV1] && typeof ulozene[indexV1] === "object" ? ulozene[indexV1] : {};
     const noty = {};
     for (const midi of lekce.noty) {
       const n = puvodni.noty?.[midi] || {};
@@ -2471,7 +2474,7 @@ function vykresliOsnovuRytmu() {
   const vrch = (vyska - roztec * 4) / 2;
   ui.svg.setAttribute("viewBox", `0 0 ${sirka} ${vyska}`);
   ui.svg.setAttribute("aria-label", osminy ? "Houslová osnova: čtyři dvojice osminových not, dvě rovnoměrné noty na každou dobu" : samostatnaDelka
-    ? `Houslová osnova: jedna ${pocetDobDrzeni() === 0.125 ? "dvaatřicetinová nota trvající osminu doby" : pocetDobDrzeni() === 0.25 ? "šestnáctinová nota trvající čtvrtinu doby" : pocetDobDrzeni() === 0.5 ? "osminová nota trvající půl doby" : pocetDobDrzeni() === 4 ? "celá nota trvající čtyři doby" : pocetDobDrzeni() === 2 ? "půlová nota trvající dvě doby" : "čtvrťová nota trvající jednu dobu"}` : delky
+    ? `Houslová osnova: jedna ${pocetDobDrzeni() === 3 ? "půlová nota s tečkou, tři doby" : pocetDobDrzeni() === 1.5 ? "čtvrťová nota s tečkou, jedna a půl doby" : pocetDobDrzeni() === .75 ? "osminová nota s tečkou, tři čtvrtiny doby" : pocetDobDrzeni() === 0.125 ? "dvaatřicetinová nota trvající osminu doby" : pocetDobDrzeni() === 0.25 ? "šestnáctinová nota trvající čtvrtinu doby" : pocetDobDrzeni() === 0.5 ? "osminová nota trvající půl doby" : pocetDobDrzeni() === 4 ? "celá nota trvající čtyři doby" : pocetDobDrzeni() === 2 ? "půlová nota trvající dvě doby" : "čtvrťová nota trvající jednu dobu"}` : delky
     ? "Houslová osnova: čtvrťové noty trvají jednu dobu a půlové dvě doby"
     : "Houslová osnova se čtyřmi čtvrťovými notami: každá představuje jednu dobu");
   ui.svg.replaceChildren();
@@ -2533,7 +2536,9 @@ function vykresliOsnovuRytmu() {
   }
   if (samostatnaDelka) {
     const x = sirka * .55;
-    const doby = pocetDobDrzeni();
+    const skutecneDoby = pocetDobDrzeni();
+    const tecka=[3,1.5,.75].includes(skutecneDoby);
+    const doby=tecka?skutecneDoby/1.5:skutecneDoby;
     const nota = svg("g", {class: doby === 4 ? "rhythm-note is-whole" : doby === 2 ? "rhythm-note is-half" : doby === 0.5 ? "rhythm-note is-eighth" : doby === 0.25 ? "rhythm-note is-sixteenth" : doby === 0.125 ? "rhythm-note is-thirtysecond" : "rhythm-note", "data-rhythm-note": index});
     // Všechny tři délky mají stejně velkou hlavičku. Celou poznáme
     // podle chybějící nožičky, ne podle přehnané velikosti.
@@ -2552,6 +2557,7 @@ function vykresliOsnovuRytmu() {
       }
     }
     nota.append(hlavicka);
+    if(tecka)nota.append(svg("circle",{class:"rhythm-note-dot",cx:x+23,cy:y-roztec/2,r:3.1,fill:"#eaf9fb"}));
     ui.svg.append(nota);
     stavSvg = null;
     return;
@@ -2942,6 +2948,7 @@ function aktualizujVoditkoOsmin(cas, stav = null) {
 }
 
 function toleranceDelky() {
+  if(typeof jeLekceDrzeni==="function"&&jeLekceDrzeni()&&typeof pocetDobDrzeni==="function"&&pocetDobDrzeni()===.75)return Math.min(lekceRezim==="exam"?320:450,60000/RYTMUS_TEMPO*.75*.4);
   if((typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25){
     const osminy=lekceRezim!=="exam"&&typeof pomlkyKrok!=="undefined"&&pomlkyKrok<2;
     const nejkratsi=60000/RYTMUS_TEMPO*(osminy?.5:.25);
@@ -2972,7 +2979,7 @@ function aktualizujCislaDobDrzeni(pocetDob, drzeneMs, beziDoba) {
   const radek = ui.durationBeatNumbers;
   if (!radek) return;
   const kratka = pocetDob < 1;
-  const popisky = pocetDob === 0.125 ? ["RAZ", "⅛"] : pocetDob === 0.25 ? ["RAZ", "¼"] : pocetDob === 0.5 ? ["RAZ", "A"] : ["RAZ", "DVA", "TŘI", "ČTYŘI"].slice(0, pocetDob);
+  const popisky = pocetDob === .75 ? ["RAZ", "¾"] : pocetDob === 1.5 ? ["RAZ", "DVA"] : pocetDob === 0.125 ? ["RAZ", "⅛"] : pocetDob === 0.25 ? ["RAZ", "¼"] : pocetDob === 0.5 ? ["RAZ", "A"] : ["RAZ", "DVA", "TŘI", "ČTYŘI"].slice(0, pocetDob);
   const klic = String(pocetDob);
   if (radek.dataset.delka !== klic) {
     radek.dataset.delka = klic;
@@ -3072,7 +3079,12 @@ function aktualizujVoditkoDelky(cas = performance.now()) {
     ui.durationGuideMid.hidden = pocetDob < 2;
     if (ui.durationGuideQuarter1) ui.durationGuideQuarter1.hidden = pocetDob !== 4;
     if (ui.durationGuideQuarter3) ui.durationGuideQuarter3.hidden = pocetDob !== 4;
-    ui.durationGuideLabel.textContent = pocetDob === 0.125 ? "Dvaatřicetinová · ⅛ doby" : pocetDob === 0.25 ? "♬ Šestnáctinová · ¼ doby" : pocetDob === 0.5 ? "♪ Osminová · ½ doby" : pocetDob === 4 ? "𝅝 Celá · 4 doby" : pocetDob === 2 ? "𝅗𝅥 Půlová · 2 doby" : "♩ Čtvrťová · 1 doba";
+    // U tečkované hodnoty jsou značky skutečně v místech celých dob.
+    if(ui.durationGuideMid.style)ui.durationGuideMid.style.left=pocetDob===3?"33.333%":pocetDob===1.5?"66.667%":"";
+    if(pocetDob===1.5)ui.durationGuideMid.hidden=false;
+    if(ui.durationGuideQuarter3?.style)ui.durationGuideQuarter3.style.left=pocetDob===3?"66.667%":"";
+    if(pocetDob===3&&ui.durationGuideQuarter3)ui.durationGuideQuarter3.hidden=false;
+    ui.durationGuideLabel.textContent = pocetDob === 3 ? "Půlová s tečkou · 3 doby" : pocetDob === 1.5 ? "Čtvrťová s tečkou · 1½ doby" : pocetDob === .75 ? "Osminová s tečkou · ¾ doby" : pocetDob === 0.125 ? "Dvaatřicetinová · ⅛ doby" : pocetDob === 0.25 ? "♬ Šestnáctinová · ¼ doby" : pocetDob === 0.5 ? "♪ Osminová · ½ doby" : pocetDob === 4 ? "𝅝 Celá · 4 doby" : pocetDob === 2 ? "𝅗𝅥 Půlová · 2 doby" : "♩ Čtvrťová · 1 doba";
     const rezerva = typeof rezervaUvolneni === "function" ? rezervaUvolneni(cilMs) : 0;
     const uvolnit = rezerva > 0 && drzeneMs >= cilMs - rezerva && drzeneMs < cilMs;
     if (typeof vykresliZonuUvolneni === "function") vykresliZonuUvolneni(ui.durationReleaseZone, cilMs, rezerva, uvolnit);
@@ -3935,7 +3947,8 @@ function vygenerujCviceni() {
       : krok === "mix-eighth-sixteenth" ? [0.5, 0.25, 0.5, 0.25, 0.5, 0.25, 0.5, 0.25, 0.5, 0.25]
       : krok === "mix-five" ? [0.25, 0.5, 1, 2, 4, 0.25, 1, 0.5, 4, 2]
       : krok === "mix-short-three" ? [0.5, 0.25, 0.125, 0.5, 0.25, 0.125, 0.5, 0.25, 0.125, 0.5]
-      : krok === "mix-six" ? [0.125, 0.25, 0.5, 1, 2, 4, 0.125, 0.25, 0.5, 1] : null;
+      : krok === "mix-six" ? [0.125, 0.25, 0.5, 1, 2, 4, 0.125, 0.25, 0.5, 1]
+      : krok === "dotted-hold" ? [3,3,3,1.5,1.5,1.5,.75,.75,3,1.5] : null;
     if (vzor && lekceRezim === "exam") {
       // Procvičování má čitelný postup; zkouška musí prověřit skutečné rozpoznání délky.
       for (let i = vzor.length - 1; i > 0; i -= 1) {
