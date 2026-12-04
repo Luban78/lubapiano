@@ -179,6 +179,8 @@ const ui = {
   practiceTitle: document.getElementById("practiceTitle"),
   academyPanel: document.getElementById("academyPanel"),
   academyLessons: document.getElementById("academyLessons"),
+  academyLead: document.getElementById("academyLead"),
+  academyIntro: document.getElementById("academyIntro"),
   academyPreview: document.getElementById("academyPreview"),
   academyPreviewTitle: document.getElementById("academyPreviewTitle"),
   academyPreviewAdvice: document.getElementById("academyPreviewAdvice"),
@@ -336,6 +338,7 @@ if (postupAkademie.prechodZPoradiV1 || postupAkademie.prechodZPoradiDoby) ulozPo
 if (navigaceAkademie.prechodZPoradiDoby || postupAkademie.prechodZPoradiV1) ulozNavigaciAkademie();
 if (zaznamyTrenera.prechodZPoradiV1 || zaznamyTrenera.prechodZPoradiDoby) ulozZaznamyTrenera();
 let filtrLekci = "all";
+let kapitolaPredFiltrem = undefined;
 let otevrenaKapitola = navigaceAkademie.otevrenaKapitola;
 let dalsiKrokAkademie = "practice";
 // Jen volba tréninku pro tuto relaci; nesmí změnit uložené zkoušky.
@@ -352,7 +355,15 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.94";
+const DEBUG_VERZE = "0.1.8.95";
+function jeNovejsiVerze(nova, aktualni) {
+  if (![nova,aktualni].every(v=>typeof v==="string" && /^\d+(?:\.\d+){1,5}$/.test(v))) return false;
+  const a=nova.split(".").map(Number), b=aktualni.split(".").map(Number);
+  for(let i=0;i<Math.max(a.length,b.length);i++) {
+    const rozdil=(a[i]||0)-(b[i]||0); if(rozdil) return rozdil>0;
+  }
+  return false;
+}
 const DEBUG_MAX_RADKU = 180;
 const debugRadky = [];
 let posledniMereniDrzeni = null;
@@ -917,11 +928,23 @@ function odpovidaFiltruLekce(cislo, filtr, oblibene, slabe) {
 }
 
 function prvniKapitolaSVysledkem() {
-  const slabe = LEKCE.map((_, i) => slabeNotyTrenera(i).length ? i : -1).filter((i) => i >= 0);
+  const slabe = LEKCE.map((_, i) => slabinaLekce(i) ? i : -1).filter((i) => i >= 0);
   const prvni = KAPITOLY.find((kapitola) => kapitola.lekce.some((i) =>
     odpovidaFiltruLekce(i, filtrLekci, navigaceAkademie.oblibene, slabe))
     || (filtrLekci === "all" && !kapitola.lekce.length));
   return prvni?.id ?? null;
+}
+
+function zmenFiltrAkademie(novy) {
+  if (!["all","favorites","weak"].includes(novy) || novy === filtrLekci) return;
+  if (filtrLekci === "all") kapitolaPredFiltrem = otevrenaKapitola;
+  filtrLekci = novy;
+  if (novy === "all") {
+    otevrenaKapitola = kapitolaPredFiltrem !== undefined ? kapitolaPredFiltrem : navigaceAkademie.otevrenaKapitola;
+    kapitolaPredFiltrem = undefined;
+  } else otevrenaKapitola = prvniKapitolaSVysledkem();
+  vykresliSeznamLekci();
+  ui.academyLessons?.querySelector?.(".academy-chapter.is-open")?.scrollIntoView?.({block:"nearest",inline:"nearest"});
 }
 
 function bezpecnyPocet(hodnota, maximum = 10000) {
@@ -1158,6 +1181,7 @@ function nactiZaznamyTrenera() {
     return {pocet: bezpecnyPocet(puvodni.pocet), posledni, noty, rytmus: {
       brzy: bezpecnyPocet(r.brzy), pozde: bezpecnyPocet(r.pozde), zmeskane: bezpecnyPocet(r.zmeskane),
       kratce: bezpecnyPocet(r.kratce), dlouze: bezpecnyPocet(r.dlouze),
+      prerusenaSlabina: r.prerusenaSlabina === true,
     }};
   })};
 }
@@ -1193,6 +1217,7 @@ function ulozVysledekTrenera(cisloLekce, polozky, typ, presnost) {
   lekce.posledni = {presnost, typ};
   if (typeof LEKCE !== "undefined" && ["pulse", "duration"].includes(LEKCE[cisloLekce]?.typ)) {
     const r = lekce.rytmus;
+    if (presnost === 100) r.prerusenaSlabina = false;
     const tolerance = LEKCE[cisloLekce]?.krok === "eighth-only" ? (typ === "practice" ? OSMINA_TOLERANCE_TRENING_MS : OSMINA_TOLERANCE_MS)
       : (LEKCE[cisloLekce]?.typ === "duration" || LEKCE[cisloLekce]?.krok === "pulse-intro") && typ === "practice" ? 450 : 320;
     for (const polozka of polozky) {
@@ -1242,6 +1267,7 @@ function ulozChybyPrerusenehoCviceni() {
       } else if (p.odchylkaRytmu < 0) lekce.rytmus.brzy += 1;
       else lekce.rytmus.pozde += 1;
     }
+    if (chyby.length) lekce.rytmus.prerusenaSlabina = true;
     return chyby.length > 0 ? ulozZaznamyTrenera() : false;
   }
   let chyby = 0;
@@ -1266,6 +1292,30 @@ function slabeNotyTrenera(cisloLekce) {
       return zaznam && (zaznam.vahani>=2 || (zaznam.serie < 3 && (zaznam.chyby > 0 || zaznam.zmeskane > 0)));
     })
     .sort((a, b) => vahaNotyTrenera(lekce.noty[b]) - vahaNotyTrenera(lekce.noty[a]));
+}
+
+// Doporučení k opakování není totéž co nesplněná lekce.
+ // Bereme poslední tři skutečné série, nikoli doživotní součet chyb.
+function slabinaLekce(cislo) {
+  if (LEKCE[cislo]?.pripravujeme || !lekceOdemcena(cislo)) return null;
+  const noty = slabeNotyTrenera(cislo);
+  if (noty.length) return {text: noty.length+" slabé noty", druh:"noty"};
+  const rytmus = ["pulse","duration"].includes(LEKCE[cislo]?.typ);
+  const profil = typeof ucitelProfil === "function" ? ucitelProfil() : "dotyk";
+  const historie = typeof ucitelData !== "undefined" ? ucitelData?.profily?.[profil]?.lekce?.[cislo] || [] : [];
+  const posledni = historie.slice(-3);
+  const chyby = posledni.filter(p=>p.celkem>0 && p.spravne<p.celkem);
+  const zaznam = typeof zaznamyTrenera !== "undefined" ? zaznamyTrenera.lekce?.[cislo] : null;
+  if (rytmus && zaznam?.rytmus?.prerusenaSlabina) return {text:"Chyby v přerušeném rytmu",druh:"rytmus"};
+  if (chyby.length) {
+    const p = chyby.at(-1), procenta = Math.round(p.spravne/p.celkem*100);
+    return {text:(rytmus?"Rytmus / délky":"Čtení")+" · "+procenta+" %",druh:rytmus?"rytmus":"cteni"};
+  }
+  if (posledni.length) return null;
+  // Zpětná kompatibilita: použijeme poslední známý výsledek starého Trenéra,
+  // ne jeho kumulativní chyby, které už mohl žák překonat.
+  if (zaznam?.posledni && zaznam.posledni.presnost<100) return {text:(rytmus?"Rytmus / délky":"Čtení")+" · "+zaznam.posledni.presnost+" %",druh:rytmus?"rytmus":"cteni"};
+  return null;
 }
 
 function vykresliTrenera() {
@@ -1414,11 +1464,11 @@ function vytvorObsahKapitoly(kapitola, dostupne, priprava) {
       const podtitulek = document.createElement("span");
       podtitulek.textContent = LEKCE[i].pripravujeme ? `${LEKCE[i].nazev} · připravujeme` : LEKCE[i].nazev;
       tlacitko.append(nazev, podtitulek);
-      const pocetSlabych = slabeNotyTrenera(i).length;
-      if (pocetSlabych) {
+      const slabina = typeof slabinaLekce === "function" ? slabinaLekce(i) : (slabeNotyTrenera(i).length ? {text:slabeNotyTrenera(i).length+" k zopakování"} : null);
+      if (slabina) {
         const upozorneni = document.createElement("small");
         upozorneni.className = "academy-weak-note";
-        upozorneni.textContent = `🎯 ${pocetSlabych} k zopakování`;
+        upozorneni.textContent = `🎯 ${slabina.text}`;
         tlacitko.append(upozorneni);
       }
       tlacitko.addEventListener("click", () => vyberLekci(i));
@@ -1448,8 +1498,11 @@ function vytvorObsahKapitoly(kapitola, dostupne, priprava) {
 function vykresliSeznamLekci() {
   ui.academyLessons.replaceChildren();
   ui.academyExpanded?.replaceChildren();
-  const slabe = LEKCE.map((_, i) => slabeNotyTrenera(i).length ? i : -1).filter((i) => i >= 0);
-  const posledni = navigaceAkademie.posledni ?? vybranaLekce;
+  const slabe = LEKCE.map((_, i) => (typeof slabinaLekce === "function" ? slabinaLekce(i) : slabeNotyTrenera(i).length) ? i : -1).filter((i) => i >= 0);
+  const posledni = typeof domaciCil === "function" ? domaciCil() : navigaceAkademie.posledni ?? vybranaLekce;
+  if (ui.academyIntro) ui.academyIntro.hidden = !zakladyPovinne();
+  if (ui.academyLead && !zakladyPovinne()) ui.academyLead.textContent = `Aktuálně: Lekce ${posledni + 1} · ${LEKCE[posledni].nazev}. Zvládnuté lekce můžeš kdykoli zopakovat.`;
+  else if (ui.academyLead) ui.academyLead.textContent = "Půjdeme od úplných základů, krok za krokem.";
   ui.lessonRecent.textContent = `↗ Pokračovat: Lekce ${posledni + 1}`;
   ui.lessonRecent.disabled = !lekceOdemcena(posledni);
   document.querySelectorAll("button[data-lesson-filter]").forEach((tlacitko) => {
@@ -1495,8 +1548,10 @@ function vykresliSeznamLekci() {
     nadpis.append(symbol, leva, prava, sipka);
     nadpis.addEventListener("click", () => {
       otevrenaKapitola = rozbalena ? null : kapitola.id;
-      navigaceAkademie.otevrenaKapitola = otevrenaKapitola;
-      ulozNavigaciAkademie();
+      if (filtrLekci === "all") {
+        navigaceAkademie.otevrenaKapitola = otevrenaKapitola;
+        ulozNavigaciAkademie();
+      }
       vykresliSeznamLekci();
       ui.academyLessons.querySelector?.(`#academy-chapter-${kapitola.id}`)?.previousSibling?.focus({preventScroll: true});
     });
@@ -1514,12 +1569,12 @@ function vykresliSeznamLekci() {
     const prazdno = document.createElement("p");
     prazdno.className = "academy-empty";
     prazdno.textContent = filtrLekci === "favorites" ? "Ještě nemáš uloženou žádnou takovou lekci. Označ ji hvězdičkou ☆ v seznamu Všechny."
-      : filtrLekci === "weak" ? "Trenér tu zatím neeviduje slabé noty. Po cvičení se tu objeví lekce, které stojí za zopakování."
+      : filtrLekci === "weak" ? "Trenér teď nemá doporučení k opakování. Sleduje čtení, rytmus i délky not; po dalších pokusech se tu objeví zjištěné slabiny."
         : "Zatím tu nemáme žádnou dostupnou lekci.";
     ui.academyLessons.append(prazdno);
   }
   if (ui.academyPreview && ui.academyExpanded) {
-    const cislo = lekceProPokracovani();
+    const cislo = typeof domaciCil === "function" ? domaciCil() : lekceProPokracovani();
     ui.academyPreviewTitle.textContent = `Lekce ${cislo + 1}: ${LEKCE[cislo].nazev}`;
     ui.academyPreviewAdvice.textContent = LEKCE[cislo].rada;
     ui.academyPreview.hidden = maOtevrenouKapitolu;
@@ -1555,7 +1610,7 @@ function vyberLekci(cislo) {
   nastavKlicAktualniLekce();
   navigaceAkademie.posledni = cislo;
   otevrenaKapitola = kapitolaProLekci(cislo);
-  navigaceAkademie.otevrenaKapitola = otevrenaKapitola;
+  if (typeof filtrLekci === "undefined" || filtrLekci === "all") navigaceAkademie.otevrenaKapitola = otevrenaKapitola;
   ulozNavigaciAkademie();
   lekceRezim = "practice";
   ui.academyCoach.textContent = LEKCE[cislo].rada;
@@ -4273,14 +4328,14 @@ function zakladyPovinne() {
 function otevriZaklady() {
   if(typeof LubaZaklady==="undefined"||!ui.introPanel)return;
   if(!uvodZakladu)uvodZakladu=LubaZaklady.vytvor(ui.introPanel,localStorage,zahrajZvukNoty,()=>{
-    prepniVyuku("academy");vyberLekci(0);
+    prepniVyuku("academy");vyberLekci(domaciCil());
   });
   zobrazObrazovku("intro");
   uvodZakladu.aktualizuj();
 }
 function domaciCil(){
-  const cislo=lekceProPokracovani();
-  return postupAkademie.zkousky[cislo]===2&&cislo+1<LEKCE.length&&lekceOdemcena(cislo+1)&&postupAkademie.zkousky[cislo+1]<2?cislo+1:cislo;
+  const prvni = LEKCE.findIndex((l,i)=>!l.pripravujeme && postupAkademie.zkousky[i]<2 && lekceOdemcena(i));
+  return prvni>=0 ? prvni : lekceProPokracovani();
 }
 function maDosavadniVyuku(){
   return postupAkademie.zkousky.some(n=>n>0)||!!ucitelData&&Object.values(ucitelData.profily).some(p=>Object.values(p.lekce).some(a=>a.length>0));
@@ -4415,6 +4470,7 @@ function zobrazObrazovku(obrazovka) {
   ui.focus.hidden = !hra || (typeof jeRytmickaLekce === "function" && jeRytmickaLekce());
   if (doma) vykresliDomov();
   if (obrazovka === "progress") vykresliPokrok();
+  if (obrazovka === "academy" && typeof vykresliSeznamLekci === "function") vykresliSeznamLekci();
   if (obrazovka === "stats" && typeof vykresliStatistiky==="function") vykresliStatistiky();
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
@@ -4540,6 +4596,7 @@ function vymazPokrokDotyku() {
   vybranaLekce=0;
   otevrenaKapitola=navigaceAkademie.otevrenaKapitola;
   filtrLekci="all";
+  kapitolaPredFiltrem=undefined;
   lekceRezim="practice";
   dalsiKrokAkademie="practice";
   melodieKrok="read";
@@ -4640,6 +4697,7 @@ function pripravOvladani() {
     if(zakladyPovinne())otevriZaklady();else zobrazObrazovku("academy");
   });
   document.getElementById("academyIntro")?.addEventListener("click",otevriZaklady);
+  document.getElementById("progressIntro")?.addEventListener("click",otevriZaklady);
   document.getElementById("homeFree").addEventListener("click", () => { prepniVyuku("free"); zobrazObrazovku("free"); });
   document.getElementById("homeProgress").addEventListener("click", () => zobrazObrazovku("progress"));
   document.getElementById("homeStats")?.addEventListener("click",()=>{statistikyProfil=ucitelProfil();zobrazObrazovku("stats");});
@@ -4710,18 +4768,17 @@ function pripravOvladani() {
   });
   ui.sound.addEventListener("click", () => nastavZvuk(!zvukZapnuty));
   document.querySelectorAll("button[data-lesson-filter]").forEach((tlacitko) => tlacitko.addEventListener("click", () => {
-    filtrLekci = tlacitko.dataset.lessonFilter;
-    otevrenaKapitola = prvniKapitolaSVysledkem();
-    vykresliSeznamLekci();
+    zmenFiltrAkademie(tlacitko.dataset.lessonFilter);
   }));
   ui.lessonRecent.addEventListener("click", () => {
-    const posledni = navigaceAkademie.posledni ?? vybranaLekce;
+    const posledni = domaciCil();
     if (!lekceOdemcena(posledni)) return;
     filtrLekci = "all";
+    kapitolaPredFiltrem = undefined;
     otevrenaKapitola = KAPITOLY.find((kapitola) => kapitola.lekce.includes(posledni))?.id ?? "houslovy";
     vyberLekci(posledni);
   });
-  document.getElementById("academyPreviewOpen").addEventListener("click", () => vyberLekci(lekceProPokracovani()));
+  document.getElementById("academyPreviewOpen").addEventListener("click", () => vyberLekci(domaciCil()));
   ui.resultAgain.addEventListener("click", () => {
     skryjVysledky();
     if (akademieAktivni) {
@@ -4910,15 +4967,18 @@ function pripravOvladani() {
   });
   window.addEventListener("blur", uvolniVsechnyZvuky);
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    const melStaryKontroler = Boolean(navigator.serviceWorker.controller);
     ui.reload.addEventListener("click", () => location.reload());
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (melStaryKontroler) ui.updateNotice.hidden = false;
+    const overVerzi = () => navigator.serviceWorker.controller?.postMessage({type:"GET_APP_VERSION"});
+    navigator.serviceWorker.addEventListener("message", (event) => {
+      if (event.source !== navigator.serviceWorker.controller || event.data?.type !== "APP_VERSION") return;
+      ui.updateNotice.hidden = !jeNovejsiVerze(event.data.version, DEBUG_VERZE);
     });
+    navigator.serviceWorker.addEventListener("controllerchange", overVerzi);
+    overVerzi();
     window.addEventListener("load", () => {
       void navigator.serviceWorker.register("./sw.js")
         .then(() => navigator.serviceWorker.ready)
-        .then((registrace) => registrace.active?.postMessage({type: "PREFETCH_PIANO"}))
+        .then((registrace) => { overVerzi(); registrace.active?.postMessage({type: "PREFETCH_PIANO"}); })
         .catch(() => {});
     });
   }

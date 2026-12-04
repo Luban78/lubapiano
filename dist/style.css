@@ -2402,3 +2402,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 #resultRepeatMelody[hidden] { display: none; }
 .result-actions:has(#resultRepeatMelody:not([hidden])) { grid-template-columns: 1fr 1fr; }
 .result-actions:has(#resultRepeatMelody:not([hidden])) #resultClose { grid-column: 1 / -1; }
+
+/* 0.1.8.95: dokončený úvod nezabírá místo v Akademii. */
+#academyIntro[hidden] { display:none !important; }
+#progressIntro { flex: 0 0 auto; }

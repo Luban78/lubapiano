@@ -1,4 +1,5 @@
-const CACHE = "lubapiano-v0-1-8-94";
+const APP_VERSION = "0.1.8.95";
+const CACHE = "lubapiano-v0-1-8-95";
 const CACHE_PREFIX = "lubapiano-";
 const ASSETS = ["./", "./index.html", "./style.css", "./ucitel.js", "./zaklady.js", "./statistiky.js", "./prstoklad.js", "./app.js", "./manifest.webmanifest", "./icons/lubapiano.svg", "./icons/lubapiano-192.png", "./icons/lubapiano-512.png"];
 // 48 samostatných tónů od C2 (MIDI 36) do H5 (MIDI 83).
@@ -16,6 +17,10 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(caches.keys().then((names) => Promise.all(names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE).map((name) => caches.delete(name)))).then(() => self.clients.claim()));
 });
 self.addEventListener("message", (event) => {
+  if (event.data?.type === "GET_APP_VERSION") {
+    event.source?.postMessage({type:"APP_VERSION",version:APP_VERSION});
+    return;
+  }
   if (event.data?.type !== "PREFETCH_PIANO") return;
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);

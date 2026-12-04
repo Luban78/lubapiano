@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.95 – Akademie, Slabiny a PWA
+- PWA ověřuje verzi aktivního service workeru proti běžící aplikaci, shodná/starší verze už nezobrazuje výzvu.
+- Akademie a Domů pokračují první nezvládnutou dostupnou lekcí, po úvodu se lekce 0 přesouvá do Mého pokroku. Filtry neporuší původně otevřenou kapitolu.
+- Slabiny zahrnují čtení i rytmus/délky: poslední tři zaznamenané série v aktuálním profilu, přerušené rytmické chyby a starší poslední výsledek jako záloha. Po třech bezchybných sériích už samotné staré chyby nejsou důvodem k doporučení. Zkoušky a uložený postup se nemění.
+
 ## 0.1.8.94 – Lekce 29: čtení nových melodií
 - Každý nový pokus i krok generuje nové tóny C4–G4 a čtvrťové/půlové hodnoty v 4/4; čtyři takty v tréninku, pět ve zkoušce. Volitelné opakování stejného vzoru jen v tréninku.
 - Zkouška hodnotí i správný tón a nesprávný tón nemůže být opraven na bezchybný výsledek; poslech zkoušky zakázán.
