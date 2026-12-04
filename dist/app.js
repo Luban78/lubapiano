@@ -57,7 +57,7 @@ const LEKCE = [
   // Další lekce jsou viditelné jako osnova výuky, ale zatím nepřístupné.
   // Každou skutečně spustíme až s vlastním nástrojem, učitelem a testy.
   {nazev: "Základní pomlky", typ: "duration", krok: "rests-basic", klic: "treble", noty: [64], rada: "I ticho má délku. Čtvrťová pomlka: jednu dobu nehraj. Půlová: dvě doby (obdélník leží na prostřední lince). Celá: v našem 4/4 taktu čtyři doby (obdélník visí pod druhou linkou shora). Metronom stále tiká. Před pomlkou uvolni klávesu. Hraj libovolný tón, sleduj délky a počítej RAZ–DVA–TŘI–ČTYŘI. Nejprve čtvrťové pomlky, poté všechny tři druhy s nápovědou, potom nápověda pouze první dvě doby a nakonec bez ní. Ve zkouškách jsou náhodné takty bez nápovědy."},
-  {nazev: "Krátké pomlky", typ: "duration", krok: "rests-short", klic: "treble", noty: [64], rada: "Pomlka je ticho, ne další stisk. Osminová trvá půl doby: RAZ–A. Šestnáctinová trvá čtvrt doby: RAZ–e–A–a. 1. Osminové v klidu: jeden nehybný takt, střídá se nota a pomlka. 2. Osminové v pohybu. 3. Šestnáctinové v klidu. 4. Kombinace s pomocnou linkou. 5. Nápověda první dvě doby. 6. Bez nápovědy. V prvních čtyřech krocích můžeš zapnout jemné mezikliky. Při pomlce nic nemačkej. Hraj libovolnou klávesu. Poslechni si ukázku, pak zkus hrát; tempo si zvol v nastavení. Dvě bezchybné náhodné zkoušky dokončí lekci."},
+  {nazev: "Krátké pomlky", typ: "duration", krok: "rests-short", klic: "treble", noty: [64], rada: "Pomlka je ticho, ne další stisk. Osminová trvá půl doby: RAZ–A. Šestnáctinová trvá čtvrt doby: RAZ–e–A–a. 1. Osminové v klidu: jeden nehybný takt, střídá se nota a pomlka. 2. Osminové ve dvou taktech na nehybné osnově. 3. Šestnáctinové v klidu. 4. Kombinace s pomocnou linkou. 5. Nápověda první dvě doby. 6. Bez nápovědy. V prvních čtyřech krocích můžeš zapnout jemné mezikliky. Při pomlce nic nemačkej. Hraj libovolnou klávesu. Poslechni si ukázku, pak zkus hrát; tempo si zvol v nastavení. Dvě bezchybné náhodné zkoušky dokončí lekci."},
   {nazev: "Noty s tečkou", typ: "planned", pripravujeme: true, noty: [64], rada: "Tečka prodlužuje notu o polovinu její hodnoty. Ukážeme si to na přehledném měřítku."},
   {nazev: "Vázání not", typ: "planned", pripravujeme: true, noty: [64], rada: "Spojené noty stejné výšky se drží jako jeden delší tón."},
   {nazev: "Trioly", typ: "planned", pripravujeme: true, noty: [64], rada: "Tři rovnoměrné tóny místo dvou: nejprve je uslyšíš a až potom zahraješ."},
@@ -440,7 +440,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.104";
+const DEBUG_VERZE = "0.1.8.105";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1271,13 +1271,35 @@ function vygenerujKratkePomlky(krok,zkouska,nahoda=Math.random) {
   return noty;
 }
 function kratkePomlkyVKlidu() {
-  return jednotkaKratkychPomlk()===.25 && lekceRezim!=="exam" && (pomlkyKrok===0||pomlkyKrok===2);
+  return jednotkaKratkychPomlk()===.25;
+}
+function kratkePomlkyStranky(polozky,sirka,leva) {
+  // Pevné symboly, plná velikost, poslední symbol skupiny je současně
+  // náhledem první noty/pomlky další skupiny. Žádné vodorovné škálování.
+  const zacatky=polozky.map((n,i)=>n.delkaDoby>0?i:-1).filter(i=>i>=0);
+  const rozestup=44, kapacita=Math.max(2,Math.floor((sirka-leva-34)/rozestup)+1);
+  const stranky=[];
+  for(let i=0;i<zacatky.length;){
+    const poradi=zacatky.slice(i,i+kapacita);
+    stranky.push({od:poradi[0],poradi});
+    if(i+kapacita>=zacatky.length)break;
+    i+=kapacita-1;
+  }
+  return {stranky,rozestup};
+}
+function kratkePomlkyAktualniStranka(stranky,dilek) {
+  let stranka=0;
+  for(let i=1;i<stranky.length;i++){
+    if(dilek<stranky[i].od)break;
+    stranka=i;
+  }
+  return stranka;
 }
 function kratkePomlkyPocetKroku() {
   return jednotkaKratkychPomlk()===.25?6:4;
 }
 function kratkePomlkyNazvy() {
-  return ["Osminové v klidu","Osminové v rytmu","Šestnáctinové v klidu","Kombinace s linkou","Nápověda na rozjezd","Bez nápovědy"];
+  return ["Osminové – jeden takt","Osminové – dva takty","Šestnáctinové – jeden takt","Kombinace s linkou","Nápověda na rozjezd","Bez nápovědy"];
 }
 function kratkePomlkyHodnocene(polozky) {
   return jednotkaKratkychPomlk()===.25?polozky.filter(n=>n.delkaDoby>0):polozky;
@@ -1689,7 +1711,7 @@ function vykresliTrenera() {
     const r = zaznam.rytmus;
     if(typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25){
       ui.trainerAdvice.textContent=zaznam.posledni?.presnost===100?"Krátké pomlky i noty v poslední sérii seděly.":"Počítej čtyři stejně dlouhé díly každé doby. Během pomlky musí zůstat klávesa uvolněná.";
-      ui.trainerFocus.textContent=zaznam.posledni?"Poslední série: "+zaznam.posledni.presnost+" %":"Jeden krátký takt v klidu, potom postupně pohyb a šestnáctinové pomlky.";
+      ui.trainerFocus.textContent=zaznam.posledni?"Poslední série: "+zaznam.posledni.presnost+" %":"Jeden krátký takt v klidu, potom dva takty a šestnáctinové pomlky. Osnova se neposouvá.";
       ui.trainerFocus.dataset.focusKind="general";return;
     }
     if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) {
@@ -2532,7 +2554,8 @@ function vykresliOsnovuRytmu() {
     // další noty včetně začátku následujícího taktu.
     const caraX = Math.max(108, Math.min(145, sirka * .19));
     const kratke=typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25;
-    const rozestup = kratke?Math.max(24,Math.min(34,(sirka-caraX-35)/6)):Math.max(34, Math.min(64, (sirka - caraX - 28) / 4));
+    const pevne=kratke&&typeof kratkePomlkyStranky==="function"?kratkePomlkyStranky(cviceni,sirka,caraX):null;
+    const rozestup = pevne?pevne.rozestup:kratke?Math.max(24,Math.min(34,(sirka-caraX-35)/6)):Math.max(34, Math.min(64, (sirka - caraX - 28) / 4));
     const orezZleva = caraX - 24;
     const definice = svg("defs");
     const orez = svg("clipPath", {id: "rhythm-stream-clip"});
@@ -2543,15 +2566,21 @@ function vykresliOsnovuRytmu() {
     // posouvaném proudu, odjížděl by s notami a překryl houslový klíč.
     const orezanyPruh = svg("g", {"clip-path": "url(#rhythm-stream-clip)"});
     const proud = svg("g", {class: "rhythm-note-stream"});
-    for (let i = 0; i < cviceni.length; i += 1) {
+    const stranky=pevne?pevne.stranky.map((p,j)=>{
+      const g=svg("g",{"data-short-rest-page":j,"data-page-start":p.od,visibility:j===0?"visible":"hidden"});
+      proud.append(g);
+      return {g,poradi:p.poradi};
+    }):[{g:proud,poradi:Array.from({length:cviceni.length},(_,i)=>i)}];
+    for(const stranka of stranky)for (let pozice=0;pozice<stranka.poradi.length;pozice++) {
+      const i=stranka.poradi[pozice];
       const trvani = cviceni[i]?.delkaDoby * (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1);
-      if (i > 0 && i % (4 / (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)) === 0) {
-        const xTakt = caraX + (i - .5) * rozestup;
-        proud.append(svg("line", {class: "rhythm-barline", x1: xTakt, x2: xTakt,
+      if (i > 0 && (!pevne||pozice>0) && i % (4 / (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)) === 0) {
+        const xTakt = caraX + ((pevne?pozice:i) - .5) * rozestup;
+        stranka.g.append(svg("line", {class: "rhythm-barline", x1: xTakt, x2: xTakt,
           y1: vrch - 2, y2: vrch + 4 * roztec + 2, stroke: "#8ab5bf", "stroke-width": 1.7, opacity: .8}));
       }
       if (!trvani) continue;
-      const x = caraX + i * rozestup;
+      const x = caraX + (pevne?pozice:i) * rozestup;
       const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
       const kroky = {60:0,62:1,64:2,65:3,67:4};
       const notaY = melodie ? vrch + roztec * (5 - (kroky[cviceni[i].midi] ?? 2) / 2) : y;
@@ -2569,17 +2598,17 @@ function vykresliOsnovuRytmu() {
           nota.append(svg("path",{class:"rhythm-eighth-flag",d:`M ${x+11} ${yy} Q ${x+28} ${yy+7} ${x+20} ${yy+19}`,fill:"none",stroke:"#eaf9fb","stroke-width":3,"stroke-linecap":"round"}));
         }
       }
-      proud.append(nota);
+      stranka.g.append(nota);
       // Drobná značka nad přesným středem hlavičky, nikoliv nad nožičkou.
       // Při průchodu touto značkou čárou nastává plánovaný stisk.
-      proud.append(svg("circle", {class: "rhythm-onset-marker", cx: x, cy: vrch - 8,
+      if(!pevne)stranka.g.append(svg("circle", {class: "rhythm-onset-marker", cx: x, cy: vrch - 8,
         r: 2.8, fill: "#d0e7eb", "data-rhythm-onset": i}));
     }
     orezanyPruh.append(proud);
     ui.svg.append(orezanyPruh);
-    ui.svg.append(svg("line", {class: "rhythm-read-line", x1: caraX, x2: caraX,
+    if(!pevne)ui.svg.append(svg("line", {class: "rhythm-read-line", x1: caraX, x2: caraX,
       y1: vrch - 9, y2: vrch + 4 * roztec + 9, stroke: "#61dce9", "stroke-width": 2.8, "stroke-linecap": "round"}));
-    ui.svg.append(svg("text", {class: "rhythm-read-label", x: caraX, y: Math.max(11, vrch - 15), "text-anchor": "middle",
+    if(!pevne)ui.svg.append(svg("text", {class: "rhythm-read-label", x: caraX, y: Math.max(11, vrch - 15), "text-anchor": "middle",
       "font-size": 12, "font-weight": 800, fill: "#72e7f0"}, "ČEKEJ"));
     if (ui.svg.dataset) {
       ui.svg.dataset.rhythmBar = "0";
@@ -2636,8 +2665,15 @@ function aktualizujProudRytmu(cas = performance.now()) {
     : Math.max(0, Math.min(melodie || pomlky ? cviceni.length : CELKEM, ubehleDoby / (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)));
   const rozestup = Number(ui.svg.dataset?.rhythmStreamStep) || 0;
   const vKlidu=typeof kratkePomlkyVKlidu==="function"&&kratkePomlkyVKlidu();
-  const poloha=vKlidu?Math.floor(Math.max(0,Math.min(cviceni.length-1,postupDob))/8)*8:postupDob;
-  proud.setAttribute("transform", `translate(${(-poloha * rozestup).toFixed(2)} 0)`);
+  if(vKlidu&&typeof kratkePomlkyAktualniStranka==="function"){
+    const stranky=Array.from(ui.svg.querySelectorAll("[data-short-rest-page]"));
+    const stranka=kratkePomlkyAktualniStranka(stranky.map(g=>({od:Number(g.getAttribute("data-page-start"))})),Math.max(0,postupDob));
+    for(let i=0;i<stranky.length;i++){
+      const viditelnost=i===stranka?"visible":"hidden";
+      if(stranky[i].getAttribute("visibility")!==viditelnost)stranky[i].setAttribute("visibility",viditelnost);
+    }
+    proud.setAttribute("transform","translate(0 0)");
+  }else proud.setAttribute("transform", `translate(${(-postupDob * rozestup).toFixed(2)} 0)`);
   if(pomlky)aktualizujNapoveduPomlk(casProudu);
   if((typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25&&typeof zmenZvyraznenouDobu==="function")zmenZvyraznenouDobu(rytmusStav?.posledniTik%4);
   if (rytmusStav) {
@@ -4090,7 +4126,7 @@ function pripravCviceni() {
     if((typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25&&lekceRezim==="exam"){ui.rhythmListen.disabled=true;ui.rhythmListen.textContent="Bez poslechu";}
     ui.instructions.textContent="Hraj libovolnou klávesu. Během pomlky nehrej.";
     ui.inputHint.textContent="Metronom tiká i v tichu. Uvolni tón před pomlkou.";
-    if(typeof kratkePomlkyVKlidu==="function"&&kratkePomlkyVKlidu())ui.modeCaption.textContent=`Nehybná osnova · ${RYTMUS_TEMPO} dob/min`;
+    if(typeof kratkePomlkyVKlidu==="function"&&kratkePomlkyVKlidu())ui.modeCaption.textContent=`Pevná osnova · ${RYTMUS_TEMPO} dob/min`;
     zpetnaVazba((typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25?(lekceRezim==="exam"?"Počítej čtyři díly každé doby bez nápovědy.":"Poslechni si ukázku, nebo stiskni Zkusit. Počítej RAZ–e–A–a."):"Poslechni si ukázku, nebo stiskni Zkusit. Počítej RAZ–DVA–TŘI–ČTYŘI.");
     return;
   }
