@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.106 – Krátké pomlky pro začátečníka
+- Lekce 32: první osminová a první šestnáctinová pomlka samostatně v krátkém taktu. Převaha známých čtvrťových a půlových not, nejvýše jedna krátká pomlka na takt, nejvýše dva takty v sérii. Zkouška pouze se dvěma krátkými pomlkami. Pevná osnova zobrazuje celý takt a přepíná až na hranici taktu. Původní proporce not, tempo a hodnocení beze změny.
+
 ## 0.1.8.105 – Pevná osnova krátkých pomlk
 - Lekce 32: ve všech stupních i zkoušce pevné čitelné skupiny symbolů bez posuvu při odpočtu nebo hraní. Poslední symbol skupiny je náhledem začátku následující skupiny. Rozložení podle šířky displeje, původní proporce not. Časování a hodnocení beze změny.
 

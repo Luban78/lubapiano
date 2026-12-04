@@ -57,7 +57,7 @@ const LEKCE = [
   // Další lekce jsou viditelné jako osnova výuky, ale zatím nepřístupné.
   // Každou skutečně spustíme až s vlastním nástrojem, učitelem a testy.
   {nazev: "Základní pomlky", typ: "duration", krok: "rests-basic", klic: "treble", noty: [64], rada: "I ticho má délku. Čtvrťová pomlka: jednu dobu nehraj. Půlová: dvě doby (obdélník leží na prostřední lince). Celá: v našem 4/4 taktu čtyři doby (obdélník visí pod druhou linkou shora). Metronom stále tiká. Před pomlkou uvolni klávesu. Hraj libovolný tón, sleduj délky a počítej RAZ–DVA–TŘI–ČTYŘI. Nejprve čtvrťové pomlky, poté všechny tři druhy s nápovědou, potom nápověda pouze první dvě doby a nakonec bez ní. Ve zkouškách jsou náhodné takty bez nápovědy."},
-  {nazev: "Krátké pomlky", typ: "duration", krok: "rests-short", klic: "treble", noty: [64], rada: "Pomlka je ticho, ne další stisk. Osminová trvá půl doby: RAZ–A. Šestnáctinová trvá čtvrt doby: RAZ–e–A–a. 1. Osminové v klidu: jeden nehybný takt, střídá se nota a pomlka. 2. Osminové ve dvou taktech na nehybné osnově. 3. Šestnáctinové v klidu. 4. Kombinace s pomocnou linkou. 5. Nápověda první dvě doby. 6. Bez nápovědy. V prvních čtyřech krocích můžeš zapnout jemné mezikliky. Při pomlce nic nemačkej. Hraj libovolnou klávesu. Poslechni si ukázku, pak zkus hrát; tempo si zvol v nastavení. Dvě bezchybné náhodné zkoušky dokončí lekci."},
+  {nazev: "Krátké pomlky", typ: "duration", krok: "rests-short", klic: "treble", noty: [64], rada: "Pomlka je ticho. Osminová trvá půl doby (RAZ–A), šestnáctinová čtvrt doby (RAZ–e–A–a). V každém taktu bude jen jedna krátká pomlka; ostatní noty už znáš. Nejprve jedna osminová pomlka v jednoduchém taktu, potom dva takty. Stejně se naučíš šestnáctinovou. Nakonec obě, po jedné v každém taktu. Poslechni si ukázku, sleduj linku a klidně začni pomalu. Zkouška má jen dva takty, dvě krátké pomlky a žádnou nápovědu."},
   {nazev: "Noty s tečkou", typ: "planned", pripravujeme: true, noty: [64], rada: "Tečka prodlužuje notu o polovinu její hodnoty. Ukážeme si to na přehledném měřítku."},
   {nazev: "Vázání not", typ: "planned", pripravujeme: true, noty: [64], rada: "Spojené noty stejné výšky se drží jako jeden delší tón."},
   {nazev: "Trioly", typ: "planned", pripravujeme: true, noty: [64], rada: "Tři rovnoměrné tóny místo dvou: nejprve je uslyšíš a až potom zahraješ."},
@@ -440,7 +440,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.105";
+const DEBUG_VERZE = "0.1.8.106";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1250,19 +1250,20 @@ function jednotkaKratkychPomlk() {
   return (typeof akademieAktivni==="undefined"||akademieAktivni)&&typeof LEKCE!=="undefined"&&LEKCE[vybranaLekce]?.krok==="rests-short" ? .25 : 1;
 }
 function vygenerujKratkePomlky(krok,zkouska,nahoda=Math.random) {
-  // Čtyři dílky tvoří dobu, 16 dílků tvoří takt. Začínáme jediným známým taktem.
-  const osminy=[[2,-2,2,-2,2,-2,2,-2],[4,-2,2,4,2,-2],[2,-2,4,2,-2,4],[4,2,-2,2,-2,4]];
-  const sestnactiny=[[2,1,-1,2,1,-1,2,1,-1,2,1,-1],[4,-1,1,2,-2,2,4],[2,-1,1,4,2,-2,4],[4,2,-2,1,-1,2,4],[2,1,-1,2,-2,4,4]];
+  // Každý takt má čtyři doby. V jednom taktu nejvýše jedna krátká
+  // pomlka; ostatní hodnoty žák už zná. Žádné rytmické běhy.
+  const osminy=[[4,2,-2,8],[8,-2,2,4],[4,-2,2,8],[8,2,-2,4]];
+  const sestnactiny=[[4,2,-1,1,8],[8,2,1,-1,4],[4,-1,1,2,8],[8,1,-1,2,4]];
+  const zname=[[4,4,8],[8,4,4],[4,4,4,4],[8,8]];
   const los=a=>a[Math.floor(nahoda()*a.length)];
   let takty;
-  if(zkouska){
-    takty=[los(osminy),los(sestnactiny),los([...osminy,...sestnactiny])];
-    for(let i=takty.length-1;i>0;i--){const j=Math.floor(nahoda()*(i+1));[takty[i],takty[j]]=[takty[j],takty[i]];}
+  if(zkouska||krok>=4){
+    takty=[los(osminy),los(sestnactiny)];
+    if(nahoda()<.5)takty.reverse();
   }else if(krok===0)takty=[osminy[0]];
-  else if(krok===1)takty=[osminy[0],osminy[1]];
+  else if(krok===1)takty=[los(zname),los(osminy)];
   else if(krok===2)takty=[sestnactiny[0]];
-  else if(krok===3)takty=[osminy[2],sestnactiny[1]];
-  else takty=[los(osminy),los(sestnactiny),los([...osminy,...sestnactiny])];
+  else takty=[los(zname),los(sestnactiny)];
   const noty=[];
   for(const takt of takty)for(const h of takt){
     const zacatekNoty=noty.length;
@@ -1274,17 +1275,16 @@ function kratkePomlkyVKlidu() {
   return jednotkaKratkychPomlk()===.25;
 }
 function kratkePomlkyStranky(polozky,sirka,leva) {
-  // Pevné symboly, plná velikost, poslední symbol skupiny je současně
-  // náhledem první noty/pomlky další skupiny. Žádné vodorovné škálování.
-  const zacatky=polozky.map((n,i)=>n.delkaDoby>0?i:-1).filter(i=>i>=0);
-  const rozestup=44, kapacita=Math.max(2,Math.floor((sirka-leva-34)/rozestup)+1);
+  // Jeden celý takt na obrazovce. Ani u nejkratších pomlk se stránka
+  // nepřepne uprostřed taktu. Skutečné symboly se nikdy nezmenšují.
   const stranky=[];
-  for(let i=0;i<zacatky.length;){
-    const poradi=zacatky.slice(i,i+kapacita);
-    stranky.push({od:poradi[0],poradi});
-    if(i+kapacita>=zacatky.length)break;
-    i+=kapacita-1;
+  for(let od=0;od<polozky.length;od+=16){
+    const poradi=[];
+    for(let i=od;i<Math.min(od+16,polozky.length);i++)if(polozky[i].delkaDoby>0)poradi.push(i);
+    if(poradi.length)stranky.push({od,poradi});
   }
+  const nejvic=Math.max(2,...stranky.map(p=>p.poradi.length));
+  const rozestup=Math.min(56,(sirka-leva-34)/(nejvic-1));
   return {stranky,rozestup};
 }
 function kratkePomlkyAktualniStranka(stranky,dilek) {
@@ -1299,7 +1299,7 @@ function kratkePomlkyPocetKroku() {
   return jednotkaKratkychPomlk()===.25?6:4;
 }
 function kratkePomlkyNazvy() {
-  return ["Osminové – jeden takt","Osminové – dva takty","Šestnáctinové – jeden takt","Kombinace s linkou","Nápověda na rozjezd","Bez nápovědy"];
+  return ["Jedna osminová pomlka","Osminová v rytmu","Jedna šestnáctinová pomlka","Šestnáctinová v rytmu","Obě pomlky – rozjezd","Obě pomlky bez nápovědy"];
 }
 function kratkePomlkyHodnocene(polozky) {
   return jednotkaKratkychPomlk()===.25?polozky.filter(n=>n.delkaDoby>0):polozky;
@@ -1711,7 +1711,7 @@ function vykresliTrenera() {
     const r = zaznam.rytmus;
     if(typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25){
       ui.trainerAdvice.textContent=zaznam.posledni?.presnost===100?"Krátké pomlky i noty v poslední sérii seděly.":"Počítej čtyři stejně dlouhé díly každé doby. Během pomlky musí zůstat klávesa uvolněná.";
-      ui.trainerFocus.textContent=zaznam.posledni?"Poslední série: "+zaznam.posledni.presnost+" %":"Jeden krátký takt v klidu, potom dva takty a šestnáctinové pomlky. Osnova se neposouvá.";
+      ui.trainerFocus.textContent=zaznam.posledni?"Poslední série: "+zaznam.posledni.presnost+" %":"Nejvýše jedna krátká pomlka na takt. Ostatní noty již znáš.";
       ui.trainerFocus.dataset.focusKind="general";return;
     }
     if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) {
@@ -2552,8 +2552,8 @@ function vykresliOsnovuRytmu() {
     // 20 dob je na jednom pruhu a během hry plynule přijíždí zprava.
     // U pevné tyrkysové čáry leží právě hraná doba; doprava jsou vidět
     // další noty včetně začátku následujícího taktu.
-    const caraX = Math.max(108, Math.min(145, sirka * .19));
     const kratke=typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25;
+    const caraX = kratke&&sirka<320?88:Math.max(108, Math.min(145, sirka * .19));
     const pevne=kratke&&typeof kratkePomlkyStranky==="function"?kratkePomlkyStranky(cviceni,sirka,caraX):null;
     const rozestup = pevne?pevne.rozestup:kratke?Math.max(24,Math.min(34,(sirka-caraX-35)/6)):Math.max(34, Math.min(64, (sirka - caraX - 28) / 4));
     const orezZleva = caraX - 24;
@@ -4126,6 +4126,7 @@ function pripravCviceni() {
     if((typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25&&lekceRezim==="exam"){ui.rhythmListen.disabled=true;ui.rhythmListen.textContent="Bez poslechu";}
     ui.instructions.textContent="Hraj libovolnou klávesu. Během pomlky nehrej.";
     ui.inputHint.textContent="Metronom tiká i v tichu. Uvolni tón před pomlkou.";
+    if(typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25)ui.instructions.textContent="Jen jedna krátká pomlka v každém taktu. Ostatní noty už znáš.";
     if(typeof kratkePomlkyVKlidu==="function"&&kratkePomlkyVKlidu())ui.modeCaption.textContent=`Pevná osnova · ${RYTMUS_TEMPO} dob/min`;
     zpetnaVazba((typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25?(lekceRezim==="exam"?"Počítej čtyři díly každé doby bez nápovědy.":"Poslechni si ukázku, nebo stiskni Zkusit. Počítej RAZ–e–A–a."):"Poslechni si ukázku, nebo stiskni Zkusit. Počítej RAZ–DVA–TŘI–ČTYŘI.");
     return;
