@@ -175,7 +175,9 @@ test("Čtyřdobá hodnotí skutečné uvolnění po 4 000 ms a dokončí právě
 });
 
 test("Nová vysoká linka je na šířku zarovnaná se středem tlačítek a neovlivňuje šestnáctiny", () => {
-  const d2 = css.split("/* Návrh D2:")[1];
+  // Kontrolujeme vlastní blok mobilního návrhu D2, nikoli pozdější úpravy tabletu.
+  const d2 = css.split("/* Návrh D2:")[1]?.split("/* Lekce 12 i 18:")[0];
+  assert.ok(d2);
   assert.match(d2, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
   assert.match(d2, /\.app-shell\.focus\.rhythm-mode\.hold-mode \.rhythm-controls-row \.duration-guide \{[\s\S]*?align-self: center;\s*display: block;/);
   assert.match(d2, /\.rhythm-controls-row \.duration-guide-labels \{\s*position: absolute;[\s\S]*?bottom: calc\(100% \+ 48px\);/);

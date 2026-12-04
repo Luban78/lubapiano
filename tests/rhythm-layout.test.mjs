@@ -81,7 +81,8 @@ test('Návrh D2 sdílí řádek tlačítek s délkovou linkou, na výšku zachov
 });
 
 test('Návrh D2 dává kompaktní časovou linku doprostřed mezi obě tlačítka', () => {
-  const d2 = css.split('/* Návrh D2:')[1];
+  // Kontrolujeme jen návrh D2, nikoli pozdější nezávislé úpravy tabletu.
+  const d2 = css.split('/* Návrh D2:')[1]?.split('/* Lekce 12 i 18:')[0];
   assert.ok(d2);
   assert.match(d2, /@media \(orientation: landscape\) and \(min-width: 560px\) and \(max-height: 650px\)/);
   assert.match(d2, /\.app-shell\.focus\.rhythm-mode\.hold-mode \.rhythm-controls-row \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(185px, 300px\) minmax\(0, 1fr\);/);
@@ -92,4 +93,18 @@ test('Návrh D2 dává kompaktní časovou linku doprostřed mezi obě tlačítk
   assert.match(d2, /\.rhythm-controls-row \.duration-guide-labels \{\s*position: absolute;[\s\S]*?bottom: calc\(100% \+ 48px\);/);
   assert.match(d2, /\.rhythm-controls-row \.duration-beat-numbers \{\s*position: absolute;/);
   assert.doesNotMatch(d2, /\.virtual-keyboard|\.piano-key|\.music-sheet|\.sheet-holder/);
+});
+
+test('Rozšíření osnovy na tabletu je oddělené od mobilního návrhu D2 a podmíněné MIDI', () => {
+  const tablet = css.split('/* 0.1.8.99 – Volný trénink')[1];
+  assert.ok(tablet);
+  const block = tablet.split('@media (orientation: landscape) and (min-height:651px) {')[1]?.split('\n}')[0];
+  assert.ok(block);
+  const selectors = [...block.matchAll(/^\s*([^{}]+?)\s*\{/gm)].map(m=>m[1].trim());
+  assert.ok(selectors.length >= 7);
+  for (const selector of selectors) for (const s of selector.split(',')) {
+    assert.ok(s.trim().startsWith('.app-shell[data-screen="play"].midi-ready ' ) || s.trim()==='.app-shell[data-screen="play"].midi-ready', s);
+  }
+  assert.match(block, /\.sheet-holder \{flex:1;min-height:0;/);
+  assert.match(block, /\.music-sheet \{height:100%;min-height:0;/);
 });
