@@ -133,16 +133,16 @@ function prehledPrstokladu(){
   return v;
 }
 function vytvor(panel,store,sound,hotovoFn){
-  let stav=nacti(store),ukaz=false,zprava="",ceka=false,casovac=null;
+  let stav=nacti(store),ukaz=false,zprava="",ceka=false,casovac=null,reakceMidi=null;
   function pozastav(){
     if(casovac!==null)clearTimeout(casovac);
-    casovac=null;ceka=false;zprava="";ukaz=false;
+    casovac=null;ceka=false;zprava="";ukaz=false;reakceMidi=null;
   }
   function aktualizuj(){
     pozastav();stav=nacti(store);kresli();
   }
   function kresli(){
-    panel.replaceChildren();
+    panel.replaceChildren();reakceMidi=null;
     const k=STUPNE[stav.stupen],q=k.otazky[stav.otazka];
     const klavesy=!stav.hotovo&&(q.typ==="key"||q.typ==="note");
     panel.classList.toggle("intro-has-keys",klavesy);
@@ -191,6 +191,7 @@ function vytvor(panel,store,sound,hotovoFn){
         ceka=false;zprava="";kresli();
       },380);
     }
+    if(klavesy)reakceMidi=reakce;
     if(q.typ==="staff"||q.typ==="note")task.append(osnova(q));
     let klaviatura=null;
     if(klavesy){
@@ -205,7 +206,7 @@ function vytvor(panel,store,sound,hotovoFn){
     panel.append(guide,task);
     if(klaviatura)panel.append(klaviatura);
   }
-  return {aktualizuj,pozastav};
+  return {aktualizuj,pozastav,midi(m){if(!reakceMidi||ceka||!Number.isInteger(m))return false;reakceMidi(m);return true;}};
 }
 function textZacatku(p,maPokusy,hotovaLekce){
   if(hotovaLekce||p.hotovo&&!maPokusy)return "▶ Pokračovat další lekcí";
@@ -215,7 +216,7 @@ const PRUVODCE=[
  {nadpis:"Vítej v LubaPianu",text:"Nikdy jsi neviděl noty? Nevadí. Tvůj učitel tě provede od úplných základů klaviatury až ke čtení not. Nemusíš umět nic předem."},
  {nadpis:"Akademie – tady začni",text:"V Akademii učitel postupně vysvětluje nové věci, ukazuje je a připravuje cvičení. Podle tvých výsledků volí další kroky. Trenér sleduje chyby a pomáhá je procvičit."},
  {nadpis:"Volný trénink",text:"Tady si můžeš sám vybrat klíč, tempo a způsob odpovědi. Je to prostor na vlastní procvičování. Pokud začínáš, doporučujeme Akademii, kde tě vede učitel."},
- {nadpis:"Mobil nebo skutečné piano",text:"Můžeš začít na dotykové klaviatuře. Pokud máš digitální piano s MIDI, připojíš ho v Nastavení → MIDI zařízení. Učitel uchovává dotykové a MIDI pokusy odděleně. Lekce 0 je zatím dotyková."}
+ {nadpis:"Mobil nebo skutečné piano",text:"Můžeš začít na dotykové klaviatuře. Pokud máš digitální piano s MIDI, připojíš ho v Nastavení → MIDI zařízení. Učitel uchovává dotykové a MIDI pokusy odděleně. V lekci 0 můžeš tónové úkoly hrát i přes MIDI; otázky zodpovíš na displeji."}
 ];
 const PRUVODCE_KLIC="lubapiano-pruvodce-01";
 function videlPruvodce(store){try{return store.getItem(PRUVODCE_KLIC)==="1";}catch{return false;}}

@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.99 – Volný trénink obou rukou a tablet
+- Volný trénink: MIDI náhodně střídá jednotlivé tóny a dvojice obou rukou na stejné čtecí čáře; dvojice vyžaduje oba tóny současně. Volba rozsahu, tempo 5–140 not/min, 20 kroků nebo 1–30 minut aktivního hraní; čas se při pauze zastavuje. Doplňování not bez nové série, prstoklad podle pětiprstových poloh.
+- Lekce 0 je dostupná přímo v Akademii i po dokončení, MIDI tónové úkoly jsou napojené; znalostní otázky zůstávají dotykové. Reset společného postupu/dotyku je po potvrzení dostupný i s připojeným MIDI (historie MIDI zůstává).
+- Tablet: vyšší kapitoly, dvousloupcový volný trénink, hrací plocha využívá dostupnou výšku při MIDI.
+
 ## 0.1.8.98 – Akademie na tabletu a MIDI
 - Dvousloupcová Akademie na šířku od 600 CSS px bez omezení výšky; mimo ni se rozbalené kapitoly nesmí smrštit. Telefonní rozložení zůstává.
 - MIDI otevření je serializované, událost statechange při open nezpůsobí souběžné připojování. Odpojené vstupy nejsou považované za připojené.

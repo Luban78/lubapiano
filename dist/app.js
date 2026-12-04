@@ -330,6 +330,85 @@ let akademieAktivni = false;
 let vybranaLekce = 0;
 let lekceRezim = "practice";
 let volnaNastaveni = {...volba};
+const VOLNE_ROZSAHY = {treble:[[60,62,64,65,67],[67,69,71,72,74],[72,74,76,77,79]],bass:[[40,41,43,45,47],[47,48,50,52,53],[50,52,53,55,57]]};
+let volneVolby = nactiVolneVolby();
+let casovyTrenink = null;
+let casovyInterval = null;
+function nactiVolneVolby(){
+  try{const p=JSON.parse(localStorage.getItem("lubapiano-volny-extra-01")||"{}");return {dual:p.dual==="mixed"?"mixed":"alternate",rozsah:["auto","low","middle","high","all"].includes(p.rozsah)?p.rozsah:"auto",minuty:[0,1,3,5,10,15,20,30].includes(p.minuty)?p.minuty:0};}
+  catch{return {dual:"alternate",rozsah:"auto",minuty:0};}
+}
+function ulozVolneVolby(){try{localStorage.setItem("lubapiano-volny-extra-01",JSON.stringify(volneVolby));}catch{}}
+function volnyPar(){return !akademieAktivni&&volba.clef==="both"&&volneVolby.dual==="mixed"&&!!midiVstup&&midiVstup.state!=="disconnected";}
+function volnyRozsah(klic,volbaRozsahu,naSirku,dvojita){
+  const polohy=VOLNE_ROZSAHY[klic];
+  const i=["low","middle","high"].indexOf(volbaRozsahu);
+  if(i>=0)return polohy[i].slice();
+  if(volbaRozsahu==="all")return [...new Set(polohy.flat())].sort((a,b)=>a-b);
+  return rozsahProCviceni(klic,dvojita,naSirku);
+}
+function volneNoty(pocet,clef,par,rozsah,naSirku,nahoda=Math.random){
+  const vysledek=[],minule={},polohy={};
+  function jedna(klic){
+    const moznosti=volnyRozsah(klic,rozsah,naSirku,clef==="both");
+    const jine=moznosti.filter(m=>m!==minule[klic]);const pool=jine.length?jine:moznosti;
+    const midi=pool[Math.floor(nahoda()*pool.length)];minule[klic]=midi;
+    const p=VOLNE_ROZSAHY[klic],pevna=["low","middle","high"].indexOf(rozsah);let poloha=pevna>=0?pevna:polohy[klic];
+    if(poloha===undefined||!p[poloha]?.includes(midi))poloha=p.findIndex(x=>x.includes(midi));
+    const i=poloha<0?-1:p[poloha].indexOf(midi);
+    const prstoklad=i<0?null:{prst:klic==="bass"?5-i:i+1,posun:polohy[klic]!==undefined&&polohy[klic]!==poloha};
+    if(poloha>=0)polohy[klic]=poloha;
+    return {midi,klic,prstoklad,stav:null,kresba:null};
+  }
+  let pred="bass";
+  for(let i=0;i<pocet;i++){
+    if(clef!=="both"){vysledek.push(jedna(clef));continue;}
+    const dvojice=par&&(i===1||i>1&&nahoda()<.36);
+    if(dvojice){const t=jedna("treble"),b=jedna("bass");vysledek.push({...t,druhaMidi:b.midi,druhyPrstoklad:b.prstoklad});continue;}
+    if(i%2===0)pred=nahoda()<.5?"treble":"bass";else pred=pred==="treble"?"bass":"treble";
+    vysledek.push(jedna(pred));
+  }
+  return vysledek;
+}
+function pocetKrokuCviceni(){return casovyTrenink?cviceni.length:CELKEM;}
+function zastavCasovyTrenink(){if(casovyInterval!==null){clearInterval(casovyInterval);casovyInterval=null;}}
+function casovyZbyva(stav,ted,aktivni){
+  if(stav.posledni!==null&&aktivni)stav.zbyva=Math.max(0,stav.zbyva-Math.max(0,ted-stav.posledni));
+  stav.posledni=ted;
+  return stav.zbyva;
+}
+function vykresliCasovyTrenink(){
+  if(!casovyTrenink)return;
+  const s=Math.ceil(casovyTrenink.zbyva/1000),cas=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  ui.progress.textContent=cas+" · "+index+" kroků";
+  const hodiny=document.getElementById("freeClock");if(hodiny)hodiny.textContent=cas;
+  ui.progressFill.style.width=(100*(1-casovyTrenink.zbyva/casovyTrenink.celkem))+"%";
+}
+function tikCasovehoTreninku(){
+  if(!casovyTrenink||!spusteno||hotovo||aktualniObrazovka!=="play")return;
+  casovyZbyva(casovyTrenink,performance.now(),!rucnePozastaveno&&(bezi||cekamNaOpravu));
+  vykresliCasovyTrenink();
+  if(casovyTrenink.zbyva===0)konciCviceni();
+}
+function spustCasovyTrenink(){
+  if(!casovyTrenink)return;
+  zastavCasovyTrenink();casovyTrenink.posledni=performance.now();
+  casovyInterval=setInterval(tikCasovehoTreninku,100);
+}
+function doplnCasoveNoty(){
+  if(!casovyTrenink||cviceni.length-index>8)return;
+  // Udržujeme jen aktuální SVG uzly; dosavadní výsledky zůstávají pro skóre.
+  for(let i=0;i<index-2;i++)cviceni[i].kresba=null;
+  cviceni.push(...volneNoty(20,volba.clef,casovyTrenink.par,volneVolby.rozsah,window.innerWidth>window.innerHeight));
+  vykresliOsnovu();
+}
+function odpovedNaPar(nota,midi,identifikator,drzene){
+  if(!identifikator.startsWith("midi:"))return "wrong";
+  if(midi!==nota.midi&&midi!==nota.druhaMidi){nota.parPrvni=null;return "wrong";}
+  const prvni=nota.parPrvni;
+  if(prvni&&prvni.midi!==midi&&drzene.has(prvni.id)){nota.parPrvni=null;return "ok";}
+  nota.parPrvni={midi,id:identifikator.slice(5)};return "wait";
+}
 let postupAkademie = nactiPostupAkademie();
 let akademieVolby = nactiVolbyAkademie();
 let zaznamyTrenera = nactiZaznamyTrenera();
@@ -360,7 +439,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.98";
+const DEBUG_VERZE = "0.1.8.99";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -679,6 +758,10 @@ function dokoncPokusUcitel() {
   if(LubaUcitel.dokoncit(ucitelData,ucitelPokus,polozky))LubaUcitel.uloz(ucitelData,localStorage);
 }
 function zmenaProfiluUcitel() {
+  if(typeof volneVolby!=="undefined"&&!akademieAktivni){
+    if(aktualniObrazovka==="free")aktualizujShrnutiNastaveni();
+    if(aktualniObrazovka==="play"&&spusteno&&!hotovo&&cviceni.some(n=>Number.isInteger(n.druhaMidi))&&ucitelProfil()!=="midi"&&bezi)pauza();
+  }
   if(typeof bonusAktivni!=="undefined"&&bonusAktivni&&bonusAktivni.profil!==ucitelProfil()&&aktualniObrazovka==="play"){zobrazObrazovku("lesson");return;}
   if(ucitelPokus&&spusteno&&!hotovo&&ucitelPokus.profil!==ucitelProfil()){
     LubaUcitel.zrus(ucitelPokus);
@@ -1678,7 +1761,7 @@ function vykresliSeznamLekci() {
   ui.academyExpanded?.replaceChildren();
   const slabe = LEKCE.map((_, i) => (typeof slabinaLekce === "function" ? slabinaLekce(i) : slabeNotyTrenera(i).length) ? i : -1).filter((i) => i >= 0);
   const posledni = typeof domaciCil === "function" ? domaciCil() : navigaceAkademie.posledni ?? vybranaLekce;
-  if (ui.academyIntro) ui.academyIntro.hidden = !zakladyPovinne();
+  if (ui.academyIntro) {const povinne=zakladyPovinne();ui.academyIntro.hidden=false;ui.academyIntro.classList?.toggle("is-review",!povinne);ui.academyIntro.textContent=povinne?"🎹 Lekce 0 · Úplné základy":"↶ Zopakovat lekci 0";}
   if (ui.academyLead && !zakladyPovinne()) ui.academyLead.textContent = `Aktuálně: Lekce ${posledni + 1} · ${LEKCE[posledni].nazev}. Zvládnuté lekce můžeš kdykoli zopakovat.`;
   else if (ui.academyLead) ui.academyLead.textContent = "Půjdeme od úplných základů, krok za krokem.";
   ui.lessonRecent.textContent = `↗ Pokračovat: Lekce ${posledni + 1}`;
@@ -2018,8 +2101,8 @@ function rozsahProCviceni(klic, obaKlice, naSirku) {
   return obaKlice && naSirku ? NOTY_BEZ_POMOCNYCH[klic] : PRAHA_NOT[klic];
 }
 
-function omezTempo(tempo) {
-  return Math.max(20, Math.min(140, Math.round(tempo / 5) * 5));
+function omezTempo(tempo, minimum = 20) {
+  return Math.max(minimum, Math.min(140, Math.round(tempo / 5) * 5));
 }
 
 function jeKompaktniDisplej(sirka, vyska) {
@@ -2119,7 +2202,7 @@ function pouzijPlanPoloh(){
   }
 }
 function zobrazitPrstokladMidi(){
-  return typeof LubaPrstoklad!=="undefined"&&LubaPrstoklad.aktivni(ucitelProfil()==="midi",akademieAktivni,vybranaLekce,LubaPrstoklad.zapnuto(localStorage));
+  return typeof LubaPrstoklad!=="undefined"&&LubaPrstoklad.zapnuto(localStorage)&&(!akademieAktivni?ucitelProfil()==="midi":LubaPrstoklad.aktivni(ucitelProfil()==="midi",akademieAktivni,vybranaLekce,true));
 }
 function aktualizujRaduPrstokladu(){
   if(!ui.academyCoach||!LEKCE[vybranaLekce])return;
@@ -2140,11 +2223,13 @@ function vytvorNotu(polozka, rozvrh, prstoklad=null) {
   const noty = volba.clef === "both"
     ? [kresliJednuNotu(polozka.midi, klic, klic === "treble" ? rozvrh.trebleTop : rozvrh.bassTop, rozvrh.dualRoztec, true)]
     : [kresliJednuNotu(polozka.midi, klic, HORE, VYSKA_LINKY)];
+  if(volba.clef==="both"&&Number.isInteger(polozka.druhaMidi))noty.push(kresliJednuNotu(polozka.druhaMidi,"bass",rozvrh.bassTop,rozvrh.dualRoztec,true));
   for (const nota of noty) skupina.append(nota.skupina);
   if(prstoklad){
     const y=volba.clef==="both"?(klic==="treble"?rozvrh.trebleY:rozvrh.bassY):rozvrh.singleY;
     skupina.append(svg("text",{x:0,y,"text-anchor":"middle","font-size":volba.clef==="both"?13:15,"font-weight":700,fill:"#bcecf0",class:"score-fingering"},(prstoklad.posun?"↔ ":"")+prstoklad.prst));
   }
+  if(Number.isInteger(polozka.druhaMidi)&&polozka.druhyPrstoklad&&rozvrh.bassY!==undefined){const p=polozka.druhyPrstoklad;skupina.append(svg("text",{x:0,y:rozvrh.bassY,"text-anchor":"middle","font-size":13,"font-weight":700,fill:"#bcecf0",class:"score-fingering"},(p.posun?"↔ ":"")+p.prst));}
   polozka.kresba = {skupina, noty};
   return skupina;
 }
@@ -2214,9 +2299,11 @@ function vykresliOsnovu() {
   ui.svg.append(podklad);
 
   const skupinaNot = svg("g", {class: "score-notes"});
-  const prstoklady=prstoklad?LubaPrstoklad.plan(vybranaLekce,cviceni):null;
-  for (let i = 0; i < cviceni.length; i += 1) {
-    const skupina = vytvorNotu(cviceni[i], rozvrh, prstoklady?.[i]);
+  const volny=typeof akademieAktivni!=="undefined"&&!akademieAktivni;
+  const prstoklady=prstoklad&&!volny?LubaPrstoklad.plan(vybranaLekce,cviceni):null;
+  const od=typeof casovyTrenink!=="undefined"&&casovyTrenink?Math.max(0,index-2):0;
+  for (let i = od; i < cviceni.length; i += 1) {
+    const skupina = vytvorNotu(cviceni[i], rozvrh, prstoklad&&volny?cviceni[i].prstoklad:prstoklady?.[i]);
     // Každá nota zůstane na pevné místní souřadnici. V každém snímku
     // pak posouváme jen společného rodiče, ne všech 20 SVG skupin.
     skupina.setAttribute("transform", `translate(${(i * rozestup).toFixed(2)} 0)`);
@@ -3526,8 +3613,10 @@ function posunNot() {
     ? stavSvg.caraX + (stavSvg.nastup - pozice) * stavSvg.rozestup
     : animaceKlidu?.osnova === stavSvg ? animaceKlidu.aktualniX : stavSvg.caraX - index * stavSvg.rozestup;
   stavSvg.skupinaNot.setAttribute("transform", `translate(${posun.toFixed(2)} 0)`);
-  for (let i = 0; i < cviceni.length; i += 1) {
+  const od=typeof casovyTrenink!=="undefined"&&casovyTrenink?Math.max(0,index-3):0;
+  for (let i = od; i < cviceni.length; i += 1) {
     const polozka = cviceni[i];
+    if(!polozka.kresba)continue;
     const x = posun + i * stavSvg.rozestup;
     // V pohybu rozhoduje skutečná poloha: počítadlo náhledu nesmí
     // další notu náhle odkrýt až uprostřed obrazovky.
@@ -3675,6 +3764,7 @@ function vygenerujCviceni() {
   }
   const dvojita = volba.clef === "both";
   const naSirku = window.innerWidth > window.innerHeight;
+  if(typeof volneNoty==="function"&&typeof akademieAktivni!=="undefined"&&!akademieAktivni)return volneNoty(CELKEM,volba.clef,volnyPar(),volneVolby.rozsah,naSirku);
   const treninkAkademie = typeof akademieAktivni !== "undefined" && akademieAktivni && lekceRezim === "practice";
   const rizeneCteni=treninkAkademie&&typeof ucitelRidiCteni==="function"&&ucitelRidiCteni();
   const profilNoty=rizeneCteni?LubaUcitel.cteniNoty(ucitelData,"dotyk",vybranaLekce):null;
@@ -3723,8 +3813,10 @@ function zmenaStatistik() {
   const pokusy = spravne + spatne;
   ui.correct.textContent = String(spravne);
   ui.accuracy.textContent = pokusy ? `${Math.round(spravne / pokusy * 100)} %` : "—";
-  ui.progress.textContent = `${index} / ${cviceni.length} ${typeof jeRytmickaLekce === "function" && jeRytmickaLekce() && !jeLekceDrzeni() && !(typeof jeLekceOsminova === "function" && jeLekceOsminova()) ? "dob" : "not"}`;
-  ui.progressFill.style.width = `${index / cviceni.length * 100}%`;
+  const jednotka=typeof akademieAktivni!=="undefined"&&!akademieAktivni&&cviceni.some(n=>Number.isInteger(n.druhaMidi))?"kroků":"not";
+  ui.progress.textContent = `${index} / ${cviceni.length} ${typeof jeRytmickaLekce === "function" && jeRytmickaLekce() && !jeLekceDrzeni() && !(typeof jeLekceOsminova === "function" && jeLekceOsminova()) ? "dob" : jednotka}`;
+  ui.progressFill.style.width = `${cviceni.length?index / cviceni.length * 100:0}%`;
+  if(typeof vykresliCasovyTrenink==="function")vykresliCasovyTrenink();
 }
 
 function skryjVysledky() {
@@ -3737,8 +3829,10 @@ function zobrazVysledky(spravne, presnost, rekord, nejlepsi, otevrit = true) {
   ui.resultCorrect.textContent = String(spravne);
   if (ui.resultCorrectLabel) ui.resultCorrectLabel.textContent = `Správně z ${cviceni.length}`;
   ui.resultWrong.textContent = String(cviceni.length - spravne);
+  if(typeof akademieAktivni!=="undefined"&&!akademieAktivni)ui.resultAgain.textContent="Hrát znovu 🎹";
   ui.resultTitle.textContent = presnost === 100 ? "Dokonalé čtení! 🎉" : presnost >= 80 ? "Skvělá práce! 🎉" : "Cvičení dokončeno! 🎹";
-  ui.resultSummary.textContent = presnost === 100 ? `Všech ${cviceni.length} not na první pokus. Paráda!` : "Každá přečtená nota tě posouvá dál.";
+  ui.resultSummary.textContent = presnost === 100 ? `Všech ${cviceni.length} ${cviceni.some(n=>Number.isInteger(n?.druhaMidi))?"kroků":"not"} na první pokus. Paráda!` : "Každá přečtená nota tě posouvá dál.";
+  if(typeof casovyTrenink!=="undefined"&&casovyTrenink)ui.resultSummary.textContent=volneVolby.minuty+" min aktivního tréninku · "+cviceni.length+" vyhodnocených kroků. "+ui.resultSummary.textContent;
   ui.resultRecord.hidden = nejlepsi === null;
   if (nejlepsi !== null) ui.resultRecord.textContent = rekord ? `🏆 Nový osobní rekord: ${nejlepsi} %!` : `🏆 Osobní rekord: ${nejlepsi} %`;
   if (otevrit) {
@@ -3748,6 +3842,7 @@ function zobrazVysledky(spravne, presnost, rekord, nejlepsi, otevrit = true) {
 }
 
 function pripravCviceni() {
+  if(typeof zastavCasovyTrenink==="function"){zastavCasovyTrenink();casovyTrenink=!akademieAktivni&&volneVolby.minuty>0?{celkem:volneVolby.minuty*60000,zbyva:volneVolby.minuty*60000,posledni:null,par:volnyPar()}:null;const clock=document.getElementById("freeClock");if(clock)clock.hidden=!casovyTrenink;}
   if(typeof ucitelPokus!=="undefined"){if(ucitelPokus)LubaUcitel.zrus(ucitelPokus);ucitelPokus=null;}
   if (casovacVysledku !== null) { clearTimeout(casovacVysledku); casovacVysledku = null; }
   skryjVysledky();
@@ -3772,13 +3867,13 @@ function pripravCviceni() {
   ui.pause.disabled = true;
   ui.pause.textContent = "Pauza";
   ui.practiceTitle.textContent = akademieAktivni ? `Lekce ${vybranaLekce + 1}: ${LEKCE[vybranaLekce].nazev}` : "Poznávání not";
-  ui.clefCaption.textContent = volba.clef === "both" ? "𝄞 + 𝄢 Střídání klíčů" : volba.clef === "treble" ? "𝄞 Houslový klíč" : "𝄢 Basový klíč";
+  ui.clefCaption.textContent = volba.clef === "both" ? (typeof volnyPar==="function"&&volnyPar()?"𝄞 + 𝄢 Obě ruce":"𝄞 + 𝄢 Střídání klíčů") : volba.clef === "treble" ? "𝄞 Houslový klíč" : "𝄢 Basový klíč";
   ui.modeCaption.textContent = volba.mode === "moving" ? "Noty přijíždějí zprava" : "Noty čekají na odpověď";
   ui.instructions.textContent = akademieAktivni
     ? lekceRezim === "exam"
       ? `Zkouška: dvacet náhodných not. Na první pokus musí být všechny správně.${volba.mode === "moving" ? " V pohybu rozhoduje i tempo." : " Bez časového tlaku."}`
       : volba.mode === "moving" ? "Trénink: hraj u modré čáry. Sleduj další noty, které přijíždějí zprava." : "Trénink: hraj zvýrazněnou notu. Když se spleteš, nic se neděje — zkus to znovu."
-    : volba.clef === "both" ? "Sleduj obě osnovy. Pokaždé zahraj jen jednu notu z právě aktivního klíče." : volba.mode === "moving" ? "Hraj u modré čáry. Očima už sleduj i další noty." : "Zahraj zvýrazněnou notu. Další přijde po tvé odpovědi.";
+    : volba.clef === "both" ? (typeof volnyPar==="function"&&volnyPar()?"Dvě noty nad sebou zahraj oběma rukama zároveň. Jinak hraj jednu.":"Sleduj obě osnovy. Pokaždé zahraj jen jednu notu z právě aktivního klíče.") : volba.mode === "moving" ? "Hraj u modré čáry. Očima už sleduj i další noty." : "Zahraj zvýrazněnou notu. Další přijde po tvé odpovědi.";
   const rytmus = jeRytmickaLekce();
   const delky = jeLekceDelek();
   const drzeni = jeLekceDrzeni();
@@ -3880,6 +3975,7 @@ function pripravCviceni() {
 
 function konciCviceni() {
   if (hotovo) return;
+  if(typeof casovyTrenink!=="undefined"&&casovyTrenink){zastavCasovyTrenink();cviceni=cviceni.filter(n=>!!n.stav);index=cviceni.length;}
   hotovo = true;
   if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) zastavRytmus();
   bezi = false;
@@ -3890,7 +3986,7 @@ function konciCviceni() {
   ui.start.textContent = "Hrát znovu";
   zmenaStatistik();
   const spravne = cviceni.filter((nota) => nota.stav === "ok").length;
-  const presnost = Math.round(spravne / cviceni.length * 100);
+  const presnost = cviceni.length?Math.round(spravne / cviceni.length * 100):0;
   if(typeof dokoncPokusUcitel==="function")dokoncPokusUcitel();
   if(typeof bonusPozoruj==="function")bonusPozoruj(presnost);
   let rekord = false;
@@ -3932,6 +4028,7 @@ function spustCviceni() {
   ui.pause.disabled = false;
   ui.pause.textContent = "Pauza";
   if(typeof ucitelPripravenaNota==="function")ucitelPripravenaNota();
+  if(typeof spustCasovyTrenink==="function")spustCasovyTrenink();
   zpetnaVazba(volba.mode === "moving" ? "Jedeme! Očima sleduj noty, které přicházejí. 🎹" : "Hraj první zvýrazněnou notu. 🎹");
   if (volba.mode === "moving") spustAnimaci();
 }
@@ -3952,6 +4049,8 @@ function pauza() {
     zpetnaVazba(rucnePozastaveno ? "Pauza. Pokračuj, až budeš připravený." : typeof jeMelodieCteni === "function" && jeMelodieCteni() ? "Pokračuj ve vlastním tempu. 🎵" : "A znovu do pravidelného rytmu! 🎵");
     return;
   }
+  if(typeof casovyTrenink!=="undefined"&&casovyTrenink){if(!rucnePozastaveno)tikCasovehoTreninku();if(hotovo)return;casovyTrenink.posledni=performance.now();}
+  if(rucnePozastaveno&&typeof volneVolby!=="undefined"&&!akademieAktivni&&cviceni.some(n=>Number.isInteger(n.druhaMidi))&&!volnyPar()){zpetnaVazba("Pro obě ruce znovu připoj MIDI piano.");return;}
   rucnePozastaveno = !rucnePozastaveno;
   bezi = !rucnePozastaveno;
   if(typeof ucitelPrerusMereni==="function")ucitelPrerusMereni();
@@ -3975,7 +4074,8 @@ function zaznamenejZmeskanou() {
     zpetnaVazba("Nota ujela. Nic se neděje, čti dál.", "bad");
   }
   zmenaStatistik();
-  if (index >= CELKEM) konciCviceni();
+  if(typeof doplnCasoveNoty==="function")doplnCasoveNoty();
+  if (index >= (typeof pocetKrokuCviceni==="function"?pocetKrokuCviceni():CELKEM)) konciCviceni();
 }
 
 function animacniSmycka(cas) {
@@ -3983,7 +4083,7 @@ function animacniSmycka(cas) {
   if (!bezi || hotovo || volba.mode !== "moving") return;
   if (posledniSnimek) pozice += Math.min(150, cas - posledniSnimek) / (60000 / volba.tempo);
   posledniSnimek = cas;
-  while (bezi && index < CELKEM && pozice > index + (stavSvg?.nastup ?? 3) + .42) zaznamenejZmeskanou();
+  while (bezi && index < (typeof pocetKrokuCviceni==="function"?pocetKrokuCviceni():CELKEM) && pozice > index + (stavSvg?.nastup ?? 3) + .42) zaznamenejZmeskanou();
   posunNot();
   if (bezi && !hotovo) spustAnimaci();
 }
@@ -4030,7 +4130,12 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
       return;
     }
   }
-  const spravne = sediNota(midi, nota.midi, jenNazev);
+  let spravne = sediNota(midi, nota.midi, jenNazev);
+  if(Number.isInteger(nota.druhaMidi)&&typeof odpovedNaPar==="function"){
+    const stavParu=odpovedNaPar(nota,midi,identifikator,midiAktivni);
+    if(stavParu==="wait"){zpetnaVazba("Drž první tón a přidej druhou ruku.");return;}
+    spravne=stavParu==="ok";
+  }
   if(typeof ucitelZmerNotu==="function")ucitelZmerNotu(nota,spravne,casStisku??performance.now());
   if (spravne) {
     const bylaChyba = Boolean(nota.stav);
@@ -4042,13 +4147,13 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
       posledniSnimek = 0;
       if (volba.mode === "moving") spustAnimaci();
     }
-    zpetnaVazba(bylaChyba ? `Teď správně: ${nazevNoty(nota.midi)}. Pokračujeme!` : `Správně! ${nazevNoty(nota.midi)} ✓`, "good");
+    zpetnaVazba(bylaChyba ? `Teď správně: ${nazevNoty(nota.midi)}. Pokračujeme!` : `Správně! ${nazevNoty(nota.midi)}${Number.isInteger(nota.druhaMidi)?" + "+nazevNoty(nota.druhaMidi):""} ✓`, "good");
   } else {
     if (!nota.stav) nota.stav = "bad";
     const zahrana = jenNazev ? jmenoBezOktavy(midi) : nazevNoty(midi);
     if (volba.mode === "moving" && volba.error === "continue" && !cekamNaOpravu) {
       index += 1;
-      zpetnaVazba(`Zahráno ${zahrana}, správně bylo ${nazevNoty(nota.midi)}. Čti dál.`, "bad");
+      zpetnaVazba(`Zahráno ${zahrana}, správně bylo ${nazevNoty(nota.midi)}${Number.isInteger(nota.druhaMidi)?" + "+nazevNoty(nota.druhaMidi):""}. Čti dál.`, "bad");
     } else {
       if (volba.mode === "moving") {
         bezi = false;
@@ -4059,9 +4164,11 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
     }
   }
   zmenaStatistik();
-  if (spravne && volba.mode === "still" && index < CELKEM && typeof zahajPosunKlidu === "function") zahajPosunKlidu();
+  if(typeof doplnCasoveNoty==="function")doplnCasoveNoty();
+  const konec=typeof pocetKrokuCviceni==="function"?pocetKrokuCviceni():CELKEM;
+  if (spravne && volba.mode === "still" && index < konec && typeof zahajPosunKlidu === "function") zahajPosunKlidu();
   else posunNot();
-  if (index >= CELKEM) konciCviceni();
+  if (index >= konec) konciCviceni();
 }
 
 // Krátké artikulační ukončení patří jen do právě probíhajícího
@@ -4305,9 +4412,12 @@ function prijmiMidi(event) {
   if (typ === 0x90 && rychlost > 0) {
     if (midiAktivni.has(identifikator)) return;
     midiAktivni.add(identifikator);
+    if(typeof aktualniObrazovka!=="undefined"&&aktualniObrazovka==="intro"){uvodZakladu?.midi?.(cislo);return;}
     obarviMidiKlavesu(cislo, true);
     odpovez(cislo, false, `midi:${identifikator}`, casVstupu(event), "MIDI note-on");
   } else if (typ === 0x80 || (typ === 0x90 && rychlost === 0)) {
+    if(typeof aktualniObrazovka!=="undefined"&&aktualniObrazovka==="intro"){midiAktivni.delete(identifikator);return;}
+    if(typeof cviceni!=="undefined"&&cviceni[index]?.parPrvni?.id===identifikator)cviceni[index].parPrvni=null;
     if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuKonec(`midi:${identifikator}`, casVstupu(event), "MIDI note-off");
     midiAktivni.delete(identifikator);
     const drziJinyKanal = [...midiAktivni].some((id) => id.endsWith(`:${cislo}`));
@@ -4460,16 +4570,18 @@ function prelozTempo() {
 }
 
 function nastavTempo(tempo, ulozit=true) {
-  volba.tempo = omezTempo(tempo);
+  const minimum=akademieAktivni?20:5;
+  volba.tempo = omezTempo(tempo,minimum);
+  ui.tempo.min=String(minimum);
   ui.tempo.value = String(volba.tempo);
   ui.tempoValue.textContent = String(volba.tempo);
   ui.quickTempoValue.textContent = String(volba.tempo);
   ui.academyTempoValue.textContent = String(volba.tempo);
-  ui.tempoMinus.disabled = volba.tempo <= 20;
+  ui.tempoMinus.disabled = volba.tempo <= (typeof akademieAktivni!=="undefined"&&akademieAktivni?20:5);
   ui.tempoPlus.disabled = volba.tempo >= 140;
-  ui.settingsTempoMinus.disabled = volba.tempo <= 20;
+  ui.settingsTempoMinus.disabled = volba.tempo <= (typeof akademieAktivni!=="undefined"&&akademieAktivni?20:5);
   ui.settingsTempoPlus.disabled = volba.tempo >= 140;
-  ui.academyTempoMinus.disabled = volba.tempo <= 20;
+  ui.academyTempoMinus.disabled = volba.tempo <= (typeof akademieAktivni!=="undefined"&&akademieAktivni?20:5);
   ui.academyTempoPlus.disabled = volba.tempo >= 140;
   if (akademieAktivni && ulozit) {
     akademieVolby.tempo = volba.tempo;
@@ -4507,19 +4619,28 @@ function aktualizujShrnutiNastaveni() {
     ? (planCteniUcitel().mode==="still"?"Učitel · Klid":"Učitel · "+planCteniUcitel().tempo+" not/min")
     : typeof jeRytmickaLekce === "function" && jeRytmickaLekce()
     ? `Pravidelná doba · ${tempoRytmuProLekci()} dob/min · klaviatura` : `${rezim} · ${odpoved}`;
-  const klic = volba.clef === "treble" ? "𝄞 Houslový klíč" : volba.clef === "bass" ? "𝄢 Basový klíč" : "𝄞 + 𝄢 Střídání klíčů";
+  const klic = volba.clef === "treble" ? "𝄞 Houslový klíč" : volba.clef === "bass" ? "𝄢 Basový klíč" : typeof volnyPar==="function"&&volnyPar()?"𝄞 + 𝄢 Obě ruce":"𝄞 + 𝄢 Střídání klíčů";
   ui.freeClefValue.textContent = klic;
   ui.freeModeValue.textContent = rezim;
   ui.freeAnswerValue.textContent = odpoved;
   ui.freeTempoValue.textContent = String(volba.tempo);
-  ui.freeTempoMinus.disabled = volba.tempo <= 20;
+  ui.freeTempoMinus.disabled = volba.tempo <= (typeof akademieAktivni!=="undefined"&&akademieAktivni?20:5);
   ui.freeTempoPlus.disabled = volba.tempo >= 140;
   ui.freeTempoControl.hidden = volba.mode !== "moving";
+  if(typeof volneVolby!=="undefined"){
+    const d=document.getElementById("freeLengthValue"),r=document.getElementById("freeRangeValue"),b=document.getElementById("freeBothHands");
+    if(d)d.textContent=volneVolby.minuty?volneVolby.minuty+" min":"20 kroků";
+    if(r)r.textContent=({auto:"Výchozí",low:"Spodek",middle:"Střed",high:"Vrch",all:"Celý rozsah"})[volneVolby.rozsah];
+    if(b){b.disabled=ucitelProfil()!=="midi";b.setAttribute("aria-pressed",String(volnyPar()));}
+    document.querySelectorAll("button[data-clef=both]").forEach(b=>b.setAttribute("aria-pressed",String(volba.clef==="both"&&!volnyPar())));
+    document.querySelectorAll("button[data-free-range]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.freeRange===volneVolby.rozsah)));
+    document.querySelectorAll("button[data-free-length]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.freeLength)===volneVolby.minuty)));
+  }
 }
 
-const VOLNA_POLE = {clef: "freeClef", mode: "freeMode", answer: "freeAnswer"};
+const VOLNA_POLE = {clef: "freeClef", mode: "freeMode", answer: "freeAnswer",range:"freeRange",length:"freeLength"};
 function jeLandscapeVolnyTrenink() {
-  return window.innerWidth >= 600 && window.innerWidth > window.innerHeight && window.innerHeight <= 650;
+  return window.innerWidth >= 600 && window.innerWidth > window.innerHeight;
 }
 
 function prepnoutVolnePole(jmeno) {
@@ -4566,7 +4687,7 @@ function lekceProPokracovani() {
 
 let uvodZakladu=null;
 function zakladyPovinne() {
-  return typeof LubaZaklady!=="undefined" && ucitelProfil()==="dotyk"
+  return typeof LubaZaklady!=="undefined"
     && !LubaZaklady.nacti(localStorage).hotovo && !postupAkademie.zkousky.some(n=>n>0);
 }
 function otevriZaklady() {
@@ -4686,6 +4807,7 @@ function vykresliStatistiky(){
 function zobrazObrazovku(obrazovka) {
   if (!OBRAZOVKY.includes(obrazovka)) return;
   if (aktualniObrazovka === "play" && obrazovka !== "play") {
+    if(typeof zastavCasovyTrenink==="function")zastavCasovyTrenink();
     if (casovacVysledku !== null) { clearTimeout(casovacVysledku); casovacVysledku = null; }
     // Opuštěná série není výsledek zkoušky, ale její chyby trenér zachová.
     if (spusteno && !hotovo && akademieAktivni && !(typeof bonusAktivni!=="undefined"&&bonusAktivni)) ulozChybyPrerusenehoCviceni();
@@ -4811,8 +4933,8 @@ function zavriResetPokroku() {
 }
 function nastavDostupnostResetu() {
   if(!ui.resetProgress)return;
-  ui.resetProgress.disabled=aktualniObrazovka==="play" || ucitelProfil()!=="dotyk" || !ucitelData;
-  ui.resetProgress.title=ui.resetProgress.disabled?"Nejdřív ukonči cvičení a odpoj MIDI piano.":"";
+  ui.resetProgress.disabled=aktualniObrazovka==="play" || !ucitelData;
+  ui.resetProgress.title=ui.resetProgress.disabled?"Nejdřív ukonči cvičení.":"";
 }
 function otevriResetPokroku() {
   nastavDostupnostResetu();
@@ -4856,7 +4978,7 @@ function vymazPokrokDotyku() {
   // Zůstaneme v nastavení s potvrzením; pod ním je bezpečně úvodní obrazovka.
   zobrazObrazovku("home");
   ui.settingsStatus.hidden=false;
-  ui.settingsStatus.textContent="✓ Pokrok dotykové výuky vymazán. Začínáš od lekce 0. MIDI historie a nastavení zůstaly zachované.";
+  ui.settingsStatus.textContent="✓ Společný postup a dotykové pokusy vymazány. Začínáš od lekce 0. MIDI historie a nastavení zůstaly zachované.";
   ui.settingsDone.focus({preventScroll:true});
 }
 function otevriNastaveni() {
@@ -4971,6 +5093,7 @@ function pripravOvladani() {
   document.getElementById("freeModeDone").addEventListener("click", zavriVolnaPole);
   document.getElementById("lessonSettingsButton").addEventListener("click", otevriNastaveni);
   document.getElementById("freeStart").addEventListener("click", () => {
+    if(volneVolby.dual==="mixed"&&volba.clef==="both"&&ucitelProfil()!=="midi"){volneVolby.dual="alternate";ulozVolneVolby();}
     pripravCviceni();
     soustredeniRucne = false;
     navratPoHrani = "free";
@@ -5147,7 +5270,10 @@ function pripravOvladani() {
     vykresliPomocnouLinkuRytmu();
     aktualizujPomocnouLinkuRytmu();
   });
-  document.querySelectorAll("button[data-clef]").forEach((button) => button.addEventListener("click", () => zmenNastaveni("clef", button.dataset.clef)));
+  document.querySelectorAll("button[data-clef]").forEach((button) => button.addEventListener("click", () => {if(!akademieAktivni){volneVolby.dual="alternate";ulozVolneVolby();}zmenNastaveni("clef", button.dataset.clef);}));
+  document.getElementById("freeBothHands")?.addEventListener("click",()=>{if(ucitelProfil()!=="midi")return;volneVolby.dual="mixed";ulozVolneVolby();zmenNastaveni("clef","both");if(!jeLandscapeVolnyTrenink())zavriVolnaPole();});
+  document.querySelectorAll("button[data-free-range]").forEach(b=>b.addEventListener("click",()=>{volneVolby.rozsah=b.dataset.freeRange;ulozVolneVolby();pripravCviceni();aktualizujShrnutiNastaveni();if(!jeLandscapeVolnyTrenink())zavriVolnaPole();}));
+  document.querySelectorAll("button[data-free-length]").forEach(b=>b.addEventListener("click",()=>{volneVolby.minuty=Number(b.dataset.freeLength);ulozVolneVolby();pripravCviceni();aktualizujShrnutiNastaveni();if(!jeLandscapeVolnyTrenink())zavriVolnaPole();}));
   document.querySelectorAll("button[data-answer]").forEach((button) => button.addEventListener("click", () => zmenNastaveni("answer", button.dataset.answer)));
   document.querySelectorAll("button[data-error]").forEach((button) => button.addEventListener("click", () => zmenNastaveni("error", button.dataset.error)));
   document.querySelectorAll("button[data-orientation]").forEach((button) => button.addEventListener("click", async () => {

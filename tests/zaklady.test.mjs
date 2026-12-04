@@ -76,7 +76,7 @@ test("Oktávy: odpověď je přímo název tónu C, A nebo H",()=>{
 test("Lekce 0: nové zadání odstraní úspěch a klaviatura je mimo panel úkolu",()=>{
   assert.ok(code.includes('ceka=false;zprava="";kresli();'));
   assert.ok(code.includes("if(klaviatura)panel.append(klaviatura);"));
-  assert.ok(code.includes("return {aktualizuj,pozastav};"));
+  assert.ok(code.includes("return {aktualizuj,pozastav,midi(m)"));
   const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
   assert.ok(css.includes(".intro-explanation { min-height:0; overflow-y:auto;"));
   assert.ok(css.includes(".intro-panel>.intro-keyboard,.intro-panel>.intro-feedback { grid-column:1/-1; }"));

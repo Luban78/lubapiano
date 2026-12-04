@@ -104,13 +104,13 @@ test("Reset: neúspěšný zápis vrátí již změněné klíče",()=>{
   const v=U.resetDotyk(store,36);
   assert.equal(v.ok,false);assert.equal(v.obnoveno,true);assert.equal(JSON.stringify([...hodnoty]),pred);
 });
-test("Reset: tlačítko má samostatné potvrzení a nenabízí se během hry nebo MIDI",()=>{
+test("Reset: tlačítko má samostatné potvrzení a nenabízí se během hry",()=>{
   const html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
   const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
   assert.ok(html.includes('id="resetProgressConfirm" class="reset-progress-confirm" hidden'));
   assert.ok(html.includes('id="resetProgressYes"'));
   assert.ok(html.includes('id="resetProgressNo"'));
-  assert.ok(app.includes('aktualniObrazovka==="play" || ucitelProfil()!=="dotyk"'));
+  assert.ok(app.includes('aktualniObrazovka==="play" || !ucitelData'));
   assert.ok(app.includes('if(!ui.resetProgressConfirm || ui.resetProgressConfirm.hidden)return;'));
   assert.ok(!app.includes("localStorage.clear()"));
 });

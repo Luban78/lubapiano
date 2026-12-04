@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.98 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.99 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -23,7 +23,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.98</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.99</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -178,6 +178,7 @@
                 <button type="button" class="segment" data-clef="treble" aria-pressed="true">𝄞 Houslový</button>
                 <button type="button" class="segment" data-clef="bass" aria-pressed="false">𝄢 Basový</button>
                 <button type="button" class="segment" data-clef="both" aria-pressed="false">𝄞+𝄢 Střídat</button>
+                <button type="button" class="segment" id="freeBothHands" aria-pressed="false" disabled>𝄞+𝄢 Obě ruce (MIDI)</button>
               </div>
             </div>
           </div>
@@ -212,9 +213,11 @@
               </div>
             </div>
           </div>
+          <div class="free-setting" data-free-setting="range"><button id="freeRangeToggle" class="free-setting-toggle" type="button" aria-expanded="false" aria-controls="freeRangeOptions"><span><small>Rozsah not</small><strong id="freeRangeValue">Výchozí</strong></span><span class="free-setting-chevron" aria-hidden="true">⌄</span></button><div class="free-setting-options" id="freeRangeOptions" hidden><h3 class="free-option-title">Kterou část osnovy?</h3><div class="segmented" role="group" aria-label="Rozsah not"><button type="button" class="segment" data-free-range="auto" aria-pressed="true">Výchozí</button><button type="button" class="segment" data-free-range="low" aria-pressed="false">Spodek</button><button type="button" class="segment" data-free-range="middle" aria-pressed="false">Střed</button><button type="button" class="segment" data-free-range="high" aria-pressed="false">Vrch</button><button type="button" class="segment" data-free-range="all" aria-pressed="false">Celý rozsah</button></div></div></div>
+          <div class="free-setting" data-free-setting="length"><button id="freeLengthToggle" class="free-setting-toggle" type="button" aria-expanded="false" aria-controls="freeLengthOptions"><span><small>Délka tréninku</small><strong id="freeLengthValue">20 kroků</strong></span><span class="free-setting-chevron" aria-hidden="true">⌄</span></button><div class="free-setting-options" id="freeLengthOptions" hidden><h3 class="free-option-title">Jak dlouho chceš hrát?</h3><div class="segmented" role="group" aria-label="Délka tréninku"><button type="button" class="segment" data-free-length="0" aria-pressed="true">20 kroků</button><button type="button" class="segment" data-free-length="1" aria-pressed="false">1 min</button><button type="button" class="segment" data-free-length="3" aria-pressed="false">3 min</button><button type="button" class="segment" data-free-length="5" aria-pressed="false">5 min</button><button type="button" class="segment" data-free-length="10" aria-pressed="false">10 min</button><button type="button" class="segment" data-free-length="15" aria-pressed="false">15 min</button><button type="button" class="segment" data-free-length="20" aria-pressed="false">20 min</button><button type="button" class="segment" data-free-length="30" aria-pressed="false">30 min</button></div></div></div>
           <div class="free-choice-placeholder">
             <strong>Vyber nastavení vlevo</strong>
-            <span>Klíč, režim a tempo nebo způsob odpovědi.</span>
+            <span>Klíč, tempo, způsob odpovědi, rozsah nebo délka tréninku.</span>
           </div>
         </div>
         <button type="button" id="freeStart" class="primary-button free-start">▶ Začít trénink</button>
@@ -349,7 +352,7 @@
                 <button type="button" id="settingsTempoPlus" aria-label="Zrychlit o pět not za minutu">+</button>
               </div>
             </div>
-            <input type="range" id="tempoRange" min="20" max="140" step="5" value="55" />
+            <input type="range" id="tempoRange" min="5" max="140" step="5" value="55" />
             <div class="tempo-marks"><span>20</span><span>140</span></div>
           </div>
           <details class="extra-settings" id="extraSettings">
@@ -389,6 +392,7 @@
         </div>
         <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
 
+        <div id="freeClock" class="free-clock" hidden></div>
         <div class="score-card">
           <div class="score-topline">
             <span id="clefCaption">Houslový klíč</span>
@@ -487,7 +491,7 @@
             <h3 class="settings-panel-title"><span class="settings-panel-free">Cvičení — Volný trénink</span><span class="settings-panel-academy">Cvičení — Akademie</span></h3>
             <div class="settings-progress-reset" id="settingsProgressReset">
               <strong>Pokrok výuky</strong>
-              <p>Začni dotykovou výuku znovu od lekce 0. MIDI historie učitele, oblíbené lekce a nastavení zůstanou.</p>
+              <p>Začni společný postup Akademie a dotykovou výuku znovu od lekce 0. MIDI historie učitele, oblíbené lekce a nastavení zůstanou. Funguje i s připojeným pianem.</p>
               <button type="button" class="secondary-button reset-progress-button" id="resetProgress">Vymazat pokrok</button>
               <div id="resetProgressConfirm" class="reset-progress-confirm" hidden>
                 <p><strong>Opravdu začít od začátku?</strong> Vymažou se zkoušky, původní společná historie Akademie, osobní rekordy a nové dotykové pokusy. Tuto akci nelze vrátit.</p>
@@ -556,7 +560,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.98</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.99</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>

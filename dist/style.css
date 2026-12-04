@@ -982,186 +982,6 @@ h1,h2,h3,p { margin: 0; }
   }
   .app-shell[data-screen="home"] .home-progress span:last-child { font-size: 25px; }
 
-  /* Volný trénink 0.1.8.8: stálý seznam vlevo a nezávislý editor vpravo (návrh B). */
-  .app-shell[data-screen="free"] main { overflow: hidden; }
-  .app-shell[data-screen="free"] #freePanel {
-    height: 100%;
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 9px;
-    padding-top: 4px;
-  }
-  .app-shell[data-screen="free"] #freePanel > .eyebrow,
-  .app-shell[data-screen="free"] #freePanel > h2,
-  .app-shell[data-screen="free"] .free-intro { display: none; }
-  .app-shell[data-screen="free"] .free-summary {
-    display: grid;
-    grid-template-columns: minmax(210px, .37fr) minmax(0, .63fr);
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: 8px 12px;
-    min-height: 0;
-    height: 100%;
-  }
-  .app-shell[data-screen="free"] .free-summary > .free-setting {
-    display: contents;
-  }
-  .app-shell[data-screen="free"] .free-setting[data-free-setting="clef"] > .free-setting-toggle { grid-column: 1; grid-row: 1; }
-  .app-shell[data-screen="free"] .free-setting[data-free-setting="mode"] > .free-setting-toggle { grid-column: 1; grid-row: 2; }
-  .app-shell[data-screen="free"] .free-setting[data-free-setting="answer"] > .free-setting-toggle { grid-column: 1; grid-row: 3; }
-  .app-shell[data-screen="free"] .free-setting-toggle {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    gap: clamp(6px, 1.2vw, 12px);
-    padding: 9px 12px;
-    background: #103744;
-    border: 1px solid #386c7a;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  .app-shell[data-screen="free"] .free-setting-toggle::before {
-    display: grid;
-    flex: 0 0 28px;
-    width: 28px;
-    place-items: center;
-    color: #8beaf1;
-    font-size: 26px;
-    line-height: 1;
-  }
-  .app-shell[data-screen="free"] .free-setting[data-free-setting="clef"] .free-setting-toggle::before { content: "𝄞"; }
-  .app-shell[data-screen="free"] .free-setting[data-free-setting="mode"] .free-setting-toggle::before { content: "♩"; }
-  .app-shell[data-screen="free"] .free-setting[data-free-setting="answer"] .free-setting-toggle::before { content: "🎹"; font-size: 22px; }
-  .app-shell[data-screen="free"] .free-setting-toggle[aria-expanded="true"] {
-    background: #164956;
-    border: 2px solid #65dfe9;
-    padding: 8px 11px;
-  }
-  .app-shell[data-screen="free"] .free-setting-toggle > span:first-child { gap: 4px; }
-  .app-shell[data-screen="free"] .free-setting-toggle small { font-size: clamp(11px, 1.45vw, 15px); }
-  .app-shell[data-screen="free"] .free-setting-toggle strong {
-    font-size: clamp(12px, 1.6vw, 17px);
-    line-height: 1.25;
-  }
-  .app-shell[data-screen="free"] .free-setting-chevron {
-    margin-left: auto;
-    font-size: 0;
-    transform: none;
-  }
-  .app-shell[data-screen="free"] .free-setting-chevron::after { content: "›"; font-size: 24px; }
-  .app-shell[data-screen="free"] .free-setting-toggle[aria-expanded="true"] .free-setting-chevron { transform: none; }
-  .app-shell[data-screen="free"] .free-setting-options {
-    position: static;
-    grid-column: 2;
-    grid-row: 1 / 4;
-    align-content: start;
-    min-width: 0;
-    min-height: 0;
-    max-height: none;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    gap: clamp(8px, 1.8dvh, 13px);
-    padding: clamp(12px, 2vw, 20px);
-    border: 1px solid #397687;
-    border-radius: 13px;
-    background: linear-gradient(145deg, #133e4b, #092d39);
-    box-shadow: none;
-    scrollbar-color: #4d8999 #092b36;
-  }
-  .app-shell[data-screen="free"] .free-option-title {
-    display: block;
-    color: #f0fbfc;
-    font-size: clamp(17px, 2.1vw, 24px);
-    line-height: 1.2;
-  }
-  .app-shell[data-screen="free"] .free-setting-options .segmented {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-  .app-shell[data-screen="free"] #freeModeOptions .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .app-shell[data-screen="free"] .free-setting-options .segment {
-    min-height: clamp(39px, 7dvh, 50px);
-    padding: 7px 11px;
-    border: 1px solid #397687;
-    border-radius: 11px;
-    background: #123b49;
-    color: #e2f4f7;
-    font-size: clamp(13px, 1.7vw, 17px);
-  }
-  .app-shell[data-screen="free"] .free-setting-options .segment[aria-pressed="true"] {
-    background: #61dce9;
-    color: #07313d;
-    border-color: #8cf0f6;
-  }
-  .app-shell[data-screen="free"] .free-tempo-control {
-    min-width: 0;
-    gap: 0;
-    padding: 0;
-    border: 1px solid #397687;
-    border-radius: 11px;
-    overflow: hidden;
-  }
-  .app-shell[data-screen="free"] .free-tempo-control > span { display: none; }
-  .app-shell[data-screen="free"] .free-tempo-control > strong {
-    flex: 1;
-    min-width: 0;
-    font-size: clamp(16px, 2.6vw, 24px);
-    white-space: nowrap;
-  }
-  .app-shell[data-screen="free"] .free-tempo-control small { font-size: clamp(11px, 1.4vw, 13px); }
-  .app-shell[data-screen="free"] .free-tempo-control > button {
-    min-width: clamp(44px, 6vw, 62px);
-    min-height: 44px;
-    border: 0;
-    border-radius: 0;
-    font-size: 27px;
-  }
-  .app-shell[data-screen="free"] .free-tempo-control > button:first-of-type { border-right: 1px solid #397687; }
-  .app-shell[data-screen="free"] .free-tempo-control > button:last-of-type { border-left: 1px solid #397687; }
-  .app-shell[data-screen="free"] .free-setting-done { min-height: 38px; }
-  .app-shell[data-screen="free"] .free-choice-placeholder {
-    grid-column: 2;
-    grid-row: 1 / 4;
-    display: none;
-    align-content: center;
-    justify-items: center;
-    gap: 8px;
-    padding: 16px;
-    border: 1px solid #397687;
-    border-radius: 13px;
-    background: #0c313e;
-    text-align: center;
-  }
-  .app-shell[data-screen="free"] .free-summary:not(:has(.free-setting-options:not([hidden]))) .free-choice-placeholder { display: grid; }
-  .app-shell[data-screen="free"] .free-choice-placeholder strong { font-size: clamp(17px, 2vw, 22px); }
-  .app-shell[data-screen="free"] .free-choice-placeholder span { font-size: 13px; }
-  .app-shell[data-screen="free"] .free-start {
-    justify-self: end;
-    width: min(100%, 285px);
-    min-height: 44px;
-    margin-top: 0;
-    padding: 8px 16px;
-    flex: none;
-  }
-  @media (max-width: 710px) {
-    .app-shell[data-screen="free"] .free-summary {
-      grid-template-columns: minmax(180px, .39fr) minmax(0, .61fr);
-      gap: 6px 8px;
-    }
-    .app-shell[data-screen="free"] .free-setting-toggle { padding: 7px; }
-    .app-shell[data-screen="free"] .free-setting-toggle[aria-expanded="true"] { padding: 6px; }
-    .app-shell[data-screen="free"] .free-setting-toggle::before { flex-basis: 20px; width: 20px; font-size: 21px; }
-    .app-shell[data-screen="free"] .free-setting-options { padding: 10px; }
-    .app-shell[data-screen="free"] .free-setting-options .segmented { gap: 5px; }
-  }
-
   /* 0.1.8.7: schválený návrh A – velký název, čitelný učitel, kompaktní trenér. */
   .app-shell[data-screen="lesson"] #lessonPanel {
     height: 100%;
@@ -2427,3 +2247,217 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
   .app-shell[data-screen="academy"] .academy-main-pane { min-width:0; }
   .app-shell[data-screen="academy"] .academy-workspace { flex:1 1 0; height:auto; }
 }
+
+/* 0.1.8.99 – Volný trénink na širokých displejích bez omezení výšky. */
+@media (orientation: landscape) and (min-width: 600px) {
+  /* Volný trénink 0.1.8.8: stálý seznam vlevo a nezávislý editor vpravo (návrh B). */
+  .app-shell[data-screen="free"] main { overflow: hidden; }
+  .app-shell[data-screen="free"] #freePanel {
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 9px;
+    padding-top: 4px;
+  }
+  .app-shell[data-screen="free"] #freePanel > .eyebrow,
+  .app-shell[data-screen="free"] #freePanel > h2,
+  .app-shell[data-screen="free"] .free-intro { display: none; }
+  .app-shell[data-screen="free"] .free-summary {
+    display: grid;
+    grid-template-columns: minmax(210px, .37fr) minmax(0, .63fr);
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 8px 12px;
+    min-height: 0;
+    height: 100%;
+  }
+  .app-shell[data-screen="free"] .free-summary > .free-setting {
+    display: contents;
+  }
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="clef"] > .free-setting-toggle { grid-column: 1; grid-row: 1; }
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="mode"] > .free-setting-toggle { grid-column: 1; grid-row: 2; }
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="answer"] > .free-setting-toggle { grid-column: 1; grid-row: 3; }
+  .app-shell[data-screen="free"] .free-setting-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    gap: clamp(6px, 1.2vw, 12px);
+    padding: 9px 12px;
+    background: #103744;
+    border: 1px solid #386c7a;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .app-shell[data-screen="free"] .free-setting-toggle::before {
+    display: grid;
+    flex: 0 0 28px;
+    width: 28px;
+    place-items: center;
+    color: #8beaf1;
+    font-size: 26px;
+    line-height: 1;
+  }
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="clef"] .free-setting-toggle::before { content: "𝄞"; }
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="mode"] .free-setting-toggle::before { content: "♩"; }
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="answer"] .free-setting-toggle::before { content: "🎹"; font-size: 22px; }
+  .app-shell[data-screen="free"] .free-setting-toggle[aria-expanded="true"] {
+    background: #164956;
+    border: 2px solid #65dfe9;
+    padding: 8px 11px;
+  }
+  .app-shell[data-screen="free"] .free-setting-toggle > span:first-child { gap: 4px; }
+  .app-shell[data-screen="free"] .free-setting-toggle small { font-size: clamp(11px, 1.45vw, 15px); }
+  .app-shell[data-screen="free"] .free-setting-toggle strong {
+    font-size: clamp(12px, 1.6vw, 17px);
+    line-height: 1.25;
+  }
+  .app-shell[data-screen="free"] .free-setting-chevron {
+    margin-left: auto;
+    font-size: 0;
+    transform: none;
+  }
+  .app-shell[data-screen="free"] .free-setting-chevron::after { content: "›"; font-size: 24px; }
+  .app-shell[data-screen="free"] .free-setting-toggle[aria-expanded="true"] .free-setting-chevron { transform: none; }
+  .app-shell[data-screen="free"] .free-setting-options {
+    position: static;
+    grid-column: 2;
+    grid-row: 1 / 6;
+    align-content: start;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: clamp(8px, 1.8dvh, 13px);
+    padding: clamp(12px, 2vw, 20px);
+    border: 1px solid #397687;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #133e4b, #092d39);
+    box-shadow: none;
+    scrollbar-color: #4d8999 #092b36;
+  }
+  .app-shell[data-screen="free"] .free-option-title {
+    display: block;
+    color: #f0fbfc;
+    font-size: clamp(17px, 2.1vw, 24px);
+    line-height: 1.2;
+  }
+  .app-shell[data-screen="free"] .free-setting-options .segmented {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .app-shell[data-screen="free"] #freeModeOptions .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell[data-screen="free"] .free-setting-options .segment {
+    min-height: clamp(39px, 7dvh, 50px);
+    padding: 7px 11px;
+    border: 1px solid #397687;
+    border-radius: 11px;
+    background: #123b49;
+    color: #e2f4f7;
+    font-size: clamp(13px, 1.7vw, 17px);
+  }
+  .app-shell[data-screen="free"] .free-setting-options .segment[aria-pressed="true"] {
+    background: #61dce9;
+    color: #07313d;
+    border-color: #8cf0f6;
+  }
+  .app-shell[data-screen="free"] .free-tempo-control {
+    min-width: 0;
+    gap: 0;
+    padding: 0;
+    border: 1px solid #397687;
+    border-radius: 11px;
+    overflow: hidden;
+  }
+  .app-shell[data-screen="free"] .free-tempo-control > span { display: none; }
+  .app-shell[data-screen="free"] .free-tempo-control > strong {
+    flex: 1;
+    min-width: 0;
+    font-size: clamp(16px, 2.6vw, 24px);
+    white-space: nowrap;
+  }
+  .app-shell[data-screen="free"] .free-tempo-control small { font-size: clamp(11px, 1.4vw, 13px); }
+  .app-shell[data-screen="free"] .free-tempo-control > button {
+    min-width: clamp(44px, 6vw, 62px);
+    min-height: 44px;
+    border: 0;
+    border-radius: 0;
+    font-size: 27px;
+  }
+  .app-shell[data-screen="free"] .free-tempo-control > button:first-of-type { border-right: 1px solid #397687; }
+  .app-shell[data-screen="free"] .free-tempo-control > button:last-of-type { border-left: 1px solid #397687; }
+  .app-shell[data-screen="free"] .free-setting-done { min-height: 38px; }
+  .app-shell[data-screen="free"] .free-choice-placeholder {
+    grid-column: 2;
+    grid-row: 1 / 6;
+    display: none;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #397687;
+    border-radius: 13px;
+    background: #0c313e;
+    text-align: center;
+  }
+  .app-shell[data-screen="free"] .free-summary:not(:has(.free-setting-options:not([hidden]))) .free-choice-placeholder { display: grid; }
+  .app-shell[data-screen="free"] .free-choice-placeholder strong { font-size: clamp(17px, 2vw, 22px); }
+  .app-shell[data-screen="free"] .free-choice-placeholder span { font-size: 13px; }
+  .app-shell[data-screen="free"] .free-start {
+    justify-self: end;
+    width: min(100%, 285px);
+    min-height: 44px;
+    margin-top: 0;
+    padding: 8px 16px;
+    flex: none;
+  }
+  @media (max-width: 710px) {
+    .app-shell[data-screen="free"] .free-summary {
+      grid-template-columns: minmax(180px, .39fr) minmax(0, .61fr);
+      gap: 6px 8px;
+    }
+    .app-shell[data-screen="free"] .free-setting-toggle { padding: 7px; }
+    .app-shell[data-screen="free"] .free-setting-toggle[aria-expanded="true"] { padding: 6px; }
+    .app-shell[data-screen="free"] .free-setting-toggle::before { flex-basis: 20px; width: 20px; font-size: 21px; }
+    .app-shell[data-screen="free"] .free-setting-options { padding: 10px; }
+    .app-shell[data-screen="free"] .free-setting-options .segmented { gap: 5px; }
+  }
+
+
+  .app-shell[data-screen="free"] {height:100dvh;display:flex;flex-direction:column;}
+  .app-shell[data-screen="free"] main {flex:1;min-height:0;display:flex;flex-direction:column;}
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="range"] > .free-setting-toggle {grid-column:1;grid-row:4;}
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="length"] > .free-setting-toggle {grid-column:1;grid-row:5;}
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="range"] .free-setting-toggle::before {content:"↕";}
+  .app-shell[data-screen="free"] .free-setting[data-free-setting="length"] .free-setting-toggle::before {content:"◷";}
+  .app-shell[data-screen="free"] #freeLengthOptions .segmented,.app-shell[data-screen="free"] #freeRangeOptions .segmented {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .app-shell[data-screen="academy"] .academy-chapter-toggle {min-height:clamp(43px,8.5dvh,76px);}
+  .app-shell[data-screen="academy"] .academy-intro-button {width:auto;align-self:flex-end;min-height:30px;margin:0;font-size:12px;}
+}
+.free-clock {display:none;text-align:right;font-size:14px;color:#a8e8ed;font-variant-numeric:tabular-nums;}
+.app-shell.focus .free-clock:not([hidden]) {display:block;flex:0 0 auto;padding:2px 6px;}
+@media (orientation: landscape) and (min-height:651px) {
+ .app-shell[data-screen="play"].midi-ready {height:100dvh;min-height:0;display:flex;flex-direction:column;padding-bottom:max(6px,env(safe-area-inset-bottom));}
+ .app-shell[data-screen="play"].midi-ready main {flex:1;min-height:0;display:flex;flex-direction:column;}
+ .app-shell[data-screen="play"].midi-ready .practice-area {flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0;}
+ .app-shell[data-screen="play"].midi-ready .score-card {flex:1;min-height:0;display:flex;flex-direction:column;}
+ .app-shell[data-screen="play"].midi-ready .sheet-holder {flex:1;min-height:0;}
+ .app-shell[data-screen="play"].midi-ready .music-sheet {height:100%;min-height:0;}
+ .app-shell[data-screen="play"].midi-ready .feedback-row,.app-shell[data-screen="play"].midi-ready .play-actions {flex:0 0 auto;}
+}
+
+@media (orientation: landscape) and (min-width:600px) and (max-height:420px) {
+ .app-shell[data-screen="free"] .free-summary {gap:4px 8px;}
+ .app-shell[data-screen="free"] .free-setting-toggle {padding:3px 7px;}
+ .app-shell[data-screen="free"] .free-setting-toggle > span:first-child {gap:1px;}
+ .app-shell[data-screen="free"] .free-setting-toggle small {font-size:10px;}
+}
+
+.academy-intro-button.is-review { width:auto; align-self:flex-end; min-height:30px; margin:0 0 2px; font-size:12px; padding:4px 10px; }
