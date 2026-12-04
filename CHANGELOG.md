@@ -1,5 +1,9 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.102 – Krátké pomlky
+- Lekce 32: osminové a šestnáctinové pomlky, čtyři stupně pomoci, dvě náhodné zkoušky. Časová mřížka po čtvrtinách doby, metronom zachovává čtvrťový puls, samostatné značky krátkých not a pomlk. Hodnocení v čtvrtinách doby, tolerance přiměřená krátkým hodnotám.
+- Po dokončení všech dostupných lekcí Akademie oznámí konec dostupné výuky a nevyžaduje další opakování. Uložený pokrok beze změny.
+
 ## 0.1.8.101 – Diagnostika řetězení chyb při čtení
 - Debug Hub zaznamenává skutečné MIDI/dotykové stisky, očekávaný a následující tón, polohu vůči čtecí čáře, čas vstupu, stáří snímku, vyhodnocení, přeskočení, příliš brzké vstupy, čekání na druhou ruku a MIDI duplicity/uvolnění. Zaznamenává pouze události při čtení, nikoli každý snímek.
 - Hodnocení, tempo, okna a pokrok beze změny. Cílem je zachytit dosud neobjasněné řetězení chyb.

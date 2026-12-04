@@ -35,7 +35,9 @@ test("Kapitoly přidávají střídání obou klíčů až po osmi původních l
   assert.equal(LEKCE[30].krok, "rests-basic");
   assert.equal(LEKCE[30].typ, "duration");
   assert.ok(!LEKCE[30].pripravujeme);
-  assert.ok(LEKCE.slice(31).every((lekce) => lekce.pripravujeme), "lekce 32–37 ještě nejsou hratelné");
+  assert.equal(LEKCE[31].krok, "rests-short");
+  assert.ok(!LEKCE[31].pripravujeme);
+  assert.ok(LEKCE.slice(32).every((lekce) => lekce.pripravujeme), "lekce 33–37 ještě nejsou hratelné");
   assert.match(html, /id="academyLessons"/);
   assert.doesNotMatch(html, /id="lessonSearch"/, "Akademie zůstane bez hledacího políčka");
   assert.match(html, /id="lessonRecent"/);
