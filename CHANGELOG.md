@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.104 – Přirozené tvary not
+- Lekce 32: odstraněno vodorovné zúžení not a pomlk, zvětšeny rozestupy mezi symboly. Časování, hodnocení, stupně výuky a uložený postup beze změny.
+
 ## 0.1.8.103 – Krátké pomlky krok za krokem
 - Lekce 32: šest stupňů, první a třetí krátký nehybný takt, pomalejší posuv, jemné volitelné mezikliky v prvních čtyřech stupních. Počítání skutečných not a pomlk, okna nástupu a ticha sjednocena. Dvě bezchybné zkoušky bez pomoci. Lekce 1–31 a uložený postup beze změny.
 
