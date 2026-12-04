@@ -1,5 +1,9 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.101 – Diagnostika řetězení chyb při čtení
+- Debug Hub zaznamenává skutečné MIDI/dotykové stisky, očekávaný a následující tón, polohu vůči čtecí čáře, čas vstupu, stáří snímku, vyhodnocení, přeskočení, příliš brzké vstupy, čekání na druhou ruku a MIDI duplicity/uvolnění. Zaznamenává pouze události při čtení, nikoli každý snímek.
+- Hodnocení, tempo, okna a pokrok beze změny. Cílem je zachytit dosud neobjasněné řetězení chyb.
+
 ## 0.1.8.100 – Plynulé čtení po chybě a přehledné volby
 - Při opožděném vstupu se uzavřou prošlé noty a tentýž stisk se posoudí vůči skutečně aktuální notě. Ve volném pohybu s pokračováním se časová okna sousedních not nepřekrývají.
 - V režimu Volného tréninku je viditelná volba Pokračovat dál / Zastavit a opravit. Klid a rytmické lekce zachovávají metodiku.

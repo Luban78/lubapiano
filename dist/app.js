@@ -439,7 +439,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.100";
+const DEBUG_VERZE = "0.1.8.101";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -834,6 +834,7 @@ function obsahDebugVypisu() {
     `PWA: HTML ${pwaDiagnostika.html} · JS ${pwaDiagnostika.js} · SW ${pwaDiagnostika.worker} · ${pwaDiagnostika.duvod}`,
     `MIDI: ${midiVstup?.name || "nepřipojeno"} · ${midiVstup?.state || "—"} / ${midiVstup?.connection || "—"} · vstupy ${midiPristup?.inputs?.size ?? 0}`,
     `Metronom: ${RYTMUS_TEMPO} dob/min · tolerance aktuální lekce ±${toleranceDelky()} ms · ${lekceRezim === "exam" ? "zkouška" : "trénink"}`,
+    "ČTENÍ: MIDI čísla tónů (60=C4), krok je hodnocená nota, od čáry záporně = před čárou, kladně = za čárou. START, STISK, VÝSLEDEK, PŘÍLIŠ BRZY, UJETÁ, MIDI OFF a DUPLICITA zachycují rozhodnutí.",
     "Rytmus 28–29: časy t jsou v ms od první herní doby; +odchylka = pozdě. Linka/čára = poslední vykreslený snímek, tik = skutečné volání zvuku (ne měření reproduktoru).",
     "--- POSLEDNÍ UDÁLOSTI (nejnovější dole) ---", ...debugRadky].join("\n");
 }
@@ -869,6 +870,16 @@ function debugRytmusUdalost(druh, stav, cas, popis = "") {
   const linka = l ? ` · linka nota@${l.zacatek + 1}, ${l.procenta}%, t=${formatDebugMs(l.cas - stav.zacatek)}${l.pokyn ? `, pokyn=${l.pokyn}` : ""}` : "";
   zapisDebug("RYTMUS " + druh, `t=${formatDebugMs(rel)} · ${popis}${snimek}${linka}`);
 }
+// Diagnostika čtení: pouze události, ne každý snímek. Nemění hodnocení.
+function debugCteni(druh, midi=null, cas=null, detail="") {
+  if (!spusteno || (typeof jeRytmickaLekce==="function"&&jeRytmickaLekce())) return;
+  const n=cviceni[index], dalsi=cviceni[index+1], ted=performance.now();
+  const popis=n=>n?String(n.midi)+(Number.isInteger(n.druhaMidi)?"+"+n.druhaMidi:"")+"/"+(n.stav||"čeká"):"—";
+  const odchylka=volba.mode==="moving"?(pozice-index-(stavSvg?.nastup??3))*60000/volba.tempo:null;
+  const casText=Number.isFinite(cas)? " vstup="+formatDebugMs(cas)+" zpoždění="+formatDebugMs(ted-cas):"";
+  zapisDebug("ČTENÍ "+druh, "krok="+(index+1)+"/"+cviceni.length+" očekává="+popis(n)+" další="+popis(dalsi)+" zahráno="+(midi??"—")+" pozice="+pozice.toFixed(3)+" od čáry="+formatDebugMs(odchylka,true)+" snímek="+formatDebugMs(posledniSnimek?ted-posledniSnimek:null)+" "+volba.mode+"/"+volba.error+" běží="+Number(bezi)+" oprava="+Number(cekamNaOpravu)+" pauza="+Number(rucnePozastaveno)+" hotovo="+Number(hotovo)+" držené="+(typeof midiAktivni!=="undefined"?[...midiAktivni].join(","):"—")+casText+(detail?" · "+detail:""));
+}
+
 function otevriDebugHub() {
   if (!ui.debugOverlay.hidden) return;
   if (aktualniObrazovka === "play" && bezi) pauza();
@@ -4028,6 +4039,7 @@ function spustCviceni() {
   ui.pause.disabled = false;
   ui.pause.textContent = "Pauza";
   if(typeof ucitelPripravenaNota==="function")ucitelPripravenaNota();
+  if(typeof debugCteni==="function")debugCteni("START",null,null,"tempo="+volba.tempo+" klíč="+volba.clef+" čas="+(typeof casovyTrenink!=="undefined"&&casovyTrenink?casovyTrenink.celkem/60000+" min":"pevný počet"));
   if(typeof spustCasovyTrenink==="function")spustCasovyTrenink();
   zpetnaVazba(volba.mode === "moving" ? "Jedeme! Očima sleduj noty, které přicházejí. 🎹" : "Hraj první zvýrazněnou notu. 🎹");
   if (volba.mode === "moving") spustAnimaci();
@@ -4063,6 +4075,7 @@ function pauza() {
 function zaznamenejZmeskanou() {
   const nota = cviceni[index];
   if (!nota) return;
+  if(typeof debugCteni==="function")debugCteni("UJETÁ");
   if (!nota.stav) nota.stav = "miss";
   nota.parPrvni = null;
   if (volba.error === "stop") {
@@ -4082,6 +4095,7 @@ function zaznamenejZmeskanou() {
 function animacniSmycka(cas) {
   animaceBezi = false;
   if (!bezi || hotovo || volba.mode !== "moving") return;
+  if(posledniSnimek&&cas-posledniSnimek>150&&typeof debugCteni==="function")debugCteni("POMALÝ SNÍMEK",null,null,"mezera="+formatDebugMs(cas-posledniSnimek));
   if (posledniSnimek) pozice += Math.min(150, cas - posledniSnimek) / (60000 / volba.tempo);
   posledniSnimek = cas;
   while (bezi && index < (typeof pocetKrokuCviceni==="function"?pocetKrokuCviceni():CELKEM) && pozice > index + (stavSvg?.nastup ?? 3) + .42) zaznamenejZmeskanou();
@@ -4096,7 +4110,8 @@ function spustAnimaci() {
 }
 
 function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casStisku = null, typUdalosti = "stisk") {
-  if(typeof ucitelZaznamVstupu==="function"&&!ucitelZaznamVstupu(identifikator))return;
+  if(typeof debugCteni==="function")debugCteni("STISK",midi,casStisku,typUdalosti+" "+identifikator);
+  if(typeof ucitelZaznamVstupu==="function"&&!ucitelZaznamVstupu(identifikator)){if(typeof debugCteni==="function")debugCteni("ODMÍTNUTÝ PROFIL",midi,casStisku);return;}
   if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) {
     if (typeof jeLekceDelek === "function" && jeLekceDelek()) {
       if (typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) odpovezNaDelkuZacatek(identifikator, casStisku ?? performance.now(), typUdalosti, midi);
@@ -4113,10 +4128,10 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
     zpetnaVazba("Cvičení je pozastavené. Klikni na Pokračovat.");
     return;
   }
-  if (!bezi && !cekamNaOpravu) return;
+  if (!bezi && !cekamNaOpravu) {if(typeof debugCteni==="function")debugCteni("NEBĚŽÍ",midi,casStisku);return;}
   // Během přejezdu v klidném režimu čekáme na další notu;
   // rychlé opakované klepnutí nesmí přeskočit dva kroky.
-  if (volba.mode === "still" && typeof animaceKlidu !== "undefined" && animaceKlidu) return;
+  if (volba.mode === "still" && typeof animaceKlidu !== "undefined" && animaceKlidu) {if(typeof debugCteni==="function")debugCteni("PŘEJEZD",midi,casStisku);return;}
   if (volba.mode === "moving" && !cekamNaOpravu) {
     // Mezi snímky může přijít vstup: uzavři prošlé noty, pak vyhodnoť tentýž stisk.
     let predstih = index + (stavSvg?.nastup ?? 3) - pozice;
@@ -4130,6 +4145,7 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
     // Volný pohyb: okna sousedních not se nepřekrývají.
     const volnyPohyb = typeof akademieAktivni !== "undefined" && !akademieAktivni && volba.error === "continue";
     if (predstih > (volnyPohyb ? .58 : 1.2)) {
+      if(typeof debugCteni==="function")debugCteni("PŘÍLIŠ BRZY",midi,casStisku,"předstih="+predstih.toFixed(3));
       zpetnaVazba("Počkej na další notu u modré čáry.");
       return;
     }
@@ -4139,9 +4155,10 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
   let spravne = sediNota(midi, nota.midi, jenNazev);
   if(Number.isInteger(nota.druhaMidi)&&typeof odpovedNaPar==="function"){
     const stavParu=odpovedNaPar(nota,midi,identifikator,midiAktivni);
-    if(stavParu==="wait"){zpetnaVazba("Drž první tón a přidej druhou ruku.");return;}
+    if(stavParu==="wait"){if(typeof debugCteni==="function")debugCteni("ČEKÁ DRUHÁ RUKA",midi,casStisku);zpetnaVazba("Drž první tón a přidej druhou ruku.");return;}
     spravne=stavParu==="ok";
   }
+  if(typeof debugCteni==="function")debugCteni("VÝSLEDEK",midi,casStisku,spravne?"OK":"CHYBA");
   if(typeof ucitelZmerNotu==="function")ucitelZmerNotu(nota,spravne,casStisku??performance.now());
   if (spravne) {
     const bylaChyba = Boolean(nota.stav);
@@ -4417,7 +4434,7 @@ function prijmiMidi(event) {
   const rychlost = zprava[2];
   const identifikator = `${kanal}:${cislo}`;
   if (typ === 0x90 && rychlost > 0) {
-    if (midiAktivni.has(identifikator)) return;
+    if (midiAktivni.has(identifikator)) {if(typeof debugCteni==="function")debugCteni("DUPLICITA",cislo,casVstupu(event),identifikator);return;}
     midiAktivni.add(identifikator);
     if(typeof aktualniObrazovka!=="undefined"&&aktualniObrazovka==="intro"){uvodZakladu?.midi?.(cislo);return;}
     obarviMidiKlavesu(cislo, true);
@@ -4427,6 +4444,7 @@ function prijmiMidi(event) {
     if(typeof cviceni!=="undefined"&&cviceni[index]?.parPrvni?.id===identifikator)cviceni[index].parPrvni=null;
     if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuKonec(`midi:${identifikator}`, casVstupu(event), "MIDI note-off");
     midiAktivni.delete(identifikator);
+    if(typeof debugCteni==="function")debugCteni("MIDI OFF",cislo,casVstupu(event),identifikator);
     const drziJinyKanal = [...midiAktivni].some((id) => id.endsWith(`:${cislo}`));
     if (!drziJinyKanal) obarviMidiKlavesu(cislo, false);
   }
