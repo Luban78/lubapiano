@@ -190,17 +190,33 @@ test("Skrytí linky nesmí vypnout časově správný nápis u čáry",()=>{
 });
 
 
-test("Lekce 29: známá melodie má 15 nástupů, 16 dob, zkouška zůstává 20 dob",()=>{
-  const ctx={vybranaLekce:28,lekceRezim:"practice",CELKEM:20,jeLekceRytmuBezLinky:()=>true};
+test("Lekce 29: nové melodie, správné čtyřdobé takty, zkouška 20 dob",()=>{
+  const ctx={vybranaLekce:28,lekceRezim:"practice",CELKEM:20,jeLekceRytmuBezLinky:()=>true,melodieVzor:null,posledniMelodie:null};
   ctx.jeMelodieRytmu=funkce("jeMelodieRytmu",ctx);
+  ctx.novaMelodieKeCteni=funkce("novaMelodieKeCteni",ctx);
   const generuj=funkce("vygenerujDelkyNot",ctx);
-  const melodie=generuj();
-  assert.equal(melodie.length,16);
-  assert.deepEqual(Array.from(melodie.filter(n=>n.delkaDoby),n=>n.midi),[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62]);
-  assert.equal(melodie[14].delkaDoby,2);assert.equal(melodie[15].zacatekNoty,14);
-  ctx.lekceRezim="exam";assert.equal(generuj().length,20);
+  const a=generuj();assert.equal(a.length,16);
+  const sig=JSON.stringify(ctx.melodieVzor);
+  assert.equal(JSON.stringify(generuj()),JSON.stringify(a),"poslech a hra sdílejí vzor");
+  ctx.melodieVzor=null;generuj();assert.notEqual(JSON.stringify(ctx.melodieVzor),sig);
+  ctx.lekceRezim="exam";ctx.melodieVzor=null;
+  const b=generuj();assert.equal(b.length,20);
+  assert.ok(b.every(n=>[60,62,64,65,67].includes(n.midi)));
+  assert.ok(b.every((n,i)=>!n.delkaDoby||i%4+n.delkaDoby<=4));
   ctx.lekceRezim="practice";ctx.vybranaLekce=29;assert.equal(generuj().length,20);
 });
+test("Zkouška melodie odmítá chybný tón i následnou opravu",()=>{
+  const {ctx,cviceni,rytmusStav}=okno();ctx.jeMelodieRytmu=()=>true;ctx.lekceRezim="exam";cviceni[0].midi=64;
+  const stisk=funkce("odpovezNaDelkuZacatek",ctx);
+  stisk("midi:60",1000,"midi",60);assert.equal(cviceni[0].stav,"bad");assert.equal(cviceni[0].chybaTonu,true);
+  stisk("midi:64",1000,"midi",64);assert.equal(rytmusStav.drzeno,undefined);
+});
+test("Ani shodný los neopakuje předchozí melodii",()=>{
+  const nova=funkce("novaMelodieKeCteni",{});const a=nova(4,null,()=>0);
+  const b=nova(4,a,()=>0);assert.notEqual(JSON.stringify(a),JSON.stringify(b));
+  assert.ok(b.every((n,i)=>!i||Math.abs(n[0]-b[i-1][0])<=4));
+});
+
 test("Melodie posouvá noty i po prvním úderu",()=>{
   const {ctx,cviceni}=okno();ctx.jeMelodieRytmu=()=>true;
   let transform="";ctx.ui.svg={dataset:{rhythmStreamStep:"50"},querySelector:()=>({setAttribute:(k,v)=>transform=v})};
@@ -385,7 +401,8 @@ test("Jednodušší krok patří výhradně tréninku melodie, ne zkoušce",()=>
   const ctx={jeMelodieRytmu:()=>true,melodieKrok:"onset"};
   const jen=funkce("jeMelodieJenStisky",ctx);
   assert.equal(jen(),true);ctx.melodieKrok="full";assert.equal(jen(),false);
-  ctx.jeMelodieRytmu=()=>false;ctx.melodieKrok="onset";assert.equal(jen(),false);
+  ctx.lekceRezim="exam";ctx.melodieKrok="onset";assert.equal(jen(),false);
+  ctx.lekceRezim="practice";ctx.jeMelodieRytmu=()=>false;assert.equal(jen(),false);
 });
 test("Výsledek prvního kroku nabídne další krok při 12 z 15 not, neukládá zkoušku",()=>{
   const cviceni=Array.from({length:15},(_,i)=>({delkaDoby:1,stav:i<12?"ok":"miss"}));
@@ -431,7 +448,8 @@ test("Čtení: půlová se počítá jako jediný správný stisk, nikoli dva",(
 test("Čtení se nenabízí při zkoušce a neodemyká lekce",()=>{
   const ctx={jeMelodieRytmu:()=>true,melodieKrok:"read"};
   const cti=funkce("jeMelodieCteni",ctx);assert.equal(cti(),true);
-  ctx.jeMelodieRytmu=()=>false;assert.equal(cti(),false);
+  ctx.lekceRezim="exam";assert.equal(cti(),false);
+  ctx.lekceRezim="practice";ctx.jeMelodieRytmu=()=>false;assert.equal(cti(),false);
   const c={akademieAktivni:true,lekceRezim:"practice",postupAkademie:{zkousky:Array(37).fill(0)},vybranaLekce:28,jeMelodieCteni:()=>true,
     cviceni:[{delkaDoby:2,stav:"ok"},{delkaDoby:0,stav:"ok"}],dalsiKrokAkademie:"practice",ui:{resultTitle:{},resultSummary:{},resultAgain:{},resultRecord:{},resultCorrect:{},resultCorrectLabel:{},resultWrong:{},resultAccuracy:{}}};
   funkce("vyhodnotLekci",c)(2,100);
@@ -517,4 +535,11 @@ test("Pomlky: vypnutí nápovědy skryje čáru a značky, nepřemístí noty",(
   const proud=funkce("aktualizujProudRytmu",ctx);
   proud(2990);assert.equal(atributy.at(-1),"visible");assert.equal(posun,"translate(-99.50 0)");
   proud(3000);assert.equal(atributy.at(-1),"hidden");assert.equal(posun,"translate(-100.00 0)");assert.equal(ctx.ui.rhythmHelpArea.style.visibility,"hidden");
+});
+
+test("Lekce 29 čeká na vlastní start a nabízí poslech pouze ve druhém a třetím kroku",()=>{
+  assert.match(js,/if \(!\(akademieAktivni && vybranaLekce === 28\)\) spustCviceni\(\)/);
+  assert.match(js,/ui\.rhythmListen\.disabled = melodie && \(cteniMelodie \|\| lekceRezim === "exam"\)/);
+  assert.match(js,/if \(typ === "demo" && typeof jeMelodieRytmu === "function" && jeMelodieRytmu\(\) && lekceRezim === "exam"\) return;/);
+  assert.match(js,/if \(ui\.resultRepeatMelody\) ui\.resultRepeatMelody\.addEventListener/);
 });

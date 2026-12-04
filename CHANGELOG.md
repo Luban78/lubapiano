@@ -1,5 +1,10 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.94 – Lekce 29: čtení nových melodií
+- Každý nový pokus i krok generuje nové tóny C4–G4 a čtvrťové/půlové hodnoty v 4/4; čtyři takty v tréninku, pět ve zkoušce. Volitelné opakování stejného vzoru jen v tréninku.
+- Zkouška hodnotí i správný tón a nesprávný tón nemůže být opraven na bezchybný výsledek; poslech zkoušky zakázán.
+- Přechod mezi kroky připraví obrazovku bez automatického odpočtu. Poslech je volitelný v krocích 2–3, krok 1 má zřetelný režim bez poslechu. Výklad odpovídá skutečným krokům.
+
 ## 0.1.8.93 – Rytmus: nápověda v tréninku, samostatná zkouška
 - Lekce 22: plynulá časová linka jedné doby, RAZ–A–DVA, synchronní s metronomem a osminami. Ve zkoušce se skryje bez změny rozměrů; časové zvýraznění not i koleček se vypne, výsledkové barvy zůstávají.
 - Lekce 12–13: kruhový progress v tréninku, ve zkoušce bez časového zvýraznění. Lekce 29–30: ve zkoušce se časová linka automaticky skryje, včetně ovládání a pokynů; pohyb not a neutrální čtecí čára zůstávají jako částečná pomoc.
