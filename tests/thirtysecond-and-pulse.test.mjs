@@ -16,7 +16,7 @@ function funkce(jmeno, kontext = {}) {
   return vm.runInNewContext(`(${js.slice(zacatek, konec)})`, kontext);
 }
 
-test("Lekce 26–31 jsou hratelné; 32–37 zatím zůstává uzamčeno", () => {
+test("Lekce 26–32 jsou hratelné; 33–37 zatím zůstává uzamčeno", () => {
   assert.equal(LEKCE.length, 37);
   assert.deepEqual(Array.from(LEKCE.slice(25, 30), (l) => l.krok), [
     "thirtysecond-hold", "mix-short-three", "mix-six", "pulse-basic", "pulse-extended",
@@ -25,7 +25,10 @@ test("Lekce 26–31 jsou hratelné; 32–37 zatím zůstává uzamčeno", () => 
   assert.equal(LEKCE[30].krok, "rests-basic");
   assert.equal(LEKCE[30].typ, "duration");
   assert.ok(!LEKCE[30].pripravujeme);
-  assert.ok(LEKCE.slice(31).every((l) => l.pripravujeme === true));
+  assert.equal(LEKCE[31].krok, "rests-short");
+  assert.equal(LEKCE[31].typ, "duration");
+  assert.ok(!LEKCE[31].pripravujeme);
+  assert.ok(LEKCE.slice(32).every((l) => l.pripravujeme === true));
   const drzeni = funkce("jeLekceDrzeni", {LEKCE, jeLekceDelek: () => true});
   for (const i of [25, 26, 27]) assert.equal(drzeni(i), true);
   for (const i of [28, 29]) assert.equal(drzeni(i), false, "v rytmu bez linky se nečeká na volný stisk");
@@ -34,6 +37,8 @@ test("Lekce 26–31 jsou hratelné; 32–37 zatím zůstává uzamčeno", () => 
   assert.equal(puls(29), true);
   assert.equal(puls(30), true);
   assert.equal(drzeni(30), false);
+  assert.equal(puls(31), true);
+  assert.equal(drzeni(31), false);
   assert.equal(puls(27), false);
 });
 
@@ -251,7 +256,7 @@ test("Celá nota v rytmu bez linky se kreslí prázdnou hlavičkou bez nožičky
   assert.deepEqual(Array.from(noty[0].children, (n) => n.tag), ["ellipse"]);
 });
 
-test("Lekce 31 se odemkne až po dvou zkouškách 30 a lekce 32 zůstává plánovaná", () => {
+test("Lekce 31 a 32 se odemknou až po dvou zkouškách předchozí lekce", () => {
   const postupAkademie = {zkousky: Array(37).fill(0)};
   postupAkademie.zkousky.fill(2, 0, 29);
   const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie});
@@ -261,9 +266,15 @@ test("Lekce 31 se odemkne až po dvou zkouškách 30 a lekce 32 zůstává plán
   assert.equal(odemcena(30), false);
   postupAkademie.zkousky[29] = 2;
   assert.equal(odemcena(30), true);
-  postupAkademie.zkousky[30] = 2;
   assert.equal(odemcena(31), false);
+  postupAkademie.zkousky[30] = 1;
+  assert.equal(odemcena(31), false);
+  postupAkademie.zkousky[30] = 2;
+  assert.equal(odemcena(31), true);
   assert.deepEqual(postupAkademie.zkousky.slice(0,31), Array(31).fill(2));
+  assert.equal(odemcena(32), false);
+  postupAkademie.zkousky[31] = 2;
+  assert.equal(odemcena(32), false, "lekce 33 ještě není připravena");
 });
 
 test("Nastavení pomlk a hlasitosti metronomu se zobrazí pouze v příslušných lekcích", () => {
