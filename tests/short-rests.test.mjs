@@ -62,11 +62,11 @@ test("Krátké pomlky: osminový trénink má širší okno; šestnáctiny a zko
  const ctx={jednotkaKratkychPomlk:()=>.25,RYTMUS_TEMPO:60,lekceRezim:"practice",pomlkyKrok:0};
  const f=fn("toleranceDelky",ctx);assert.equal(f(),230);ctx.pomlkyKrok=2;assert.equal(f(),120);ctx.lekceRezim="exam";assert.equal(f(),100);
 });
-test("Krátké pomlky: v klidu jen 1. a 3. krok, mezikliky nikdy ve zkoušce",()=>{
+test("Krátké pomlky: pevná osnova ve všech krocích, mezikliky nikdy ve zkoušce",()=>{
  const ctx={jednotkaKratkychPomlk:()=>.25,lekceRezim:"practice",pomlkyKrok:0,kratkePomlkyMezikliky:true};
  const klid=fn("kratkePomlkyVKlidu",ctx),deleni=fn("kratkePomlkyDeleni",ctx);
- for(let i=0;i<6;i++){ctx.pomlkyKrok=i;assert.equal(klid(),i===0||i===2);assert.equal(deleni(),i<2?2:i<4?4:1);}
- ctx.lekceRezim="exam";ctx.pomlkyKrok=0;assert.equal(klid(),false);assert.equal(deleni(),1);
+ for(let i=0;i<6;i++){ctx.pomlkyKrok=i;assert.equal(klid(),true);assert.equal(deleni(),i<2?2:i<4?4:1);}
+ ctx.lekceRezim="exam";ctx.pomlkyKrok=0;assert.equal(klid(),true);assert.equal(deleni(),1);
 });
 
 test("Krátké pomlky: ideální i mírně předčasné skutečné stisky projdou všemi stupni a tempy",()=>{
@@ -106,7 +106,7 @@ test("Krátké pomlky: hlavičky, nožičky a pomlky se kreslí v přirozeném p
    const root=vytvor("svg");root.dataset={};root.getBoundingClientRect=()=>({width:sirka,height:138});root.replaceChildren=()=>{root.children=[];};
    const cviceni=kratke?gen(krok,false):[{midi:64,delkaDoby:1,zacatekNoty:0,pomlka:false}];
    const ctx={ui:{svg:root},svg:vytvor,cviceni,stavSvg:null,rytmusStav:null,performance:{now:()=>0},jeLekceDelek:()=>true,jeLekceDrzeni:()=>false,jeLekceOsminova:()=>false,jeLekceRytmuBezLinky:()=>true,jednotkaKratkychPomlk:()=>kratke?.25:1,aktualizujProudRytmu(){},zmenZvyraznenouDobu(){}};
-   ctx.vytvorSymbolPomlky=fn("vytvorSymbolPomlky",ctx);fn("vykresliOsnovuRytmu",ctx)();
+   ctx.vytvorSymbolPomlky=fn("vytvorSymbolPomlky",ctx);ctx.kratkePomlkyStranky=fn("kratkePomlkyStranky",ctx);fn("vykresliOsnovuRytmu",ctx)();
    return root;
  }
  for(const sirka of [320,375,720]){
@@ -120,5 +120,33 @@ test("Krátké pomlky: hlavičky, nožičky a pomlky se kreslí v přirozeném p
      assert.ok(najdi(root,n=>n.tag==="ellipse").every(n=>n.attrs.rx===hlavicka.attrs.rx&&n.attrs.ry===hlavicka.attrs.ry));
      assert.ok(Number(root.dataset.rhythmStreamStep)>=24);
    }
+ }
+});
+
+test("Krátké pomlky: pevné stránky bez posuvu, s náhledem a plnými symboly",()=>{
+ const gen=fn("vygenerujKratkePomlky"),stranky=fn("kratkePomlkyStranky"),aktualni=fn("kratkePomlkyAktualniStranka");
+ for(const sirka of [280,320,375,720])for(let krok=0;krok<6;krok++){
+   const n=gen(krok,false,()=>.23),leva=Math.max(108,Math.min(145,sirka*.19));
+   const p=stranky(n,sirka,leva),ocek=n.map((x,i)=>x.delkaDoby?i:-1).filter(i=>i>=0);
+   assert.equal([...new Set(p.stranky.flatMap(x=>x.poradi))].join(","),ocek.join(","));
+   for(let j=0;j<p.stranky.length;j++){
+     const a=p.stranky[j];
+     assert.ok(leva+(a.poradi.length-1)*p.rozestup+34<=sirka);
+     assert.equal(aktualni(p.stranky,a.od),j);
+     if(j){assert.equal(p.stranky[j-1].poradi.at(-1),a.od);assert.equal(aktualni(p.stranky,a.od-.001),j-1);}
+   }
+   assert.equal(aktualni(p.stranky,-16),0);
+ }
+});
+test("Krátké pomlky: odpočet ani průchod mezi dobami nerozpohybuje osnovu",()=>{
+ const pages=[0,6,12].map(od=>({attrs:{"data-page-start":String(od),visibility:"hidden"},getAttribute(k){return this.attrs[k]},setAttribute(k,v){this.attrs[k]=v}}));
+ const proud={attrs:{},setAttribute(k,v){this.attrs[k]=v}};
+ const ctx={ui:{svg:{dataset:{rhythmStreamStep:"44"},querySelector:()=>proud,querySelectorAll:()=>pages}},rytmusStav:{typ:"run",zacatek:8000,posledniTik:0},cviceni:Array(16),CELKEM:20,RYTMUS_TEMPO:30,jeLekceRytmuBezLinky:()=>true,jeLekcePomlk:()=>true,jednotkaKratkychPomlk:()=>.25,kratkePomlkyVKlidu:()=>true,aktualizujNapoveduPomlk(){},zmenZvyraznenouDobu(){}};
+ ctx.kratkePomlkyAktualniStranka=fn("kratkePomlkyAktualniStranka",ctx);
+ const f=fn("aktualizujProudRytmu",ctx);
+ for(const cas of [0,2000,7999,8000,8500,10999,11000,13500,14000,16000]){
+   f(cas);assert.equal(proud.attrs.transform,"translate(0 0)");
+   const expected=cas<11000?0:cas<14000?1:2;
+   assert.equal(pages.findIndex(x=>x.attrs.visibility==="visible"),expected);
  }
 });
