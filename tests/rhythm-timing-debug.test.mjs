@@ -513,7 +513,7 @@ test("Pomlky používají společný proud přes hranici taktu bez skoku či př
   proud(-3000);proud(1000);proud(4990);proud(5000);proud(5010);
   assert.deepEqual(posuny,["translate(100.00 0)","translate(0.00 0)","translate(-199.50 0)","translate(-200.00 0)","translate(-200.50 0)"]);
 });
-test("Pomlky: lekce 31 má společný ořez a pevnou čáru, lekce 32 celé nehybné takty",()=>{
+test("Pomlky: obě lekce mají souvislý proud, společný ořez a pevnou čáru",()=>{
   function uzel(tag,attrs={},text){
     return {tag,attrs:{...attrs},text,children:[],
       append(...items){this.children.push(...items);},
@@ -532,7 +532,7 @@ test("Pomlky: lekce 31 má společný ořez a pevnou čáru, lekce 32 celé nehy
       jeLekceOsminova:()=>false,jeLekceRytmuBezLinky:()=>true,
       jednotkaKratkychPomlk:()=>kratke?.25:1,aktualizujProudRytmu(){},zmenZvyraznenouDobu(){}};
     ctx.vytvorSymbolPomlky=funkce("vytvorSymbolPomlky",ctx);
-    ctx.kratkePomlkyStranky=funkce("kratkePomlkyStranky",ctx);
+    ctx.kratkePomlkyRozlozeni=funkce("kratkePomlkyRozlozeni",ctx);
     funkce("vykresliOsnovuRytmu",ctx)();
     const vse=vsechny(root);
     const proud=vse.find(n=>n.attrs.class==="rhythm-note-stream");
@@ -549,21 +549,17 @@ test("Pomlky: lekce 31 má společný ořez a pevnou čáru, lekce 32 celé nehy
       if(p.pomlka)assert.ok(vsechny(n).some(u=>String(u.attrs.class||"").split(" ").includes("rest-symbol")));
     }
     const cara=vse.filter(n=>n.attrs.class==="rhythm-read-line");
-    if(!kratke){
-      assert.equal(cara.length,1);
-      assert.ok(root.children.includes(cara[0]),"pevná čára musí být mimo posouvaný proud");
-      assert.ok(!vsechny(proud).includes(cara[0]));
-      assert.equal(proud.children.filter(n=>n.attrs["data-short-rest-page"]!==undefined).length,0);
-    }else{
-      assert.equal(cara.length,0,"nehybné takty nepotřebují čáru pro posuv");
-      const stranky=proud.children.filter(n=>n.attrs["data-short-rest-page"]!==undefined);
-      assert.equal(stranky.length,cviceni.length/16);
-      for(let j=0;j<stranky.length;j++){
-        const stranka=stranky[j];
-        assert.equal(Number(stranka.attrs["data-page-start"]),j*16);
-        assert.equal(stranka.attrs.visibility,j===0?"visible":"hidden");
-        const poradi=vsechny(stranka).filter(n=>n.attrs["data-rhythm-note"]!==undefined).map(n=>Number(n.attrs["data-rhythm-note"]));
-        assert.deepEqual(poradi,ocek.filter(i=>i>=j*16&&i<(j+1)*16));
+    assert.equal(cara.length,1);
+    assert.ok(root.children.includes(cara[0]),"pevná čára musí být mimo posouvaný proud");
+    assert.ok(!vsechny(proud).includes(cara[0]));
+    assert.equal(proud.children.filter(n=>n.attrs["data-short-rest-page"]!==undefined).length,0);
+    assert.equal(proud.children.filter(n=>n.attrs.class==="rhythm-onset-marker").length,ocek.length);
+    assert.equal(proud.children.filter(n=>n.attrs["data-rhythm-note"]!==undefined).length,ocek.length);
+    if(kratke){
+      const body=JSON.parse(root.dataset.shortRestOffsets);
+      for(const znacka of proud.children.filter(n=>n.attrs.class==="rhythm-onset-marker")){
+        const i=Number(znacka.attrs["data-rhythm-onset"]);
+        assert.equal(znacka.attrs.cx-cara[0].attrs.x1,body.find(p=>p.dilek===i).x);
       }
     }
   }

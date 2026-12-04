@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.107 – Plynulá osnova krátkých pomlk
+- Lekce 32: jediný souvislý proud všech not, žádné výměny taktů. Rozestupy vycházejí z délky symbolu s čitelným minimem, plynulá interpolace polohy podle metronomu a navazující odpočet. Jednoduché vzory s jednou krátkou pomlkou na takt, původní velikost not, tolerance a hodnocení beze změny.
+
 ## 0.1.8.106 – Krátké pomlky pro začátečníka
 - Lekce 32: první osminová a první šestnáctinová pomlka samostatně v krátkém taktu. Převaha známých čtvrťových a půlových not, nejvýše jedna krátká pomlka na takt, nejvýše dva takty v sérii. Zkouška pouze se dvěma krátkými pomlkami. Pevná osnova zobrazuje celý takt a přepíná až na hranici taktu. Původní proporce not, tempo a hodnocení beze změny.
 

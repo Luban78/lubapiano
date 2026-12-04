@@ -440,7 +440,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.106";
+const DEBUG_VERZE = "0.1.8.107";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1271,29 +1271,38 @@ function vygenerujKratkePomlky(krok,zkouska,nahoda=Math.random) {
   }
   return noty;
 }
-function kratkePomlkyVKlidu() {
-  return jednotkaKratkychPomlk()===.25;
-}
-function kratkePomlkyStranky(polozky,sirka,leva) {
-  // Jeden celý takt na obrazovce. Ani u nejkratších pomlk se stránka
-  // nepřepne uprostřed taktu. Skutečné symboly se nikdy nezmenšují.
-  const stranky=[];
-  for(let od=0;od<polozky.length;od+=16){
-    const poradi=[];
-    for(let i=od;i<Math.min(od+16,polozky.length);i++)if(polozky[i].delkaDoby>0)poradi.push(i);
-    if(poradi.length)stranky.push({od,poradi});
+function kratkePomlkyRozlozeni(polozky,dobaPx) {
+  // Délky řídí rozestupy, ale krátké hodnoty mají vlastní čitelné minimum.
+  // Koncový bod umožní dohrát poslední notu bez skoku.
+  const body=[];
+  let x=0;
+  for(let i=0;i<polozky.length;i++){
+    const n=polozky[i];
+    if(!n.delkaDoby)continue;
+    body.push({dilek:i,x});
+    x+=Math.max(38,n.delkaDoby*dobaPx/4);
   }
-  const nejvic=Math.max(2,...stranky.map(p=>p.poradi.length));
-  const rozestup=Math.min(56,(sirka-leva-34)/(nejvic-1));
-  return {stranky,rozestup};
+  body.push({dilek:polozky.length,x});
+  return body;
 }
-function kratkePomlkyAktualniStranka(stranky,dilek) {
-  let stranka=0;
-  for(let i=1;i<stranky.length;i++){
-    if(dilek<stranky[i].od)break;
-    stranka=i;
+function kratkePomlkyPosun(body,dilek) {
+  if(body.length<2)return 0;
+  const sklon=i=>(body[i+1].x-body[i].x)/(body[i+1].dilek-body[i].dilek);
+  // Harmonický průměr sousedních rychlostí: monotónní kubická interpolace.
+  // V okamžiku nástupu symbolu nedochází ke skoku rychlosti.
+  const tecna=i=>i===0?sklon(0):i===body.length-1?sklon(i-1):2/(1/sklon(i-1)+1/sklon(i));
+  if(dilek<0){
+    // Čtyři doby odpočtu, rozjezd na stejnou rychlost jako první nota.
+    const u=Math.max(0,Math.min(1,(dilek+16)/16));
+    return -8*tecna(0)*(1-u*u);
   }
-  return stranka;
+  if(dilek>=body.at(-1).dilek)return body.at(-1).x;
+  let i=0;
+  while(i+1<body.length-1&&body[i+1].dilek<=dilek)i++;
+  const a=body[i],b=body[i+1],delka=b.dilek-a.dilek,t=(dilek-a.dilek)/delka;
+  const t2=t*t,t3=t2*t;
+  return (2*t3-3*t2+1)*a.x+(t3-2*t2+t)*delka*tecna(i)
+    +(-2*t3+3*t2)*b.x+(t3-t2)*delka*tecna(i+1);
 }
 function kratkePomlkyPocetKroku() {
   return jednotkaKratkychPomlk()===.25?6:4;
@@ -1394,7 +1403,7 @@ function aktualizujNapoveduPomlk(cas) {
   const doby=stav?(cas-stav.zacatek)/(60000/RYTMUS_TEMPO):-3;
   const videt=pomlkyNapoveda(stav,doby);
   for(const prvek of ui.svg.querySelectorAll(".rhythm-read-line, .rhythm-read-label, .rhythm-onset-marker")){
-    prvek.setAttribute("visibility",videt&&!(typeof kratkePomlkyVKlidu==="function"&&kratkePomlkyVKlidu())?"visible":"hidden");
+    prvek.setAttribute("visibility",videt?"visible":"hidden");
   }
   if(ui.rhythmHelpArea)ui.rhythmHelpArea.style.visibility=videt?"visible":"hidden";
   return videt;
@@ -2554,8 +2563,9 @@ function vykresliOsnovuRytmu() {
     // další noty včetně začátku následujícího taktu.
     const kratke=typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25;
     const caraX = kratke&&sirka<320?88:Math.max(108, Math.min(145, sirka * .19));
-    const pevne=kratke&&typeof kratkePomlkyStranky==="function"?kratkePomlkyStranky(cviceni,sirka,caraX):null;
-    const rozestup = pevne?pevne.rozestup:kratke?Math.max(24,Math.min(34,(sirka-caraX-35)/6)):Math.max(34, Math.min(64, (sirka - caraX - 28) / 4));
+    const rozestup = Math.max(34, Math.min(64, (sirka - caraX - 28) / 4));
+    const kratkeBody=kratke&&typeof kratkePomlkyRozlozeni==="function"?kratkePomlkyRozlozeni(cviceni,rozestup):null;
+    const kratkeX=kratkeBody?new Map(kratkeBody.map(p=>[p.dilek,p.x])):null;
     const orezZleva = caraX - 24;
     const definice = svg("defs");
     const orez = svg("clipPath", {id: "rhythm-stream-clip"});
@@ -2566,21 +2576,15 @@ function vykresliOsnovuRytmu() {
     // posouvaném proudu, odjížděl by s notami a překryl houslový klíč.
     const orezanyPruh = svg("g", {"clip-path": "url(#rhythm-stream-clip)"});
     const proud = svg("g", {class: "rhythm-note-stream"});
-    const stranky=pevne?pevne.stranky.map((p,j)=>{
-      const g=svg("g",{"data-short-rest-page":j,"data-page-start":p.od,visibility:j===0?"visible":"hidden"});
-      proud.append(g);
-      return {g,poradi:p.poradi};
-    }):[{g:proud,poradi:Array.from({length:cviceni.length},(_,i)=>i)}];
-    for(const stranka of stranky)for (let pozice=0;pozice<stranka.poradi.length;pozice++) {
-      const i=stranka.poradi[pozice];
+    for (let i = 0; i < cviceni.length; i += 1) {
       const trvani = cviceni[i]?.delkaDoby * (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1);
-      if (i > 0 && (!pevne||pozice>0) && i % (4 / (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)) === 0) {
-        const xTakt = caraX + ((pevne?pozice:i) - .5) * rozestup;
-        stranka.g.append(svg("line", {class: "rhythm-barline", x1: xTakt, x2: xTakt,
+      if (i > 0 && i % (4 / (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)) === 0) {
+        const xTakt = caraX + (kratkeX?kratkeX.get(i)-17:(i-.5)*rozestup);
+        proud.append(svg("line", {class: "rhythm-barline", x1: xTakt, x2: xTakt,
           y1: vrch - 2, y2: vrch + 4 * roztec + 2, stroke: "#8ab5bf", "stroke-width": 1.7, opacity: .8}));
       }
       if (!trvani) continue;
-      const x = caraX + (pevne?pozice:i) * rozestup;
+      const x = caraX + (kratkeX?kratkeX.get(i):i*rozestup);
       const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
       const kroky = {60:0,62:1,64:2,65:3,67:4};
       const notaY = melodie ? vrch + roztec * (5 - (kroky[cviceni[i].midi] ?? 2) / 2) : y;
@@ -2598,21 +2602,22 @@ function vykresliOsnovuRytmu() {
           nota.append(svg("path",{class:"rhythm-eighth-flag",d:`M ${x+11} ${yy} Q ${x+28} ${yy+7} ${x+20} ${yy+19}`,fill:"none",stroke:"#eaf9fb","stroke-width":3,"stroke-linecap":"round"}));
         }
       }
-      stranka.g.append(nota);
+      proud.append(nota);
       // Drobná značka nad přesným středem hlavičky, nikoliv nad nožičkou.
       // Při průchodu touto značkou čárou nastává plánovaný stisk.
-      if(!pevne)stranka.g.append(svg("circle", {class: "rhythm-onset-marker", cx: x, cy: vrch - 8,
+      proud.append(svg("circle", {class: "rhythm-onset-marker", cx: x, cy: vrch - 8,
         r: 2.8, fill: "#d0e7eb", "data-rhythm-onset": i}));
     }
     orezanyPruh.append(proud);
     ui.svg.append(orezanyPruh);
-    if(!pevne)ui.svg.append(svg("line", {class: "rhythm-read-line", x1: caraX, x2: caraX,
+    ui.svg.append(svg("line", {class: "rhythm-read-line", x1: caraX, x2: caraX,
       y1: vrch - 9, y2: vrch + 4 * roztec + 9, stroke: "#61dce9", "stroke-width": 2.8, "stroke-linecap": "round"}));
-    if(!pevne)ui.svg.append(svg("text", {class: "rhythm-read-label", x: caraX, y: Math.max(11, vrch - 15), "text-anchor": "middle",
+    ui.svg.append(svg("text", {class: "rhythm-read-label", x: caraX, y: Math.max(11, vrch - 15), "text-anchor": "middle",
       "font-size": 12, "font-weight": 800, fill: "#72e7f0"}, "ČEKEJ"));
     if (ui.svg.dataset) {
       ui.svg.dataset.rhythmBar = "0";
       ui.svg.dataset.rhythmStreamStep = String(rozestup);
+      ui.svg.dataset.shortRestOffsets = kratkeBody?JSON.stringify(kratkeBody):"";
     }
     stavSvg = null;
     aktualizujProudRytmu(performance.now());
@@ -2664,16 +2669,10 @@ function aktualizujProudRytmu(cas = performance.now()) {
     ? Math.max(-2, Math.min(0, ubehleDoby * 2 / 4))
     : Math.max(0, Math.min(melodie || pomlky ? cviceni.length : CELKEM, ubehleDoby / (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)));
   const rozestup = Number(ui.svg.dataset?.rhythmStreamStep) || 0;
-  const vKlidu=typeof kratkePomlkyVKlidu==="function"&&kratkePomlkyVKlidu();
-  if(vKlidu&&typeof kratkePomlkyAktualniStranka==="function"){
-    const stranky=Array.from(ui.svg.querySelectorAll("[data-short-rest-page]"));
-    const stranka=kratkePomlkyAktualniStranka(stranky.map(g=>({od:Number(g.getAttribute("data-page-start"))})),Math.max(0,postupDob));
-    for(let i=0;i<stranky.length;i++){
-      const viditelnost=i===stranka?"visible":"hidden";
-      if(stranky[i].getAttribute("visibility")!==viditelnost)stranky[i].setAttribute("visibility",viditelnost);
-    }
-    proud.setAttribute("transform","translate(0 0)");
-  }else proud.setAttribute("transform", `translate(${(-postupDob * rozestup).toFixed(2)} 0)`);
+  const kratke=typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25;
+  const px=kratke&&typeof kratkePomlkyPosun==="function"&&ui.svg.dataset?.shortRestOffsets
+    ?kratkePomlkyPosun(JSON.parse(ui.svg.dataset.shortRestOffsets),ubehleDoby*4):postupDob*rozestup;
+  proud.setAttribute("transform", `translate(${(-px).toFixed(2)} 0)`);
   if(pomlky)aktualizujNapoveduPomlk(casProudu);
   if((typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25&&typeof zmenZvyraznenouDobu==="function")zmenZvyraznenouDobu(rytmusStav?.posledniTik%4);
   if (rytmusStav) {
@@ -4127,7 +4126,7 @@ function pripravCviceni() {
     ui.instructions.textContent="Hraj libovolnou klávesu. Během pomlky nehrej.";
     ui.inputHint.textContent="Metronom tiká i v tichu. Uvolni tón před pomlkou.";
     if(typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25)ui.instructions.textContent="Jen jedna krátká pomlka v každém taktu. Ostatní noty už znáš.";
-    if(typeof kratkePomlkyVKlidu==="function"&&kratkePomlkyVKlidu())ui.modeCaption.textContent=`Pevná osnova · ${RYTMUS_TEMPO} dob/min`;
+    if(typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25)ui.modeCaption.textContent=`Plynulá osnova · ${RYTMUS_TEMPO} dob/min`;
     zpetnaVazba((typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25?(lekceRezim==="exam"?"Počítej čtyři díly každé doby bez nápovědy.":"Poslechni si ukázku, nebo stiskni Zkusit. Počítej RAZ–e–A–a."):"Poslechni si ukázku, nebo stiskni Zkusit. Počítej RAZ–DVA–TŘI–ČTYŘI.");
     return;
   }
