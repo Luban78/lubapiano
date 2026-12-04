@@ -4,12 +4,12 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
 function fn(name,ctx={}){const a=js.indexOf("function "+name+"("),b=js.indexOf("\n}",a)+2;return vm.runInNewContext("("+js.slice(a,b)+")",ctx);}
-test("Krátké pomlky: pět 4/4 taktů, osminy a šestnáctiny, žádné překročení taktu",()=>{
+test("Krátké pomlky: šest stupňů, kratší 4/4 takty a žádné překročení taktu",()=>{
  const f=fn("vygenerujKratkePomlky");
- for(const exam of [false,true])for(const krok of [0,1,2,3])for(let j=0;j<20;j++){
- const n=f(krok,exam);assert.equal(n.length,80);
+ for(const exam of [false,true])for(const krok of [0,1,2,3,4,5])for(let j=0;j<20;j++){
+ const n=f(krok,exam);assert.equal(n.length,exam?48:[16,32,16,32,48,48][krok]);
  const p=n.filter(n=>n.delkaDoby&&n.pomlka);
- assert.ok(p.some(n=>n.delkaDoby===2));assert.equal(p.some(n=>n.delkaDoby===1),exam||krok>0);
+ assert.equal(p.some(n=>n.delkaDoby===1),exam||krok>=2);if(exam||krok!==2)assert.ok(p.some(n=>n.delkaDoby===2));
  for(let i=0;i<n.length;i++){const x=n[i];if(x.delkaDoby)assert.ok(i%16+x.delkaDoby<=16);else assert.ok(x.zacatekNoty<i);}
  }
 });
@@ -19,7 +19,7 @@ test("Krátké pomlky: půl doby ticha je 500 ms a čtvrt doby 250 ms při 60 BP
  const stisk=fn("pomlkyStisk",ctx),presah=fn("pomlkyOznacPresah",ctx);
  const i=n.findIndex(p=>p.pomlka&&p.delkaDoby===1),j=n.findIndex(p=>p.pomlka&&p.delkaDoby===2);
  assert.ok(i>=0&&j>=0);
- const stav={zacatek:1000};stisk(stav,"midi:60",1000+i*250+100);assert.equal(n[i].rusena,true);
+ const stav={zacatek:1000};stisk(stav,"midi:60",1000+i*250+125);assert.equal(n[i].rusena,true);
  presah(stav,1000+j*250-100,1000+j*250+150);assert.equal(n[j].rusena,true);
  n[j].rusena=false;presah(stav,1000+j*250-100,1000+j*250+20);assert.equal(n[j].rusena,false);
 });
@@ -28,8 +28,8 @@ test("Krátké pomlky: klik metronomu zůstává jedna celá doba, dílky nejsou
  const clicks=[],notes=[];const stav={typ:"demo",zacatek:1000,posledniTik:-1};
  const ctx={rytmusStav:stav,rytmusToken:1,hotovo:false,rucnePozastaveno:false,jeLekceOsminova:()=>false,jeLekceDrzeni:()=>false,jeLekceRytmuBezLinky:()=>true,jeLekceDelek:()=>true,jeLekcePomlk:()=>true,jeMelodieRytmu:()=>false,aktualizujPomocnouLinkuRytmu(){},aktualizujProudRytmu(){},aktualizujVoditkoDelky(){},RYTMUS_TEMPO:60,RYTMUS_ROZBEH:0,cviceni:n,CELKEM:20,jednotkaKratkychPomlk:()=>.25,zahrajKlikRytmu:x=>clicks.push(x),zahrajUkazkuDelky:i=>notes.push(i),zmenZvyraznenouDobu(){},requestAnimationFrame(){},zastavRytmus(){},zpetnaVazba(){}};
  const f=fn("aktualizujRytmus",ctx);
- for(let t=1000;t<=21000;t+=250)f(t,1);
- assert.equal(clicks.length,21);assert.equal(notes.length,80);assert.equal(notes.at(-1),79);
+ for(let t=1000;t<=1000+n.length*250;t+=250)f(t,1);
+ assert.equal(clicks.length,n.length/4+1);assert.equal(notes.length,n.length);assert.equal(notes.at(-1),n.length-1);
 });
 test("Krátké pomlky: okna sousedních šestnáctin se nepřekrývají",()=>{
  const ctx={jednotkaKratkychPomlk:()=>.25,RYTMUS_TEMPO:60,lekceRezim:"practice"};
@@ -40,4 +40,31 @@ test("Po poslední dostupné lekci není žák posílán zpět do zkoušky",()=>
  assert.equal(fn("dostupnaVyukaHotova",ctx)(),true);assert.equal(fn("domaciCil",ctx)(),1);
  ctx.postupAkademie.zkousky[1]=0;assert.equal(fn("dostupnaVyukaHotova",ctx)(),false);assert.equal(fn("domaciCil",ctx)(),1);
  assert.match(js,/dalsiKrokAkademie="available-done"/);assert.match(js,/ui.lessonRecent.disabled=true/);
+});
+
+test("Krátké pomlky: tolerovaný předčasný nástup po pomlce nezkazí ticho",()=>{
+ const n=fn("vygenerujKratkePomlky")(0,false);
+ const ctx={RYTMUS_TEMPO:60,cviceni:n,toleranceDelky:()=>230,jednotkaKratkychPomlk:()=>.25};
+ const stav={zacatek:1000};const cas=1800;
+ assert.equal(fn("kratkePomlkyNastup",ctx)(cas,stav,250,230),4);
+ fn("pomlkyStisk",ctx)(stav,"midi:60",cas);
+ fn("pomlkyOznacPresah",ctx)(stav,cas,2000);
+ assert.ok(!n[2].rusena);
+ fn("pomlkyOznacPresah",ctx)(stav,1450,1900);
+ assert.equal(n[2].rusena,true);
+});
+test("Krátké pomlky: samostatné noty a pomlky se počítají jen jednou",()=>{
+ const n=fn("vygenerujKratkePomlky")(0,false);
+ assert.equal(fn("kratkePomlkyHodnocene",{jednotkaKratkychPomlk:()=>.25})(n).length,8);
+ assert.equal(fn("kratkePomlkyHodnocene",{jednotkaKratkychPomlk:()=>1})(n).length,16);
+});
+test("Krátké pomlky: osminový trénink má širší okno; šestnáctiny a zkouška zachovají oddělená okna",()=>{
+ const ctx={jednotkaKratkychPomlk:()=>.25,RYTMUS_TEMPO:60,lekceRezim:"practice",pomlkyKrok:0};
+ const f=fn("toleranceDelky",ctx);assert.equal(f(),230);ctx.pomlkyKrok=2;assert.equal(f(),120);ctx.lekceRezim="exam";assert.equal(f(),100);
+});
+test("Krátké pomlky: v klidu jen 1. a 3. krok, mezikliky nikdy ve zkoušce",()=>{
+ const ctx={jednotkaKratkychPomlk:()=>.25,lekceRezim:"practice",pomlkyKrok:0,kratkePomlkyMezikliky:true};
+ const klid=fn("kratkePomlkyVKlidu",ctx),deleni=fn("kratkePomlkyDeleni",ctx);
+ for(let i=0;i<6;i++){ctx.pomlkyKrok=i;assert.equal(klid(),i===0||i===2);assert.equal(deleni(),i<2?2:i<4?4:1);}
+ ctx.lekceRezim="exam";ctx.pomlkyKrok=0;assert.equal(klid(),false);assert.equal(deleni(),1);
 });
