@@ -442,7 +442,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.111";
+const DEBUG_VERZE = "0.1.8.112";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2007,8 +2007,8 @@ function vizualniRytmusPlan(deleni,bpm,doby=4) {
   return Array.from({length:deleni*doby},(_,i)=>({cas:i*doba/deleni,index:i%deleni,hlavni:i%deleni===0,delka:doba/deleni}));
 }
 function vykresliVizualniRytmus(osnova,deleni) {
-  const x0=98,sirka=210,y=62,top=23;
-  osnova.setAttribute("viewBox","0 0 320 91");
+  const x0=98,sirka=210,y=74,top=30;
+  osnova.setAttribute("viewBox","0 0 320 118");
   osnova.replaceChildren();
   for(let i=0;i<5;i++)osnova.append(svg("line",{x1:12,x2:308,y1:26+i*12,y2:26+i*12,stroke:"#bbdce2","stroke-width":1.1}));
   osnova.append(svg("text",{x:20,y:79,"font-size":60,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eaf9fb"},"𝄞"));
@@ -2021,7 +2021,7 @@ function vykresliVizualniRytmus(osnova,deleni) {
     osnova.append(g);body.push(x);
   }
   osnova.append(svg("line",{x1:body[0]+10,x2:body.at(-1)+10,y1:top,y2:top,stroke:"#eaf9fb","stroke-width":5}));
-  if(deleni===3)osnova.append(svg("text",{x:(body[0]+body.at(-1))/2+10,y:15,"font-size":15,"text-anchor":"middle",fill:"#eaf9fb"},"3"));
+  if(deleni===3)osnova.append(svg("text",{x:(body[0]+body.at(-1))/2+10,y:20,"font-size":15,"text-anchor":"middle",fill:"#eaf9fb"},"3"));
 }
 function oznacVizualniRytmus(panel,index) {
   panel.querySelectorAll("[data-visual-note],[data-visual-part]").forEach(n=>{

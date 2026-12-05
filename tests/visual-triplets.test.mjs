@@ -41,3 +41,20 @@ test("Vizuální trioly: poslech přepne zvýraznění, zastavení ruší časov
  const druhy=[...casovace.values()].find(x=>Math.abs(x.ms-1000/3)<.001);druhy.f();assert.equal(oznaceni.at(-1),1);assert.equal(hlasy.length,2);
  start(panel,3);assert.equal(ctx.vizualniPoslech,null);assert.equal(casovace.size,0);assert.equal(oznaceni.at(-1),-1);assert.equal(b.textContent,"Poslechnout");assert.ok(konce.includes(hlasy[1]));
 });
+
+test("Vizuální trioly: celý výklad má vlastní svislý scroll a karty se nesmršťují",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+ assert.match(css,/#lessonPanel\.visual-teacher-preview #visualRhythmTeacher\s*\{[^}]*flex:1 1 0;[^}]*min-height:0;[^}]*overflow-y:auto;[^}]*touch-action:pan-y;/);
+ assert.match(css,/\.visual-teacher-preview #visualRhythmTeacher > \*\s*\{\s*flex-shrink:0;/);
+ assert.match(css,/#lessonPanel\.visual-teacher-preview\s*\{\s*grid-template-rows:auto minmax\(0,1fr\) auto;/);
+});
+test("Vizuální trioly: místo pod klíčem a hlavičky E4 na spodní lince",()=>{
+ const svg=(tag,attrs={},text)=>({tag,attrs,text,children:[],append(...x){this.children.push(...x)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v}});
+ const root=svg("svg");fn("vykresliVizualniRytmus",{svg})(root,3);
+ assert.equal(root.attrs.viewBox,"0 0 320 118");
+ const klic=root.children.find(x=>x.text==="𝄞");
+ assert.ok(118-klic.attrs.y>=39);
+ const linky=root.children.filter(x=>x.tag==="line"&&x.attrs.x1===12);
+ const spodni=linky.at(-1).attrs.y1;
+ assert.ok(root.children.filter(x=>x.attrs.class==="visual-rhythm-note").every(g=>g.children.find(x=>x.tag==="ellipse").attrs.cy===spodni));
+});

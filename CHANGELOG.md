@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.112 – Scroll vizuálního učitele
+- Obsah výkladu triol se posouvá uvnitř panelu na výšku i na šířku, nadpis a spodní stav zůstávají pevné. Rozšířený SVG prostor pod osnovou pro celý houslový klíč; noty E4 odpovídají přehrávanému tónu. Poslech a výsledky předchozích lekcí beze změny. Trénink triol zatím připravujeme.
+
 ## 0.1.8.111 – Vizuální učitel: trioly
 - Po dokončení lekce 33 je v Akademii otevřený náhled lekce 34: SVG porovnání osmin a triol, stejně dlouhé bloky, čtyřdobý poslech s metronomem a zvýrazněním. Bez změny uloženého pokroku; trénink a zkouška zatím připravované. Poslech se zastaví při odchodu či skrytí aplikace.
 

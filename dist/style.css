@@ -2506,3 +2506,33 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .visual-teacher-preview .visual-rhythm-teacher > p { grid-column:1/-1; }
  .app-shell[data-screen="lesson"] .visual-teacher-preview .lesson-actions-row { grid-template-columns:1fr; }
 }
+
+/* 0.1.8.112 – pevný rám učitele, posouvá se jen výklad. */
+.app-shell[data-screen="lesson"] #lessonPanel.visual-teacher-preview .academy-guide {
+  display:flex; flex-direction:column; min-height:0; overflow:hidden;
+}
+.app-shell[data-screen="lesson"] #lessonPanel.visual-teacher-preview .academy-guide > .eyebrow,
+.app-shell[data-screen="lesson"] #lessonPanel.visual-teacher-preview .academy-guide > h3 {
+  flex:0 0 auto;
+}
+.app-shell[data-screen="lesson"] #lessonPanel.visual-teacher-preview #visualRhythmTeacher {
+  flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden;
+  overscroll-behavior:contain; touch-action:pan-y;
+  scrollbar-color:#5da6b1 #092b36; padding:0 4px 10px 0;
+  align-content:start;
+}
+.visual-teacher-preview #visualRhythmTeacher > * { flex-shrink:0; }
+.visual-rhythm-example svg { max-height:155px; }
+@media (orientation:portrait) {
+  .app-shell[data-screen="lesson"] #lessonPanel.visual-teacher-preview {
+    grid-template-rows:auto minmax(0,1fr) auto;
+  }
+}
+@media (orientation:landscape) {
+  .app-shell[data-screen="lesson"] #lessonPanel.visual-teacher-preview .academy-guide {
+    gap:8px;
+  }
+  .app-shell[data-screen="lesson"] #lessonPanel.visual-teacher-preview .academy-guide .eyebrow {
+    padding-right:0;
+  }
+}
