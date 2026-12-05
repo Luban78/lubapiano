@@ -449,7 +449,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.122";
+const DEBUG_VERZE = "0.1.8.123";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2082,7 +2082,7 @@ function stavZaverecnehoTaktu(text){
     const ukaz=!panel.hidden&&["retry","next"].includes(finaleTakty.faze);
     const chyby=ukaz?chybyZaverecnehoTaktu(cviceni):[];
     prehled.hidden=!chyby.length;
-    prehled.textContent=chyby.join("  •  ");
+    prehled.textContent=chyby.join("\n");
     if(ukaz&&ui.rhythmHelpArea)ui.rhythmHelpArea.hidden=true;
   }
   if(panel.hidden)return;
