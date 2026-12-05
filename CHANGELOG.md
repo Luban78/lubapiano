@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.131 – Vývojové odemčení všech lekcí
+- Debug Hub na Domů, v Akademii, Pokroku a úvodu: trvalý místní přepínač odemčení všech dostupných hlavních i bonusových lekcí, včetně budoucích dokončených lekcí. Rozpracované lekce se neodemknou. Zkoušky, oblíbené položky a výsledky se při přepnutí nemění; opětovné stisknutí obnoví běžná pravidla. Výklad lze v tomto režimu skutečně dokončit i mimo pořadí.
+
 ## 0.1.8.130 – Intervaly a trojzvuky
 - Lekce 44–46: rozpoznávání velikosti intervalu, malých/velkých/čistých intervalů a durových/mollových trojzvuků v základní poloze. 20 otázek, dvě bezchybné zkoušky, pevná osnova, bez měření času. Trénink s vysvětlením, zkouška bez nápovědy. Tlačítka fungují i při připojeném MIDI. Zatím bez hodnocení souběžné hry akordů. Číslování a původní lekce beze změny.
 
