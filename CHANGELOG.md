@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.129 – Odrážky, taktové posuvky a první předznamenání
+- Lekce 41–43: pět pevných čtyřnotových ukázek na sérii. Odrážky včetně Eis a Fes, platnost posuvky do taktové čáry, předznamenání G/F/D/B dur. Kontext zůstává viditelný, bez pohybu a hodnocení rytmu; dotyk a MIDI, dvě bezchybné zkoušky. Číslování a stávající pokrok zachovány. Další tóniny a intervaly později.
+
 ## 0.1.8.128 – Lekce 40: Béčka
 - Pět běžných snížených tónů Des, Es, Ges, As, B, správná poloha hlavičky a samostatná posuvka. Trénink nejprve porovnává přirozený a snížený tón, zkouška míchá noty. Dotyk i MIDI, 20 not, dvě bezchybné zkoušky. Odemčení po lekci 39. Číslování a dosavadní výsledky beze změny.
 
