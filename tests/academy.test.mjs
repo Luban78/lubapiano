@@ -276,7 +276,7 @@ test("Lekce 39: všech pět křížků má správnou klávesu i přirozenou polo
  }
  const postupAkademie={zkousky:Array(LEKCE.length).fill(0)};
  const odemkni=funkce("lekceOdemcena",{LEKCE,postupAkademie});
- assert.equal(odemkni(38),false);postupAkademie.zkousky[37]=2;assert.equal(odemkni(38),true);
+ assert.equal(odemkni(38),false);postupAkademie.zkousky[36]=2;assert.equal(odemkni(38),true);assert.equal(postupAkademie.zkousky[37],0);
 });
 test("Křížek se kreslí před hlavičkou ve výšce základní noty",()=>{
  const svg=(tag,attrs={},txt)=>({tag,attrs,txt,children:[],append(...x){this.children.push(...x)}});
