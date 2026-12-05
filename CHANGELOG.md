@@ -1,5 +1,9 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.125 – Praktické posuvky a lekce 39
+- Lekce 0: dvanáct praktických úkolů s černými klávesami, barevné zvýraznění a příklady Eis/Ces na bílých. Stávající postup bez přečíslování.
+- Pokročilé čtení: lekce 39, pět běžných křížků v houslovém klíči, dvacet samostatných not v tréninku a zkoušce, skutečná poloha hlavičky oddělená od MIDI. Odemčení po lekci 38. Béčka a taktové posuvky budou další samostatné lekce.
+
 ## 0.1.8.124 – Příprava pokročilého čtení
 - Lekce 0: v existující části o názvech tónů vysvětlení půltónu, křížku, béčka, odrážky a českého B; šest kontrolních otázek. Indexy a uložený pokrok zůstávají beze změny. Kapitola 5 přejmenována na Pokročilé čtení not, vlastní lekce zatím v přípravě.
 
