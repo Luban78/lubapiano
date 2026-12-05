@@ -1,3 +1,8 @@
+## 0.1.8.137 – MIDI zápisník: oprava deploye
+
+- Volný a starší záznam nevstupuje do časovačů taktů. Zachováno průběžné ukládání a původní test izolace MIDI.
+- V základním režimu více taktů se tří- a jedenapůldobé tóny rozloží na vázané hodnoty místo zkrácení.
+
 ## 0.1.8.136 – MIDI zápisník: více taktů
 
 - Nový režim více taktů, první tón spouští průběžný metronom, počítání taktů a dob, ukončení ručně. Přepis všech taktů po zastavení, nikoli živě.

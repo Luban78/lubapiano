@@ -488,7 +488,7 @@ function midiZapisnikViceTaktu(noty,jednotka,detail){
     // U tónu překračujícího takt zachovej celkovou délku na mřížce.
     const presah=skutecna>16-krok%16+.5;
     const delka=presah||skutecna>16?Math.max(mrizka,Math.round(skutecna/mrizka)*mrizka):
-      hodnoty.reduce((a,b)=>Math.abs(b-skutecna)<=Math.abs(a-skutecna)?b:a);
+      (detail?hodnoty:[16,12,8,6,4,2]).reduce((a,b)=>Math.abs(b-skutecna)<=Math.abs(a-skutecna)?b:a);
     let p=krok,zbyva=delka;
     while(zbyva>0){
       const prostor=16-p%16,d=hodnoty.find(h=>h<=zbyva&&h<=prostor)||mrizka;
@@ -705,8 +705,8 @@ function midiZapisnikPrijmi(event){
   if(midiZapisnikAktivni&&a.length===3&&[128,144,176].includes(typ)){
     const z=midiZapisnikAktivni,t=Math.max(z.events.at(-1)?.t||0,Math.round(casVstupu(event)-midiZapisnikStart));
     z.events.push({t,data:Array.from(a)});z.konec=t;
-    if(midiZapisnikPrvni===null&&typ===144&&a[2]>0){if(z.rezim==="takt")midiZapisnikSpustTakt(z,t);else if(z.rezim==="takty")midiZapisnikSpustVice(z,t);}
-    if(midiZapisnikUloz()&&z.rezim==="volne")midiZapisnikStav("● Nahrávám · "+z.events.length+" MIDI událostí · průběžně uloženo");
+    if((z.rezim==="takt"||z.rezim==="takty")&&midiZapisnikPrvni===null&&typ===144&&a[2]>0){if(z.rezim==="takt")midiZapisnikSpustTakt(z,t);else midiZapisnikSpustVice(z,t);}
+    if(midiZapisnikUloz()&&z.rezim!=="takt"&&z.rezim!=="takty")midiZapisnikStav("● Nahrávám · "+z.events.length+" MIDI událostí · průběžně uloženo");
     else if(z.rezim==="takt"&&midiZapisnikPrvni===t&&typ===144&&a[2]>0)midiZapisnikStav("● Takt · 1 / 4 · první tón uložen");
   }
   return true;
@@ -925,7 +925,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.136";
+const DEBUG_VERZE = "0.1.8.137";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {

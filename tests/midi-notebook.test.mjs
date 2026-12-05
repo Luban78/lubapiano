@@ -83,3 +83,9 @@ test("MIDI zápisník: prázdný vnitřní takt a dlouhý tón přes dva takty",
  assert.equal(JSON.stringify(n.map(q=>q.delka)),"[16,16,4]");
  assert.ok(html.includes('id="mzRecordMulti"'));
 });
+
+test("MIDI zápisník: základní vícetaktový režim nezkrátí tří-dobou notu",()=>{
+ const take={bpm:60,rezim:"takty",konec:4000,events:[e(0,60,90),e(3000,60,0),e(3000,62,90),e(4000,62,0)]};
+ const n=ctx.midiZapisnikPrepis(take).filter(q=>q.midi===60);
+ assert.equal(JSON.stringify(n.map(q=>[q.pozice,q.delka,q.vazbaZpet,q.vazbaDal])),"[[0,8,false,true],[8,4,true,false]]");
+});
