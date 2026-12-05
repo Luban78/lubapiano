@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.127 – Samostatné bonusové výzvy
+- Lekce 24–30, 34 a 38 jsou dobrovolné bonusy v oddělené kapitole. Hlavní postup je nevyžaduje; bonusy se odemykají po předchozí hlavní lekci a lze je opakovat. Čísla, obsah cvičení a uložené výsledky se nemigrují. Základní výklad dvaatřicetinové zůstává v hlavní výuce. Odstraněno jednorázové testovací splnění lekce 38.
+
 ## 0.1.8.126 – Vývojové odemčení a srozumitelné počty
 - Akademie: u kapitoly s nepovinnými lekcemi uvádí celkový počet a nepovinné lekce, pokrok označuje jako povinný. Trioly nadále neblokují postup.
 - Debug Hub v Akademii: jednorázová potvrzená lokální akce označí lekci 38 za splněnou pro test lekce 39, bez změny ostatních výsledků. Při chybě úložiště se stav vrátí.
