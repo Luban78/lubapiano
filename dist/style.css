@@ -2714,3 +2714,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .midi-zapisnik input[type=checkbox]{width:auto;margin-right:6px;vertical-align:middle;accent-color:#65deeb;}
 .debug-overlay.mz-fullscreen .mz-score-scroll svg{max-width:100%!important;width:100%;}
 @media (orientation:landscape) and (max-height:500px){.debug-overlay.mz-fullscreen .mz-score-scroll svg{max-height:66dvh;width:100%;}.debug-overlay.mz-fullscreen .midi-zapisnik{gap:7px;}}
+
+/* 0.1.8.136 – více taktů; kompaktní ovládání. */
+.debug-overlay.mz-fullscreen #mzClose{flex:0 0 auto;min-width:0;width:auto;}
+.debug-overlay.mz-fullscreen .mz-controls button{flex:0 1 auto;min-width:0;}

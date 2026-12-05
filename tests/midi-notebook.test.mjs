@@ -68,3 +68,18 @@ test("MIDI zápisník: vyrovnání nemění čtvrťovou pomlku ani současný ak
  assert.equal(JSON.stringify(ctx.midiZapisnikPrepis({...akord,vyrovnat:true}).map(q=>q.pozice)),"[0,0,0]");
  assert.ok(html.includes('id="mzSmooth"'));assert.ok(css.includes(".debug-overlay.mz-fullscreen"));
 });
+
+test("MIDI zápisník: více taktů, ligatura a původní MIDI",()=>{
+ const take={bpm:60,rezim:"takty",konec:8000,events:[e(0,60,90),e(3000,60,0),e(3000,62,90),e(5000,62,0),e(5000,64,90),e(8000,64,0)]};
+ const orig=JSON.stringify(take),n=ctx.midiZapisnikPrepis(take),d=n.filter(q=>q.midi===62);
+ assert.equal(JSON.stringify(d.map(q=>[q.takt,q.pozice,q.delka,q.vazbaZpet,q.vazbaDal])),"[[0,12,4,false,true],[1,0,4,true,false]]");
+ assert.equal(JSON.stringify(ctx.midiZapisnikTakty(n,true)),"[0,1]");
+ assert.equal(JSON.stringify(take),orig);
+});
+test("MIDI zápisník: prázdný vnitřní takt a dlouhý tón přes dva takty",()=>{
+ const t={bpm:60,rezim:"takty",konec:13000,events:[e(0,60,90),e(1000,60,0),e(12000,62,90),e(13000,62,0)]};
+ assert.equal(JSON.stringify(ctx.midiZapisnikTakty(ctx.midiZapisnikPrepis(t),true)),"[0,1,2,3]");
+ const n=ctx.midiZapisnikPrepis({...t,events:[e(0,48,90),e(9000,48,0)]});
+ assert.equal(JSON.stringify(n.map(q=>q.delka)),"[16,16,4]");
+ assert.ok(html.includes('id="mzRecordMulti"'));
+});

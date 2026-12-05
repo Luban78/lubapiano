@@ -1,3 +1,9 @@
+## 0.1.8.136 – MIDI zápisník: více taktů
+
+- Nový režim více taktů, první tón spouští průběžný metronom, počítání taktů a dob, ukončení ručně. Přepis všech taktů po zastavení, nikoli živě.
+- Dlouhé tóny rozdělené na notové hodnoty s ligaturami, mezilehlé prázdné takty a pomlky, jednotné osnovy. Původní MIDI zůstává nezměněné.
+- Základní mřížka po osminách, podrobná po šestnáctinách. Vyrovnání speciální fráze stále jen v režimu jednoho taktu.
+
 ## 0.1.8.135 – MIDI zápisník: celá obrazovka, trámce, akordy
 
 - Zápisník využívá celou dostupnou plochu, má pevnou hlavičku a neukazuje zbytek diagnostiky.
