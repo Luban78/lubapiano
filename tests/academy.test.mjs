@@ -314,3 +314,26 @@ test("Béčko se vykreslí před hlavičkou ve výšce nesnížené noty",()=>{
  const znak=n.skupina.children.find(x=>x.attrs.class==="score-accidental");
  assert.equal(znak.txt,"♭");assert.ok(znak.attrs.x<0);
 });
+
+test("Lekce 41–43: dvacet tónů, správná platnost posuvky a předznamenání",()=>{
+ const gen=funkce("serieKontextovehoCteni");
+ for(const exam of [false,true]){
+  const n=gen("natural-reading",exam,()=>.4);
+  assert.equal(n.length,20);
+  for(let i=0;i<n.length;i+=2){assert.ok(["♯","♭"].includes(n[i].zapis.znak));assert.equal(n[i+1].zapis.znak,"♮");assert.equal(n[i].zapis.zaklad,n[i+1].midi);assert.equal(n[i].zapis.zaklad,n[i+1].zapis.zaklad);}
+  assert.ok(n.some(x=>x.zapis.nazev==="Eis"&&x.midi===65));assert.ok(n.some(x=>x.zapis.nazev==="Fes"&&x.midi===64));
+  const b=gen("bar-accidentals",exam,()=>.4);assert.equal(b.length,20);
+  for(let i=0;i<b.length;i+=4){assert.equal(b[i].takt,2);assert.equal(b[i].midi,b[i+1].midi);assert.equal(b[i+1].zapis.znak,null);assert.equal(b[i+2].midi,b[i].zapis.zaklad);assert.equal(b[i+2].zapis.znak,null);assert.equal(b[i+3].midi,b[i+2].midi);}
+  const k=gen("key-signature-reading",exam,()=>.4);assert.equal(k.length,20);
+  assert.equal(new Set(k.map(x=>x.tonina)).size,4);
+  const map={"G dur":{65:66},"F dur":{71:70},"D dur":{60:61,65:66},"B dur":{64:63,71:70}};
+  for(const p of k){assert.equal(p.midi,map[p.tonina][p.zapis.zaklad]??p.zapis.zaklad);assert.equal(p.zapis.znak,null);assert.ok(p.predznamenani.length>=1);}
+ }
+ const p={zkousky:Array(LEKCE.length).fill(0)},unlock=funkce("lekceOdemcena",{LEKCE,postupAkademie:p});
+ for(let i=40;i<=42;i++){assert.equal(unlock(i),false);p.zkousky[i-1]=2;assert.equal(unlock(i),true);}
+});
+test("Kontextové čtení: čtyři noty a pevné hranice při různých šířkách",()=>{
+ const f=funkce("rozlozeniKontextovehoCteni");
+ for(const w of [260,320,720,1280]){const p=f(w,180);assert.equal(p.x.length,4);assert.ok(p.x[0]>p.leva&&p.x[3]<p.prava);assert.ok(p.x.every((x,i)=>i===0||x>p.x[i-1]));}
+ assert.match(js,/if\(noty\[0\]\.takt===2\)/);assert.match(js,/class:"score-key-signature"/);
+});
