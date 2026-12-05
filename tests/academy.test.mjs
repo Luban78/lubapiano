@@ -355,6 +355,7 @@ test("Harmonický kvíz: správný počet stupňů a půltónů, všechny odpov�
  for(const krok of ["interval-number-quiz","interval-quality-quiz","triad-quality-quiz"])for(const exam of [false,true])for(const rnd of [()=>0,()=>.4,()=>.999]){
   const a=g(krok,exam,rnd);assert.equal(a.length,20);
   assert.equal(new Set(a.map(x=>x.harmonie.cil)).size,moznosti(krok).length);
+  if(krok==="interval-quality-quiz")assert.equal(new Set(a.map(x=>x.harmonie.napoveda)).size,12);
   for(const x of a){
    const q=x.harmonie,n=q.noty;assert.equal(x.stav,null);
    assert.ok(n.every(x=>Math.abs(x.midi-x.zapis.zaklad)<=1));
@@ -375,4 +376,23 @@ test("Harmonický kvíz: první chyba se nezapomene, pauza a MIDI nepřeskakují
  f("Dur");assert.equal(q.stav,"bad");assert.equal(ctx.index,1);
  f("Moll");assert.equal(n.stav,"ok");assert.equal(ctx.hotovo,true);
  assert.match(js,/function odpovez\([^\n]*\{\n  if\(typeof jeHarmonickyKviz/);
+});
+
+test("Harmonický kvíz: osnova s trojzvukem a skrytá nápověda ve zkoušce",()=>{
+ const svg=(tag,attrs={},txt)=>({tag,attrs,txt,children:[],append(...x){this.children.push(...x)},setAttribute(k,v){this.attrs[k]=v},replaceChildren(){this.children=[]},getBoundingClientRect(){return {width:320,height:180}},querySelector(sel){return this.children.find(x=>"."+x.attrs.class===sel)}});
+ const root=svg("svg"),g=funkce("serieHarmonickehoKvizu",{moznostiHarmonickehoKvizu:funkce("moznostiHarmonickehoKvizu")});
+ const ctx={ui:{svg:root},svg,cviceni:g("triad-quality-quiz",false,()=>.4),index:0,animaceKlidu:null,stavSvg:null,lekceRezim:"practice",vyskaNoty:(m,k,h,r)=>h+4*r-(m-64)*r/3,barvaNoty:funkce("barvaNoty")};
+ ctx.kresliJednuNotu=funkce("kresliJednuNotu",ctx);const draw=funkce("vykresliHarmonickyKviz",ctx);draw();
+ const noty=root.children.filter(x=>x.tag==="g");assert.equal(noty.length,3);assert.equal(new Set(noty.map(x=>x.attrs.transform)).size,1);assert.equal(root.children.filter(x=>x.tag==="line").length,6);
+ assert.ok(root.children.some(x=>x.txt?.includes("půltónů")));
+ ctx.lekceRezim="exam";draw();assert.ok(!root.children.some(x=>x.txt?.includes("půltónů")));
+ ctx.cviceni=g("interval-number-quiz",true,()=>.4);draw();assert.equal(root.children.filter(x=>x.tag==="g").length,2);
+});
+test("Harmonický kvíz: tlačítka se nepletou do běžného výběru not",()=>{
+ const el=()=>({children:[],append(...x){this.children.push(...x)},replaceChildren(){this.children=[]},addEventListener(k,v){this[k]=v}});
+ const cls=new Set(),ui={shell:{classList:{contains:k=>cls.has(k),toggle(k,v){v?cls.add(k):cls.delete(k)}}},keyboard:el(),names:el(),inputTitle:el(),inputHint:el()};
+ let aktivni=true,odpoved=null,obnoveno=0;
+ const ctx={ui,jeHarmonickyKviz:()=>aktivni,LEKCE:[{krok:"triad-quality-quiz"}],vybranaLekce:0,moznostiHarmonickehoKvizu:funkce("moznostiHarmonickehoKvizu"),document:{createElement:el},odpovezHarmonickyKviz:x=>{odpoved=x},vytvorNazvy(){obnoveno++},volba:{answer:"keyboard",clef:"treble"},window:{innerWidth:375,innerHeight:800},presnaDotykovaOdpoved:()=>true};
+ const f=funkce("prepniOdpoved",ctx);f();assert.equal(ui.keyboard.hidden,true);assert.equal(ui.names.hidden,false);assert.equal(ui.names.children.length,2);ui.names.children[0].click();assert.equal(odpoved,"Dur");assert.ok(cls.has("harmony-quiz-mode"));
+ aktivni=false;f();assert.equal(obnoveno,1);assert.equal(ui.keyboard.hidden,false);assert.equal(ui.names.hidden,true);assert.ok(!cls.has("harmony-quiz-mode"));
 });
