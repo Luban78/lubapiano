@@ -2593,3 +2593,18 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 @media (orientation:landscape) and (max-height:650px){.final-bar-status{min-height:25px;padding:0 6px;}.final-bar-status strong{font-size:17px;}}
 
 .final-bar-status{grid-template-columns:auto minmax(0,1fr);}.final-bar-status strong{white-space:normal;line-height:1.05;}
+
+/* 0.1.8.120 – pevné skupiny taktů, odpočet a barva skutečného držení */
+.final-bar-status{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);height:60px;min-height:60px;box-sizing:border-box;flex:0 0 auto;}
+.final-bar-status strong{justify-self:center;text-align:center;}
+.final-bar-status[data-phase="countdown"] strong{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font-size:30px;font-weight:850;line-height:1;background:radial-gradient(circle,#102e39 61%,transparent 64%),conic-gradient(from -90deg,#62e2ef var(--countdown-progress,360deg),#294b58 0);}
+.final-still-mode .rhythm-note.is-active .rhythm-note-dot{fill:#61dce9;}
+.final-still-mode .rhythm-note.is-correct .rhythm-note-dot{fill:#79e5b2;}
+.final-still-mode .rhythm-note.is-incorrect .rhythm-note-dot{fill:#ffabab;}
+.final-still-mode .rhythm-note.is-active .rhythm-tie{stroke:#61dce9;}
+.final-still-mode .rhythm-note.is-correct .rhythm-tie{stroke:#79e5b2;}
+.final-still-mode .rhythm-note.is-incorrect .rhythm-tie{stroke:#ffabab;}
+@media (orientation:landscape) and (max-height:650px){
+ .final-bar-status{height:44px;min-height:44px;padding:0 6px;}
+ .final-bar-status[data-phase="countdown"] strong{width:42px;height:42px;font-size:26px;}
+}
