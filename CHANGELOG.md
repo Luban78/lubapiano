@@ -1,5 +1,9 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.126 – Vývojové odemčení a srozumitelné počty
+- Akademie: u kapitoly s nepovinnými lekcemi uvádí celkový počet a nepovinné lekce, pokrok označuje jako povinný. Trioly nadále neblokují postup.
+- Debug Hub v Akademii: jednorázová potvrzená lokální akce označí lekci 38 za splněnou pro test lekce 39, bez změny ostatních výsledků. Při chybě úložiště se stav vrátí.
+
 ## 0.1.8.125 – Praktické posuvky a lekce 39
 - Lekce 0: dvanáct praktických úkolů s černými klávesami, barevné zvýraznění a příklady Eis/Ces na bílých. Stávající postup bez přečíslování.
 - Pokročilé čtení: lekce 39, pět běžných křížků v houslovém klíči, dvacet samostatných not v tréninku a zkoušce, skutečná poloha hlavičky oddělená od MIDI. Odemčení po lekci 38. Béčka a taktové posuvky budou další samostatné lekce.
