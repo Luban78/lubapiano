@@ -106,7 +106,8 @@ test("Závěr: běžná pomlka toleruje hranice, nikoliv hraní uvnitř",()=>{
 test("Klid: rozdělení a spojení celé melodie bez změny rytmu a tónů",()=>{
  const n=fn("vygenerujZaverecnouMelodii")(()=>.4),takty=fn("rozdelZaverecneTakty")(n);
  assert.equal(takty.length,8);for(const t of takty){assert.equal(t.length,16);assert.ok(t.every((p,i)=>p.zacatekNoty<=i&&p.zacatekNoty>=0));}
- assert.deepEqual(fn("spojZaverecneTakty")(takty),n);
+ // Funkce fn() vytváří samostatné VM kontexty; sjednotíme prototypy, nikoli data.
+ assert.deepEqual(structuredClone(fn("spojZaverecneTakty")(takty)),structuredClone(n));
 });
 test("Klid: trénink opakuje jen chybný takt, zkouška nefalšuje první pokus",()=>{
  const f=fn("rozhodniZaverecnyTakt"),n=serie([[4,60],[12,62]]);
