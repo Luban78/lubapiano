@@ -256,25 +256,19 @@ test("Celá nota v rytmu bez linky se kreslí prázdnou hlavičkou bez nožičky
   assert.deepEqual(Array.from(noty[0].children, (n) => n.tag), ["ellipse"]);
 });
 
-test("Lekce 31 a 32 se odemknou až po dvou zkouškách předchozí lekce", () => {
-  const postupAkademie = {zkousky: Array(37).fill(0)};
-  postupAkademie.zkousky.fill(2, 0, 29);
-  const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie});
-  assert.equal(odemcena(29), true);
-  assert.equal(odemcena(30), false);
-  postupAkademie.zkousky[29] = 1;
-  assert.equal(odemcena(30), false);
-  postupAkademie.zkousky[29] = 2;
-  assert.equal(odemcena(30), true);
-  assert.equal(odemcena(31), false);
-  postupAkademie.zkousky[30] = 1;
-  assert.equal(odemcena(31), false);
-  postupAkademie.zkousky[30] = 2;
-  assert.equal(odemcena(31), true);
-  assert.deepEqual(postupAkademie.zkousky.slice(0,31), Array(31).fill(2));
-  assert.equal(odemcena(32), false);
-  postupAkademie.zkousky[31] = 2;
-  assert.equal(odemcena(32), true);assert.equal(odemcena(33),false);postupAkademie.zkousky[32]=2;assert.equal(odemcena(33),true);assert.equal(odemcena(34),true);
+test("Základní pomlky a další hlavní lekce nečekají na bonusový rytmus", () => {
+  const postupAkademie={zkousky:Array(LEKCE.length).fill(0)};
+  postupAkademie.zkousky.fill(2,0,23);
+  const odemcena=funkce("lekceOdemcena",{LEKCE,postupAkademie});
+  assert.equal(odemcena(29),true);assert.equal(odemcena(30),true);
+  assert.equal(odemcena(31),false);postupAkademie.zkousky[30]=1;
+  assert.equal(odemcena(31),false);postupAkademie.zkousky[30]=2;
+  assert.equal(odemcena(31),true);assert.equal(odemcena(32),false);
+  postupAkademie.zkousky[31]=2;assert.equal(odemcena(32),true);
+  assert.equal(odemcena(33),false);postupAkademie.zkousky[32]=2;
+  assert.equal(odemcena(33),true);assert.equal(odemcena(34),true);
+  assert.ok(postupAkademie.zkousky.slice(23,30).every(v=>v===0));
+  assert.equal(postupAkademie.zkousky[33],0);
 });
 
 test("Nastavení pomlk a hlasitosti metronomu se zobrazí pouze v příslušných lekcích", () => {
