@@ -2664,3 +2664,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .intro-black-key.intro-key-hint{background:#238c9c;box-shadow:inset 0 0 0 2px #b1f8fb;z-index:2;}
 .intro-black-key.intro-accidental-label{color:#eaf9fb;font-size:clamp(7px,1.9vw,11px);font-weight:750;line-height:1.05;white-space:normal;overflow-wrap:anywhere;padding:2px;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding-bottom:8px;}
 .score-accidental{pointer-events:none;}
+
+/* 0.1.8.126 – vývojová akce pouze v Debug Hubu Akademie */
+.debug-test-action[hidden]{display:none!important;}
+.debug-test-action{font-size:12px;}
+@media (orientation:landscape) and (max-height:500px){.debug-test-action{grid-column:1;}}
