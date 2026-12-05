@@ -2698,7 +2698,9 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .mz-score{display:grid;gap:12px;min-width:0;}
 .mz-score section{min-width:0;display:grid;gap:6px;border-top:1px solid #396779;padding-top:8px;}
 .mz-score-scroll{overflow-x:auto;min-width:0;}
-.mz-score-scroll svg{display:block;width:820px;max-width:none;height:auto;}
+.mz-score-scroll svg{display:block;width:100%;height:auto;margin-inline:auto;}
+.mz-score-scroll{overflow-x:hidden;}
+.midi-zapisnik,.mz-score,.mz-score section{max-width:100%;min-width:0;}
 .mz-note-list{white-space:pre-line;user-select:text;-webkit-user-select:text;}
 #mzStatus{color:#91ebed;}
 @media (orientation:landscape) and (max-height:500px){#debugMidiNotebook{grid-column:1;}.midi-zapisnik{grid-column:1/-1;}}

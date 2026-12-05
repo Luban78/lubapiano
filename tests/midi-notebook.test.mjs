@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+const app=fs.readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+const html=fs.readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
+const css=fs.readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+const ctx=vm.createContext({});
+vm.runInContext(app.slice(app.indexOf("function midiZapisnikNoty("),app.indexOf("let midiZapisnikData=")),ctx);
+const e=(t,m,v)=>({t,data:[144,m,v]});
+const z={bpm:60,rezim:"takt",konec:4130,events:[e(100,60,90),e(900,60,0),e(1100,62,90),e(1900,62,0),e(2100,64,90),e(2900,64,0),e(3100,65,90),e(4100,65,0)]};
+test("MIDI zápisník: C D E F jako čtyři čtvrťové v jednom taktu",()=>{
+ const n=ctx.midiZapisnikPrepis(z);
+ assert.equal(JSON.stringify(n.map(q=>[q.midi,q.pozice,q.delka,q.takt])),JSON.stringify([[60,0,4,0],[62,4,4,0],[64,8,4,0],[65,12,4,0]]));
+});
+test("MIDI zápisník: dvě půlové a celá nota",()=>{
+ const pul={...z,events:[e(100,60,90),e(2000,60,0),e(2100,64,90),e(4100,64,0)]};
+ assert.equal(JSON.stringify(ctx.midiZapisnikPrepis(pul).map(q=>q.delka)),"[8,8]");
+ const cela={...z,events:[e(100,60,90),e(4100,60,0)]};
+ assert.equal(ctx.midiZapisnikPrepis(cela)[0].delka,16);
+});
+test("MIDI zápisník: plán poslechu zachová kanál, velocity, pedál a skutečné délky, bez mutace",()=>{
+ const take={...z,events:[{t:0,data:[176,64,127]},...z.events,{t:4200,data:[176,64,0]}]};
+ const orig=JSON.stringify(take),p=ctx.midiZapisnikPlanPrehravani(take);
+ assert.equal(p.events[1].t,0);
+ assert.equal(p.events[2].t,800);
+ assert.equal(p.events.at(-1).t,4100);
+ assert.equal(p.events[0].data[1],64);
+ assert.equal(p.events[1].data[2],90);
+ assert.equal(JSON.stringify(take),orig);
+ assert.equal(ctx.midiZapisnikPlanPrehravani({events:[]}),null);
+});
+test("MIDI zápisník: nový režim i poslech a responzivní osnova",()=>{
+ for(const id of ["mzRecordBar","mzRecord","mzPlay","mzStop"])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(css,/\.mz-score-scroll svg\{display:block;width:100%;/);
+ assert.ok(app.includes('lubapiano-midi-zapisnik-01'));
+});

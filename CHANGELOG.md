@@ -1,3 +1,9 @@
+## 0.1.8.133 – MIDI zápisník: jeden takt a poslech
+
+- Samostatný jednoduchý test 4/4: první tón spustí čtyři doby, průběžný záznam a automatické uložení. Volná nahrávka a stará data zůstávají dostupné.
+- Přehrávání původního časování, note on/off a sustain CC64 přes interní piano; lze zastavit. Dynamika zvuku není zatím přesnou reprodukcí velocity.
+- Celý takt se vejde do šířky panelu, jednoduchý zápis jedné ruky používá jednu osnovu. Testovací mřížka osminových, čtvrťových, půlových a celých not. Bez automatických pomlk, vazeb a rozpoznávání rukou.
+
 # LubaPiano – historie verzí
 
 ## 0.1.8.132 – Experimentální MIDI zápisník
