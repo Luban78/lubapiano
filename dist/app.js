@@ -724,6 +724,8 @@ function ucitelPodminky() {
     metronom:rytmus&&!cteni&&zvukZapnuty&&(!drzeni||akademieVolby.metronomDelek!==false)};
 }
 function zacniPokusUcitel() {
+  // Teoretické kvízy mají vlastní hodnocení, neprofilují klavírní vstup.
+  if(typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz()){ucitelPokus=null;return;}
   ucitelPokus=akademieAktivni&&ucitelData&&!(typeof bonusAktivni!=="undefined"&&bonusAktivni)?LubaUcitel.novyPokus(ucitelPodminky()):null;
 }
 // Měříme jen první skutečnou odpověď na připravenou klidnou notu.
@@ -5260,7 +5262,7 @@ function spustCviceni() {
     return;
   }
   spusteno = true;
-  if(typeof zacniPokusUcitel==="function"&&!(typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz()))zacniPokusUcitel();
+  if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
   if (jeKompaktniDisplej(window.innerWidth, window.innerHeight) && !soustredeniRucne) nastavSoustredeni(true);
   bezi = true;
   posledniSnimek = 0;
