@@ -36,21 +36,17 @@ test("Lekce 23–25 jsou skutečné délkové lekce a navazují na ně další",
   assert.equal(jeSmes(24), true);
 });
 
-test("Další šestnáctinové se odemknou až po dvou zkouškách předchozí lekce", () => {
-  const postupAkademie = {zkousky: Array(37).fill(0)};
+test("Náročné krátké hodnoty jsou dostupné jako samostatné bonusy po lekci 23", () => {
+  const postupAkademie = {zkousky: Array(LEKCE.length).fill(0)};
   postupAkademie.zkousky.fill(2, 0, 22);
   const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie});
-  assert.equal(odemcena(22), true);
-  assert.equal(odemcena(23), false);
-  postupAkademie.zkousky[22] = 1;
-  assert.equal(odemcena(23), false);
-  postupAkademie.zkousky[22] = 2;
-  assert.equal(odemcena(23), true);
-  postupAkademie.zkousky[23] = 2;
-  assert.equal(odemcena(24), true);
-  postupAkademie.zkousky[24] = 2;
-  assert.equal(odemcena(25), true, "dvaatřicetinová už navazuje na šest délek");
-  assert.equal(odemcena(26), false, "lekce 27 počká na dvě zkoušky z lekce 26");
+  assert.equal(odemcena(22),true);
+  for(let i=23;i<=30;i++)assert.equal(odemcena(i),false);
+  postupAkademie.zkousky[22]=1;assert.equal(odemcena(30),false);
+  postupAkademie.zkousky[22]=2;
+  for(let i=23;i<=30;i++)assert.equal(odemcena(i),true);
+  assert.ok(postupAkademie.zkousky.slice(23,30).every(v=>v===0));
+  assert.equal(odemcena(31),false);
 });
 
 test("Šestnáctinová je opravdu čtvrt doby; smíšená nota mění délku s aktuálním krokem", () => {
