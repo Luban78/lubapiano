@@ -193,3 +193,15 @@ test("Klid: změna rozměrů překreslí pouze osnovu bez resetu taktu",()=>{
  const f=fn("obnovRozmeryKlidoveOsnovy",ctx);f();f();assert.equal(pocet,1);assert.equal(ctx.finaleTakty.poradi,2);assert.equal(ctx.finaleTakty.faze,"run");
  ctx.aktualniObrazovka="lesson";box="0 0 320 280";f();assert.equal(pocet,1);
 });
+
+test("Klid: linka a výsledky sdílejí pevnou plochu bez změny výšky osnovy",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+ const od=html.indexOf('id="finalBarTools"'),doT=html.indexOf('id="eighthGuide"',od);
+ assert.ok(od>=0&&doT>od);
+ const panel=html.slice(od,doT);
+ assert.match(panel,/id="finalBarErrors"/);assert.match(panel,/id="rhythmHelpArea"/);
+ assert.match(css,/\.final-bar-tools\{display:contents;\}/);
+ assert.match(css,/#finalBarTools\{[\s\S]*?height:96px;min-height:96px;max-height:96px/);
+ assert.match(css,/#finalBarTools #finalBarErrors\{\s*grid-area:1\/1/);
+ assert.match(css,/#finalBarTools\{flex-basis:60px;height:60px;min-height:60px;max-height:60px/);
+});
