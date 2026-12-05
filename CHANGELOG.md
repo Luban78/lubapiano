@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.130 – Intervaly a trojzvuky
+- Lekce 44–46: rozpoznávání velikosti intervalu, malých/velkých/čistých intervalů a durových/mollových trojzvuků v základní poloze. 20 otázek, dvě bezchybné zkoušky, pevná osnova, bez měření času. Trénink s vysvětlením, zkouška bez nápovědy. Tlačítka fungují i při připojeném MIDI. Zatím bez hodnocení souběžné hry akordů. Číslování a původní lekce beze změny.
+
 ## 0.1.8.129 – Odrážky, taktové posuvky a první předznamenání
 - Lekce 41–43: pět pevných čtyřnotových ukázek na sérii. Odrážky včetně Eis a Fes, platnost posuvky do taktové čáry, předznamenání G/F/D/B dur. Kontext zůstává viditelný, bez pohybu a hodnocení rytmu; dotyk a MIDI, dvě bezchybné zkoušky. Číslování a stávající pokrok zachovány. Další tóniny a intervaly později.
 
