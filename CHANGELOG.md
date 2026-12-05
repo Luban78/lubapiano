@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.120 – Čitelný klid po taktech
+- Lekce 38: pevné skupiny 1–4 taktů podle šířky osnovy, kruhový odpočet nad osnovou, tyrkysová při správném stisku, zelená až po správné délce, červená po chybě. Odlišený závěrečný klik a konkrétní důvod chyby taktu. Hodnocení a průběh zkoušky po jednom taktu beze změny.
+
 ## 0.1.8.119 – Závěrečná melodie po taktech
 - Klid jako výchozí režim lekce 38, Pohyb jako volitelný. Celý takt je zobrazen bez posunu. Vlastní odpočet a poslech taktu, trénink opakuje chybný takt, zkouška hodnotí první dokončený pokus každého taktu. Uložení až po celé melodii, dvě bezchybné zkoušky. Režim se pamatuje odděleně.
 
