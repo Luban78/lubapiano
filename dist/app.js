@@ -66,7 +66,7 @@ const LEKCE = [
   {nazev: "Závěrečná výzva: délky a rytmus", typ:"duration", nepovinna: true, krok:"rhythm-final", klic:"treble", noty:[60,62,64,65,67], rada:"Zahraj krátkou novou melodii z osmi čtyřdobých taktů v rozsahu C4–G4. Celé, půlové, čtvrťové, osminové, šestnáctinové, tečky, jednoduché ligatury a běžné pomlky. V tréninku si melodii poslechni; ve dvou zkouškách hraj bez pomocné linky. Tempo si nastav podle sebe."},
   {nazev:"Křížky – čtení zvýšených tónů", krok:"sharp-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Křížek ♯ před notou zvýší tón o jeden půltón. Hlavička zůstane na stejné lince nebo ve stejné mezeře jako původní nota. C → Cis, D → Dis, F → Fis, G → Gis, A → Ais. Všechny tyto tóny leží na černých klávesách. Pozor: Eis a His leží na bílých klávesách; těm se budeme věnovat později. Dnes čteme samostatné noty mimo takty, takže každý symbol hodnotíme nezávisle. Nejdřív si všimni polohy hlavičky, potom křížku a zahraj klávesu. V klidu máš dost času; délku držení neměříme. Dvě bezchybné zkoušky po dvaceti notách potvrdí zvládnutí."},
   {nazev:"Béčka – čtení snížených tónů", krok:"flat-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Béčko ♭ před notou sníží tón o jeden půltón. Hlavička zůstane na stejné lince nebo ve stejné mezeře jako původní nota. D → Des, E → Es, G → Ges, A → As, H → B (česky). Zahraj klávesu o půltón vlevo. Cis a Des znějí stejně, ale jejich hlavičky jsou v jiné výšce. V této lekci čteme samostatné noty mimo takty. Ces a Fes leží na bílých klávesách; přijdou později. Nejprve si všimni polohy hlavičky a potom béčka. Délku držení neměříme. Dvě bezchybné zkoušky po dvaceti notách potvrdí zvládnutí."},
-  {nazev:"Odrážky – návrat k přirozenému tónu", krok:"natural-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Odrážka ♮ ruší křížek nebo béčko pro stejnou výšku v daném taktu, případně předznamenání. Například Fis → F, B → H. Hlavička nemění svou polohu. Zahraj čtyři čtvrťové noty v každém z pěti taktů, bez měření času. Uvidíš i Eis (klávesa F) a Fes (klávesa E). Když se nota opakuje, sleduj vždy značku před ní. Dvě bezchybné zkoušky po dvaceti notách."},
+  {nazev:"Odrážky – návrat k přirozenému tónu", krok:"natural-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Odrážka ♮ ruší křížek nebo béčko pro stejný název tónu ve stejné oktávě do konce taktu, případně místně ruší předznamenání. Například Fis → F, B → H. Hlavička nemění svou polohu. Zahraj čtyři čtvrťové noty v každém z pěti taktů, bez měření času. Uvidíš i Eis (klávesa F) a Fes (klávesa E). Když se nota opakuje, sleduj vždy značku před ní. Dvě bezchybné zkoušky po dvaceti notách."},
   {nazev:"Posuvky uvnitř taktu", krok:"bar-accidentals", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Křížek, béčko nebo odrážka platí pro stejný tón ve stejné oktávě až do konce taktu, i když se značka neopakuje. Taktová čára tuto změnu ruší (pokud nejde o vázanou notu přes čáru). V této lekci nemáme předznamenání ani vazby. Čti vždy dvojici taktů 2/4: první obsahuje posuvku, druhý začíná znovu přirozeným tónem. Nespěchej, hodnotíme jen výšku. Dvě bezchybné zkoušky."},
   {nazev:"První předznamenání – G, F, D a B dur", krok:"key-signature-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Předznamenání za klíčem platí pro všechny oktávy daného tónu, v každém taktu, dokud se předznamenání nezmění nebo tón místně nezmění posuvka. G dur: Fis. F dur: B. D dur: Fis a Cis. B dur: B a Es. Čti čtyři noty v každém ukázkovém taktu, sleduj značky za klíčem. Zde žádné místní posuvky nejsou; předznamenání se mění mezi samostatnými ukázkami. Ve zkoušce název tóniny neukazujeme. Hodnotíme správnou výšku bez měření rytmu."},
 ];
@@ -4905,15 +4905,16 @@ function pripravCviceni() {
   if (casovacVysledku !== null) { clearTimeout(casovacVysledku); casovacVysledku = null; }
   skryjVysledky();
   zastavRytmus();
+  if(typeof kontextoveNastaveni!=="undefined"&&kontextoveNastaveni&&!(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni())){
+    if(akademieAktivni)Object.assign(volba,kontextoveNastaveni);
+    kontextoveNastaveni=null;prepniOdpoved();aktualizujRezimAkademie();
+  }
   if(typeof pouzijPlanPoloh==="function"&&!ucitelRidiPolohy())pouzijPlanPoloh();
   if(typeof pouzijPlanCteniUcitel==="function")pouzijPlanCteniUcitel();
   if(typeof pouzijPlanPoloh==="function"&&ucitelRidiPolohy())pouzijPlanPoloh();
   if(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni()){
     if(!kontextoveNastaveni)kontextoveNastaveni={mode:volba.mode,answer:volba.answer};
     volba.mode="still";volba.answer="keyboard";prepniOdpoved();aktualizujRezimAkademie();
-  }else if(typeof kontextoveNastaveni!=="undefined"&&kontextoveNastaveni){
-    if(akademieAktivni)Object.assign(volba,kontextoveNastaveni);
-    kontextoveNastaveni=null;prepniOdpoved();aktualizujRezimAkademie();
   }
   if(akademieAktivni&&["sharp-reading","flat-reading"].includes(LEKCE[vybranaLekce]?.krok)){volba.answer="keyboard";prepniOdpoved();}
   animaceKlidu = null;
@@ -4941,7 +4942,7 @@ function pripravCviceni() {
   ui.pause.textContent = "Pauza";
   ui.practiceTitle.textContent = akademieAktivni ? `Lekce ${vybranaLekce + 1}: ${LEKCE[vybranaLekce].nazev}` : "Poznávání not";
   ui.clefCaption.textContent = volba.clef === "both" ? (typeof volnyPar==="function"&&volnyPar()?"𝄞 + 𝄢 Obě ruce":"𝄞 + 𝄢 Střídání klíčů") : volba.clef === "treble" ? "𝄞 Houslový klíč" : "𝄢 Basový klíč";
-  ui.modeCaption.textContent = volba.mode === "moving" ? "Noty přijíždějí zprava" : "Noty čekají na odpověď";
+  ui.modeCaption.textContent = typeof jeKontextoveCteni==="function"&&jeKontextoveCteni()?"Pevné takty · bez měření času":volba.mode === "moving" ? "Noty přijíždějí zprava" : "Noty čekají na odpověď";
   ui.instructions.textContent = akademieAktivni
     ? lekceRezim === "exam"
       ? `Zkouška: dvacet náhodných not. Na první pokus musí být všechny správně.${volba.mode === "moving" ? " V pohybu rozhoduje i tempo." : " Bez časového tlaku."}`
