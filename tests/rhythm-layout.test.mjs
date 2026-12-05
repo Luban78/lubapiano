@@ -61,7 +61,8 @@ test('Návrh A přesune původní tlačítka jen ve focus landscape a vrátí je
 test('Návrh A drží čtyři doby uprostřed a kliknutelná tlačítka po stranách bez změny klaviatury', () => {
   assert.match(html, /<div class="rhythm-controls-row" id="rhythmControlsRow">\s*<div class="rhythm-beats" id="rhythmBeats"/);
   assert.match(css, /\.rhythm-controls-row \{ display: contents; \}/);
-  const design = css.split('/* Návrh A:')[1];
+  // Návrh A končí před návrhem C; pozdější nezávislé režimy sem nepatří.
+  const design = css.split('/* Návrh A:')[1]?.split('/* Návrh C:')[0];
   assert.ok(design);
   assert.match(design, /grid-template-columns: minmax\(0, 1fr\) minmax\(160px, 220px\) minmax\(0, 1fr\);/);
   assert.match(design, /\.rhythm-controls-row #rhythmListen \{\s*grid-column: 1;/);
@@ -107,4 +108,13 @@ test('Rozšíření osnovy na tabletu je oddělené od mobilního návrhu D2 a p
   }
   assert.match(block, /\.sheet-holder \{flex:1;min-height:0;/);
   assert.match(block, /\.music-sheet \{height:100%;min-height:0;/);
+});
+
+test('Harmonické kvízy zobrazují odpovědi jen ve vlastním režimu, nikoli v rytmických lekcích', () => {
+  const block=css.split('/* 0.1.8.130 – teoretické volby')[1];
+  assert.ok(block);
+  const selectors=Array.from(block.matchAll(/^\s*([^{}\n]+)\s*\{/gm),m=>m[1].trim()).filter(x=>x.includes('.input-card'));
+  assert.ok(selectors.length>=2);
+  assert.ok(selectors.every(x=>x.includes('.harmony-quiz-mode')));
+  assert.match(js,/ui\.shell\?\.classList\?\.toggle\?\.\("harmony-quiz-mode",kviz\)/);
 });
