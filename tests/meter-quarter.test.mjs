@@ -7,7 +7,7 @@ const html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
 const LEKCE=vm.runInNewContext(js.slice(js.indexOf("const LEKCE ="),js.indexOf("\n];",js.indexOf("const LEKCE ="))+3)+"\nLEKCE");
 function fn(n,ctx={}){const i=js.indexOf("function "+n+"(");return vm.runInNewContext("("+js.slice(i,js.indexOf("\n}",i)+2)+")",ctx);}
 test("Takty: lekce 35 dostupná po 34, žádný zásah do pokroku",()=>{
- assert.equal(LEKCE[34].krok,"meter-quarter");assert.equal(LEKCE[35].pripravujeme,true);
+ assert.equal(LEKCE[34].krok,"meter-quarter");assert.equal(LEKCE[34].typ,"theory");assert.equal(LEKCE[35].typ,"theory");assert.equal(LEKCE[36].pripravujeme,true);
  const ctx={LEKCE,postupAkademie:{zkousky:Array(37).fill(0)}},f=fn("lekceOdemcena",ctx),v=fn("lzeOtevritVizualniTrioly",ctx);
  assert.equal(f(34),false);assert.equal(v(34),false);ctx.postupAkademie.zkousky[33]=2;assert.equal(f(34),true);assert.equal(v(34),true);assert.equal(f(35),false);
 });
@@ -68,4 +68,29 @@ test("Takty: po poslechu a během odpočtu je první nota připravená",()=>{
  f(0,null);assert.equal(proud.transform,"translate(0.00 0)");
  for(const ms of [1000,2000,3000,4000,4999,5000]){f(ms,{typ:"run",zacatek:5000});assert.equal(proud.transform,"translate(0.00 0)");}
  f(5500,{typ:"run",zacatek:5000});assert.equal(proud.transform,"translate(-32.00 0)");
+});
+
+test("Teorie: dokončení jedním potvrzením, bez změny předchozích výsledků",()=>{
+ const p={zkousky:Array(37).fill(0)};p.zkousky.fill(2,0,34);
+ const f=fn("dokonceniTeorie");let zapisy=0;const uloz=()=>{zapisy++;return true};
+ assert.equal(f(35,LEKCE,p,uloz),false);assert.equal(f(33,LEKCE,p,uloz),false);
+ assert.equal(f(34,LEKCE,p,uloz),true);assert.equal(p.zkousky[34],2);assert.equal(zapisy,1);
+ assert.equal(f(34,LEKCE,p,uloz),true);assert.equal(zapisy,1);
+ assert.equal(f(35,LEKCE,p,()=>false),false);assert.equal(p.zkousky[35],0);
+ assert.equal(f(35,LEKCE,p,uloz),true);assert.equal(p.zkousky[35],2);assert.ok(p.zkousky.slice(0,36).every(x=>x===2));assert.equal(p.zkousky[36],0);
+});
+test("6/8 a 3/4: stejných šest osmin, rozdílné seskupení",()=>{
+ const f=fn("vizualniSlozenyTaktPlan");
+ for(const bpm of [20,30,40,50,60]){
+ const a=f(2,bpm),b=f(3,bpm);assert.equal(a.length,12);assert.equal(b.length,12);
+ assert.equal(a.map(n=>n.cas).join(","),b.map(n=>n.cas).join(","));
+ assert.equal(a.filter(n=>n.duraz).map(n=>n.index).join(","),"0,2,4,0,2,4");
+ assert.equal(b.filter(n=>n.duraz).map(n=>n.index).join(","),"0,3,0,3");
+ }
+ assert.match(html,/id="visualCompoundContent"/);
+});
+test("6/8: šest hlaviček a dva trámce, 3/4 tři trámce",()=>{
+ const svg=(tag,attrs={},text)=>({tag,attrs,text,children:[],append(...x){this.children.push(...x)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v}});
+ const root=svg("svg"),f=fn("vykresliSlozenyTakt",{svg});
+ for(const n of [2,3]){f(root,n);assert.equal(root.children.filter(x=>x.attrs.class==="visual-rhythm-note").length,6);assert.equal(root.children.filter(x=>x.tag==="line"&&x.attrs["stroke-width"]===5).length,6/n);}
 });

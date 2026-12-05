@@ -2570,3 +2570,10 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .visual-meter-content {grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
  .visual-meter-content > p {grid-column:1/-1;}
 }
+
+/* 0.1.8.116 – teoretický výklad 6/8 */
+.compound-parts {display:flex;gap:6px;margin-left:25%;}
+.compound-group {flex:1;display:flex;gap:2px;min-width:0;padding:4px;border:1px solid #397080;border-radius:6px;}
+.compound-group span {flex:1;text-align:center;padding:5px 0;background:#23717e;border-radius:3px;color:white;font-size:12px;}
+.compound-group span.meter-accent {font-weight:750;border:1px solid #62d5e0;}
+.compound-group span.is-playing {background:#62d5e0;color:#082b36;}
