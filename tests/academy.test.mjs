@@ -17,8 +17,8 @@ function funkce(jmeno, context = {}) {
   return vm.runInNewContext(`(${js.slice(zac, kon)})`, context);
 }
 
-test("Akademie má 11 lekcí čtení not a 38 lekcí celkem", () => {
-  assert.equal(LEKCE.length, 38);
+test("Akademie má 11 základních lekcí čtení not a 39 lekcí celkem", () => {
+  assert.equal(LEKCE.length, 39);
   assert.deepEqual(Array.from(LEKCE[0].noty), [64, 65, 67]);
   assert.ok(LEKCE[1].noty.length > LEKCE[0].noty.length);
   assert.equal(LEKCE[4].klic, "bass");
@@ -52,12 +52,12 @@ test("Postup Akademie ignoruje poškozená data a drží se nejvýše dvou zkou�
     localStorage: {getItem: () => JSON.stringify(ulozene)},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, ...Array(36).fill(0)]);
+  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, ...Array(37).fill(0)]);
   const chyba = funkce("nactiPostupAkademie", {
     localStorage: {getItem: () => "{bad json"},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(chyba().zkousky), Array(38).fill(0));
+  assert.deepEqual(Array.from(chyba().zkousky), Array(39).fill(0));
 });
 
 test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klíče", () => {
@@ -112,7 +112,7 @@ test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen 
     localStorage: {getItem: () => JSON.stringify(staraData)}, TRENER_KLIC: "test",
     LEKCE, bezpecnyPocet: funkce("bezpecnyPocet"),
   })();
-  assert.equal(trener.lekce.length, 38);
+  assert.equal(trener.lekce.length, 39);
   assert.equal(trener.lekce[0].pocet, 3);
   assert.equal(trener.lekce[4].pocet, 3);
   assert.equal(trener.lekce[7].pocet, 3);
@@ -260,4 +260,29 @@ test("Cvičení a neúplná zkouška neodemknou lekci; dvě 100% zkoušky ano", 
   vyhodnot(20, 100);
   assert.equal(postupAkademie.zkousky[0], 2);
   assert.equal(ulozeni.length, 2);
+});
+
+test("Lekce 39: všech pět křížků má správnou klávesu i přirozenou polohu",()=>{
+ const f=funkce("zapisKrizku");
+ for(const [m,z,n] of [[61,60,"Cis"],[63,62,"Dis"],[66,65,"Fis"],[68,67,"Gis"],[70,69,"Ais"]]){
+  const p=f(m);assert.equal(p.zaklad,z);assert.equal(p.znak,"♯");assert.equal(p.nazev,n);
+ }
+ assert.equal(f(64),null);
+ const ctx={zapisKrizku:f},g=funkce("serieKrizku",ctx);
+ for(const exam of [false,true]){
+  const a=g(20,exam,()=>.4);assert.equal(a.length,20);
+  assert.equal(new Set(a.filter(x=>x.zapis).map(x=>x.midi)).size,5);
+  assert.ok(a.every(x=>x.midi>=60&&x.midi<=71));
+ }
+ const postupAkademie={zkousky:Array(39).fill(0)};
+ const odemkni=funkce("lekceOdemcena",{LEKCE,postupAkademie});
+ assert.equal(odemkni(38),false);postupAkademie.zkousky[37]=2;assert.equal(odemkni(38),true);
+});
+test("Křížek se kreslí před hlavičkou ve výšce základní noty",()=>{
+ const svg=(tag,attrs={},txt)=>({tag,attrs,txt,children:[],append(...x){this.children.push(...x)}});
+ const f=funkce("kresliJednuNotu",{svg,vyskaNoty:(m)=>m===65?100:10});
+ const n=f(66,"treble",30,17,false,{zaklad:65,znak:"♯"});
+ assert.equal(n.hlavicka.attrs.cy,100);
+ const znak=n.skupina.children.find(x=>x.attrs.class==="score-accidental");
+ assert.equal(znak.txt,"♯");assert.ok(znak.attrs.x<0);
 });
