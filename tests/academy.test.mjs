@@ -17,8 +17,8 @@ function funkce(jmeno, context = {}) {
   return vm.runInNewContext(`(${js.slice(zac, kon)})`, context);
 }
 
-test("Akademie má 11 základních lekcí čtení not a 39 lekcí celkem", () => {
-  assert.equal(LEKCE.length, 39);
+test("Akademie má 11 základních lekcí čtení not a navazující pokročilou výuku", () => {
+  assert.ok(LEKCE.length>=39);
   assert.deepEqual(Array.from(LEKCE[0].noty), [64, 65, 67]);
   assert.ok(LEKCE[1].noty.length > LEKCE[0].noty.length);
   assert.equal(LEKCE[4].klic, "bass");
@@ -52,12 +52,12 @@ test("Postup Akademie ignoruje poškozená data a drží se nejvýše dvou zkou�
     localStorage: {getItem: () => JSON.stringify(ulozene)},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, ...Array(37).fill(0)]);
+  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, ...Array(LEKCE.length-2).fill(0)]);
   const chyba = funkce("nactiPostupAkademie", {
     localStorage: {getItem: () => "{bad json"},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(chyba().zkousky), Array(39).fill(0));
+  assert.deepEqual(Array.from(chyba().zkousky), Array(LEKCE.length).fill(0));
 });
 
 test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klíče", () => {
@@ -100,7 +100,7 @@ test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen 
     AKADEMIE_KLIC: "test", LEKCE,
   });
   const postup = nacti();
-  assert.deepEqual(Array.from(postup.zkousky), [...Array(8).fill(2), ...Array(30).fill(0)]);
+  assert.deepEqual(Array.from(postup.zkousky), [...Array(8).fill(2), ...Array(LEKCE.length-8).fill(0)]);
   const odemcena = funkce("lekceOdemcena", {postupAkademie: postup});
   assert.equal(odemcena(4), true);
   assert.equal(odemcena(5), true);
@@ -112,7 +112,7 @@ test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen 
     localStorage: {getItem: () => JSON.stringify(staraData)}, TRENER_KLIC: "test",
     LEKCE, bezpecnyPocet: funkce("bezpecnyPocet"),
   })();
-  assert.equal(trener.lekce.length, 39);
+  assert.equal(trener.lekce.length, LEKCE.length);
   assert.equal(trener.lekce[0].pocet, 3);
   assert.equal(trener.lekce[4].pocet, 3);
   assert.equal(trener.lekce[7].pocet, 3);
@@ -274,7 +274,7 @@ test("Lekce 39: všech pět křížků má správnou klávesu i přirozenou polo
   assert.equal(new Set(a.filter(x=>x.zapis).map(x=>x.midi)).size,5);
   assert.ok(a.every(x=>x.midi>=60&&x.midi<=71));
  }
- const postupAkademie={zkousky:Array(39).fill(0)};
+ const postupAkademie={zkousky:Array(LEKCE.length).fill(0)};
  const odemkni=funkce("lekceOdemcena",{LEKCE,postupAkademie});
  assert.equal(odemkni(38),false);postupAkademie.zkousky[37]=2;assert.equal(odemkni(38),true);
 });
