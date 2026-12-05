@@ -293,6 +293,14 @@ test("Hudební cesta zobrazuje skutečné dokončení, rekord a dostupnost lekc�
   vykresli();
   assert.equal(ui.progressOverview.children[0].style.values["--progress-percent"], "40%");
   assert.equal(ui.progressOverview.children[0].children.at(-1).textContent, "Akademie");
+  LEKCE[1].nepovinna=true;postupAkademie.zkousky[1]=2;
+  vykresli();
+  assert.equal(ui.progressOverview.children[0].style.values["--progress-percent"],"50%");
+  const radky=ui.progressLessons.children;
+  assert.equal(radky[0].textContent,"Hlavní výuka");
+  assert.equal(radky[5].textContent,"Bonusové výzvy · 1/1");
+  assert.match(radky[6].children[0].textContent,/Lekce 2:/);
+  assert.equal(radky[6].dataset.progressState,"done");
 });
 
 test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
