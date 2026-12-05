@@ -337,3 +337,14 @@ test("Kontextové čtení: čtyři noty a pevné hranice při různých šířk�
  for(const w of [260,320,720,1280]){const p=f(w,180);assert.equal(p.x.length,4);assert.ok(p.x[0]>p.leva&&p.x[3]<p.prava);assert.ok(p.x.every((x,i)=>i===0||x>p.x[i-1]));}
  assert.match(js,/if\(noty\[0\]\.takt===2\)/);assert.match(js,/class:"score-key-signature"/);
 });
+
+test("Kontextové čtení: předznamenání a všechny čtyři noty zůstávají na místě",()=>{
+ const svg=(tag,attrs={},txt)=>({tag,attrs,txt,children:[],append(...x){this.children.push(...x)},setAttribute(k,v){this.attrs[k]=v},replaceChildren(){this.children=[]},getBoundingClientRect(){return {width:320,height:180}}});
+ const root=svg("svg"),gen=funkce("serieKontextovehoCteni"),ctx={ui:{svg:root},svg,rozlozeniKontextovehoCteni:funkce("rozlozeniKontextovehoCteni"),cviceni:gen("key-signature-reading",false,()=>.4),index:0,animaceKlidu:null,stavSvg:null,lekceRezim:"practice",vyskaNoty:(m,k,h,r)=>h+4*r-(m-64)*r/3,barvaNoty:funkce("barvaNoty")};
+ ctx.kresliJednuNotu=funkce("kresliJednuNotu",ctx);const draw=funkce("vykresliKontextoveCteni",ctx);
+ const pozice=()=>root.children.filter(n=>n.tag==="g").map(n=>n.attrs.transform);
+ draw();const prvni=pozice();assert.equal(prvni.length,4);assert.equal(root.children.filter(n=>n.attrs.class==="score-key-signature").length,1);
+ ctx.index=2;draw();assert.deepEqual(pozice(),prvni);assert.equal(root.children.filter(n=>n.attrs.class==="score-key-signature").length,1);
+ ctx.index=8;ctx.lekceRezim="exam";draw();assert.equal(root.children.filter(n=>n.attrs.class==="score-key-signature").length,2);assert.ok(!root.children.some(n=>n.txt?.includes("D dur")));
+ ctx.cviceni=gen("bar-accidentals");ctx.index=0;draw();assert.equal(root.children.filter(n=>n.tag==="line").length,7);
+});
