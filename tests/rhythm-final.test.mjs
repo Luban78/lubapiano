@@ -43,3 +43,62 @@ test("Krátké pomlky: výklad bez testů, tři délky",()=>{
  const ctx={svg},root=svg("svg");ctx.vytvorSymbolPomlky=fn("vytvorSymbolPomlky",ctx);const f=fn("vykresliKratkePomlkyVyklad",ctx);
  for(let i=1;i<=3;i++){f(root,i);const rest=root.children.find(x=>x.attrs.class==="rest-symbol rest-short");assert.ok(rest);assert.equal(rest.children.filter(x=>x.tag==="circle").length,i);}
 });
+
+function serie(hodnoty){
+ const n=[];for(const [d,midi] of hodnoty){const i=n.length;for(let j=0;j<Math.abs(d);j++)n.push({midi,delkaDoby:j===0?Math.abs(d):0,zacatekNoty:i,pomlka:d<0,stav:null});}return n;
+}
+test("Závěr: tolerance delších not, sousední šestnáctiny bez překryvu",()=>{
+ const f=fn("oknaZaverecneNoty"),n=serie([[8,64],[4,62],[2,60],[1,62],[1,64],[4,65],[16,60]]);
+ for(const bpm of [20,30,40,50,60])for(const exam of [false,true]){
+ const d=15000/bpm;
+ for(let i=0;i<n.length;i++)if(n[i].delkaDoby){
+ const a=f(n,i,d,exam),j=i+n[i].delkaDoby,b=f(n,j,d,exam);
+ if(b)assert.ok(a.pozde+b.drive<(j-i)*d);
+ assert.ok(a.pustDrive<n[i].delkaDoby*d*.5);
+ }
+ }
+ const a=f(n,8,250,false);assert.equal(a.pozde,300);assert.ok(a.pustDrive>=194);
+ assert.equal(f(n,14,250,false).pozde,120);assert.ok(f(n,16,250,false).drive<=120);
+});
+test("Závěr: nástup +129 a +190 ms míří na skutečnou notu, nikoli na vnitřní dílek",()=>{
+ const n=serie([[8,64],[4,62],[2,60],[2,62]]);
+ const f=fn("vyberZaverecnyNastup");
+ assert.equal(f(n,2129.2,250),8);assert.equal(f(n,3189.8,250),12);
+ n[8].stav="bad";assert.equal(f(n,2129.2,250),8);assert.equal(f(n,3500,250),14);
+});
+function finaleKontext(hodnoty,exam=false,bpm=60){
+ const cviceni=serie(hodnoty),zpravy=[],logy=[];
+ const stav={typ:"run",zacatek:0,posledniTik:0};
+ const ctx={cviceni,rytmusStav:stav,bezi:true,rucnePozastaveno:false,hotovo:false,RYTMUS_TEMPO:bpm,RYTMUS_ROZBEH:0,lekceRezim:exam?"exam":"practice",jeZaverecnyRytmus:()=>true,jeLekcePomlk:()=>true,jeLekceDrzeni:()=>false,jeLekceRytmuBezLinky:()=>true,jeMelodieRytmu:()=>true,jeMelodieCteni:()=>false,jeMelodieJenStisky:()=>false,jednotkaKratkychPomlk:()=>.25,performance:{now:()=>0},posledniMereniDrzeni:null,zpetnaVazba:(x)=>zpravy.push(x),debugRytmusUdalost:(k,s,c,x)=>logy.push([k,x]),formatDebugMs:x=>String(x),jmenoBezOktavy:x=>String(x),aktualizujVoditkoDelky(){},zmenaStatistik(){},zmenZvyraznenouDobu(){}};
+ for(const n of ["oknaZaverecneNoty","zaverecnaOkna","vyberZaverecnyNastup","zaverecneHranicePomlky","pomlkyStisk","pomlkyPust","pomlkyOznacPresah","toleranceDelky","oznacDelkuNoty","rezervaUvolneni","odpovezNaDelkuZacatek","odpovezNaDelkuKonec"])ctx[n]=fn(n,ctx);
+ return {ctx,stav,cviceni,zpravy,logy,stisk:(id,t,m)=>ctx.odpovezNaDelkuZacatek(id,t,"pointerdown",m),pust:(id,t)=>ctx.odpovezNaDelkuKonec(id,t,"pointerup")};
+}
+test("Závěr: skutečné hodnoty z logu +129 ms, −194 ms a následný správný nástup",()=>{
+ const q=finaleKontext([[8,64],[4,62],[4,62],[2,60]]);
+ q.stisk("dotyk:1",-17,64);q.pust("dotyk:1",2016);assert.equal(q.cviceni[0].stav,"ok");
+ q.stisk("dotyk:2",2129.2,62);q.pust("dotyk:2",2805.7);assert.equal(q.cviceni[8].stav,"ok");
+ q.stisk("dotyk:3",3061.9,62);q.pust("dotyk:3",3969);assert.equal(q.cviceni[12].stav,"ok");
+ q.stisk("dotyk:4",4189.8,60);q.pust("dotyk:4",4450);assert.equal(q.cviceni[16].stav,"ok");
+});
+test("Závěr: chyba tónu a staré držení neblokují další správnou notu",()=>{
+ const q=finaleKontext([[4,64],[4,62],[4,60],[4,65]],true);
+ q.stisk("midi:1",0,65);assert.equal(q.cviceni[0].stav,"bad");
+ q.stisk("midi:2",1000,62);q.stisk("midi:3",2000,60);
+ assert.equal(q.cviceni[4].stav,"bad");assert.equal(q.stav.drzeno.cislo,8);
+ q.pust("midi:2",2020);assert.equal(q.stav.drzeno.cislo,8);
+ q.pust("midi:3",2900);assert.equal(q.cviceni[8].stav,"ok");
+ q.stisk("midi:4",3000,65);q.pust("midi:4",3950);assert.equal(q.cviceni[12].stav,"ok");
+});
+test("Závěr: šestnáctinová s příliš dlouhým skutečným držením neprojde",()=>{
+ const q=finaleKontext([[1,64],[1,64],[4,62]]);
+ q.stisk("dotyk:1",-96,64);q.pust("dotyk:1",359);assert.equal(q.cviceni[0].stav,"bad");
+ q.stisk("dotyk:2",500,62);q.pust("dotyk:2",1440);assert.equal(q.cviceni[2].stav,"ok");
+});
+test("Závěr: běžná pomlka toleruje hranice, nikoliv hraní uvnitř",()=>{
+ const q=finaleKontext([[4,64],[-4,64],[4,62]]);
+ q.stisk("dotyk:1",0,64);q.pust("dotyk:1",1130);
+ q.stisk("dotyk:2",1750,62);q.pust("dotyk:2",2950);
+ assert.ok(!q.cviceni[4].rusena);assert.equal(q.cviceni[8].stav,"ok");
+ const r=finaleKontext([[4,64],[-4,64],[4,62]]);
+ r.stisk("dotyk:1",1400,64);r.pust("dotyk:1",1500);assert.equal(r.cviceni[4].rusena,true);
+});

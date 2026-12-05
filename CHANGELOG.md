@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.118 – Spravedlivější časování závěrečné melodie
+- Lekce 38: individuální okna nástupu a uvolnění podle hodnoty a vzdálenosti sousedních symbolů, kontrola skutečného držení, přesné hledání noty a obnovení hry po chybě. Oranžová zóna, pomlky, poslech a diagnostika sdílejí pravidla. Ostatní lekce beze změny.
+
 ## 0.1.8.117 – Závěr kapitoly Délky a rytmus
 - Trioly nepovinné, původní výsledky beze změny. Lekce 37 vizuální výklad krátkých pomlk. Lekce 38 závěrečná náhodná melodie v C4–G4, osm taktů, známé hodnoty, tečky, ligatura a běžné pomlky. Dvě zkoušky. Žádné povinné trioly ani krátké pomlky. Pokrok počítá pouze povinné lekce.
 
