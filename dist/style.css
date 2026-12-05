@@ -2675,3 +2675,12 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .academy-chapter.is-bonus-chapter .academy-chapter-right{color:#e5c992;}
 
 .progress-group-heading{margin:8px 0 2px;color:var(--text);font-size:13px;font-weight:750;}
+
+/* 0.1.8.130 – teoretické volby zůstávají dostupné i s připojeným MIDI. */
+.app-shell[data-screen="play"].harmony-quiz-mode .input-card{display:block;}
+.app-shell.harmony-quiz-mode .note-names{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.app-shell.harmony-quiz-mode .name-key{font-size:clamp(12px,3.8vw,20px);min-height:44px;padding:4px;}
+@media (orientation:landscape) and (max-height:650px){
+ .app-shell.harmony-quiz-mode.focus .note-names{grid-template-columns:repeat(4,minmax(0,1fr));}
+ .app-shell.harmony-quiz-mode.focus .name-key{min-height:38px;font-size:clamp(12px,2.1vw,18px);}
+}
