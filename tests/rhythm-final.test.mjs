@@ -6,11 +6,12 @@ const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
 const LEKCE=vm.runInNewContext(js.slice(js.indexOf("const LEKCE ="),js.indexOf("\n];",js.indexOf("const LEKCE ="))+3)+"\nLEKCE");
 function fn(n,ctx={}){const i=js.indexOf("function "+n+"(");return vm.runInNewContext("("+js.slice(i,js.indexOf("\n}",i)+2)+")",ctx);}
-test("Nepovinné trioly neblokují školu a dřívější výsledky se nemění",()=>{
+test("Bonusy včetně triol a závěrečné výzvy neblokují hlavní školu",()=>{
  const p={zkousky:Array(LEKCE.length).fill(2)};p.zkousky[33]=0;
  const ctx={LEKCE,postupAkademie:p};const f=fn("lekceOdemcena",ctx);
  assert.equal(LEKCE[33].nepovinna,true);assert.equal(f(33),true);assert.equal(f(34),true);assert.equal(fn("dostupnaVyukaHotova",ctx)(),true);
- p.zkousky[37]=0;assert.equal(fn("dostupnaVyukaHotova",ctx)(),false);
+ p.zkousky[37]=0;assert.equal(fn("dostupnaVyukaHotova",ctx)(),true);assert.equal(f(38),true);
+ p.zkousky[38]=0;assert.equal(fn("dostupnaVyukaHotova",ctx)(),false);
  p.zkousky[34]=0;assert.equal(fn("dokonceniTeorie")(34,LEKCE,p,()=>true),true);assert.equal(p.zkousky[33],0);
 });
 test("Závěr: náhodné osm taktů po 16 dílcích, všechny základní hodnoty",()=>{
