@@ -7,7 +7,7 @@ const html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
 const LEKCE=vm.runInNewContext(js.slice(js.indexOf("const LEKCE ="),js.indexOf("\n];",js.indexOf("const LEKCE ="))+3)+"\nLEKCE");
 function fn(n,ctx={}){const i=js.indexOf("function "+n+"(");return vm.runInNewContext("("+js.slice(i,js.indexOf("\n}",i)+2)+")",ctx);}
 test("Nepovinné trioly neblokují školu a dřívější výsledky se nemění",()=>{
- const p={zkousky:Array(38).fill(2)};p.zkousky[33]=0;
+ const p={zkousky:Array(LEKCE.length).fill(2)};p.zkousky[33]=0;
  const ctx={LEKCE,postupAkademie:p};const f=fn("lekceOdemcena",ctx);
  assert.equal(LEKCE[33].nepovinna,true);assert.equal(f(33),true);assert.equal(f(34),true);assert.equal(fn("dostupnaVyukaHotova",ctx)(),true);
  p.zkousky[37]=0;assert.equal(fn("dostupnaVyukaHotova",ctx)(),false);
