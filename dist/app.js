@@ -73,7 +73,7 @@ const KAPITOLY = [
   {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4, 5, 6, 7]},
   {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: [8, 9, 10]},
   {id: "rytmus", nazev: "Délky not a rytmus", popis: "Od první doby přes všechny délky až po rytmus", lekce: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]},
-  {id: "tempo", nazev: "Plynulost a tempo", popis: "Čtení dopředu bez zastavování", lekce: []},
+  {id: "tempo", nazev: "Pokročilé čtení not", popis: "Posuvky, tóniny, souhra rukou a hudební značky", lekce: []},
   {id: "skladby", nazev: "Skutečné skladby", popis: "Krátké úryvky z notového zápisu", lekce: []},
 ];
 const IKONY_KAPITOL = {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"};
@@ -449,7 +449,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.123";
+const DEBUG_VERZE = "0.1.8.124";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
