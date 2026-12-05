@@ -126,3 +126,16 @@ test("Klid: statická osnova obsahuje všechny symboly, ligaturu, tečku i pomlk
  const l=serie([[8,64],[8,60]]);l[0].vazba=[4,4];const r=svg("svg");f(r,l,sirka,138,35,17);assert.ok(r.children[2].children.some(x=>x.attrs.class==="rhythm-tie"));
  }assert.match(html,/id="finalBarStatus"/);assert.match(html,/data-final-mode="still"/);
 });
+
+test("Klid: přechody mezi takty a celkové hodnocení zachovají první pokus zkoušky",()=>{
+ for(const rezim of ["practice","exam"]){
+ const a=serie([[16,60]]),b=serie([[16,62]]);
+ const f={takty:[a,b],hotove:[],poradi:0,faze:"run"};let konce=0;
+ const ctx={finaleTakty:f,cviceni:a,index:0,lekceRezim:rezim,bezi:true,spusteno:true,rucnePozastaveno:false,ui:{rhythmTry:{},rhythmListen:{}},zastavRytmus(){},stavZaverecnehoTaktu(){},zmenaStatistik(){},vykresliOsnovuRytmu(){},zpetnaVazba(){},konciCviceni(){konce++},rozhodniZaverecnyTakt:fn("rozhodniZaverecnyTakt"),spojZaverecneTakty:fn("spojZaverecneTakty")};
+ const konec=fn("ukonciZaverecnyTakt",ctx);a[0].stav="bad";konec();
+ if(rezim==="practice"){assert.equal(f.faze,"retry");assert.equal(f.hotove.length,0);a[0].stav="ok";f.faze="run";konec();}
+ assert.equal(f.faze,"next");assert.equal(f.hotove[0][0].stav,rezim==="exam"?"bad":"ok");
+ f.faze="run";f.poradi=1;ctx.cviceni=b;b[0].stav="ok";konec();
+ assert.equal(f.faze,"done");assert.equal(ctx.cviceni.length,32);assert.equal(ctx.cviceni[16].zacatekNoty,16);assert.equal(ctx.cviceni[0].stav,rezim==="exam"?"bad":"ok");assert.equal(konce,1);konec();assert.equal(konce,1);
+ }
+});

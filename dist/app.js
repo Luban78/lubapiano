@@ -4372,7 +4372,7 @@ function spustRytmus(typ) {
     rucnePozastaveno = false;
     if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
     ui.rhythmListen.disabled = true;
-    ui.rhythmTry.textContent = typeof jeKlidZaveru==="function"&&jeKlidZaveru()?"Zrušit takt":"Pozastavit";
+    ui.rhythmTry.textContent = typeof jeKlidZaveru==="function"&&jeKlidZaveru()?(lekceRezim==="exam"?"Zrušit zkoušku":"Zrušit takt"):"Pozastavit";
     ui.instructions.classList.add("is-countdown");
     ui.instructions.textContent = "4";
     ui.instructions.style.setProperty("--countdown-progress", "360deg");
@@ -6081,7 +6081,9 @@ function pripravOvladani() {
       vykresliAkademii();
       pripravCviceni();
     }
-    if (!(akademieAktivni && vybranaLekce === 28)&&!(typeof jeKlidZaveru==="function"&&jeKlidZaveru())) spustCviceni();
+    if(!(typeof jeKlidZaveru==="function"&&jeKlidZaveru())) {
+      if (!(akademieAktivni && vybranaLekce === 28)) spustCviceni();
+    }
     nastavPanelSoustredeni(false, false);
   });
   if (ui.resultRepeatMelody) ui.resultRepeatMelody.addEventListener("click", () => {
@@ -6167,7 +6169,10 @@ function pripravOvladani() {
   }));
   ui.rhythmTry.addEventListener("click", () => {
     if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()&&finaleTakty?.faze==="run"){
-      zastavRytmus();uvolniVsechnyZvuky();pripravZaverecnyTakt(finaleTakty.poradi);return;
+      zastavRytmus();uvolniVsechnyZvuky();
+      if(lekceRezim==="exam"){pripravCviceni();zpetnaVazba("Zkouška přerušena. Nová zkouška začíná od prvního taktu.");}
+      else pripravZaverecnyTakt(finaleTakty.poradi);
+      return;
     }
     if (rytmusStav?.typ === "run" && spusteno && !hotovo) pauza();
     else spustRytmus("run");

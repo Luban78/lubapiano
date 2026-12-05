@@ -2591,3 +2591,5 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .app-shell.final-still-mode.rhythm-exam-mode .progress-track{display:none!important;}
 .app-shell.final-still-mode .sheet-holder{overflow:hidden;}
 @media (orientation:landscape) and (max-height:650px){.final-bar-status{min-height:25px;padding:0 6px;}.final-bar-status strong{font-size:17px;}}
+
+.final-bar-status{grid-template-columns:auto minmax(0,1fr);}.final-bar-status strong{white-space:normal;line-height:1.05;}
