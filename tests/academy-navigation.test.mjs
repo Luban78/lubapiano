@@ -285,3 +285,24 @@ test("Bonusy: hlavní cesta se odemyká bez zkoušek dobrovolných lekcí",()=>{
  assert.equal(funkce("dostupnaVyukaHotova",ctx)(),true);
  assert.doesNotMatch(html,/id="debugComplete38"/);
 });
+
+test("Vývojové odemčení zpřístupní hlavní i bonusové lekce bez změny výsledků",()=>{
+ const p={zkousky:Array.from(LEKCE,()=>0)},pred=Array.from(p.zkousky);
+ const lekce=[...LEKCE,{pripravujeme:true},{nazev:"Budoucí hotová lekce"}];
+ const ctx={LEKCE:lekce,postupAkademie:p,debugVsechnyLekce:false};
+ const f=funkce("lekceOdemcena",ctx);
+ assert.equal(f(1),false);ctx.debugVsechnyLekce=true;
+ for(let i=0;i<LEKCE.length;i++)assert.equal(f(i),true);
+ assert.equal(f(LEKCE.length),false);assert.equal(f(LEKCE.length+1),true);
+ assert.equal(f(lekce.length),false);assert.equal(f(-1),false);assert.equal(f(1.5),false);
+ assert.deepEqual(p.zkousky,pred);
+ assert.equal(funkce("dostupnaVyukaHotova",{LEKCE,postupAkademie:p})(),false);
+ ctx.debugVsechnyLekce=false;assert.equal(f(1),false);
+});
+test("Vývojové odemčení dovolí prostudovat teorii mimo pořadí, nikoli označit ostatní lekce",()=>{
+ const p={zkousky:Array.from(LEKCE,()=>0)},ctx={debugVsechnyLekce:false};
+ const f=funkce("dokonceniTeorie",ctx);
+ assert.equal(f(34,LEKCE,p,()=>true),false);
+ ctx.debugVsechnyLekce=true;assert.equal(f(34,LEKCE,p,()=>true),true);
+ assert.equal(p.zkousky[34],2);assert.equal(p.zkousky.filter(x=>x!==0).length,1);
+});
