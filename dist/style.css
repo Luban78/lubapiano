@@ -2659,3 +2659,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 }
 /* I ve zkoušce má přehled chyb předem vyhrazený prostor, bez časové linky. */
 .app-shell.final-still-mode.rhythm-exam-mode #finalBarTools{flex-basis:48px;height:48px;min-height:48px;max-height:48px;}
+
+/* 0.1.8.125 – posuvky v základech a samostatné čtení křížků */
+.intro-black-key.intro-key-hint{background:#238c9c;box-shadow:inset 0 0 0 2px #b1f8fb;z-index:2;}
+.intro-black-key.intro-accidental-label{color:#eaf9fb;font-size:clamp(7px,1.9vw,11px);font-weight:750;line-height:1.05;white-space:normal;overflow-wrap:anywhere;padding:2px;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding-bottom:8px;}
+.score-accidental{pointer-events:none;}
