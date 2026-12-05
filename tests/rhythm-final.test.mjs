@@ -161,3 +161,21 @@ test("Klid: správný stisk obarví jen aktuální notu, zkouška bez nápovědy
  n[0].stav="bad";f();assert.ok(tridy.has("is-incorrect"));assert.ok(!tridy.has("is-correct"));
  ctx.lekceRezim="exam";tridy.clear();f();assert.equal(tridy.size,0);
 });
+
+test("Klid: přehled uchová jednotlivé chyby a ignoruje správné noty",()=>{
+ const n=serie([[4,60],[2,62],[2,64],[-4,64],[4,65]]);
+ n[0].stav="ok";n[4].stav="bad";n[4].chybaDetail="Pozdní puštění o 132 ms";
+ n[6].stav="miss";n[8].stav="bad";n[12].stav="ok";
+ const chyby=fn("chybyZaverecnehoTaktu")(n);
+ assert.equal(chyby.length,3);assert.match(chyby[0],/2\. D: Pozdní puštění o 132 ms/);
+ assert.match(chyby[1],/3\. E: Vynechaná nota/);assert.match(chyby[2],/4\. pomlka/);
+ assert.equal(fn("cistyZaverecnyTakt")(n)[4].chybaDetail,null);
+});
+test("Klid: výuková linka pouze v tréninku a lze ji vypnout",()=>{
+ const el=()=>({hidden:false,style:{}});
+ const ctx={jeKlidZaveru:()=>true,lekceRezim:"practice",finaleVoditko:true,ui:{rhythmHelpArea:el(),rhythmHelp:el(),rhythmHelpToggle:el()}};
+ const f=fn("vykresliPomocnouLinkuRytmu",ctx);
+ f();assert.equal(ctx.ui.rhythmHelpArea.hidden,false);
+ ctx.finaleVoditko=false;f();assert.equal(ctx.ui.rhythmHelpArea.hidden,true);
+ ctx.finaleVoditko=true;ctx.lekceRezim="exam";f();assert.equal(ctx.ui.rhythmHelpArea.hidden,true);
+});
