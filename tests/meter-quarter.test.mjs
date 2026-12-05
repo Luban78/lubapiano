@@ -59,3 +59,13 @@ test("Takty: skutečný metronom v ukázce má důraz na začátku každého tak
  const f=fn("aktualizujOsminy",ctx);for(let i=0;i<=9;i++)f(i*1000,1);
  assert.equal(kliky.join(","),"true,false,true,false,false,true,false,false,false");assert.equal(tony.length,9);
 });
+
+test("Takty: po poslechu a během odpočtu je první nota připravená",()=>{
+ const cviceni=fn("vygenerujTakty")(),proud={setAttribute(k,v){this[k]=v}};
+ const ctx={cviceni,RYTMUS_TEMPO:60,OSMINA_UVODNI_DOBY:0,lekceRezim:"practice",ui:{clefCaption:{},svg:{querySelector:()=>proud,querySelectorAll:()=>[]}}};
+ const f=fn("aktualizujProudTaktu",ctx);
+ f(9000,{typ:"demo",zacatek:0});assert.equal(proud.transform,"translate(-576.00 0)");
+ f(0,null);assert.equal(proud.transform,"translate(0.00 0)");
+ for(const ms of [1000,2000,3000,4000,4999,5000]){f(ms,{typ:"run",zacatek:5000});assert.equal(proud.transform,"translate(0.00 0)");}
+ f(5500,{typ:"run",zacatek:5000});assert.equal(proud.transform,"translate(-32.00 0)");
+});

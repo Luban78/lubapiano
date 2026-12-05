@@ -443,7 +443,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.114";
+const DEBUG_VERZE = "0.1.8.115";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -3458,6 +3458,7 @@ function zastavRytmus() {
   if (rytmusStav?.ukazkovyCasovac) clearTimeout(rytmusStav.ukazkovyCasovac);
   if (rytmusStav?.ukazkovyHlas) ukonciDrzenyZvuk(rytmusStav.ukazkovyHlas, typeof jeLekceDelek === "function" && jeLekceDelek() ? .035 : jeLekceDrzeni());
   rytmusStav = null;
+  if(typeof jeLekceTaktu==="function"&&jeLekceTaktu()&&typeof aktualizujProudTaktu==="function")aktualizujProudTaktu(0,null);
   if (typeof aktualizujKruhDoby === "function") aktualizujKruhDoby(0);
   if (typeof aktualizujVoditkoOsmin === "function") aktualizujVoditkoOsmin(0);
   if (ui.durationBeatNumbers) {
@@ -3535,6 +3536,7 @@ function aktualizujOsminy(cas, token) {
   const demoDob=takt?cviceni.length:4;
   const pulDobyMs = dobaMs / deleni;
   if (cas < stav.zacatek) {
+    if(takt)aktualizujZvyrazneniOsmin(cas);
     if (stav.typ === "run") {
       const zbyvaMs = stav.zacatek - cas;
       const zbyva = Math.min(4, Math.max(1, Math.ceil(zbyvaMs / dobaMs)));
@@ -3561,7 +3563,7 @@ function aktualizujOsminy(cas, token) {
       ui.instructions.classList.add("is-go");
       ui.instructions.textContent = "TEĎ!";
       zpetnaVazba(takt?"TEĎ! Jedna čtvrťová na každý klik.":triola?"TEĎ! TRI–O–LA, tři rovnoměrné tóny.":"TEĎ! První osminová společně s úderem. 🎹");
-      vykresliOsnovuRytmu();
+      if(!takt)vykresliOsnovuRytmu();
     }
     if (!takt && !triola && stav.typ === "run" && stav.posledniTik === OSMINA_UVODNI_DOBY + 4) {
       vykresliOsnovuRytmu();
@@ -4071,6 +4073,7 @@ function spustRytmus(typ) {
   const ctx = ziskejZvukovyKontext();
   if (ctx?.state === "suspended") void ctx.resume();
   rytmusStav = {typ, zacatek: performance.now() + (typ === "run" ? RYTMUS_POCET_ODPOCTOVYCH_DOB * 60000 / RYTMUS_TEMPO : 180), posledniTik: -1};
+  if(typeof jeLekceTaktu==="function"&&jeLekceTaktu())aktualizujProudTaktu(performance.now(),rytmusStav);
   if (typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky() && typeof debugRytmusUdalost === "function") {
     const rozpis = cviceni.map((n, i) => n.delkaDoby ? `${i + 1}:${n.delkaDoby}${typeof jeMelodieRytmu === "function" && jeMelodieRytmu() ? `@${n.midi}` : ""}` : null).filter(Boolean).join(" ");
     debugRytmusUdalost("START", rytmusStav, performance.now(), `lekce ${vybranaLekce + 1} · ${typ} · ${RYTMUS_TEMPO} BPM · tolerance ±${toleranceDelky()} ms · linka ${lekceRezim !== "exam" && ((typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) || akademieVolby.pomocnaLinkaRytmu !== false) ? "ON" : "OFF"} · zvuk ${zvukZapnuty ? "ON" : "OFF"} · audio base/output ${formatDebugMs((ctx?.baseLatency ?? NaN) * 1000)}/${formatDebugMs((ctx?.outputLatency ?? NaN) * 1000)} · noty (doba:délka) ${rozpis}`);

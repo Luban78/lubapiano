@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.115 – návrat osnovy po poslechu taktů
+- Lekce 35: okamžitý návrat not na začátek po poslechu, pevná poloha během odpočtu, žádné překreslení při prvním kliku.
+
 ## 0.1.8.114 – Takt 2/4, 3/4 a 4/4
 - Lekce 35: samostatný vizuální výklad taktového označení, poslech dvou taktů s důrazem na první dobu, nepovinný obrázkový kvíz. Trénink devíti čtvrťových not ve třech krátkých taktech, spojitý posuv bez výměny taktu, pouze hodnocení nástupů, dvě zkoušky bez barevné nápovědy a s promíchaným pořadím taktů. Výklad se otevře jednou a je dostupný i po splnění.
 
