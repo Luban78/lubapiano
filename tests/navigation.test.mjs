@@ -59,7 +59,7 @@ test("Domov ukazuje skutečnou radu a stav poslední lekce", () => {
     postupAkademie: {zkousky:[2,0,2,2]},
   });
   sNepovinnou();
-  assert.equal(ui.homeAcademyProgress.textContent, "3 / 3 povinných");
+  assert.equal(ui.homeAcademyProgress.textContent, "3 / 3 hlavních");
 });
 
 test("Nastavení je v jediném modalu, mimo hrací plochu", () => {
