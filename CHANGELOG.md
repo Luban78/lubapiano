@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.128 – Lekce 40: Béčka
+- Pět běžných snížených tónů Des, Es, Ges, As, B, správná poloha hlavičky a samostatná posuvka. Trénink nejprve porovnává přirozený a snížený tón, zkouška míchá noty. Dotyk i MIDI, 20 not, dvě bezchybné zkoušky. Odemčení po lekci 39. Číslování a dosavadní výsledky beze změny.
+
 ## 0.1.8.127 – Samostatné bonusové výzvy
 - Lekce 24–30, 34 a 38 jsou dobrovolné bonusy v oddělené kapitole. Hlavní postup je nevyžaduje; bonusy se odemykají po předchozí hlavní lekci a lze je opakovat. Čísla, obsah cvičení a uložené výsledky se nemigrují. Základní výklad dvaatřicetinové zůstává v hlavní výuce. Odstraněno jednorázové testovací splnění lekce 38.
 
