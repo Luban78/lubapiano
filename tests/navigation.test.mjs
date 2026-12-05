@@ -53,6 +53,13 @@ test("Domov ukazuje skutečnou radu a stav poslední lekce", () => {
   assert.equal(ui.homeRecentAdvice.textContent, "Poznáš C4 na pomocné lince.");
   assert.equal(ui.homeRecentMeta.textContent, "✓ Zvládnuto");
   assert.equal(ui.homeAcademyProgress.textContent, "4 / 4 lekcí");
+  const sNepovinnou = nactiFunkci("vykresliDomov", {
+    ui, lekceProPokracovani: () => 3,
+    LEKCE: [{}, {nepovinna:true}, {}, {nazev:"Noty pod osnovou", rada:"Poznáš C4 na pomocné lince."}],
+    postupAkademie: {zkousky:[2,0,2,2]},
+  });
+  sNepovinnou();
+  assert.equal(ui.homeAcademyProgress.textContent, "3 / 3 povinných");
 });
 
 test("Nastavení je v jediném modalu, mimo hrací plochu", () => {
