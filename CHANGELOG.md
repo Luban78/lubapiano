@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.122 – Stabilní velikost statické osnovy
+- Lekce 38: výuková linka se obnoví před měřením osnovy. ResizeObserver sladí viewBox se skutečnou plochou po změně rozměrů, bez resetu taktu a časování. Skrytá osnova se neměří náhradní šířkou. Ostatní režimy beze změny.
+
 ## 0.1.8.121 – Výuková linka a chyby jednotlivých not
 - Klid: volitelná časová linka s oranžovou zónou v tréninku, bez linky ve zkoušce. Přehled chybných symbolů po taktu, bez nadbytečné čáry nad osnovou. Tolerance se nemění.
 
