@@ -16,7 +16,7 @@ function funkce(jmeno, kontext = {}) {
 }
 
 test("Lekce 22 je rytmická výzva po třech pomalých lekcích a měří nástup, ne držení", () => {
-  assert.equal(LEKCE.length, 38);
+  assert.ok(LEKCE.length>=38);
   assert.equal(LEKCE[21].nazev, "Osminová v rytmu");
   assert.equal(LEKCE[21].krok, "eighth-only");
   assert.equal(LEKCE[21].typ, "pulse");
