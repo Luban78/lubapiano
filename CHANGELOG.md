@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.121 – Výuková linka a chyby jednotlivých not
+- Klid: volitelná časová linka s oranžovou zónou v tréninku, bez linky ve zkoušce. Přehled chybných symbolů po taktu, bez nadbytečné čáry nad osnovou. Tolerance se nemění.
+
 ## 0.1.8.120 – Čitelný klid po taktech
 - Lekce 38: pevné skupiny 1–4 taktů podle šířky osnovy, kruhový odpočet nad osnovou, tyrkysová při správném stisku, zelená až po správné délce, červená po chybě. Odlišený závěrečný klik a konkrétní důvod chyby taktu. Hodnocení a průběh zkoušky po jednom taktu beze změny.
 
