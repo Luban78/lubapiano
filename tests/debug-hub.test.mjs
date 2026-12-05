@@ -107,3 +107,24 @@ test("Debug přepínač překreslí Akademii a při chybě zápisu stav nezměn�
  chyba=false;f();assert.equal(ctx.debugVsechnyLekce,false);assert.equal(refresh,2);
  ctx.aktualniObrazovka="play";ctx.vykresliDebugOdemceni();assert.equal(ui.debugUnlockAll.hidden,true);f();assert.equal(refresh,2);
 });
+
+test("MIDI zápisník: zachová akord, délky, kanál a velocity; nulová velocity je note-off",()=>{
+ const z={bpm:60,konec:2200,events:[{t:0,data:[144,60,90]},{t:4,data:[145,64,80]},{t:500,data:[176,64,127]},{t:1000,data:[144,60,0]},{t:1004,data:[129,64,0]},{t:2000,data:[144,67,70]}]};
+ const f=funkce("midiZapisnikNoty"),n=f(z);
+ assert.equal(n.length,3);assert.equal(n[0].konec,1000);assert.equal(n[1].kanal,1);assert.equal(n[1].velocity,80);assert.equal(n[2].konec,2200);
+ const q=funkce("midiZapisnikPrepis",{midiZapisnikNoty:f})(z);
+ assert.equal(q[0].delka,4);assert.equal(q[1].pozice,0);assert.equal(q[2].pozice,8);
+ const bytes=Array.from(funkce("midiZapisnikSoubor")(z));
+ assert.equal(String.fromCharCode(...bytes.slice(0,4)),"MThd");assert.equal(String.fromCharCode(...bytes.slice(14,18)),"MTrk");
+ assert.equal((bytes[18]*16777216+bytes[19]*65536+bytes[20]*256+bytes[21]),bytes.length-22);
+ assert.ok(bytes.some((x,i)=>x===176&&bytes[i+1]===64&&bytes[i+2]===127));
+ assert.deepEqual(bytes.slice(-3),[255,47,0]);
+});
+test("MIDI zápisník: data mají samostatný klíč a odolají selhání úložiště",()=>{
+ const m=new Map(),store={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)},save=funkce("ulozMidiZapisnik"),load=funkce("nactiMidiZapisnik");
+ assert.equal(load(store).length,0);const a=[{bpm:60,events:[{t:0,data:[144,60,90]}]}];
+ assert.equal(save(store,a),true);assert.equal(JSON.stringify(load(store)),JSON.stringify(a));assert.deepEqual([...m.keys()],["lubapiano-midi-zapisnik-01"]);
+ assert.equal(save({setItem(){throw Error("quota");}},a),false);
+ assert.match(html,/id="midiZapisnik"[^>]*hidden/);
+ assert.match(js,/function prijmiMidi\(event\) \{\n  if\(typeof midiZapisnikPrijmi/);
+});
