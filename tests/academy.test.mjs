@@ -286,3 +286,31 @@ test("Křížek se kreslí před hlavičkou ve výšce základní noty",()=>{
  const znak=n.skupina.children.find(x=>x.attrs.class==="score-accidental");
  assert.equal(znak.txt,"♯");assert.ok(znak.attrs.x<0);
 });
+
+test("Lekce 40: všech pět béček používá správný zvuk, polohu a český název",()=>{
+ const f=funkce("zapisBecka"),sharp=funkce("zapisKrizku");
+ for(const [m,z,n] of [[61,62,"Des"],[63,64,"Es"],[66,67,"Ges"],[68,69,"As"],[70,71,"B"]]){
+  const p=f(m);assert.equal(p.zaklad,z);assert.equal(p.znak,"♭");assert.equal(p.nazev,n);
+  assert.notEqual(p.zaklad,sharp(m).zaklad);
+ }
+ assert.equal(f(64),null);
+ const gen=funkce("serieBecek",{zapisBecka:f});
+ for(const exam of [false,true]){
+  const a=gen(20,exam,()=>.4);
+  assert.equal(a.length,20);assert.equal(new Set(a.filter(x=>x.zapis).map(x=>x.midi)).size,5);
+  assert.ok(a.every(x=>x.midi>=60&&x.midi<=71&&x.klic==="treble"&&x.stav===null));
+  assert.ok(a.every((x,i)=>i===0||x.midi!==a[i-1].midi));
+ }
+ assert.deepEqual(Array.from(gen(10),x=>x.midi),[62,61,64,63,67,66,69,68,71,70]);
+ const p={zkousky:Array(LEKCE.length).fill(0)},unlock=funkce("lekceOdemcena",{LEKCE,postupAkademie:p});
+ assert.equal(LEKCE[39].krok,"flat-reading");assert.equal(unlock(39),false);
+ p.zkousky[38]=1;assert.equal(unlock(39),false);p.zkousky[38]=2;assert.equal(unlock(39),true);
+});
+test("Béčko se vykreslí před hlavičkou ve výšce nesnížené noty",()=>{
+ const svg=(tag,attrs={},txt)=>({tag,attrs,txt,children:[],append(...x){this.children.push(...x)}});
+ const f=funkce("kresliJednuNotu",{svg,vyskaNoty:m=>m===64?100:10});
+ const n=f(63,"treble",30,17,false,{zaklad:64,znak:"♭"});
+ assert.equal(n.hlavicka.attrs.cy,100);
+ const znak=n.skupina.children.find(x=>x.attrs.class==="score-accidental");
+ assert.equal(znak.txt,"♭");assert.ok(znak.attrs.x<0);
+});
