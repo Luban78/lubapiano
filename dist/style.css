@@ -2669,3 +2669,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .debug-test-action[hidden]{display:none!important;}
 .debug-test-action{font-size:12px;}
 @media (orientation:landscape) and (max-height:500px){.debug-test-action{grid-column:1;}}
+
+/* 0.1.8.127 – bonusy jsou samostatná kapitola */
+.academy-chapter.is-bonus-chapter .academy-chapter-symbol{color:#e5c992;}
+.academy-chapter.is-bonus-chapter .academy-chapter-right{color:#e5c992;}
