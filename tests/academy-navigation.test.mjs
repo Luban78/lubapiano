@@ -267,7 +267,7 @@ test("Akademie si pamatuje otevřenou kapitolu a migruje poslední lekci ze star
 
 test("Vývoj: splnění lekce 38 je výslovný lokální zásah, ostatní výsledky beze změny",()=>{
  const f=funkce("testoveDokonceni38");
- const p={zkousky:LEKCE.map((_,i)=>i<37?2:0)};
+ const p={zkousky:Array.from(LEKCE,(_,i)=>i<37?2:0)};
  const pred=Array.from(p.zkousky);
  assert.equal(f(p,LEKCE,()=>false),false);assert.deepEqual(p.zkousky,pred);
  assert.equal(f(p,LEKCE,()=>{throw Error("storage");}),false);assert.deepEqual(p.zkousky,pred);
