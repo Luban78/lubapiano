@@ -66,6 +66,9 @@ const LEKCE = [
   {nazev: "Závěrečná výzva: délky a rytmus", typ:"duration", nepovinna: true, krok:"rhythm-final", klic:"treble", noty:[60,62,64,65,67], rada:"Zahraj krátkou novou melodii z osmi čtyřdobých taktů v rozsahu C4–G4. Celé, půlové, čtvrťové, osminové, šestnáctinové, tečky, jednoduché ligatury a běžné pomlky. V tréninku si melodii poslechni; ve dvou zkouškách hraj bez pomocné linky. Tempo si nastav podle sebe."},
   {nazev:"Křížky – čtení zvýšených tónů", krok:"sharp-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Křížek ♯ před notou zvýší tón o jeden půltón. Hlavička zůstane na stejné lince nebo ve stejné mezeře jako původní nota. C → Cis, D → Dis, F → Fis, G → Gis, A → Ais. Všechny tyto tóny leží na černých klávesách. Pozor: Eis a His leží na bílých klávesách; těm se budeme věnovat později. Dnes čteme samostatné noty mimo takty, takže každý symbol hodnotíme nezávisle. Nejdřív si všimni polohy hlavičky, potom křížku a zahraj klávesu. V klidu máš dost času; délku držení neměříme. Dvě bezchybné zkoušky po dvaceti notách potvrdí zvládnutí."},
   {nazev:"Béčka – čtení snížených tónů", krok:"flat-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Béčko ♭ před notou sníží tón o jeden půltón. Hlavička zůstane na stejné lince nebo ve stejné mezeře jako původní nota. D → Des, E → Es, G → Ges, A → As, H → B (česky). Zahraj klávesu o půltón vlevo. Cis a Des znějí stejně, ale jejich hlavičky jsou v jiné výšce. V této lekci čteme samostatné noty mimo takty. Ces a Fes leží na bílých klávesách; přijdou později. Nejprve si všimni polohy hlavičky a potom béčka. Délku držení neměříme. Dvě bezchybné zkoušky po dvaceti notách potvrdí zvládnutí."},
+  {nazev:"Odrážky – návrat k přirozenému tónu", krok:"natural-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Odrážka ♮ ruší křížek nebo béčko pro stejnou výšku v daném taktu, případně předznamenání. Například Fis → F, B → H. Hlavička nemění svou polohu. Zahraj čtyři čtvrťové noty v každém z pěti taktů, bez měření času. Uvidíš i Eis (klávesa F) a Fes (klávesa E). Když se nota opakuje, sleduj vždy značku před ní. Dvě bezchybné zkoušky po dvaceti notách."},
+  {nazev:"Posuvky uvnitř taktu", krok:"bar-accidentals", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Křížek, béčko nebo odrážka platí pro stejný tón ve stejné oktávě až do konce taktu, i když se značka neopakuje. Taktová čára tuto změnu ruší (pokud nejde o vázanou notu přes čáru). V této lekci nemáme předznamenání ani vazby. Čti vždy dvojici taktů 2/4: první obsahuje posuvku, druhý začíná znovu přirozeným tónem. Nespěchej, hodnotíme jen výšku. Dvě bezchybné zkoušky."},
+  {nazev:"První předznamenání – G, F, D a B dur", krok:"key-signature-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Předznamenání za klíčem platí pro všechny oktávy daného tónu, v každém taktu, dokud se předznamenání nezmění nebo tón místně nezmění posuvka. G dur: Fis. F dur: B. D dur: Fis a Cis. B dur: B a Es. Čti čtyři noty v každém ukázkovém taktu, sleduj značky za klíčem. Zde žádné místní posuvky nejsou; předznamenání se mění mezi samostatnými ukázkami. Ve zkoušce název tóniny neukazujeme. Hodnotíme správnou výšku bez měření rytmu."},
 ];
 // Lekce 18–21 mají od této verze pedagogické pořadí: nejprve délky v klidu,
 // až potom osminové s metronomem. Při čtení starého uložení se indexy převedou.
@@ -75,7 +78,7 @@ const KAPITOLY = [
   {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4, 5, 6, 7]},
   {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: [8, 9, 10]},
   {id: "rytmus", nazev: "Délky not a rytmus", popis: "Základní délky, pomlky, vazby a takty", lekce: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 30, 31, 32, 34, 35, 36]},
-  {id: "tempo", nazev: "Pokročilé čtení not", popis: "Posuvky, tóniny, souhra rukou a hudební značky", lekce: [38,39]},
+  {id: "tempo", nazev: "Pokročilé čtení not", popis: "Posuvky, tóniny, souhra rukou a hudební značky", lekce: [38,39,40,41,42]},
   {id: "skladby", nazev: "Skutečné skladby", popis: "Krátké úryvky z notového zápisu", lekce: []},
   {id: "bonusy", nazev: "Bonusové výzvy", popis: "Dobrovolný náročnější trénink · neblokuje hlavní výuku", lekce: [23,24,25,26,27,28,29,33,37]},
 ];
@@ -320,6 +323,7 @@ let cekamNaOpravu = false;
 let hotovo = false;
 let stavSvg = null;
 let animaceKlidu = null;
+let kontextoveNastaveni=null;
 let rytmusStav = null;
 let rytmusToken = 0;
 let casovacVysledku = null;
@@ -452,7 +456,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.128";
+const DEBUG_VERZE = "0.1.8.129";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1143,7 +1147,9 @@ function ulozVolbyAkademie() {
 }
 
 function aktualizujRezimAkademie() {
-  document.querySelectorAll("button[data-academy-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.academyMode === volba.mode)));
+  const kontext=typeof jeKontextoveCteni==="function"&&jeKontextoveCteni();
+  document.querySelectorAll("button[data-academy-mode]").forEach((b) => {b.setAttribute("aria-pressed", String(b.dataset.academyMode === volba.mode));b.disabled=kontext&&b.dataset.academyMode==="moving";});
+  document.querySelectorAll("button[data-academy-answer]").forEach(b=>{b.disabled=kontext&&b.dataset.academyAnswer!=="keyboard";});
   ui.academyTempo.hidden = volba.mode !== "moving" || jeRytmickaLekce();
 }
 
@@ -2900,6 +2906,7 @@ function usekyCteciCary(osnovy,dvojita,vyska,prstoklad){
   return osnovy.map(o=>[Math.max(4,o.top-9),Math.min(vyska-4,o.top+4*o.roztec+9)]);
 }
 function vykresliOsnovu() {
+  if(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni()){vykresliKontextoveCteni();return;}
   if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) {
     vykresliOsnovuRytmu();
     return;
@@ -4521,6 +4528,7 @@ function odpovezNaDobu(casStisku = performance.now(), identifikator = "klavesa",
 }
 
 function posunNot() {
+  if(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni()){vykresliKontextoveCteni();return;}
   if (!stavSvg) return;
   if(typeof ucitelPripravenaNota==="function")ucitelPripravenaNota();
   const posun = volba.mode === "moving"
@@ -4557,6 +4565,7 @@ function posunNot() {
 }
 
 function zahajPosunKlidu() {
+  if(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni()){posunNot();return;}
   if (!stavSvg || volba.mode !== "still" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
     posunNot();
     return;
@@ -4677,7 +4686,91 @@ function serieBecek(pocet,zkouska=false,nahoda=Math.random){
   }
   return hodnoty.map(midi=>({midi,klic:"treble",stav:null,kresba:null,zapis:zapisBecka(midi)}));
 }
+// Kontextové čtení: samostatné ukázky po čtyřech notách. V každé zůstává
+// vidět předznamenání a všechny posuvky, dokud není dohraná.
+function jeKontextoveCteni(){
+  return typeof akademieAktivni!=="undefined"&&akademieAktivni&&typeof LEKCE!=="undefined"&&typeof vybranaLekce!=="undefined"&&["natural-reading","bar-accidentals","key-signature-reading"].includes(LEKCE[vybranaLekce]?.krok);
+}
+function serieKontextovehoCteni(krok,zkouska=false,nahoda=Math.random){
+  const pary=[
+    {zaklad:60,zmena:1,nazev:"Cis",prirozeny:"C"},
+    {zaklad:62,zmena:-1,nazev:"Des",prirozeny:"D"},
+    {zaklad:65,zmena:1,nazev:"Fis",prirozeny:"F"},
+    {zaklad:71,zmena:-1,nazev:"B",prirozeny:"H"},
+    {zaklad:64,zmena:1,nazev:"Eis",prirozeny:"E"},
+    {zaklad:65,zmena:-1,nazev:"Fes",prirozeny:"F"},
+    {zaklad:67,zmena:1,nazev:"Gis",prirozeny:"G"},
+    {zaklad:69,zmena:-1,nazev:"As",prirozeny:"A"},
+    {zaklad:64,zmena:-1,nazev:"Es",prirozeny:"E"},
+    {zaklad:67,zmena:-1,nazev:"Ges",prirozeny:"G"}
+  ];
+  const zamichej=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(nahoda()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+  const udelej=(p,zmena,znak)=>({midi:p.zaklad+zmena,klic:"treble",stav:null,kresba:null,zapis:{zaklad:p.zaklad,znak,nazev:zmena?p.nazev:p.prirozeny}});
+  const dvojice=p=>[udelej(p,p.zmena,p.zmena>0?"♯":"♭"),udelej(p,0,"♮")];
+  const toniny=[
+    {nazev:"G dur",znaky:[[77,"♯"]],zmeny:{65:[1,"Fis"]},noty:[65,67,69,65]},
+    {nazev:"F dur",znaky:[[71,"♭"]],zmeny:{71:[-1,"B"]},noty:[69,71,65,71]},
+    {nazev:"D dur",znaky:[[77,"♯"],[72,"♯"]],zmeny:{65:[1,"Fis"],60:[1,"Cis"]},noty:[60,62,65,60]},
+    {nazev:"B dur",znaky:[[71,"♭"],[76,"♭"]],zmeny:{71:[-1,"B"],64:[-1,"Es"]},noty:[64,65,71,64]}
+  ];
+  let skupiny=[];
+  if(krok==="natural-reading"){
+    const p=zkouska?zamichej(pary):pary;
+    for(let i=0;i<10;i+=2)skupiny.push([...dvojice(p[i]),...dvojice(p[i+1])]);
+  }else if(krok==="bar-accidentals"){
+    // Každý příklad: [posuvka, implicitní změna | přirozený tón, přirozený tón].
+    const p=zkouska?zamichej(pary).slice(0,5):[pary[0],pary[1],pary[2],pary[3],pary[8]];
+    skupiny=p.map(v=>[udelej(v,v.zmena,v.zmena>0?"♯":"♭"),udelej(v,v.zmena,null),udelej(v,0,null),udelej(v,0,null)]);
+  }else if(krok==="key-signature-reading"){
+    const vyber=zkouska?zamichej(toniny):toniny;
+    for(const tonina of [...vyber,vyber[Math.floor(nahoda()*vyber.length)]]){
+      const noty=zkouska?zamichej(tonina.noty):tonina.noty;
+      skupiny.push(noty.map(zaklad=>{
+        const z=tonina.zmeny[zaklad]??[0,{60:"C",62:"D",64:"E",65:"F",67:"G",69:"A",71:"H"}[zaklad]];
+        return {...udelej({zaklad,nazev:z[1],prirozeny:z[1]},z[0],null),predznamenani:tonina.znaky,tonina:tonina.nazev};
+      }));
+    }
+  }else return [];
+  return skupiny.flatMap((noty,skupina)=>noty.map((nota,pozice)=>({...nota,skupina,pozice,takt:krok==="bar-accidentals"?2:4})));
+}
+function rozlozeniKontextovehoCteni(sirka,vyska){
+  const roztec=Math.max(9,Math.min(17,(vyska-24)/7));
+  const top=(vyska-4*roztec)/2;
+  const leva=Math.max(119,Math.min(165,sirka*.25)),prava=sirka-15;
+  const krok=(prava-leva)/4;
+  return {roztec,top,leva,prava,krok,x:Array.from({length:4},(_,i)=>leva+(i+.5)*krok)};
+}
+function vykresliKontextoveCteni(){
+  const rect=ui.svg.getBoundingClientRect();
+  const sirka=Math.max(260,Math.round(rect.width||320)),vyska=Math.max(110,Math.round(rect.height||215));
+  const p=rozlozeniKontextovehoCteni(sirka,vyska);
+  const od=Math.min(Math.floor(index/4)*4,Math.max(0,cviceni.length-4));
+  const noty=cviceni.slice(od,od+4);
+  if(!noty.length)return;
+  animaceKlidu=null;stavSvg=null;
+  ui.svg.setAttribute("viewBox",`0 0 ${sirka} ${vyska}`);ui.svg.replaceChildren();
+  for(let i=0;i<5;i++)ui.svg.append(svg("line",{x1:12,x2:p.prava,y1:p.top+i*p.roztec,y2:p.top+i*p.roztec,stroke:"#abc2c8","stroke-width":1.35}));
+  ui.svg.append(svg("text",{x:15,y:p.top+4.15*p.roztec,"font-size":Math.min(65,p.roztec*4.1),"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eaf9fb"},"𝄞"));
+  const znaky=noty[0].predznamenani??[];
+  for(const [i,[m,znak]] of znaky.entries()){
+    ui.svg.append(svg("text",{x:60+i*15,y:vyskaNoty(m,"treble",p.top,p.roztec)+5,"font-size":Math.min(24,p.roztec*1.5),"text-anchor":"middle",fill:"#eaf9fb",class:"score-key-signature"},znak));
+  }
+  const xTakt=znaky.length?92:69;
+  for(const [i,z] of [noty[0].takt,4].entries())ui.svg.append(svg("text",{x:xTakt,y:p.top+(i===0?1.7:3.5)*p.roztec,"font-size":p.roztec*1.45,"font-weight":700,"text-anchor":"middle",fill:"#eaf9fb"},String(z)));
+  for(const [i,nota] of noty.entries()){
+    const n=kresliJednuNotu(nota.midi,"treble",p.top,p.roztec,true,nota.zapis);
+    n.skupina.setAttribute("transform",`translate(${p.x[i]} 0)`);
+    const barva=barvaNoty(nota,od+i===index);
+    n.hlavicka.setAttribute("fill",barva);n.stonek.setAttribute("stroke",barva);
+    ui.svg.append(n.skupina);
+  }
+  if(noty[0].takt===2)ui.svg.append(svg("line",{x1:p.leva+2*p.krok,x2:p.leva+2*p.krok,y1:p.top,y2:p.top+4*p.roztec,stroke:"#abc2c8","stroke-width":1.5}));
+  ui.svg.append(svg("line",{x1:p.prava,x2:p.prava,y1:p.top,y2:p.top+4*p.roztec,stroke:"#abc2c8","stroke-width":1.5}));
+  const popis=`Ukázka ${noty[0].skupina+1} / ${Math.ceil(cviceni.length/4)}`+(lekceRezim!=="exam"&&noty[0].tonina?" · "+noty[0].tonina:"");
+  ui.svg.append(svg("text",{x:sirka/2,y:14,"font-size":12,"text-anchor":"middle",fill:"#abc2c8"},popis));
+}
 function vygenerujCviceni() {
+  if(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni())return serieKontextovehoCteni(LEKCE[vybranaLekce].krok,lekceRezim==="exam");
   if(typeof akademieAktivni!=="undefined"&&akademieAktivni&&typeof LEKCE!=="undefined"&&typeof vybranaLekce!=="undefined"&&LEKCE[vybranaLekce]?.krok==="flat-reading")return serieBecek(CELKEM,lekceRezim==="exam");
   if(typeof akademieAktivni!=="undefined"&&akademieAktivni&&typeof LEKCE!=="undefined"&&typeof vybranaLekce!=="undefined"&&LEKCE[vybranaLekce]?.krok==="sharp-reading")return serieKrizku(CELKEM,lekceRezim==="exam");
   if(typeof jeLekceTaktu==="function"&&jeLekceTaktu())return vygenerujTakty(lekceRezim==="exam");
@@ -4815,6 +4908,13 @@ function pripravCviceni() {
   if(typeof pouzijPlanPoloh==="function"&&!ucitelRidiPolohy())pouzijPlanPoloh();
   if(typeof pouzijPlanCteniUcitel==="function")pouzijPlanCteniUcitel();
   if(typeof pouzijPlanPoloh==="function"&&ucitelRidiPolohy())pouzijPlanPoloh();
+  if(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni()){
+    if(!kontextoveNastaveni)kontextoveNastaveni={mode:volba.mode,answer:volba.answer};
+    volba.mode="still";volba.answer="keyboard";prepniOdpoved();aktualizujRezimAkademie();
+  }else if(typeof kontextoveNastaveni!=="undefined"&&kontextoveNastaveni){
+    if(akademieAktivni)Object.assign(volba,kontextoveNastaveni);
+    kontextoveNastaveni=null;prepniOdpoved();aktualizujRezimAkademie();
+  }
   if(akademieAktivni&&["sharp-reading","flat-reading"].includes(LEKCE[vybranaLekce]?.krok)){volba.answer="keyboard";prepniOdpoved();}
   animaceKlidu = null;
   panelPozastavilHru = false;
@@ -5325,6 +5425,7 @@ function vyberTlacitko(typ, hodnota) {
 }
 
 function zmenNastaveni(typ, hodnota) {
+  if(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni()&&((typ==="mode"&&hodnota!=="still")||(typ==="answer"&&hodnota!=="keyboard")))return;
   volba[typ] = hodnota;
   vyberTlacitko(typ, hodnota);
   if (typ === "answer") { prepniOdpoved(); aktualizujShrnutiNastaveni(); return; }
@@ -6261,7 +6362,7 @@ function pripravOvladani() {
   });
   document.querySelectorAll("button[data-mode]").forEach((button) => button.addEventListener("click", () => zmenNastaveni("mode", button.dataset.mode)));
   document.querySelectorAll("button[data-academy-mode]").forEach((button) => button.addEventListener("click", () => {
-    if (!akademieAktivni || volba.mode === button.dataset.academyMode || (typeof ucitelRidiCteni==="function"&&ucitelRidiCteni()) || (typeof ucitelRidiPolohy==="function"&&ucitelRidiPolohy())) return;
+    if ((typeof jeKontextoveCteni==="function"&&jeKontextoveCteni()) || !akademieAktivni || volba.mode === button.dataset.academyMode || (typeof ucitelRidiCteni==="function"&&ucitelRidiCteni()) || (typeof ucitelRidiPolohy==="function"&&ucitelRidiPolohy())) return;
     volba.mode = button.dataset.academyMode;
     akademieVolby.mode = volba.mode;
     ulozVolbyAkademie();
@@ -6271,6 +6372,7 @@ function pripravOvladani() {
     aktualizujShrnutiNastaveni();
   }));
   document.querySelectorAll("button[data-academy-answer]").forEach((button) => button.addEventListener("click", () => {
+    if(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni())return;
     if(typeof ucitelRidiCteni==="function"&&ucitelRidiCteni())return;
     zmenNastaveni("answer", button.dataset.academyAnswer);
     document.querySelectorAll("button[data-academy-answer]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
