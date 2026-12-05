@@ -85,3 +85,25 @@ test("Debug Hub je skrytý modal, lze zkopírovat výpis a systémové Zpět jej
   zpet();
   assert.equal(zavreno, 1);
 });
+
+test("Debug odemčení je samostatné místní nastavení a lze ho vypnout",()=>{
+ const data=new Map(),store={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+ const load=funkce("nactiDebugOdemceni"),save=funkce("ulozDebugOdemceni");
+ assert.equal(load(store),false);assert.equal(save(store,true),true);assert.equal(load(store),true);
+ assert.equal(save(store,false),true);assert.equal(load(store),false);
+ assert.deepEqual([...data.keys()],["lubapiano-debug-odemceni-01"]);
+ assert.equal(load({getItem(){throw Error("storage");}}),false);
+ assert.equal(save({setItem(){throw Error("storage");}},true),false);
+ assert.match(html,/id="debugUnlockAll"[^>]*hidden/);
+});
+test("Debug přepínač překreslí Akademii a při chybě zápisu stav nezmění",()=>{
+ const ui={debugOverlay:{hidden:false},debugStatus:{hidden:true},debugUnlockAll:{setAttribute(k,v){this[k]=v;}}};
+ let refresh=0,chyba=false;
+ const ctx={ui,aktualniObrazovka:"academy",debugVsechnyLekce:false,localStorage:{},ulozDebugOdemceni:()=>!chyba,vykresliAkademii:()=>refresh++};
+ ctx.vykresliDebugOdemceni=funkce("vykresliDebugOdemceni",ctx);
+ const f=funkce("prepniDebugOdemceni",ctx);
+ f();assert.equal(ctx.debugVsechnyLekce,true);assert.equal(refresh,1);assert.equal(ui.debugUnlockAll.textContent,"Obnovit postupné odemykání");
+ chyba=true;f();assert.equal(ctx.debugVsechnyLekce,true);assert.equal(refresh,1);
+ chyba=false;f();assert.equal(ctx.debugVsechnyLekce,false);assert.equal(refresh,2);
+ ctx.aktualniObrazovka="play";ctx.vykresliDebugOdemceni();assert.equal(ui.debugUnlockAll.hidden,true);f();assert.equal(refresh,2);
+});
