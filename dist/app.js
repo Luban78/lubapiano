@@ -46,14 +46,14 @@ const LEKCE = [
   {nazev: "Střídej osminovou a čtvrťovou", typ: "duration", krok: "mix-eighth-quarter", klic: "treble", noty: [64], rada: "Dvě délky poznáš podle praporku. ♪ Osminová = půl doby: od RAZ do A, linka skončí v polovině jedné doby. ♩ Čtvrťová = jedna celá doba: od RAZ až do dalšího DVA, linka se naplní celá. Nad linkou svítí velká pevná čísla či slabiky. Slova RAZ–A jsou dvě poloviny JEDNÉ doby, ne dvě doby. Při 60 dobách/min jde o 0,5 s a 1 s; pomalejší tempo vše prodlouží. Nejdřív přečti notu a začni kdykoli. Ve zkoušce se pořadí promíchá. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Střídej všechny čtyři délky", typ: "duration", krok: "mix-four", klic: "treble", noty: [64], rada: "Čtyři délky v jednom tempu: ♪ osminová = ½ doby (RAZ→A), ♩ čtvrťová = 1 doba (RAZ→DVA), 𝅗𝅥 půlová = 2 doby (RAZ–DVA→TŘI), 𝅝 celá = 4 doby (RAZ–DVA–TŘI–ČTYŘI→nové RAZ). Jednotlivé slabiky bez pravidelného tepu nestačí: pevná zvýrazněná čísla ukazují každou dobu a linka celkovou délku noty. Začni, až budeš připravený; u známých lekcí se kdykoli můžeš vrátit k opakování. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   {nazev: "Osminová v rytmu", typ: "pulse", krok: "eighth-only", klic: "treble", noty: [64], rada: "Teď už znáš osminovou i všechny čtyři délky z klidných lekcí. Při této závěrečné rytmické výzvě hraj DVĚ osminové na jednu dobu: ‚RAZ‘ s úderem metronomu a ‚A‘ přesně v půlce do dalšího úderu ‚DVA‘. Jedno kolečko 1–4 tedy znamená jednu DOBU, ne jednu notu. Poslechni si ukázku; po kruhovém odpočtu 4, 3, 2, 1 začni hned na prvním úderu. Hodnotíme čas stisku, nikoli délku držení. V tréninku se časová linka naplní za jednu dobu: začátek = RAZ, prostřední značka = A, konec = DVA. Ve zkoušce linka i časové zvýraznění zmizí; řiď se metronomem. Kdykoli se můžeš vrátit k lekci 19 a procvičit osminové bez spěchu."},
-  {nazev: "Šestnáctinová v klidu", typ: "duration", krok: "sixteenth-hold", klic: "treble", noty: [64], rada: "Šestnáctinová má DVA praporky a trvá ČTVRTINU jedné doby. Čtyři takové noty by se vešly mezi dva údery RAZ a DVA. Na lince sleduj jen první čtvrtinu doby: od RAZ k značce ¼. Při 40 dobách/min trvá 375 ms, při 60 dobách/min 250 ms. Nejprve si několikrát poslechni ukázku, potom stiskni, až budeš připravený. Pomalá výuka je v nastavení. Nejde o rychlost čtení, trénujeme jen délku jediného tónu. ❤️ Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
-  {nazev: "Osminová a šestnáctinová", typ: "duration", krok: "mix-eighth-sixteenth", klic: "treble", noty: [64], rada: "Dnes střídáme dvě krátké hodnoty. Osminová ♪ má JEDEN praporek a vydrží ½ doby (RAZ→A). Šestnáctinová ♬ má DVA praporky a vydrží ¼ doby (RAZ→¼). Neříkej slabiky rychleji: obě délky se řídí stejným pravidelným tempem. Nejprve poznej počet praporků, pak klávesu stiskni kdykoli a pusť na konci linky. V procvičování se noty střídají pravidelně, ve zkoušce náhodně. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
-  {nazev: "Střídej pět délek", typ: "duration", krok: "mix-five", klic: "treble", noty: [64], rada: "Teď spolu poznáváme pět délek, které už znáš: šestnáctinová ¼, osminová ½, čtvrťová 1, půlová 2 a celá 4 doby. Dva praporky = ¼, jeden praporek = ½, plná hlavička s nožičkou = 1, prázdná hlavička s nožičkou = 2 a prázdná bez nožičky = 4. Nejdřív čti tvar noty a potom drž klávesu podle stejné linky a metronomu jako dřív. Máš času dost, první stisk sám spustí odměřování. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
-  {nazev: "Dvaatřicetinová v klidu", typ: "duration", krok: "thirtysecond-hold", klic: "treble", noty: [64], rada: "Dvaatřicetinová má TŘI praporky a vydrží jen OSMINU jedné doby (⅛). To jsou dvě dvaatřicetinové během jedné šestnáctinové! Při tempu 20 dob/min trvá 375 ms; při 40 dob/min 187,5 ms a při 60 dob/min 125 ms. Není žádné tajné rychlejší tempo: společné tempo celé rytmické výuky zvolíš v nastavení a zůstane i pro zkoušku. Začni, až budeš připravený. První tik je začátek RAZ, konec linky je ⅛. Učíme se jednu notu, ne závodíme. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
-  {nazev: "Krátké hodnoty vedle sebe", typ: "duration", krok: "mix-short-three", klic: "treble", noty: [64], rada: "Podle počtu praporků poznáš délku: ♪ jeden = osminová ½ doby, ♬ dva = šestnáctinová ¼ doby, tři praporky = dvaatřicetinová ⅛ doby. Celá doba má pořád stejnou délku; nerozhoduje, jak rychle vyslovíš RAZ. Nejdřív si všimni, jestli má nota jeden, dva nebo tři praporky, potom kdykoli zahraj a pusť na konci linky. Je to stejné tempo jako u předchozích not; kdykoli ho můžeš pro všechny lekce změnit v nastavení. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
-  {nazev: "Všechny délky not", typ: "duration", krok: "mix-six", klic: "treble", noty: [64], rada: "Šest známých délek v jedné lekci: dvaatřicetinová ⅛, šestnáctinová ¼, osminová ½, čtvrťová 1, půlová 2 a celá 4 doby. Všímej si tří, dvou či jednoho praporku, plné nebo prázdné hlavičky a nožičky. Před každou notou máš času dost. Vše měří stejná linka a metronom, stejně rychlý jako u čtvrťové a půlové. Ve zkoušce zůstane stejné nastavení. Nespěchej, cílem je bezpečně číst délky. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
-  {nazev: "Rytmus v pohybu I", typ: "duration", krok: "pulse-basic", klic: "treble", noty: [64], rada: "Tři kroky, vždy nová melodie C4–G4 ze čtvrťových a půlových not. 1. Čtení v klidu: stiskni Zkusit, přečti správný tón, bez metronomu a bez poslechu. 2. Tóny a rytmus: můžeš si melodii poslechnout, potom Zkusit. Hraj správný tón na tik, délku držení zatím nehodnotíme. 3. Rytmus a délky: poslech je volitelný, Na osnově je TYRKYSOVÁ ČÁRA: zahraj správný tón u ní a drž podle časové linky. Čtvrťová jedna doba, půlová dvě. Oranžová zóna v tréninku znamená zvedni prst, další stisk až na tik. Nový pokus přinese novou melodii; tlačítkem Zopakovat melodii si můžeš cíleně procvičit stejnou. Ve zkoušce dostaneš novou melodii bez poslechu a časové linky; hodnotíme tón, nástup a uvolnění. Dvě bezchybné zkoušky odemknou další lekci."},
-  {nazev: "Rytmus v pohybu II", typ: "duration", krok: "pulse-extended", klic: "treble", noty: [64], rada: "Přidáme i 𝅝 celou notu na čtyři doby. ♩ jedna, 𝅗𝅥 dvě, 𝅝 čtyři. U celé počítej RAZ–DVA–TŘI–ČTYŘI a pusť až na příští RAZ. První nota přijíždí k tyrkysové čáře už během 4–3–2–1; následující vidíš napravo. Pod notami najdeš pomocnou linku, která ukazuje délku právě znějící noty podle metronomu. Sleduj malou značku nad středem hlavičky a pokyn HRAJ, ne její první dotyk s čárou. Tlačítkem 📏 Skrýt / Ukázat ji můžeš kdykoli přepnout. Ve zkoušce se pomocná linka, časované pokyny a zvýraznění vypnou automaticky; noty dále přijíždějí k pevné čáře. ❤️ Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
+  {nazev: "Šestnáctinová v klidu", typ: "duration", krok: "sixteenth-hold", klic: "treble", noty: [64], rada: "Šestnáctinová má DVA praporky a trvá ČTVRTINU jedné doby. Čtyři takové noty by se vešly mezi dva údery RAZ a DVA. Na lince sleduj jen první čtvrtinu doby: od RAZ k značce ¼. Při 40 dobách/min trvá 375 ms, při 60 dobách/min 250 ms. Nejprve si několikrát poslechni ukázku, potom stiskni, až budeš připravený. Pomalá výuka je v nastavení. Nejde o rychlost čtení, trénujeme jen délku jediného tónu. ❤️ Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci. Pro orientaci: dvaatřicetinová má TŘI praporky a trvá osminu doby. Její přesné hraní i rychlé kombinace jsou v Bonusových výzvách."},
+  {nazev: "Osminová a šestnáctinová", typ: "duration", nepovinna: true, krok: "mix-eighth-sixteenth", klic: "treble", noty: [64], rada: "Dnes střídáme dvě krátké hodnoty. Osminová ♪ má JEDEN praporek a vydrží ½ doby (RAZ→A). Šestnáctinová ♬ má DVA praporky a vydrží ¼ doby (RAZ→¼). Neříkej slabiky rychleji: obě délky se řídí stejným pravidelným tempem. Nejprve poznej počet praporků, pak klávesu stiskni kdykoli a pusť na konci linky. V procvičování se noty střídají pravidelně, ve zkoušce náhodně. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
+  {nazev: "Střídej pět délek", typ: "duration", nepovinna: true, krok: "mix-five", klic: "treble", noty: [64], rada: "Teď spolu poznáváme pět délek, které už znáš: šestnáctinová ¼, osminová ½, čtvrťová 1, půlová 2 a celá 4 doby. Dva praporky = ¼, jeden praporek = ½, plná hlavička s nožičkou = 1, prázdná hlavička s nožičkou = 2 a prázdná bez nožičky = 4. Nejdřív čti tvar noty a potom drž klávesu podle stejné linky a metronomu jako dřív. Máš času dost, první stisk sám spustí odměřování. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
+  {nazev: "Dvaatřicetinová v klidu", typ: "duration", nepovinna: true, krok: "thirtysecond-hold", klic: "treble", noty: [64], rada: "Dvaatřicetinová má TŘI praporky a vydrží jen OSMINU jedné doby (⅛). To jsou dvě dvaatřicetinové během jedné šestnáctinové! Při tempu 20 dob/min trvá 375 ms; při 40 dob/min 187,5 ms a při 60 dob/min 125 ms. Není žádné tajné rychlejší tempo: společné tempo celé rytmické výuky zvolíš v nastavení a zůstane i pro zkoušku. Začni, až budeš připravený. První tik je začátek RAZ, konec linky je ⅛. Učíme se jednu notu, ne závodíme. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
+  {nazev: "Krátké hodnoty vedle sebe", typ: "duration", nepovinna: true, krok: "mix-short-three", klic: "treble", noty: [64], rada: "Podle počtu praporků poznáš délku: ♪ jeden = osminová ½ doby, ♬ dva = šestnáctinová ¼ doby, tři praporky = dvaatřicetinová ⅛ doby. Celá doba má pořád stejnou délku; nerozhoduje, jak rychle vyslovíš RAZ. Nejdřív si všimni, jestli má nota jeden, dva nebo tři praporky, potom kdykoli zahraj a pusť na konci linky. Je to stejné tempo jako u předchozích not; kdykoli ho můžeš pro všechny lekce změnit v nastavení. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
+  {nazev: "Všechny délky not", typ: "duration", nepovinna: true, krok: "mix-six", klic: "treble", noty: [64], rada: "Šest známých délek v jedné lekci: dvaatřicetinová ⅛, šestnáctinová ¼, osminová ½, čtvrťová 1, půlová 2 a celá 4 doby. Všímej si tří, dvou či jednoho praporku, plné nebo prázdné hlavičky a nožičky. Před každou notou máš času dost. Vše měří stejná linka a metronom, stejně rychlý jako u čtvrťové a půlové. Ve zkoušce zůstane stejné nastavení. Nespěchej, cílem je bezpečně číst délky. Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
+  {nazev: "Rytmus v pohybu I", typ: "duration", nepovinna: true, krok: "pulse-basic", klic: "treble", noty: [64], rada: "Tři kroky, vždy nová melodie C4–G4 ze čtvrťových a půlových not. 1. Čtení v klidu: stiskni Zkusit, přečti správný tón, bez metronomu a bez poslechu. 2. Tóny a rytmus: můžeš si melodii poslechnout, potom Zkusit. Hraj správný tón na tik, délku držení zatím nehodnotíme. 3. Rytmus a délky: poslech je volitelný, Na osnově je TYRKYSOVÁ ČÁRA: zahraj správný tón u ní a drž podle časové linky. Čtvrťová jedna doba, půlová dvě. Oranžová zóna v tréninku znamená zvedni prst, další stisk až na tik. Nový pokus přinese novou melodii; tlačítkem Zopakovat melodii si můžeš cíleně procvičit stejnou. Ve zkoušce dostaneš novou melodii bez poslechu a časové linky; hodnotíme tón, nástup a uvolnění. Dvě bezchybné zkoušky odemknou další lekci."},
+  {nazev: "Rytmus v pohybu II", typ: "duration", nepovinna: true, krok: "pulse-extended", klic: "treble", noty: [64], rada: "Přidáme i 𝅝 celou notu na čtyři doby. ♩ jedna, 𝅗𝅥 dvě, 𝅝 čtyři. U celé počítej RAZ–DVA–TŘI–ČTYŘI a pusť až na příští RAZ. První nota přijíždí k tyrkysové čáře už během 4–3–2–1; následující vidíš napravo. Pod notami najdeš pomocnou linku, která ukazuje délku právě znějící noty podle metronomu. Sleduj malou značku nad středem hlavičky a pokyn HRAJ, ne její první dotyk s čárou. Tlačítkem 📏 Skrýt / Ukázat ji můžeš kdykoli přepnout. Ve zkoušce se pomocná linka, časované pokyny a zvýraznění vypnou automaticky; noty dále přijíždějí k pevné čáře. ❤️ Oranžový konec linky = zvedni prst. Následující notu zahraj až na její tik. Je-li nota poslední v souvislé řadě, pusť ji na konci."},
   // Další lekce jsou viditelné jako osnova výuky, ale zatím nepřístupné.
   // Každou skutečně spustíme až s vlastním nástrojem, učitelem a testy.
   {nazev: "Základní pomlky", typ: "duration", krok: "rests-basic", klic: "treble", noty: [64], rada: "I ticho má délku. Čtvrťová pomlka: jednu dobu nehraj. Půlová: dvě doby (obdélník leží na prostřední lince). Celá: v našem 4/4 taktu čtyři doby (obdélník visí pod druhou linkou shora). Metronom stále tiká. Před pomlkou uvolni klávesu. Hraj libovolný tón, sleduj délky a počítej RAZ–DVA–TŘI–ČTYŘI. Nejprve čtvrťové pomlky, poté všechny tři druhy s nápovědou, potom nápověda pouze první dvě doby a nakonec bez ní. Ve zkouškách jsou náhodné takty bez nápovědy."},
@@ -63,7 +63,7 @@ const LEKCE = [
   {nazev: "Takt 2/4, 3/4 a 4/4", typ: "theory", krok: "meter-quarter", klic: "treble", noty: [64], rada: "Horní číslo říká, kolik dob je v taktu. Dolní 4 znamená, že jedna doba má hodnotu čtvrťové noty. Taktová čára odděluje takty. První doba bývá výraznější. Počítej RAZ–dva, RAZ–dva–tři nebo RAZ–dva–tři–čtyři. Při stejném tempu trvá čtvrťová ve všech třech taktech stejně dlouho. Prohlédni si a poslechni jednotlivé takty. Zkus dobrovolný obrázkový kvíz. Až jim porozumíš, pokračuj dál. Takty budeme používat v melodiích."},
   {nazev: "Takt 6/8", typ: "theory", krok: "meter-compound", noty: [64], rada: "Šest osmin v taktu tvoří obvykle dvě hlavní doby po třech osminách. Každá hlavní doba má hodnotu čtvrťové s tečkou. Poslechni si rozdíl mezi 3/4 a 6/8: stejných šest osmin, jiné seskupení a důrazy."},
   {nazev: "Krátké pomlky", typ: "theory", krok:"short-rest-theory", noty: [64], rada: "Osminová, šestnáctinová a dvaatřicetinová pomlka mají stejnou délku jako odpovídající nota. V hudbě znamenají ticho. Stačí je poznat; povinné izolované zkoušky nebudou."},
-  {nazev: "Závěrečná výzva: délky a rytmus", typ:"duration", krok:"rhythm-final", klic:"treble", noty:[60,62,64,65,67], rada:"Zahraj krátkou novou melodii z osmi čtyřdobých taktů v rozsahu C4–G4. Celé, půlové, čtvrťové, osminové, šestnáctinové, tečky, jednoduché ligatury a běžné pomlky. V tréninku si melodii poslechni; ve dvou zkouškách hraj bez pomocné linky. Tempo si nastav podle sebe."},
+  {nazev: "Závěrečná výzva: délky a rytmus", typ:"duration", nepovinna: true, krok:"rhythm-final", klic:"treble", noty:[60,62,64,65,67], rada:"Zahraj krátkou novou melodii z osmi čtyřdobých taktů v rozsahu C4–G4. Celé, půlové, čtvrťové, osminové, šestnáctinové, tečky, jednoduché ligatury a běžné pomlky. V tréninku si melodii poslechni; ve dvou zkouškách hraj bez pomocné linky. Tempo si nastav podle sebe."},
   {nazev:"Křížky – čtení zvýšených tónů", krok:"sharp-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Křížek ♯ před notou zvýší tón o jeden půltón. Hlavička zůstane na stejné lince nebo ve stejné mezeře jako původní nota. C → Cis, D → Dis, F → Fis, G → Gis, A → Ais. Všechny tyto tóny leží na černých klávesách. Pozor: Eis a His leží na bílých klávesách; těm se budeme věnovat později. Dnes čteme samostatné noty mimo takty, takže každý symbol hodnotíme nezávisle. Nejdřív si všimni polohy hlavičky, potom křížku a zahraj klávesu. V klidu máš dost času; délku držení neměříme. Dvě bezchybné zkoušky po dvaceti notách potvrdí zvládnutí."},
 ];
 // Lekce 18–21 mají od této verze pedagogické pořadí: nejprve délky v klidu,
@@ -73,11 +73,12 @@ const KAPITOLY = [
   {id: "houslovy", nazev: "Houslový klíč", popis: "První noty a orientace v osnově", lekce: [0, 1, 2, 3]},
   {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4, 5, 6, 7]},
   {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: [8, 9, 10]},
-  {id: "rytmus", nazev: "Délky not a rytmus", popis: "Od první doby přes všechny délky až po rytmus", lekce: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]},
+  {id: "rytmus", nazev: "Délky not a rytmus", popis: "Základní délky, pomlky, vazby a takty", lekce: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 30, 31, 32, 34, 35, 36]},
   {id: "tempo", nazev: "Pokročilé čtení not", popis: "Posuvky, tóniny, souhra rukou a hudební značky", lekce: [38]},
   {id: "skladby", nazev: "Skutečné skladby", popis: "Krátké úryvky z notového zápisu", lekce: []},
+  {id: "bonusy", nazev: "Bonusové výzvy", popis: "Dobrovolný náročnější trénink · neblokuje hlavní výuku", lekce: [23,24,25,26,27,28,29,33,37]},
 ];
-const IKONY_KAPITOL = {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"};
+const IKONY_KAPITOL = {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪", bonusy:"★"};
 const AKADEMIE_KLIC = "lubapiano-akademie-01";
 const AKADEMIE_VOLBY_KLIC = "lubapiano-akademie-volby-01";
 const AKADEMIE_NAVIGACE_KLIC = "lubapiano-akademie-navigace-01";
@@ -450,7 +451,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.126";
+const DEBUG_VERZE = "0.1.8.127";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -672,7 +673,8 @@ function vyhodnotCteniUcitel(spravne,presnost) {
     postupAkademie.zkousky[vybranaLekce]=p.zkousky;
     ulozeno=ulozPostupAkademie();
   }
-  const dalsi=platny&&stary===3&&p.zkousky===2&&vybranaLekce+1<LEKCE.length&&!LEKCE[vybranaLekce+1].pripravujeme;
+  const cil=typeof dalsiHlavniLekce==="function"?dalsiHlavniLekce(vybranaLekce,LEKCE):vybranaLekce+1;
+  const dalsi=platny&&stary===3&&p.zkousky===2&&cil>=0&&cil<LEKCE.length&&!LEKCE[cil].pripravujeme;
   dalsiKrokAkademie=dalsi?"next":p.rezim;
   const slabiny=LubaUcitel.cteniNoty(ucitelData,"dotyk",vybranaLekce);
   const slabe=slabeNotyTrenera(vybranaLekce).slice(0,3);
@@ -891,22 +893,10 @@ function debugCteni(druh, midi=null, cas=null, detail="") {
   zapisDebug("ČTENÍ "+druh, "krok="+(index+1)+"/"+cviceni.length+" očekává="+popis(n)+" další="+popis(dalsi)+" zahráno="+(midi??"—")+" pozice="+pozice.toFixed(3)+" od čáry="+formatDebugMs(odchylka,true)+" snímek="+formatDebugMs(posledniSnimek?ted-posledniSnimek:null)+" "+volba.mode+"/"+volba.error+" běží="+Number(bezi)+" oprava="+Number(cekamNaOpravu)+" pauza="+Number(rucnePozastaveno)+" hotovo="+Number(hotovo)+" držené="+(typeof midiAktivni!=="undefined"?[...midiAktivni].join(","):"—")+casText+(detail?" · "+detail:""));
 }
 
-// Výslovný lokální vývojový zásah, nikoliv automatické splnění při aktualizaci.
-function testoveDokonceni38(postup,lekce,uloz){
-  if(lekce[37]?.krok!=="rhythm-final"||lekce[38]?.krok!=="sharp-reading"||postup.zkousky.length<39||postup.zkousky[36]!==2)return false;
-  const puvodni=postup.zkousky[37];
-  if(puvodni===2)return false;
-  postup.zkousky[37]=2;
-  try{if(uloz())return true;}catch{}
-  postup.zkousky[37]=puvodni;
-  return false;
-}
 function otevriDebugHub() {
   if (!ui.debugOverlay.hidden) return;
   if (aktualniObrazovka === "play" && bezi) pauza();
   navratFocusDebug = document.activeElement;
-  const test38=document.getElementById("debugComplete38");
-  if(test38){test38.hidden=aktualniObrazovka!=="academy"||LEKCE[38]?.krok!=="sharp-reading"||postupAkademie.zkousky[36]!==2||postupAkademie.zkousky[37]===2;}
   ui.debugOverlay.hidden = false;
   ui.debugStatus.hidden = true;
   document.body.classList.add("modal-open");
@@ -1857,9 +1847,22 @@ function vykresliTrenera() {
   ui.trainerFocus.dataset.focusKind = slabiny.length ? "weak" : "general";
 }
 
+function dalsiHlavniLekce(cislo,lekce){
+  if(lekce[cislo]?.nepovinna)return -1;
+  for(let i=cislo+1;i<lekce.length;i++){
+    if(lekce[i]?.nepovinna)continue;
+    return lekce[i]?.pripravujeme?-1:i;
+  }
+  return -1;
+}
 function lekceOdemcena(cislo) {
-  return !(typeof LEKCE !== "undefined" && LEKCE[cislo]?.pripravujeme)
-    && (cislo === 0 || (postupAkademie.zkousky[cislo - 1] === 2 || (cislo===34 && typeof LEKCE!=="undefined" && LEKCE[33]?.nepovinna && postupAkademie.zkousky[32]===2)) || (cislo === 12 && postupAkademie.zkousky[cislo] > 0));
+  if(!Number.isInteger(cislo)||cislo<0)return false;
+  const lekce=typeof LEKCE!=="undefined"?LEKCE:null;
+  if(lekce&&(!lekce[cislo]||lekce[cislo].pripravujeme))return false;
+  if(cislo===0||(lekce?.[cislo]?.nepovinna&&postupAkademie.zkousky[cislo]===2)||(cislo===12&&postupAkademie.zkousky[cislo]>0))return true;
+  let pred=cislo-1;
+  while(pred>=0&&lekce?.[pred]?.nepovinna)pred--;
+  return pred<0||postupAkademie.zkousky[pred]===2;
 }
 
 function klicLekce(cislo) {
@@ -1902,7 +1905,7 @@ function vytvorObsahKapitoly(kapitola, dostupne, priprava) {
       const nazev = document.createElement("strong");
       nazev.textContent = `${LEKCE[i].pripravujeme ? "⏳" : hotova ? "✓" : !odemcena ? "🔒" : "♫"} Lekce ${i + 1}`;
       const podtitulek = document.createElement("span");
-      podtitulek.textContent = LEKCE[i].pripravujeme ? `${LEKCE[i].nazev} · připravujeme` : LEKCE[i].nazev+(LEKCE[i].nepovinna?" · nepovinné":LEKCE[i].typ==="theory"?" · výklad":"");
+      podtitulek.textContent = LEKCE[i].pripravujeme ? `${LEKCE[i].nazev} · připravujeme` : LEKCE[i].nazev+(LEKCE[i].nepovinna?"":LEKCE[i].typ==="theory"?" · výklad":"");
       tlacitko.append(nazev, podtitulek);
       const slabina = typeof slabinaLekce === "function" ? slabinaLekce(i) : (slabeNotyTrenera(i).length ? {text:slabeNotyTrenera(i).length+" k zopakování"} : null);
       if (slabina) {
@@ -1946,8 +1949,8 @@ function vykresliSeznamLekci() {
   ui.lessonRecent.textContent = `↗ Pokračovat: Lekce ${posledni + 1}`;
   ui.lessonRecent.disabled = !lekceOdemcena(posledni);
   if(typeof dostupnaVyukaHotova==="function"&&dostupnaVyukaHotova()){
-    if(ui.academyLead)ui.academyLead.textContent="🏆 Všechny dostupné lekce máš zvládnuté. Další připravujeme; dosavadní můžeš dobrovolně opakovat.";
-    ui.lessonRecent.textContent="✓ Dostupná výuka dokončena";ui.lessonRecent.disabled=true;
+    if(ui.academyLead)ui.academyLead.textContent="🏆 Hlavní výuku máš zvládnutou. Další připravujeme; dosavadní můžeš dobrovolně opakovat.";
+    ui.lessonRecent.textContent="✓ Hlavní výuka dokončena";ui.lessonRecent.disabled=true;
   }
   document.querySelectorAll("button[data-lesson-filter]").forEach((tlacitko) => {
     tlacitko.setAttribute("aria-pressed", String(tlacitko.dataset.lessonFilter === filtrLekci));
@@ -1965,6 +1968,7 @@ function vykresliSeznamLekci() {
     const kapitolaElement = document.createElement("section");
     kapitolaElement.className = rozbalena ? "academy-chapter is-open" : "academy-chapter";
     if (priprava) kapitolaElement.classList.add("is-coming");
+    if(kapitola.id==="bonusy")kapitolaElement.classList.add("is-bonus-chapter");
     const nadpis = document.createElement("button");
     nadpis.type = "button";
     nadpis.className = "academy-chapter-toggle";
@@ -1979,13 +1983,12 @@ function vykresliSeznamLekci() {
     const jmeno = document.createElement("strong");
     jmeno.textContent = `${poradi + 1}. ${kapitola.nazev}`;
     const popis = document.createElement("span");
-    const nepovinnych=kapitola.lekce.filter(i=>LEKCE[i].nepovinna).length;
-    popis.textContent = kapitola.popis+(nepovinnych?` · ${kapitola.lekce.length} lekcí (${nepovinnych} nepovinná${nepovinnych===1?"":"/é"})`:"");
+    popis.textContent = kapitola.popis;
     leva.append(jmeno, popis);
     const prava = document.createElement("span");
     prava.className = "academy-chapter-right";
     prava.textContent = priprava ? "Připravujeme"
-      : `${kapitola.lekce.filter((i) => !LEKCE[i].nepovinna&&postupAkademie.zkousky[i] === 2).length}/${kapitola.lekce.filter(i=>!LEKCE[i].nepovinna).length}${nepovinnych?" pov.":""} ✓`;
+      : `${kapitola.lekce.filter(i=>postupAkademie.zkousky[i]===2).length}/${kapitola.lekce.length} ✓`;
     const sipka = document.createElement("span");
     sipka.className = "academy-chapter-chevron";
     sipka.setAttribute("aria-hidden", "true");
@@ -2030,8 +2033,8 @@ function vykresliSeznamLekci() {
 function vykresliAkademii() {
   vykresliSeznamLekci();
   const hotovych = postupAkademie.zkousky.filter((p,i) => p === 2 && !LEKCE[i]?.nepovinna).length;
-  ui.academyOverview.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} ${LEKCE.some(l=>l.nepovinna)?"povinných":"lekcí"}`;
-  ui.academyOverview.title=`Celkem ${LEKCE.length} lekcí, z toho ${LEKCE.filter(l=>l.nepovinna).length} nepovinná.`;
+  ui.academyOverview.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} ${LEKCE.some(l=>l.nepovinna)?"hlavních":"lekcí"}`;
+  ui.academyOverview.title="Hlavní výuka; Bonusové výzvy mají vlastní počítadlo.";
   ui.academyLessonTitle.textContent = `Lekce ${vybranaLekce + 1}: ${LEKCE[vybranaLekce].nazev}`;
   ui.lessonLandscapeTitle.textContent = ui.academyLessonTitle.textContent;
   ui.academyMastered.textContent = postupAkademie.zkousky[vybranaLekce] === 2
@@ -2230,10 +2233,17 @@ function jeTeoretickaLekce(cislo=vybranaLekce) {
   return LEKCE[cislo]?.typ==="theory";
 }
 function lzeOtevritVizualniTrioly(cislo) {
-  return (cislo===33&&LEKCE[cislo]?.krok==="triplet-only"&&postupAkademie.zkousky[32]===2)||(cislo===34&&LEKCE[cislo]?.krok==="meter-quarter"&&(postupAkademie.zkousky[33]===2||(LEKCE[33]?.nepovinna&&postupAkademie.zkousky[32]===2)))||(cislo===35&&LEKCE[cislo]?.krok==="meter-compound"&&postupAkademie.zkousky[34]===2)||(cislo===36&&LEKCE[cislo]?.krok==="short-rest-theory"&&postupAkademie.zkousky[35]===2);
+  const typ={33:"triplet-only",34:"meter-quarter",35:"meter-compound",36:"short-rest-theory"}[cislo];
+  if(!typ||LEKCE[cislo]?.krok!==typ)return false;
+  if(typeof lekceOdemcena==="function")return lekceOdemcena(cislo);
+  if(LEKCE[cislo]?.nepovinna&&postupAkademie.zkousky[cislo]===2)return true;
+  let pred=cislo-1;while(pred>=0&&LEKCE[pred]?.nepovinna)pred--;
+  return pred<0||postupAkademie.zkousky[pred]===2;
 }
 function dokonceniTeorie(cislo,lekce,postup,uloz) {
-  if(lekce[cislo]?.typ!=="theory"||!(cislo===0||postup.zkousky[cislo-1]===2||(cislo===34&&lekce[33]?.nepovinna&&postup.zkousky[32]===2)))return false;
+  if(lekce[cislo]?.typ!=="theory")return false;
+  let pred=cislo-1;while(pred>=0&&lekce[pred]?.nepovinna)pred--;
+  if(pred>=0&&postup.zkousky[pred]!==2)return false;
   const puvodni=postup.zkousky[cislo];
   if(puvodni===2)return true;
   // Hodnota 2 je historický příznak dokončení, nikoli nově vytvořené výsledky zkoušek.
@@ -2250,9 +2260,9 @@ function pokracujZVykladu(){
     if(stav)stav.textContent="Dokončení se nepodařilo uložit. Zkus tlačítko znovu.";
     return;
   }
-  const dalsi=vybranaLekce+1;
+  const dalsi=typeof dalsiHlavniLekce==="function"?dalsiHlavniLekce(vybranaLekce,LEKCE):vybranaLekce+1;
   zavriVizualniTrioly();
-  if(dalsi<LEKCE.length&&lekceOdemcena(dalsi)&&postupAkademie.zkousky[dalsi]<2)vyberLekci(dalsi);
+  if(dalsi>=0&&dalsi<LEKCE.length&&lekceOdemcena(dalsi)&&postupAkademie.zkousky[dalsi]<2)vyberLekci(dalsi);
   else zobrazObrazovku("academy");
   if(aktualniObrazovka==="academy")vykresliAkademii();
 }
@@ -2632,8 +2642,8 @@ function vyhodnotLekci(spravne, presnost) {
     ulozeno = ulozPostupAkademie();
   }
   const hotova = postupAkademie.zkousky[vybranaLekce] === 2;
-  const dalsi = hotova && !hotovaPredPokusem && vybranaLekce + 1 < LEKCE.length
-    && !LEKCE[vybranaLekce + 1].pripravujeme;
+  const dalsiCislo=typeof dalsiHlavniLekce==="function"?dalsiHlavniLekce(vybranaLekce,LEKCE):vybranaLekce+1;
+  const dalsi = hotova && !hotovaPredPokusem && dalsiCislo>=0 && dalsiCislo<LEKCE.length && !LEKCE[dalsiCislo].pripravujeme;
   const spatneNoty = [...new Set(cviceni.filter((n) => n.stav !== "ok").map((n) => jmenoBezOktavy(n.midi)))];
   const problemove = slabeNotyTrenera(vybranaLekce).slice(0, 2).map(nazevNoty);
   if (["pulse", "duration"].includes(LEKCE[vybranaLekce].typ)) {
@@ -2682,7 +2692,7 @@ function vyhodnotLekci(spravne, presnost) {
           : (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25?(typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()?"První zkouška zvládnutá. Ještě jedna nová melodie!":"První zkouška zvládnutá. Ještě jedna nová série krátkých pomlk!"): delky ? "První zkouška zvládnutá. Ještě jednou dvacet správně zahraných a držených dob!" : "První zkouška zvládnutá. Ještě jednou dvacet stejně pravidelných dob!";
       ui.resultAgain.textContent = dalsi ? "Další lekce 🎹" : hotova ? "Procvičit znovu" : "Druhá zkouška 🎓";
       if(hotova&&typeof dostupnaVyukaHotova==="function"&&dostupnaVyukaHotova()){
-        dalsiKrokAkademie="available-done";ui.resultTitle.textContent=typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()?"Délky not a rytmus zvládnuté! 🏆":"Všechny dostupné lekce zvládnuté! 🏆";ui.resultSummary.textContent="Další lekce připravujeme. Zkoušku už nemusíš opakovat. Tvůj pokrok je zachovaný.";ui.resultAgain.textContent="Zpět do Akademie 🎓";
+        dalsiKrokAkademie="available-done";ui.resultTitle.textContent=typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()?"Délky not a rytmus zvládnuté! 🏆":"Hlavní výuka zvládnutá! 🏆";ui.resultSummary.textContent="Další lekce připravujeme. Zkoušku už nemusíš opakovat. Tvůj pokrok je zachovaný.";ui.resultAgain.textContent="Zpět do Akademie 🎓";
       }
     }
     if (!ulozeno) ui.resultSummary.textContent += " Pozor: postup se nepodařilo uložit.";
@@ -5735,7 +5745,7 @@ function vykresliDomov() {
     ? "✓ Zvládnuto"
     : zvolena.typ==="theory"?"K prostudování":"K procvičení";
   const hotovych = postupAkademie.zkousky.filter((n,i) => n === 2 && !LEKCE[i]?.nepovinna).length;
-  ui.homeAcademyProgress.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} ${LEKCE.some(l=>l.nepovinna)?"povinných":"lekcí"}`;
+  ui.homeAcademyProgress.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} ${LEKCE.some(l=>l.nepovinna)?"hlavních":"lekcí"}`;
   if(typeof zakladyPovinne==="function"&&zakladyPovinne()){
     ui.homeRecentTitle.textContent="Lekce 0: Moje první setkání s notami";
     ui.homeRecentAdvice.textContent="Nejdřív se seznámíme s klaviaturou, oktávami a notovou osnovou. Všechno si vyzkoušíš.";
@@ -5748,7 +5758,7 @@ function vykresliDomov() {
     const dokoncena=nav!==null&&postupAkademie.zkousky[nav]===2&&cislo!==nav;
     if(tlacitko)tlacitko.textContent=LubaZaklady.textZacatku(p,maPokusy,dokoncena);
     if(typeof dostupnaVyukaHotova==="function"&&dostupnaVyukaHotova()){
-      ui.homeRecentTitle.textContent="Všechny dostupné lekce zvládnuté!";ui.homeRecentAdvice.textContent="Další lekce připravujeme. Můžeš využít Volný trénink nebo si zopakovat libovolnou lekci.";ui.homeRecentMeta.textContent="✓ Dostupná výuka dokončena";if(tlacitko)tlacitko.textContent="Otevřít Akademii";
+      ui.homeRecentTitle.textContent="Hlavní výuka zvládnutá!";ui.homeRecentAdvice.textContent="Další lekce připravujeme. Můžeš využít Volný trénink nebo si zopakovat libovolnou lekci.";ui.homeRecentMeta.textContent="✓ Hlavní výuka dokončena";if(tlacitko)tlacitko.textContent="Otevřít Akademii";
     }
   }
 }
@@ -5797,6 +5807,7 @@ function vykresliPokrok() {
     const stav = document.createElement("span");
     jmeno.textContent = `Lekce ${i + 1}: ${lekce.nazev}`;
     stav.textContent = postupAkademie.zkousky[i] === 2 ? "✓ Zvládnuto" : !lekceOdemcena(i) ? "🔒 Zamčeno" : lekce.typ==="theory"?"K prostudování":`${postupAkademie.zkousky[i]} / 2 zkoušky`;
+    if(lekce.nepovinna)jmeno.textContent+=" · bonus";
     radek.append(jmeno, stav);
     radek.addEventListener("click", () => { prepniVyuku("academy"); vyberLekci(i); });
     ui.progressLessons.append(radek);
@@ -6037,13 +6048,6 @@ function pripravOvladani() {
   }
   ui.debugClose.addEventListener("click", zavriDebugHub);
   ui.debugCopy.addEventListener("click", () => void kopirujDebugHub());
-  document.getElementById("debugComplete38")?.addEventListener("click",()=>{
-    if(aktualniObrazovka!=="academy"||ui.debugOverlay.hidden)return;
-    if(!window.confirm("Vývojový test: označit lekci 38 na tomto zařízení jako splněnou bez zkoušky a odemknout lekci 39? Lekci 38 můžeš dál trénovat."))return;
-    const ok=testoveDokonceni38(postupAkademie,LEKCE,ulozPostupAkademie);
-    ui.debugStatus.hidden=false;ui.debugStatus.textContent=ok?"Lekce 38 testově označena jako splněná. Lekce 39 je dostupná.":"Změnu se nepodařilo uložit nebo nejsou splněny podmínky.";
-    if(ok){document.getElementById("debugComplete38").hidden=true;vykresliAkademii();}
-  });
   ui.debugClear.addEventListener("click", () => {
     debugRadky.length = 0;
     posledniMereniDrzeni = null;
@@ -6179,8 +6183,9 @@ function pripravOvladani() {
         // Před každou novou polohou dostane žák nový výklad a sám spustí hru.
         zobrazObrazovku("lesson");vykresliAkademii();aktualizujRaduPrstokladu();return;
       }
-      if (dalsiKrokAkademie === "next" && vybranaLekce + 1 < LEKCE.length) {
-        const cil=vybranaLekce===32&&LEKCE[33]?.nepovinna?34:vybranaLekce+1;
+      if (dalsiKrokAkademie === "next") {
+        const cil=dalsiHlavniLekce(vybranaLekce,LEKCE);
+        if(cil<0||!lekceOdemcena(cil)){zobrazObrazovku("academy");vykresliAkademii();return;}
         if(LEKCE[cil]?.typ==="theory"||LEKCE[cil]?.krok==="rhythm-final"||(typeof maZobrazitVizualniVyklad==="function"&&maZobrazitVizualniVyklad(cil))){vyberLekci(cil);return;}
         vybranaLekce = cil;
         pomlkyKrok=0;
