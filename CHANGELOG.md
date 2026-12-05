@@ -1,3 +1,9 @@
+## 0.1.8.135 – MIDI zápisník: celá obrazovka, trámce, akordy
+
+- Zápisník využívá celou dostupnou plochu, má pevnou hlavičku a neukazuje zbytek diagnostiky.
+- Volitelné vyrovnání podrobného taktu bez zásahu do MIDI: odlišuje blízké akordy od postupných stisků a rozpoznává konkrétní rytmickou skupinu čtyř krátkých not s dlouhým závěrem. Není univerzálním odhadem rytmu.
+- Trámce pro stejně dlouhé souvislé osminy/šestnáctiny uvnitř jedné doby; společné nožičky blízkých stejně dlouhých tónů akordu.
+
 ## 0.1.8.134 – MIDI zápisník: podrobný přepis a mazání
 
 - Volitelná šestnáctinová mřížka, tečkované délky a orientační pomlky pro nový jeden takt. Základní režim a dřívější záznamy beze změny. První tón stále určuje začátek taktu.

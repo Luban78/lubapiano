@@ -50,3 +50,21 @@ test("MIDI zápisník: šestnáctiny a mazání",()=>{
  assert.equal(JSON.stringify(ctx.midiZapisnikPrepis(take).map(q=>q.delka)),"[1,1,1,1,12]");
  assert.ok(html.includes('id="mzDelete"'));assert.ok(html.includes('id="mzDetail"'));
 });
+
+test("MIDI zápisník: volitelné vyrovnání čtyř šestnáctin s dlouhým závěrem",()=>{
+ for(const [bpm,starts,durs] of [[60,[0,250,475,590,810],[226,242,319,274,2521]],[30,[0,600,1100,1900,2450],[730,645,697,638,4775]]]){
+  const notes=[60,62,64,65,67],take={bpm,rezim:"takt",podrobny:true,konec:60000/bpm*4,events:notes.flatMap((m,i)=>[e(starts[i],m,90),e(starts[i]+durs[i],m,0)]).sort((a,b)=>a.t-b.t)};
+  const original=JSON.stringify(take);
+  const n=ctx.midiZapisnikPrepis({...take,vyrovnat:true});
+  assert.equal(JSON.stringify(n.map(q=>[q.pozice,q.delka])),"[[0,1],[1,1],[2,1],[3,1],[4,12]]");
+  assert.equal(JSON.stringify(take),original);
+  assert.equal(ctx.midiZapisnikTramce(n).length,1);
+ }
+});
+test("MIDI zápisník: vyrovnání nemění čtvrťovou pomlku ani současný akord",()=>{
+ const take={bpm:60,rezim:"takt",podrobny:true,konec:4000,events:[e(0,60,90),e(1000,60,0),e(2000,64,90),e(4000,64,0)]};
+ assert.equal(JSON.stringify(ctx.midiZapisnikPrepis(take)),JSON.stringify(ctx.midiZapisnikPrepis({...take,vyrovnat:true})));
+ const akord={...take,events:[e(0,60,90),e(20,64,90),e(30,67,90),e(2000,60,0),e(2020,64,0),e(2030,67,0)]};
+ assert.equal(JSON.stringify(ctx.midiZapisnikPrepis({...akord,vyrovnat:true}).map(q=>q.pozice)),"[0,0,0]");
+ assert.ok(html.includes('id="mzSmooth"'));assert.ok(css.includes(".debug-overlay.mz-fullscreen"));
+});
