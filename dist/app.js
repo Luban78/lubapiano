@@ -456,22 +456,36 @@ function midiZapisnikPrepis(zaznam){
   const noty=midiZapisnikNoty(zaznam);if(!noty.length)return [];
   const zac=noty[0].zacatek,jednotka=60000/zaznam.bpm/4;
   const jednoduchy=zaznam.rezim==="takt";
-  const hodnoty=jednoduchy?[2,4,8,16]:[1,2,3,4,6,8,12,16];
+  const detail=jednoduchy&&zaznam.podrobny===true;
+  const hodnoty=jednoduchy&&!detail?[2,4,8,16]:[1,2,3,4,6,8,12,16];
   const monofonni=jednoduchy&&noty.every((n,i)=>i===0||n.zacatek>=noty[i-1].konec);
   return noty.map((n,i)=>{
-    const mrizka=jednoduchy?2:1;
+    const mrizka=jednoduchy&&!detail?2:1;
     const krok=Math.max(0,Math.round((n.zacatek-zac)/jednotka/mrizka)*mrizka);
     let skutecna=Math.max(1,(n.konec-n.zacatek)/jednotka);
     // Krátká mezera pro zvednutí prstu není v jednoduchém souvislém taktu pomlka.
     if(monofonni){
       const dalsi=noty[i+1]?.zacatek??(zac+16*jednotka);
       const mezera=(dalsi-n.konec)/jednotka;
-      if(mezera>=0&&mezera<=1.2)skutecna=Math.max(skutecna,(dalsi-n.zacatek)/jednotka);
+      if(mezera>=0&&mezera<=(detail?0.65:1.2))skutecna=Math.max(skutecna,(dalsi-n.zacatek)/jednotka);
     }
     const volby=jednoduchy?hodnoty.filter(d=>d<=16-krok%16):hodnoty;
     const delka=volby.reduce((a,b)=>Math.abs(b-skutecna)<Math.abs(a-skutecna)?b:a);
     return {...n,krok,delka,takt:Math.floor(krok/16),pozice:krok%16};
   });
+}
+// Pomlky odvozujeme pouze z pracovní mřížky, originální MIDI neměníme.
+function midiZapisnikPomlky(n,k){
+  const obsazeno=Array(16).fill(false);
+  for(const q of n.filter(q=>(q.midi>=60?"treble":"bass")===k))
+    for(let i=q.pozice;i<Math.min(16,q.pozice+q.delka);i++)obsazeno[i]=true;
+  const vys=[];
+  for(let i=0;i<16;){
+    if(obsazeno[i]){i++;continue;}
+    let j=i;while(j<16&&!obsazeno[j])j++;
+    while(i<j){const d=[16,8,4,2,1].find(d=>d<=j-i&&i%d===0);vys.push({pozice:i,delka:d});i+=d;}
+  }
+  return vys;
 }
 function midiZapisnikSoubor(zaznam){
   // Standard MIDI File 0, jedna stopa, 480 PPQ; zachovává kanály, velocity i CC.
@@ -602,14 +616,14 @@ function midiZapisnikNahrat(rezim="volne"){
   if(!midiVstup||midiVstup.state==="disconnected"){midiZapisnikStav("Nejprve připoj MIDI piano.");return;}
   const bpm=Math.max(20,Math.min(240,Number(document.getElementById("mzBpm").value)||60));
   midiZapisnikZastavPrehravani();midiZapisnikZrusTakt();
-  const z={datum:new Date().toISOString(),bpm,rezim,events:[],konec:0};
+  const z={datum:new Date().toISOString(),bpm,rezim,podrobny:rezim==="takt"&&document.getElementById("mzDetail").checked,events:[],konec:0};
   if(rezim==="takt"&&zvukZapnuty){try{const ctx=ziskejZvukovyKontext();if(ctx?.state==="suspended")void ctx.resume().catch(()=>{});}catch{}}
   midiZapisnikData.push(z);midiZapisnikVybrany=midiZapisnikData.length-1;
   midiZapisnikAktivni=z;midiZapisnikStart=performance.now();
   midiAktivni.clear();
   document.getElementById("mzRecord").disabled=true;document.getElementById("mzRecordBar").disabled=true;document.getElementById("mzPlay").disabled=true;
   document.getElementById("mzStop").disabled=false;
-  document.getElementById("mzBpm").disabled=true;
+  document.getElementById("mzBpm").disabled=true;document.getElementById("mzDetail").disabled=true;
   document.getElementById("mzTakes").disabled=true;
   document.getElementById("mzScore").replaceChildren();
   midiZapisnikSeznam();
@@ -622,12 +636,22 @@ function midiZapisnikStop(){
   midiZapisnikAktivni=null;midiAktivni.clear();
   document.getElementById("mzRecord").disabled=false;document.getElementById("mzRecordBar").disabled=false;
   document.getElementById("mzStop").disabled=true;
-  document.getElementById("mzBpm").disabled=false;
+  document.getElementById("mzBpm").disabled=false;document.getElementById("mzDetail").disabled=false;
   document.getElementById("mzTakes").disabled=false;
   const ulozeno=midiZapisnikUloz();
   midiZapisnikSeznam();
   if(ulozeno)midiZapisnikStav("Uloženo. Můžeš si záznam přehrát nebo stáhnout MIDI.");
   try{midiZapisnikKresli();}catch{midiZapisnikStav("Přepis se nepodařilo vykreslit. MIDI zůstává k dispozici; stáhni si MIDI a zálohu JSON.");}
+}
+function midiZapisnikSmaz(){
+  if(midiZapisnikAktivni||!midiZapisnikData[midiZapisnikVybrany])return;
+  if(!window.confirm("Smazat vybraný záznam "+(midiZapisnikVybrany+1)+"? Tuto akci nelze vrátit."))return;
+  midiZapisnikZastavPrehravani();
+  const nove=midiZapisnikData.filter((_,i)=>i!==midiZapisnikVybrany);
+  if(!ulozMidiZapisnik(localStorage,nove)){midiZapisnikStav("Smazání se nepodařilo. Záznam zachován.");return;}
+  midiZapisnikData=nove;midiZapisnikVybrany=Math.min(midiZapisnikVybrany,nove.length-1);
+  const z=nove[midiZapisnikVybrany];if(z)document.getElementById("mzBpm").value=z.bpm;
+  midiZapisnikSeznam();midiZapisnikKresli();midiZapisnikStav("Vybraný záznam smazán.");
 }
 function midiZapisnikSeznam(){
   const select=document.getElementById("mzTakes");select.replaceChildren();
@@ -636,6 +660,7 @@ function midiZapisnikSeznam(){
   }
   if(midiZapisnikVybrany<0)midiZapisnikVybrany=midiZapisnikData.length-1;
   select.value=String(midiZapisnikVybrany);
+  document.getElementById("mzDelete").disabled=Boolean(midiZapisnikAktivni)||!midiZapisnikData[midiZapisnikVybrany];
   document.getElementById("mzPlay").disabled=Boolean(midiZapisnikAktivni)||!midiZapisnikData[midiZapisnikVybrany]?.events.some(e=>(e.data[0]&240)===144&&e.data[2]>0);
 }
 function midiZapisnikKresli(){
@@ -669,6 +694,14 @@ function midiZapisnikKresli(){
     }
     for(let i=0;i<4;i++){const x=x0+i*4*dx;score.append(svg("text",{x,y:minY+18,"font-size":12,fill:"#abc2c8","text-anchor":"middle"},String(i+1)));if(i)score.append(svg("line",{x1:x-18,x2:x-18,y1:30,y2:dolni+4*r+20,stroke:"#abc2c8","stroke-opacity":.18}));}
     const stavPosuvek=new Map();
+    const pomlky=[];
+    if(z.rezim==="takt"&&z.podrobny===true)for(const [k,top] of osnovy)for(const p of midiZapisnikPomlky(a,k)){
+      pomlky.push({...p,k});
+      const x=x0+p.pozice*dx,y=top+2*r;
+      if(p.delka>=8)score.append(svg("rect",{x:x-8,y:p.delka===16?top+r:y-5,width:16,height:5,fill:"#eaf9fb"}));
+      else if(p.delka===4)score.append(svg("path",{d:"M"+(x-3)+" "+(y-15)+" l8 10 -7 8 6 8 -8 -4",fill:"none",stroke:"#eaf9fb","stroke-width":3,"stroke-linejoin":"round"}));
+      else {const g=svg("g",{stroke:"#eaf9fb",fill:"#eaf9fb"});g.append(svg("line",{x1:x+5,x2:x-3,y1:y-10,y2:y+12,"stroke-width":2.5}));g.append(svg("circle",{cx:x-2,cy:y-7,r:3.2}));g.append(svg("path",{d:"M"+(x-2)+" "+(y-7)+" Q"+(x+2)+" "+(y-2)+" "+(x+5)+" "+(y-10),fill:"none","stroke-width":2}));if(p.delka===1){g.append(svg("circle",{cx:x-5,cy:y+1,r:3.2}));g.append(svg("path",{d:"M"+(x-5)+" "+(y+1)+" Q"+(x-1)+" "+(y+6)+" "+(x+2)+" "+(y-2),fill:"none","stroke-width":2}));}score.append(g);}
+    }
     for(const q of a){
       const k=q.midi>=60?"treble":"bass",top=k==="treble"?horni:dolni,p=zapis(q.midi),id=k+":"+p.zaklad,drive=stavPosuvek.get(id)||null;
       const znak=drive===p.znak?null:p.znak||"♮";stavPosuvek.set(id,p.znak);
@@ -685,6 +718,7 @@ function midiZapisnikKresli(){
     const wrap=document.createElement("div");wrap.className="mz-score-scroll";wrap.append(score);box.append(wrap);
     const list=document.createElement("p");list.className="mz-note-list";
     list.textContent=a.map(q=>jmena[q.midi%12]+(Math.floor(q.midi/12)-1)+" · "+(1+q.pozice/4)+" doba · "+delky[q.delka]+" ("+Math.round(q.konec-q.zacatek)+" ms)").join("\n");
+    if(pomlky.length)list.textContent+="\n"+pomlky.map(p=>(p.k==="treble"?"Houslový":"Basový")+" · "+(1+p.pozice/4)+" doba · pomlka "+delky[p.delka]).join("\n");
     box.append(list);cil.append(box);
   }
 }
@@ -712,6 +746,7 @@ function midiZapisnikOvladani(){
   el("mzRecord").addEventListener("click",()=>midiZapisnikNahrat("volne"));el("mzRecordBar").addEventListener("click",()=>midiZapisnikNahrat("takt"));el("mzStop").addEventListener("click",midiZapisnikStop);el("mzPlay").addEventListener("click",midiZapisnikPrehraj);
   el("mzTakes").addEventListener("change",()=>{midiZapisnikZastavPrehravani();midiZapisnikVybrany=Number(el("mzTakes").value);const z=midiZapisnikData[midiZapisnikVybrany];if(z)el("mzBpm").value=z.bpm;midiZapisnikKresli();});
   el("mzBpm").addEventListener("change",()=>{if(!midiZapisnikAktivni)midiZapisnikKresli();});
+  el("mzDelete").addEventListener("click",midiZapisnikSmaz);
   el("mzMidi").addEventListener("click",()=>midiZapisnikStahni("mid"));el("mzJson").addEventListener("click",()=>midiZapisnikStahni("json"));
   document.addEventListener("visibilitychange",()=>{if(document.hidden)midiZapisnikZastavPrehravani();});
   window.addEventListener("pagehide",()=>{midiZapisnikZastavPrehravani();if(midiZapisnikAktivni){midiZapisnikAktivni.konec=Math.max(midiZapisnikAktivni.konec,Math.round(performance.now()-midiZapisnikStart));ulozMidiZapisnik(localStorage,midiZapisnikData);}});
@@ -755,7 +790,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.133";
+const DEBUG_VERZE = "0.1.8.134";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {

@@ -35,3 +35,18 @@ test("MIDI zápisník: nový režim i poslech a responzivní osnova",()=>{
  assert.match(css,/\.mz-score-scroll svg\{display:block;width:100%;/);
  assert.ok(app.includes('lubapiano-midi-zapisnik-01'));
 });
+
+test("MIDI zápisník: podrobný takt – tečkovaná čtvrťová, osminová a půlová",()=>{
+ const take={bpm:60,rezim:"takt",podrobny:true,konec:4000,events:[e(0,60,90),e(1500,60,0),e(1500,62,90),e(2000,62,0),e(2000,64,90),e(4000,64,0)]};
+ const n=ctx.midiZapisnikPrepis(take);
+ assert.equal(JSON.stringify(n.map(q=>[q.pozice,q.delka])),"[[0,6],[6,2],[8,8]]");
+});
+test("MIDI zápisník: podrobný takt – čtvrťová pomlka",()=>{
+ const take={bpm:60,rezim:"takt",podrobny:true,konec:4000,events:[e(0,60,90),e(1000,60,0),e(2000,64,90),e(4000,64,0)]};
+ assert.equal(JSON.stringify(ctx.midiZapisnikPomlky(ctx.midiZapisnikPrepis(take),"treble")),'[{"pozice":4,"delka":4}]');
+});
+test("MIDI zápisník: šestnáctiny a mazání",()=>{
+ const take={bpm:60,rezim:"takt",podrobny:true,konec:4000,events:[e(0,60,90),e(250,60,0),e(250,62,90),e(500,62,0),e(500,64,90),e(750,64,0),e(750,65,90),e(1000,65,0),e(1000,67,90),e(4000,67,0)]};
+ assert.equal(JSON.stringify(ctx.midiZapisnikPrepis(take).map(q=>q.delka)),"[1,1,1,1,12]");
+ assert.ok(html.includes('id="mzDelete"'));assert.ok(html.includes('id="mzDetail"'));
+});

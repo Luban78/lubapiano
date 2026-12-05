@@ -1,3 +1,8 @@
+## 0.1.8.134 – MIDI zápisník: podrobný přepis a mazání
+
+- Volitelná šestnáctinová mřížka, tečkované délky a orientační pomlky pro nový jeden takt. Základní režim a dřívější záznamy beze změny. První tón stále určuje začátek taktu.
+- Mazání vybraného záznamu s potvrzením; při chybě zápisu se původní záznam zachová.
+
 ## 0.1.8.133 – MIDI zápisník: jeden takt a poslech
 
 - Samostatný jednoduchý test 4/4: první tón spustí čtyři doby, průběžný záznam a automatické uložení. Volná nahrávka a stará data zůstávají dostupné.

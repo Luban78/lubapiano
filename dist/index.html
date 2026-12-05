@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.133 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.134 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -23,7 +23,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.133</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.134</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -633,7 +633,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.133</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.134</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
@@ -649,11 +649,11 @@
       <button id="debugMidiNotebook" type="button" class="secondary-button debug-test-action" hidden>🎹 MIDI zápisník</button>
       <section id="midiZapisnik" class="midi-zapisnik" hidden>
         <header><strong>MIDI zápisník · pracovní přepis</strong><button id="mzClose" type="button" class="secondary-button">Zavřít zápisník</button></header>
-        <p>Test jednoho taktu: nastav tempo, stiskni Nahrát jeden takt a zahraj jednotlivé tóny. První tón spustí čtyři doby a automatické uložení. Volný záznam zůstává k dispozici. Přehrávání používá původní MIDI časování; osnova je pracovní přepis bez automatických pomlk a vazeb.</p>
+        <p>Test jednoho taktu: nastav tempo, stiskni Nahrát jeden takt a zahraj jednotlivé tóny. První tón spustí čtyři doby a automatické uložení. Volný záznam zůstává k dispozici. Přehrávání používá původní MIDI časování; osnova je pracovní přepis základní nebo podrobný přepis, zatím bez vazeb.</p>
         <div class="mz-controls"><button id="mzConnect" type="button" class="secondary-button">Připojit MIDI</button><label>Tempo BPM <input id="mzBpm" type="number" min="20" max="240" value="60"></label><button id="mzRecordBar" type="button" class="primary-button">● Nahrát jeden takt</button><button id="mzRecord" type="button" class="secondary-button">● Nahrát volně</button><button id="mzStop" type="button" class="secondary-button" disabled>■ Zastavit</button></div>
-        <p id="mzStatus" role="status">Připoj MIDI piano.</p>
+        <label><input id="mzDetail" type="checkbox"> Podrobný přepis nového taktu (šestnáctiny, tečky a pomlky)</label><p id="mzStatus" role="status">Připoj MIDI piano.</p>
         <label>Záznam <select id="mzTakes"></select></label>
-        <div class="mz-controls"><button id="mzPlay" type="button" class="primary-button" disabled>▶ Přehrát záznam</button><button id="mzMidi" type="button" class="secondary-button">Stáhnout MIDI</button><button id="mzJson" type="button" class="secondary-button">Záloha všech (JSON)</button></div>
+        <div class="mz-controls"><button id="mzPlay" type="button" class="primary-button" disabled>▶ Přehrát záznam</button><button id="mzMidi" type="button" class="secondary-button">Stáhnout MIDI</button><button id="mzDelete" type="button" class="secondary-button" disabled>Smazat vybraný záznam</button><button id="mzJson" type="button" class="secondary-button">Záloha všech (JSON)</button></div>
         <div id="mzScore" class="mz-score"></div>
       </section>
       <button id="debugUnlockAll" type="button" class="secondary-button debug-test-action" aria-pressed="false" hidden>Odemknout všechny lekce</button>
