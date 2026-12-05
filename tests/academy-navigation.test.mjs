@@ -95,6 +95,9 @@ test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odem
   prostredi.vykresliSeznamLekci = funkce("vykresliSeznamLekci", prostredi);
   prostredi.vykresliSeznamLekci();
 
+  const rytmus=ui.academyLessons.children[3].children[0];
+  assert.match(rytmus.children[1].children[1].textContent,/27 lekcí \(1 nepovinná\)/);
+  assert.match(rytmus.children[2].textContent,/0\/26 pov\./);
   let basovy = ui.academyLessons.children[1];
   assert.equal(basovy.children[0].attrs["aria-expanded"], "false");
   assert.equal(basovy.children[1].hidden, true);
@@ -260,4 +263,19 @@ test("Akademie si pamatuje otevřenou kapitolu a migruje poslední lekci ze star
   assert.equal(vysledek.posledni, null);
   assert.match(js, /navigaceAkademie\.posledni = cislo/);
   assert.match(js, /ulozNavigaciAkademie\(\)/);
+});
+
+test("Vývoj: splnění lekce 38 je výslovný lokální zásah, ostatní výsledky beze změny",()=>{
+ const f=funkce("testoveDokonceni38");
+ const p={zkousky:LEKCE.map((_,i)=>i<37?2:0)};
+ const pred=Array.from(p.zkousky);
+ assert.equal(f(p,LEKCE,()=>false),false);assert.deepEqual(p.zkousky,pred);
+ assert.equal(f(p,LEKCE,()=>{throw Error("storage");}),false);assert.deepEqual(p.zkousky,pred);
+ let ulozeno=0;assert.equal(f(p,LEKCE,()=>{ulozeno++;return true;}),true);
+ assert.equal(ulozeno,1);assert.equal(p.zkousky[37],2);assert.equal(p.zkousky[38],0);
+ assert.deepEqual(p.zkousky.slice(0,37),pred.slice(0,37));
+ assert.equal(funkce("lekceOdemcena",{LEKCE,postupAkademie:p})(38),true);
+ assert.equal(f(p,LEKCE,()=>{throw Error("already complete");}),false);
+ const zamceno={zkousky:LEKCE.map(()=>0)};assert.equal(f(zamceno,LEKCE,()=>true),false);
+ assert.match(html,/id="debugComplete38"[^>]*hidden/);
 });
