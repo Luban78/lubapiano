@@ -64,6 +64,7 @@ const LEKCE = [
   {nazev: "Takt 6/8", typ: "theory", krok: "meter-compound", noty: [64], rada: "Šest osmin v taktu tvoří obvykle dvě hlavní doby po třech osminách. Každá hlavní doba má hodnotu čtvrťové s tečkou. Poslechni si rozdíl mezi 3/4 a 6/8: stejných šest osmin, jiné seskupení a důrazy."},
   {nazev: "Krátké pomlky", typ: "theory", krok:"short-rest-theory", noty: [64], rada: "Osminová, šestnáctinová a dvaatřicetinová pomlka mají stejnou délku jako odpovídající nota. V hudbě znamenají ticho. Stačí je poznat; povinné izolované zkoušky nebudou."},
   {nazev: "Závěrečná výzva: délky a rytmus", typ:"duration", krok:"rhythm-final", klic:"treble", noty:[60,62,64,65,67], rada:"Zahraj krátkou novou melodii z osmi čtyřdobých taktů v rozsahu C4–G4. Celé, půlové, čtvrťové, osminové, šestnáctinové, tečky, jednoduché ligatury a běžné pomlky. V tréninku si melodii poslechni; ve dvou zkouškách hraj bez pomocné linky. Tempo si nastav podle sebe."},
+  {nazev:"Křížky – čtení zvýšených tónů", krok:"sharp-reading", klic:"treble", noty:[60,61,62,63,64,65,66,67,68,69,70,71], rada:"Křížek ♯ před notou zvýší tón o jeden půltón. Hlavička zůstane na stejné lince nebo ve stejné mezeře jako původní nota. C → Cis, D → Dis, F → Fis, G → Gis, A → Ais. Všechny tyto tóny leží na černých klávesách. Pozor: Eis a His leží na bílých klávesách; těm se budeme věnovat později. Dnes čteme samostatné noty mimo takty, takže každý symbol hodnotíme nezávisle. Nejdřív si všimni polohy hlavičky, potom křížku a zahraj klávesu. V klidu máš dost času; délku držení neměříme. Dvě bezchybné zkoušky po dvaceti notách potvrdí zvládnutí."},
 ];
 // Lekce 18–21 mají od této verze pedagogické pořadí: nejprve délky v klidu,
 // až potom osminové s metronomem. Při čtení starého uložení se indexy převedou.
@@ -73,7 +74,7 @@ const KAPITOLY = [
   {id: "basovy", nazev: "Basový klíč", popis: "Levou rukou od první noty", lekce: [4, 5, 6, 7]},
   {id: "oba", nazev: "Střídání obou klíčů", popis: "Pohotové čtení oběma očima", lekce: [8, 9, 10]},
   {id: "rytmus", nazev: "Délky not a rytmus", popis: "Od první doby přes všechny délky až po rytmus", lekce: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]},
-  {id: "tempo", nazev: "Pokročilé čtení not", popis: "Posuvky, tóniny, souhra rukou a hudební značky", lekce: []},
+  {id: "tempo", nazev: "Pokročilé čtení not", popis: "Posuvky, tóniny, souhra rukou a hudební značky", lekce: [38]},
   {id: "skladby", nazev: "Skutečné skladby", popis: "Krátké úryvky z notového zápisu", lekce: []},
 ];
 const IKONY_KAPITOL = {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"};
@@ -449,7 +450,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.124";
+const DEBUG_VERZE = "0.1.8.125";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2759,7 +2760,8 @@ function rozvrhOsnovy(sirka, preview) {
   const nastup = Math.max(1, Math.min(4, Math.round(preview))) + 1;
   // U čtecí čáry zbývá místo pro daný počet následujících not.
   // Další nota (i první nota na startu) začíná za pravým okrajem.
-  const rozestup = Math.max(39, (sirka - caraX + 22) / nastup);
+  const posuvky=typeof akademieAktivni!=="undefined"&&akademieAktivni&&typeof LEKCE!=="undefined"&&typeof vybranaLekce!=="undefined"&&LEKCE[vybranaLekce]?.krok==="sharp-reading";
+  const rozestup = Math.max(posuvky?57:39, (sirka - caraX + 22) / nastup);
   return {caraX, rozestup, nastup};
 }
 
@@ -2778,8 +2780,8 @@ function barvaNoty(polozka, aktualni) {
   return aktualni ? "#65deeb" : "#f1f7f8";
 }
 
-function kresliJednuNotu(midi, klic, horni, roztec, mala = false) {
-  const y = vyskaNoty(midi, klic, horni, roztec);
+function kresliJednuNotu(midi, klic, horni, roztec, mala = false, zapis=null) {
+  const y = vyskaNoty(zapis?.zaklad??midi, klic, horni, roztec);
   const skupina = svg("g");
   const linky = svg("g", {stroke: "#9dbcc3", "stroke-width": mala ? 1.2 : 1.7});
   const spodni = horni + 4 * roztec;
@@ -2810,6 +2812,7 @@ function kresliJednuNotu(midi, klic, horni, roztec, mala = false) {
     "stroke-width": mala ? 1.8 : 2.6, "stroke-linecap": "round",
   });
   skupina.append(linky, hlavicka, stonek);
+  if(zapis?.znak)skupina.append(svg("text",{x:mala?-18:-23,y:y+(mala?5:7),"font-size":mala?22:27,"font-family":"Noto Music, Segoe UI Symbol, serif","text-anchor":"middle",fill:"#eaf9fb",class:"score-accidental"},zapis.znak));
   return {skupina, hlavicka, stonek, klic};
 }
 
@@ -2850,8 +2853,8 @@ function vytvorNotu(polozka, rozvrh, prstoklad=null) {
   // Obě osnovy jsou stále viditelné, ale jedno místo obsahuje pouze
   // jednu aktivní notu – náhodně v houslovém nebo basovém klíči.
   const noty = volba.clef === "both"
-    ? [kresliJednuNotu(polozka.midi, klic, klic === "treble" ? rozvrh.trebleTop : rozvrh.bassTop, rozvrh.dualRoztec, true)]
-    : [kresliJednuNotu(polozka.midi, klic, HORE, VYSKA_LINKY)];
+    ? [kresliJednuNotu(polozka.midi, klic, klic === "treble" ? rozvrh.trebleTop : rozvrh.bassTop, rozvrh.dualRoztec, true, polozka.zapis)]
+    : [kresliJednuNotu(polozka.midi, klic, HORE, VYSKA_LINKY, false, polozka.zapis)];
   if(volba.clef==="both"&&Number.isInteger(polozka.druhaMidi))noty.push(kresliJednuNotu(polozka.druhaMidi,"bass",rozvrh.bassTop,rozvrh.dualRoztec,true));
   for (const nota of noty) skupina.append(nota.skupina);
   if(prstoklad){
@@ -4616,7 +4619,25 @@ function vygenerujDelkyNot() {
   return vysledek;
 }
 
+// MIDI je zvuk; poloha hlavičky a posuvka jsou nezávislé údaje notového zápisu.
+function zapisKrizku(midi){
+  const zaklad={1:"C",3:"D",6:"F",8:"G",10:"A"}[midi%12];
+  return zaklad?{zaklad:midi-1,znak:"♯",nazev:zaklad.toLowerCase()==="c"?"Cis":zaklad+"is"}:null;
+}
+function serieKrizku(pocet,zkouska=false,nahoda=Math.random){
+  const pary=[60,61,62,63,65,66,67,68,69,70,64,71];
+  const hodnoty=[];
+  if(!zkouska)hodnoty.push(...pary.slice(0,pocet));
+  while(hodnoty.length<pocet){
+    const blok=[...pary];
+    for(let i=blok.length-1;i>0;i--){const j=Math.floor(nahoda()*(i+1));[blok[i],blok[j]]=[blok[j],blok[i]];}
+    if(hodnoty.length&&blok[0]===hodnoty.at(-1))[blok[0],blok[1]]=[blok[1],blok[0]];
+    hodnoty.push(...blok.slice(0,pocet-hodnoty.length));
+  }
+  return hodnoty.map(midi=>({midi,klic:"treble",stav:null,kresba:null,zapis:zapisKrizku(midi)}));
+}
 function vygenerujCviceni() {
+  if(typeof akademieAktivni!=="undefined"&&akademieAktivni&&typeof LEKCE!=="undefined"&&typeof vybranaLekce!=="undefined"&&LEKCE[vybranaLekce]?.krok==="sharp-reading")return serieKrizku(CELKEM,lekceRezim==="exam");
   if(typeof jeLekceTaktu==="function"&&jeLekceTaktu())return vygenerujTakty(lekceRezim==="exam");
   if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) {
     return Array.from({length: typeof jeLekceTriol==="function"&&jeLekceTriol()?12:CELKEM_OSMIN}, () => ({midi: 64, klic: "treble", stav: null,
@@ -4752,6 +4773,7 @@ function pripravCviceni() {
   if(typeof pouzijPlanPoloh==="function"&&!ucitelRidiPolohy())pouzijPlanPoloh();
   if(typeof pouzijPlanCteniUcitel==="function")pouzijPlanCteniUcitel();
   if(typeof pouzijPlanPoloh==="function"&&ucitelRidiPolohy())pouzijPlanPoloh();
+  if(akademieAktivni&&LEKCE[vybranaLekce]?.krok==="sharp-reading"){volba.answer="keyboard";prepniOdpoved();}
   animaceKlidu = null;
   panelPozastavilHru = false;
   orientaceGenerovani = window.innerWidth > window.innerHeight;
@@ -5088,6 +5110,7 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
   }
   const nota = cviceni[index];
   if (!nota) return;
+  const jmenoCile=nota.zapis?.nazev?nota.zapis.nazev+(Math.floor(nota.midi/12)-1):nazevNoty(nota.midi);
   let spravne = sediNota(midi, nota.midi, jenNazev);
   if(Number.isInteger(nota.druhaMidi)&&typeof odpovedNaPar==="function"){
     const stavParu=odpovedNaPar(nota,midi,identifikator,midiAktivni);
@@ -5106,14 +5129,14 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
       posledniSnimek = 0;
       if (volba.mode === "moving") spustAnimaci();
     }
-    zpetnaVazba(bylaChyba ? `Teď správně: ${nazevNoty(nota.midi)}. Pokračujeme!` : `Správně! ${nazevNoty(nota.midi)}${Number.isInteger(nota.druhaMidi)?" + "+nazevNoty(nota.druhaMidi):""} ✓`, "good");
+    zpetnaVazba(bylaChyba ? `Teď správně: ${jmenoCile}. Pokračujeme!` : `Správně! ${jmenoCile}${Number.isInteger(nota.druhaMidi)?" + "+nazevNoty(nota.druhaMidi):""} ✓`, "good");
   } else {
     if (!nota.stav) nota.stav = "bad";
     const zahrana = jenNazev ? jmenoBezOktavy(midi) : nazevNoty(midi);
     if (volba.mode === "moving" && volba.error === "continue" && !cekamNaOpravu) {
       nota.parPrvni = null;
       index += 1;
-      zpetnaVazba(`Zahráno ${zahrana}, správně bylo ${nazevNoty(nota.midi)}${Number.isInteger(nota.druhaMidi)?" + "+nazevNoty(nota.druhaMidi):""}. Čti dál.`, "bad");
+      zpetnaVazba(`Zahráno ${zahrana}, správně bylo ${jmenoCile}${Number.isInteger(nota.druhaMidi)?" + "+nazevNoty(nota.druhaMidi):""}. Čti dál.`, "bad");
     } else {
       if (volba.mode === "moving") {
         bezi = false;
