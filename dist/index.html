@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.113 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.114 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -23,7 +23,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.113</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.114</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -137,7 +137,7 @@
           <p id="academyCoach">Začínáme od nuly.</p>
           <button type="button" class="secondary-button lesson-visual-open" id="lessonVisualOpen" hidden>▧ Vizuální výklad</button>
           <div id="visualRhythmTeacher" class="visual-rhythm-teacher" hidden>
-            <p>Triola rozdělí jednu dobu na tři stejné části místo dvou. Celkový čas zůstává stejný.</p>
+            <p data-triplet-content>Triola rozdělí jednu dobu na tři stejné části místo dvou. Celkový čas zůstává stejný.</p>
             <section class="visual-rhythm-example" data-visual-rhythm="2">
               <strong>Běžné osminové</strong>
               <svg role="img" aria-label="Dvě osminové noty spojené trámcem"></svg>
@@ -152,7 +152,32 @@
               <small>1 doba · 3 tóny</small>
               <button type="button" class="secondary-button" aria-pressed="false">▶ Poslechnout triolu</button>
             </section>
-            <p class="visual-rhythm-conclusion">Na každý hlavní klik zahraj první tón. Ostatní rozděl rovnoměrně až k dalšímu kliku. Počítej „tri-o-la“ – všechny slabiky stejně dlouhé.</p>
+            <p data-triplet-content class="visual-rhythm-conclusion">Na každý hlavní klik zahraj první tón. Ostatní rozděl rovnoměrně až k dalšímu kliku. Počítej „tri-o-la“ – všechny slabiky stejně dlouhé.</p>
+            <div id="visualMeterContent" class="visual-meter-content" hidden>
+              <p>Horní číslo říká počet dob v taktu. Dolní 4 znamená čtvrťovou notu jako jednotku doby. Svislá čára uzavírá takt.</p>
+              <section class="visual-rhythm-example" data-visual-meter="2">
+ <strong>Takt 2/4</strong><svg role="img" aria-label="Takt 2/4 s 2 čtvrťovými notami"></svg>
+ <div class="visual-meter-parts"><span data-visual-part="0" class="meter-accent">RAZ</span><span data-visual-part="1">dva</span></div>
+ <small>2 doby · první s důrazem</small>
+ <button type="button" class="secondary-button" aria-pressed="false">▶ Poslechnout 2/4</button></section>
+<section class="visual-rhythm-example" data-visual-meter="3">
+ <strong>Takt 3/4</strong><svg role="img" aria-label="Takt 3/4 s 3 čtvrťovými notami"></svg>
+ <div class="visual-meter-parts"><span data-visual-part="0" class="meter-accent">RAZ</span><span data-visual-part="1">dva</span><span data-visual-part="2">tři</span></div>
+ <small>3 doby · první s důrazem</small>
+ <button type="button" class="secondary-button" aria-pressed="false">▶ Poslechnout 3/4</button></section>
+<section class="visual-rhythm-example" data-visual-meter="4">
+ <strong>Takt 4/4</strong><svg role="img" aria-label="Takt 4/4 s 4 čtvrťovými notami"></svg>
+ <div class="visual-meter-parts"><span data-visual-part="0" class="meter-accent">RAZ</span><span data-visual-part="1">dva</span><span data-visual-part="2">tři</span><span data-visual-part="3">čtyři</span></div>
+ <small>4 doby · první s důrazem</small>
+ <button type="button" class="secondary-button" aria-pressed="false">▶ Poslechnout 4/4</button></section>
+              <p class="visual-rhythm-conclusion">Při stejném BPM jsou jednotlivé doby stejně dlouhé. Mění se jen jejich seskupení. Poslechni si výraznější první klik.</p>
+              <section class="visual-rhythm-example" data-meter-quiz>
+                <strong>Poznáš takt?</strong><svg role="img" aria-label="Takt bez taktového označení"></svg>
+                <p data-meter-feedback aria-live="polite"></p>
+                <div class="visual-meter-answers"><button type="button" class="secondary-button" data-meter-answer="2" aria-pressed="false">2/4</button><button type="button" class="secondary-button" data-meter-answer="3" aria-pressed="false">3/4</button><button type="button" class="secondary-button" data-meter-answer="4" aria-pressed="false">4/4</button></div>
+                <button type="button" class="secondary-button" data-meter-next>Další příklad →</button>
+              </section>
+            </div>
             <p id="visualRhythmStatus" role="status"></p>
           </div>
           <p class="teacher-plan" id="lessonTeacherPlan" hidden></p>
@@ -585,7 +610,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.113</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.114</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>

@@ -2554,3 +2554,19 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 @media (orientation:portrait) {
  .app-shell[data-screen="lesson"] #lessonPanel.visual-teacher-preview {grid-template-rows:minmax(0,1fr) auto;}
 }
+
+/* 0.1.8.114 – vizuální výklad taktů a jednoduchý čtvrťový puls */
+.visual-rhythm-teacher [hidden],.visual-meter-content[hidden] {display:none!important;}
+.visual-meter-content {display:grid;gap:12px;min-width:0;}
+.visual-meter-parts,.visual-meter-answers {display:flex;gap:5px;}
+.visual-meter-parts {margin-left:34%;}
+.visual-meter-parts span {flex:1;min-width:0;text-align:center;padding:8px 2px;background:#23717e;border-radius:5px;color:white;font-size:clamp(11px,3vw,15px);}
+.visual-meter-parts .meter-accent {font-weight:750;border:1px solid #62d5e0;}
+.visual-meter-parts span.is-playing {background:#62d5e0;color:#082b36;}
+.visual-meter-answers button {flex:1;min-width:0;}
+.visual-meter-answers button[aria-pressed="true"] {background:#237b89;border-color:#79e5b2;}
+.meter-mode #eighthGuide,.meter-mode #rhythmBeats {display:none!important;}
+@media (orientation:landscape) {
+ .visual-meter-content {grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+ .visual-meter-content > p {grid-column:1/-1;}
+}

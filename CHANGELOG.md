@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.114 – Takt 2/4, 3/4 a 4/4
+- Lekce 35: samostatný vizuální výklad taktového označení, poslech dvou taktů s důrazem na první dobu, nepovinný obrázkový kvíz. Trénink devíti čtvrťových not ve třech krátkých taktech, spojitý posuv bez výměny taktu, pouze hodnocení nástupů, dvě zkoušky bez barevné nápovědy a s promíchaným pořadím taktů. Výklad se otevře jednou a je dostupný i po splnění.
+
 ## 0.1.8.113 – Samostatný vizuální výklad a trioly
 - Výklad triol automaticky při prvním vstupu, později tlačítkem Vizuální výklad. Bez nadbytečných popisků, pevné tlačítko Pokračovat k lekci. Základní trénink čtyř trojic, hodnocení nástupů, časová linka na třetiny, dvě zkoušky bez linky. Dosavadní výsledky beze změny.
 

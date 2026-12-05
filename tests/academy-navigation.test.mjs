@@ -39,7 +39,7 @@ test("Kapitoly přidávají střídání obou klíčů až po osmi původních l
   assert.ok(!LEKCE[30].pripravujeme);
   assert.equal(LEKCE[31].krok, "dotted-hold");
   assert.ok(!LEKCE[31].pripravujeme);
-  assert.ok(LEKCE.slice(34).every((lekce) => lekce.pripravujeme), "lekce 35–37 ještě nejsou hratelné");
+  assert.ok(LEKCE.slice(35).every((lekce) => lekce.pripravujeme), "lekce 36–37 ještě nejsou hratelné");
   assert.match(html, /id="academyLessons"/);
   assert.doesNotMatch(html, /id="lessonSearch"/, "Akademie zůstane bez hledacího políčka");
   assert.match(html, /id="lessonRecent"/);
