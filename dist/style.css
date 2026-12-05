@@ -2536,3 +2536,21 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
     padding-right:0;
   }
 }
+
+/* 0.1.8.113 – výklad je samostatný a kdykoli znovu otevřitelný. */
+.visual-teacher-preview > .eyebrow,.visual-teacher-preview #lessonVisualOpen {display:none!important;}
+.visual-teacher-preview .visual-preview-status {width:100%;padding:0;}
+.visual-preview-status button {width:100%;}
+.lesson-visual-open {flex:0 0 auto;min-height:36px;}
+.lesson-visual-open[hidden] {display:none!important;}
+.visual-rhythm-note.is-correct {fill:#79e5b2;stroke:#79e5b2;}
+.visual-rhythm-note.is-incorrect {fill:#ffabab;stroke:#ffabab;}
+.triplet-label,.triplet-guide-mark {display:none;}
+.triplet-mode .eighth-only-label,.triplet-mode .eighth-guide-mid {display:none;}
+.triplet-mode .triplet-label {display:inline;}
+.triplet-mode .triplet-guide-mark {display:block;position:absolute;top:0;bottom:0;width:2px;background:#a5c9d2;}
+.triplet-guide-first {left:33.333%;}
+.triplet-guide-second {left:66.667%;}
+@media (orientation:portrait) {
+ .app-shell[data-screen="lesson"] #lessonPanel.visual-teacher-preview {grid-template-rows:minmax(0,1fr) auto;}
+}

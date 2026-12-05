@@ -5,11 +5,12 @@ import vm from "node:vm";
 const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
 function fn(n,ctx={}){const i=js.indexOf("function "+n+"(");return vm.runInNewContext("("+js.slice(i,js.indexOf("\n}",i)+2)+")",ctx);}
-test("Vizuální trioly: náhled pouze po lekci 33, bez odemykání zkoušky",()=>{
+test("Vizuální trioly: výklad i trénink pouze po lekci 33",()=>{
  const LEKCE=Array.from({length:37},()=>({pripravujeme:true})),postupAkademie={zkousky:Array(37).fill(0)};
+ LEKCE[33]={krok:"triplet-only"};
  const ctx={LEKCE,postupAkademie},f=fn("lzeOtevritVizualniTrioly",ctx);
  assert.equal(f(33),false);postupAkademie.zkousky[32]=2;assert.equal(f(33),true);assert.equal(f(34),false);
- assert.equal(fn("lekceOdemcena",ctx)(33),false);
+ assert.equal(fn("lekceOdemcena",ctx)(33),true);
  assert.match(html,/id="visualRhythmTeacher"[^>]*hidden/);
 });
 test("Vizuální trioly: 2 a 3 tóny na dobu se stejnou celkovou délkou",()=>{
@@ -57,4 +58,27 @@ test("Vizuální trioly: místo pod klíčem a hlavičky E4 na spodní lince",()
  const linky=root.children.filter(x=>x.tag==="line"&&x.attrs.x1===12);
  const spodni=linky.at(-1).attrs.y1;
  assert.ok(root.children.filter(x=>x.attrs.class==="visual-rhythm-note").every(g=>g.children.find(x=>x.tag==="ellipse").attrs.cy===spodni));
+});
+
+test("Vizuální trioly: výklad jen poprvé, dostupný ručně, nezapisuje zkoušky",()=>{
+ const data=new Map(),ctx={vizualniVykladViden:new Set(),localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},lzeOtevritVizualniTrioly:i=>i===33};
+ const f=fn("maZobrazitVizualniVyklad",ctx);
+ assert.equal(f(33),true);assert.equal(f(32),false);fn("oznacVizualniVyklad",ctx)(33);assert.equal(f(33),false);
+ ctx.vizualniVykladViden=new Set();assert.equal(f(33),false);assert.equal(ctx.lzeOtevritVizualniTrioly(33),true);
+ assert.match(html,/id="lessonVisualOpen"/);assert.match(html,/id="lessonVisualContinue"/);
+});
+test("Trioly: čtyři trojice, tolerance nepřekrývá sousední nástupy",()=>{
+ const ctx={jeLekceOsminova:()=>true,jeLekceTriol:()=>true,lekceRezim:"practice",RYTMUS_TEMPO:20};
+ const n=fn("vygenerujCviceni",ctx)();assert.equal(n.length,12);
+ const f=fn("toleranceOsminy",ctx);
+ for(const bpm of [20,30,40,50,60]){ctx.RYTMUS_TEMPO=bpm;assert.ok(f()<60000/bpm/6);assert.ok(f()>0);ctx.lekceRezim="exam";assert.ok(f()<60000/bpm/6);ctx.lekceRezim="practice";}
+});
+test("Trioly: dvanáct nástupů včetně malých odchylek funguje ve všech tempech",()=>{
+ for(const tempo of [20,30,40,50,60])for(const rezim of ["practice","exam"]){
+ const cviceni=Array.from({length:12},()=>({stav:null}));
+ const ctx={jeLekceTriol:()=>true,lekceRezim:rezim,RYTMUS_TEMPO:tempo,rytmusStav:{typ:"run",zacatek:1000},bezi:true,rucnePozastaveno:false,hotovo:false,OSMINA_UVODNI_DOBY:0,cviceni,zpetnaVazba(){},zmenaStatistik(){},aktualizujZvyrazneniOsmin(){}};
+ ctx.toleranceOsminy=fn("toleranceOsminy",ctx);const f=fn("odpovezNaOsminu",ctx);
+ for(let i=0;i<12;i++)f(1000+i*60000/tempo/3+(i%2?40:-40),"dotyk:1");
+ assert.ok(cviceni.every(n=>n.stav==="ok"));
+ }
 });

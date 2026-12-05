@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.112 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.113 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -23,7 +23,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.112</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.113</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -135,6 +135,7 @@
           <p class="eyebrow">CO TI ŘÍKÁ UČITEL</p>
           <h3 id="academyLessonTitle">Lekce 1</h3>
           <p id="academyCoach">Začínáme od nuly.</p>
+          <button type="button" class="secondary-button lesson-visual-open" id="lessonVisualOpen" hidden>▧ Vizuální výklad</button>
           <div id="visualRhythmTeacher" class="visual-rhythm-teacher" hidden>
             <p>Triola rozdělí jednu dobu na tři stejné části místo dvou. Celkový čas zůstává stejný.</p>
             <section class="visual-rhythm-example" data-visual-rhythm="2">
@@ -175,7 +176,7 @@
           <span class="trainer-small">Funguje offline · Učí se z tvých prvních pokusů · Zkoušky zůstávají náhodné</span>
         </div>
         <div class="lesson-actions-row">
-          <p class="visual-preview-status">Vizuální výklad · trénink a zkoušku připravujeme.</p>
+          <div class="visual-preview-status"><button type="button" class="primary-button" id="lessonVisualContinue">Pokračovat k lekci →</button></div>
           <div class="academy-start">
             <button type="button" id="lessonPractice" class="primary-button">Procvičovat 🎹</button>
             <button type="button" id="lessonExam" class="secondary-button">Zkouška 🎓</button>
@@ -434,8 +435,8 @@
             <button type="button" class="rhythm-help-toggle" id="rhythmHelpToggle" aria-pressed="true" aria-label="Skrýt pomocnou linku">📏 Skrýt</button>
           </div>
           <div class="eighth-guide" id="eighthGuide" aria-label="Časová linka jedné doby, dvě osminové" hidden>
-            <div class="eighth-guide-labels"><span id="eighthGuideStart">RAZ</span><span>A</span><span id="eighthGuideEnd">DVA</span></div>
-            <div class="eighth-guide-track" aria-hidden="true"><div class="eighth-guide-fill" id="eighthGuideFill"></div><span class="eighth-guide-mid"></span></div>
+            <div class="eighth-guide-labels"><span id="eighthGuideStart">RAZ</span><span class="eighth-only-label">A</span><span class="triplet-label">O</span><span class="triplet-label">LA</span><span id="eighthGuideEnd">DVA</span></div>
+            <div class="eighth-guide-track" aria-hidden="true"><div class="eighth-guide-fill" id="eighthGuideFill"></div><span class="eighth-guide-mid"></span><span class="triplet-guide-mark triplet-guide-first"></span><span class="triplet-guide-mark triplet-guide-second"></span></div>
           </div>
           <div class="rhythm-controls-row" id="rhythmControlsRow">
             <div class="rhythm-beats" id="rhythmBeats" aria-label="Čtyři pravidelné doby" hidden>
@@ -584,7 +585,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.112</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.113</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>

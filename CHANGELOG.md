@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.113 – Samostatný vizuální výklad a trioly
+- Výklad triol automaticky při prvním vstupu, později tlačítkem Vizuální výklad. Bez nadbytečných popisků, pevné tlačítko Pokračovat k lekci. Základní trénink čtyř trojic, hodnocení nástupů, časová linka na třetiny, dvě zkoušky bez linky. Dosavadní výsledky beze změny.
+
 ## 0.1.8.112 – Scroll vizuálního učitele
 - Obsah výkladu triol se posouvá uvnitř panelu na výšku i na šířku, nadpis a spodní stav zůstávají pevné. Rozšířený SVG prostor pod osnovou pro celý houslový klíč; noty E4 odpovídají přehrávanému tónu. Poslech a výsledky předchozích lekcí beze změny. Trénink triol zatím připravujeme.
 

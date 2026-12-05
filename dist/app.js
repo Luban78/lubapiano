@@ -59,7 +59,7 @@ const LEKCE = [
   {nazev: "Základní pomlky", typ: "duration", krok: "rests-basic", klic: "treble", noty: [64], rada: "I ticho má délku. Čtvrťová pomlka: jednu dobu nehraj. Půlová: dvě doby (obdélník leží na prostřední lince). Celá: v našem 4/4 taktu čtyři doby (obdélník visí pod druhou linkou shora). Metronom stále tiká. Před pomlkou uvolni klávesu. Hraj libovolný tón, sleduj délky a počítej RAZ–DVA–TŘI–ČTYŘI. Nejprve čtvrťové pomlky, poté všechny tři druhy s nápovědou, potom nápověda pouze první dvě doby a nakonec bez ní. Ve zkouškách jsou náhodné takty bez nápovědy."},
   {nazev: "Noty s tečkou", typ: "duration", krok: "dotted-hold", klic: "treble", noty: [64], rada: "Tečka za notou prodlužuje její délku o polovinu původní hodnoty. Půlová s tečkou = 2 + 1 = 3 doby. Čtvrťová s tečkou = 1 + ½ = 1½ doby. Osminová s tečkou = ½ + ¼ = ¾ doby. Nejprve si notu prohlédni a poslechni. Stiskni klávesu, až budeš připravený; teprve tím začíná měření. Drž podle linky a pravidelných úderů. Po uvolnění další nota počká na tvůj stisk. V tréninku se nejprve opakují stejné hodnoty, ve zkoušce se pořadí promíchá a linka zmizí. Žádné hraní v pohybu, učíme se jen délku."},
   {nazev: "Vázání not", typ: "duration", krok: "tie-hold", klic: "treble", noty: [64], rada: "Ligatura je oblouček spojující dvě noty stejné výšky. Jejich délky se sčítají: dvě čtvrťové = 2 doby, půlová a čtvrťová = 3 doby, čtvrťová a osminová = 1½ doby. Stiskni klávesu jen jednou, u druhé noty prst nezvedej! Pusť až na konci součtu obou délek. Oblouček mezi různými tóny může znamenat legato, to se naučíme později. Nejprve poslech a držení v klidu s linkou, potom dvě zkoušky bez linky. Začínáš vlastním stiskem."},
-  {nazev: "Trioly", typ: "planned", pripravujeme: true, noty: [64], rada: "Tři rovnoměrné tóny místo dvou: nejprve je uslyšíš a až potom zahraješ."},
+  {nazev: "Trioly", typ: "pulse", krok: "triplet-only", klic: "treble", noty: [64], rada: "Tři rovnoměrné tóny na jednu dobu. První na hlavní tik, další dva rovnoměrně mezi tiky. Počítej TRI–O–LA. Procvičíme čtyři trojice, bez měření délky držení. Ve zkoušce zmizí linka i zvýraznění. Vizuální výklad můžeš kdykoli otevřít znovu."},
   {nazev: "Takt 2/4, 3/4 a 4/4", typ: "planned", pripravujeme: true, noty: [64], rada: "Naučíme se, kolik dob patří do jednoho taktu a jak je rozpočítat."},
   {nazev: "Takt 6/8", typ: "planned", pripravujeme: true, noty: [64], rada: "Šest osmin v taktu a přirozené skupiny po třech."},
   {nazev: "Krátké pomlky (pokročilé)", typ: "planned", pripravujeme: true, noty: [64], rada: "Krátké pomlky si necháme až na pokročilou rytmickou výuku."},
@@ -329,6 +329,7 @@ let panelPozastavilHru = false;
 let akademieAktivni = false;
 let vybranaLekce = 0;
 let vizualniTrioly=false;
+let vizualniVykladViden=new Set();
 let vizualniPoslech=null;
 let lekceRezim = "practice";
 let volnaNastaveni = {...volba};
@@ -442,7 +443,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.112";
+const DEBUG_VERZE = "0.1.8.113";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1232,10 +1233,14 @@ function jeRytmickaLekce(cislo = vybranaLekce) {
 }
 
 function jeLekceOsminova(cislo = vybranaLekce) {
-  return jeRytmickaLekce(cislo) && LEKCE[cislo]?.krok === "eighth-only";
+  return jeRytmickaLekce(cislo) && ["eighth-only","triplet-only"].includes(LEKCE[cislo]?.krok);
+}
+function jeLekceTriol(cislo=vybranaLekce) {
+  return jeRytmickaLekce(cislo)&&LEKCE[cislo]?.krok==="triplet-only";
 }
 
 function toleranceOsminy() {
+  if(typeof jeLekceTriol==="function"&&jeLekceTriol())return Math.min(lekceRezim==="exam"?320:450,60000/RYTMUS_TEMPO/3*(lekceRezim==="exam"?.38:.44));
   return lekceRezim === "exam" ? OSMINA_TOLERANCE_MS : OSMINA_TOLERANCE_TRENING_MS;
 }
 
@@ -1728,6 +1733,10 @@ function vykresliTrenera() {
       ui.trainerFocus.textContent=zaznam.posledni?"Poslední série: "+zaznam.posledni.presnost+" %":"Nejvýše jedna krátká pomlka na takt. Ostatní noty již znáš.";
       ui.trainerFocus.dataset.focusKind="general";return;
     }
+    if(typeof jeLekceTriol==="function"&&jeLekceTriol()){
+      ui.trainerAdvice.textContent="Počítej TRI–O–LA rovnoměrně. První tón na hlavní úder, další dva mezi údery.";
+      ui.trainerFocus.textContent="Čtyři jednoduché trojice. Hodnotíme nástup, nikoli délku.";ui.trainerFocus.dataset.focusKind="general";return;
+    }
     if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) {
       ui.trainerAdvice.textContent = !zaznam.pocet
         ? "Jedna doba obsahuje dvě osminové. Na kliknutí metronomu RAZ, přesně uprostřed mezi kliky A. Nezáleží na rychlosti mluvení."
@@ -1846,13 +1855,12 @@ function vytvorObsahKapitoly(kapitola, dostupne, priprava) {
       const tlacitko = document.createElement("button");
       tlacitko.type = "button";
       tlacitko.className = "academy-lesson";
-      const nahled=typeof lzeOtevritVizualniTrioly==="function"&&lzeOtevritVizualniTrioly(i);
-      tlacitko.disabled = !odemcena&&!nahled;
+      tlacitko.disabled = !odemcena;
       if (i === vybranaLekce) tlacitko.setAttribute("aria-current", "step");
       const nazev = document.createElement("strong");
       nazev.textContent = `${LEKCE[i].pripravujeme ? "⏳" : hotova ? "✓" : !odemcena ? "🔒" : "♫"} Lekce ${i + 1}`;
       const podtitulek = document.createElement("span");
-      podtitulek.textContent = nahled?"Trioly · nový vizuální výklad":LEKCE[i].pripravujeme ? `${LEKCE[i].nazev} · připravujeme` : LEKCE[i].nazev;
+      podtitulek.textContent = LEKCE[i].pripravujeme ? `${LEKCE[i].nazev} · připravujeme` : LEKCE[i].nazev;
       tlacitko.append(nazev, podtitulek);
       const slabina = typeof slabinaLekce === "function" ? slabinaLekce(i) : (slabeNotyTrenera(i).length ? {text:slabeNotyTrenera(i).length+" k zopakování"} : null);
       if (slabina) {
@@ -1998,8 +2006,16 @@ function vykresliAkademii() {
   if(typeof vykresliBonus==="function")vykresliBonus();
 }
 
+function maZobrazitVizualniVyklad(cislo){
+  if(!lzeOtevritVizualniTrioly(cislo)||vizualniVykladViden.has(cislo))return false;
+  try{return localStorage.getItem("lubapiano-vizualni-vyklad-"+cislo+"-v1")!=="1";}catch{return true;}
+}
+function oznacVizualniVyklad(cislo){
+  vizualniVykladViden.add(cislo);
+  try{localStorage.setItem("lubapiano-vizualni-vyklad-"+cislo+"-v1","1");}catch{}
+}
 function lzeOtevritVizualniTrioly(cislo) {
-  return cislo===33&&LEKCE[cislo]?.pripravujeme===true&&postupAkademie.zkousky[32]===2;
+  return cislo===33&&LEKCE[cislo]?.krok==="triplet-only"&&postupAkademie.zkousky[32]===2;
 }
 function vizualniRytmusPlan(deleni,bpm,doby=4) {
   if(![2,3].includes(deleni)||!Number.isFinite(bpm)||bpm<=0)return [];
@@ -2069,7 +2085,7 @@ function spustVizualniPoslech(panel,deleni) {
   p.casovace.push(setTimeout(()=>{if(vizualniPoslech===p){zastavVizualniPoslech();if(stav)stav.textContent="Celkový čas je stejný. Zkus si poslechnout druhý příklad."; }},4*60000/bpm));
 }
 function otevriVizualniTrioly() {
-  if(!lzeOtevritVizualniTrioly(33))return;
+  if(vybranaLekce!==33||!lzeOtevritVizualniTrioly(33))return;
   const panel=document.getElementById("visualRhythmTeacher");
   if(!panel)return;
   zastavVizualniPoslech();
@@ -2088,6 +2104,7 @@ function otevriVizualniTrioly() {
   const stav=document.getElementById("visualRhythmStatus");
   if(stav)stav.textContent="Poslech ve zvoleném tempu: "+(Number(akademieVolby.rytmusTempo)||60)+" dob/min.";
   panel.scrollTop=0;
+  oznacVizualniVyklad(33);
 }
 function zavriVizualniTrioly() {
   if(!vizualniTrioly)return;
@@ -2096,11 +2113,11 @@ function zavriVizualniTrioly() {
   ui.lessonPanel.classList.remove("visual-teacher-preview");
   const panel=document.getElementById("visualRhythmTeacher");
   if(panel)panel.hidden=true;
+  if(aktualniObrazovka==="lesson")ui.pageHeading.textContent=NAZVY_OBRAZOVEK.lesson;
 }
 
 function vyberLekci(cislo) {
   if(typeof zakladyPovinne==="function"&&zakladyPovinne()){otevriZaklady();return;}
-  if(typeof lzeOtevritVizualniTrioly==="function"&&lzeOtevritVizualniTrioly(cislo)){otevriVizualniTrioly();return;}
   if (!lekceOdemcena(cislo)) return;
   if(cislo!==vybranaLekce&&typeof pomlkyKrok!=="undefined")pomlkyKrok=0;
   vybranaLekce = cislo;
@@ -2115,6 +2132,7 @@ function vyberLekci(cislo) {
   vykresliAkademii();
   pripravCviceni();
   zobrazObrazovku("lesson");
+  if(typeof maZobrazitVizualniVyklad==="function"&&maZobrazitVizualniVyklad(cislo))otevriVizualniTrioly();
 }
 
 function prepniVyuku(rezim) {
@@ -2248,6 +2266,7 @@ function vyhodnotLekci(spravne, presnost) {
     const delky = jeLekceDelek();
     const drzeni = jeLekceDrzeni();
     const osminy = typeof jeLekceOsminova === "function" && jeLekceOsminova();
+    const triola=typeof jeLekceTriol==="function"&&jeLekceTriol();
     const celkem = hodnocene.length;
     const jednotka = drzeni || osminy ? "not" : (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25?"not a pomlk":"dob";
     const tolerance = delky ? toleranceDelky() : DELKA_TOLERANCE_MS;
@@ -2269,18 +2288,18 @@ function vyhodnotLekci(spravne, presnost) {
       ui.resultAgain.textContent = dalsiKrokAkademie === "exam" ? "Zkusit zkoušku 🎓" : "Nová melodie 🎹";
     } else if (!zkouska) {
       dalsiKrokAkademie = hotova ? "practice" : presnost === 100 ? "exam" : "practice";
-      ui.resultTitle.textContent = presnost === 100 ? (osminy ? "Osminové už zvládáš! 🥳" : drzeni ? (typeof jeSmisenaLekceDelek === "function" && jeSmisenaLekceDelek() ? "Délky už umíš střídat! 🥳" : `${pocetDobDrzeni() === 4 ? "Čtyři doby" : pocetDobDrzeni() === 2 ? "Dvě doby" : "Jednu dobu"} už držíš! 🥳`) : delky ? "Délky not zvládáš! 🥳" : "To je pravidelný puls! 🥳") : "Rytmus se začíná usazovat! 🎵";
-      ui.resultSummary.textContent = `${spravne} z ${celkem} ${jednotka} správně. ${rada} ${hotova ? "Lekce zůstává dokončená; můžeš cvičit znovu, kolikrát chceš." : presnost === 100 ? "Teď můžeš zkusit zkoušku." : osminy ? "Ještě si procvičíme dvě osminové na dobu." : delky ? "Ještě společně procvičíme držení kláves." : "Ještě společně procvičíme pravidelnou dobu."}`;
+      ui.resultTitle.textContent = presnost === 100 ? (osminy ? (triola?"Trioly už zvládáš! 🥳":"Osminové už zvládáš! 🥳") : drzeni ? (typeof jeSmisenaLekceDelek === "function" && jeSmisenaLekceDelek() ? "Délky už umíš střídat! 🥳" : `${pocetDobDrzeni() === 4 ? "Čtyři doby" : pocetDobDrzeni() === 2 ? "Dvě doby" : "Jednu dobu"} už držíš! 🥳`) : delky ? "Délky not zvládáš! 🥳" : "To je pravidelný puls! 🥳") : "Rytmus se začíná usazovat! 🎵";
+      ui.resultSummary.textContent = `${spravne} z ${celkem} ${jednotka} správně. ${rada} ${hotova ? "Lekce zůstává dokončená; můžeš cvičit znovu, kolikrát chceš." : presnost === 100 ? "Teď můžeš zkusit zkoušku." : osminy ? (triola?"Ještě si procvičíme tři tóny na dobu.":"Ještě si procvičíme dvě osminové na dobu.") : delky ? "Ještě společně procvičíme držení kláves." : "Ještě společně procvičíme pravidelnou dobu."}`;
       ui.resultAgain.textContent = hotova || presnost < 100 ? "Procvičit znovu 🎹" : "Zkusit zkoušku 🎓";
     } else if (presnost < 100) {
       dalsiKrokAkademie = "practice";
       if (typeof jeMelodieRytmu === "function" && jeMelodieRytmu()) melodieKrok = "full";
       ui.resultTitle.textContent = "Zkouška je užitečná i s chybou ❤️";
       ui.resultSummary.textContent = `${spravne} z ${celkem} ${jednotka}. ${rada} Ke splnění potřebuješ všech ${celkem} ${jednotka} správně. Teď si to zopakujeme.`;
-      ui.resultAgain.textContent = typeof jeMelodieRytmu === "function" && jeMelodieRytmu() ? "Procvičit novou melodii 🎹" : osminy ? "Procvičit osminové 🎹" : delky ? "Procvičit délky 🎹" : "Procvičit puls 🎹";
+      ui.resultAgain.textContent = typeof jeMelodieRytmu === "function" && jeMelodieRytmu() ? "Procvičit novou melodii 🎹" : osminy ? (triola?"Procvičit trioly 🎹":"Procvičit osminové 🎹") : delky ? "Procvičit délky 🎹" : "Procvičit puls 🎹";
     } else {
       dalsiKrokAkademie = dalsi ? "next" : hotova ? "practice" : "exam";
-      ui.resultTitle.textContent = hotova ? (osminy ? "Osminové zvládnuté! 🏆" : delky ? "Délky not zvládnuté! 🏆" : "Rytmus zvládnutý! 🏆") : (osminy ? "První bezchybná osminová série! 🥳" : delky ? "První bezchybná délka! 🥳" : "První bezchybný puls! 🥳");
+      ui.resultTitle.textContent = hotova ? (osminy ? (triola?"Trioly zvládnuté! 🏆":"Osminové zvládnuté! 🏆") : delky ? "Délky not zvládnuté! 🏆" : "Rytmus zvládnutý! 🏆") : (osminy ? (triola?"První bezchybná série triol! 🥳":"První bezchybná osminová série! 🥳") : delky ? "První bezchybná délka! 🥳" : "První bezchybný puls! 🥳");
       ui.resultSummary.textContent = hotova
         ? (hotovaPredPokusem ? "Bezchybná opakovací zkouška! Původní splnění i další lekce zůstávají zachované." : dalsi ? "Dvě bezchybné zkoušky! Další lekce je odemčená." : "Dvě bezchybné zkoušky! Další lekci společně připravíme.")
         : osminy ? "První zkouška zvládnutá. Ještě jednou šestnáct osminových ve správném rytmu!"
@@ -2608,6 +2627,11 @@ function vykresliOsnovuRytmu() {
     }
     stavSvg=null;
     return;
+  }
+  if(osminy&&typeof jeLekceTriol==="function"&&jeLekceTriol()){
+    vykresliVizualniRytmus(ui.svg,3);
+    ui.svg.setAttribute("aria-label","Osminová triola: tři tóny v jedné době, čtyřikrát za sebou.");
+    stavSvg=null;aktualizujZvyrazneniOsmin(performance.now());return;
   }
   if (osminy) {
     // Dva čtyřdobé takty, na obrazovce vždy jedna skupina osmi osmin.
@@ -3031,6 +3055,20 @@ function aktualizujZvyrazneniOsmin(cas = performance.now()) {
   if (typeof jeLekceOsminova !== "function" || !jeLekceOsminova()) return;
   const stav = rytmusStav;
   const dobaMs = 60000 / RYTMUS_TEMPO;
+  if(typeof jeLekceTriol==="function"&&jeLekceTriol()){
+    const snimek=stav?.pauzaOd&&typeof rucnePozastaveno!=="undefined"&&rucnePozastaveno?stav.pauzaOd:cas;
+    const aktivni=stav?Math.floor((snimek-stav.zacatek-(stav.typ==="run"?OSMINA_UVODNI_DOBY*dobaMs:0))/(dobaMs/3)):-1;
+    const vIntervalu=aktivni>=0&&aktivni<12;
+    const ukaz=lekceRezim!=="exam";
+    for(const [i,n] of [...ui.svg.querySelectorAll(".visual-rhythm-note")].entries()){
+      const hodnoceni=stav?.typ==="run"&&vIntervalu?cviceni[Math.floor(aktivni/3)*3+i]?.stav:null;
+      n.classList.toggle("is-playing",ukaz&&vIntervalu&&aktivni%3===i);
+      n.classList.toggle("is-correct",ukaz&&hodnoceni==="ok");
+      n.classList.toggle("is-incorrect",ukaz&&(hodnoceni==="bad"||hodnoceni==="miss"));
+    }
+    for(const [i,n] of [...ui.rhythmBeats.children].entries())n.classList.toggle("is-active",ukaz&&vIntervalu&&Math.floor(aktivni/3)===i);
+    aktualizujVoditkoOsmin(snimek,stav);return;
+  }
   const polovinaMs = dobaMs / 2;
   const snimek = stav?.pauzaOd && typeof rucnePozastaveno !== "undefined" && rucnePozastaveno ? stav.pauzaOd : cas;
   const ubehlo = stav ? snimek - stav.zacatek : -1;
@@ -3057,7 +3095,8 @@ function aktualizujVoditkoOsmin(cas, stav = null) {
   if (!ui.eighthGuide || !ui.eighthGuideFill || typeof jeLekceOsminova !== "function" || !jeLekceOsminova()) return;
   const doba = 60000 / RYTMUS_TEMPO;
   const casDoby = stav ? cas - stav.zacatek - (stav.typ === "run" ? OSMINA_UVODNI_DOBY * doba : 0) : -1;
-  const pocet = stav?.typ === "demo" ? 4 : cviceni.length / 2;
+  const triola=typeof jeLekceTriol==="function"&&jeLekceTriol();
+  const pocet = stav?.typ === "demo" ? 4 : cviceni.length / (triola?3:2);
   const aktivni = casDoby >= 0 && casDoby < pocet * doba && (stav?.typ === "run" || stav?.typ === "demo");
   const cislo = aktivni ? Math.floor(casDoby / doba) % 4 : 0;
   const faze = aktivni ? (casDoby % doba) / doba : 0;
@@ -3065,6 +3104,7 @@ function aktualizujVoditkoOsmin(cas, stav = null) {
   ui.eighthGuideFill.style.width = (faze * 100).toFixed(2) + "%";
   ui.eighthGuideStart.textContent = slabiky[cislo];
   ui.eighthGuideEnd.textContent = slabiky[(cislo + 1) % 4];
+  if(triola){ui.eighthGuideStart.textContent="TRI";ui.eighthGuideEnd.textContent="další TRI";}
   ui.eighthGuide.style.visibility = lekceRezim === "exam" ? "hidden" : "";
 }
 
@@ -3330,7 +3370,8 @@ function odpovezNaOsminu(casStisku = performance.now(), identifikator = "klavesa
   const stav = rytmusStav;
   if (!stav || stav.typ !== "run" || !bezi || rucnePozastaveno || hotovo) return;
   const dobaMs = 60000 / RYTMUS_TEMPO;
-  const pulDobyMs = dobaMs / 2;
+  const triola=typeof jeLekceTriol==="function"&&jeLekceTriol();
+  const pulDobyMs = dobaMs / (triola?3:2);
   const ubehlo = casStisku - stav.zacatek - OSMINA_UVODNI_DOBY * dobaMs;
   if (ubehlo < -toleranceOsminy()) {
     zpetnaVazba("Počkej na konec odpočtu 4, 3, 2, 1. Potom hraj hned s úderem. 🎵");
@@ -3347,7 +3388,8 @@ function odpovezNaOsminu(casStisku = performance.now(), identifikator = "klavesa
     const zdroj = identifikator.startsWith("midi:") ? "MIDI" : identifikator.startsWith("dotyk:") ? "dotyk" : "klávesnice";
     zapisDebug("OSMINA", `nota ${cislo + 1}/${cviceni.length} · ${zdroj} (${typUdalosti}) · odchylka ${formatDebugMs(odchylka, true)} · tolerance ±${toleranceOsminy()} ms · ${nota.stav === "ok" ? "OK" : "MIMO"} · obsluha +${Math.max(0, Math.round(performance.now() - casStisku))} ms`);
   }
-  zpetnaVazba(nota.stav === "ok" ? "Osminová přesně! ✓"
+  if(triola)zpetnaVazba(nota.stav==="ok"?"Tón včas! ✓":odchylka<0?"Trochu brzy. Počítej TRI–O–LA.":"Trochu pozdě. Počítej TRI–O–LA.",nota.stav==="ok"?"good":"bad");
+  else zpetnaVazba(nota.stav === "ok" ? "Osminová přesně! ✓"
     : odchylka < 0 ? "Trochu brzy. Druhá osminová patří doprostřed doby."
       : "Trochu pozdě. Počítej raz-a, dva-a…", nota.stav === "ok" ? "good" : "bad");
   zmenaStatistik();
@@ -3355,23 +3397,26 @@ function odpovezNaOsminu(casStisku = performance.now(), identifikator = "klavesa
 }
 
 function zahrajOsminuUkazky(stav) {
+  const triola=typeof jeLekceTriol==="function"&&jeLekceTriol();
   if (stav.ukazkovyCasovac) clearTimeout(stav.ukazkovyCasovac);
-  if (stav.ukazkovyHlas) ukonciDrzenyZvuk(stav.ukazkovyHlas);
+  if (stav.ukazkovyHlas) ukonciDrzenyZvuk(stav.ukazkovyHlas,triola?.035:false);
   const hlas = vytvorZvukovyHlas(64, true);
   stav.ukazkovyHlas = hlas;
   stav.ukazkovyCasovac = setTimeout(() => {
     if (stav.ukazkovyHlas === hlas) {
-      ukonciDrzenyZvuk(hlas);
+      ukonciDrzenyZvuk(hlas,triola?.035:false);
       stav.ukazkovyHlas = null;
     }
-  }, 60000 / RYTMUS_TEMPO / 2 - 40);
+  }, 60000 / RYTMUS_TEMPO / (triola?3:2) - 40);
 }
 
 function aktualizujOsminy(cas, token) {
   const stav = rytmusStav;
   if (!stav || token !== rytmusToken || hotovo) return;
   const dobaMs = 60000 / RYTMUS_TEMPO;
-  const pulDobyMs = dobaMs / 2;
+  const triola=typeof jeLekceTriol==="function"&&jeLekceTriol();
+  const deleni=triola?3:2;
+  const pulDobyMs = dobaMs / deleni;
   if (cas < stav.zacatek) {
     if (stav.typ === "run") {
       const zbyvaMs = stav.zacatek - cas;
@@ -3390,7 +3435,7 @@ function aktualizujOsminy(cas, token) {
   }
   const ubehlo = cas - stav.zacatek;
   const aktualniDoba = Math.floor(ubehlo / dobaMs);
-  const posledniDoba = stav.typ === "demo" ? 3 : OSMINA_UVODNI_DOBY + cviceni.length / 2 - 1;
+  const posledniDoba = stav.typ === "demo" ? 3 : OSMINA_UVODNI_DOBY + cviceni.length / deleni - 1;
   while (stav.posledniTik < Math.min(aktualniDoba, posledniDoba)) {
     stav.posledniTik += 1;
     zahrajKlikRytmu(stav.posledniTik % 4 === 0);
@@ -3398,15 +3443,15 @@ function aktualizujOsminy(cas, token) {
       ui.instructions.classList.remove("is-countdown");
       ui.instructions.classList.add("is-go");
       ui.instructions.textContent = "TEĎ!";
-      zpetnaVazba("TEĎ! První osminová společně s úderem. 🎹");
+      zpetnaVazba(triola?"TEĎ! TRI–O–LA, tři rovnoměrné tóny.":"TEĎ! První osminová společně s úderem. 🎹");
       vykresliOsnovuRytmu();
     }
-    if (stav.typ === "run" && stav.posledniTik === OSMINA_UVODNI_DOBY + 4) {
+    if (!triola && stav.typ === "run" && stav.posledniTik === OSMINA_UVODNI_DOBY + 4) {
       vykresliOsnovuRytmu();
     }
   }
   if (stav.typ === "demo") {
-    const posledni = Math.min(7, Math.floor(ubehlo / pulDobyMs));
+    const posledni = Math.min(4*deleni-1, Math.floor(ubehlo / pulDobyMs));
     while ((stav.posledniOsmina ?? -1) < posledni) {
       stav.posledniOsmina = (stav.posledniOsmina ?? -1) + 1;
       zahrajOsminuUkazky(stav);
@@ -3414,20 +3459,20 @@ function aktualizujOsminy(cas, token) {
     aktualizujZvyrazneniOsmin(cas);
     if (ubehlo >= 4 * dobaMs) {
       zastavRytmus();
-      zpetnaVazba("Slyšel jsi osm osminových ve čtyřech dobách. Zkus dvě na každé kliknutí! ❤️", "good");
+      zpetnaVazba(triola?"Slyšel jsi čtyři trioly. Zkus tři tóny na každý klik!":"Slyšel jsi osm osminových ve čtyřech dobách. Zkus dvě na každé kliknutí! ❤️", "good");
       return;
     }
   } else {
     if (stav.posledniTik >= OSMINA_UVODNI_DOBY && !stav.zobrazenoTed && ubehlo >= pulDobyMs) {
       stav.zobrazenoTed = true;
       ui.instructions.classList.remove("is-go");
-      ui.instructions.textContent = "Dvě osminové na každou dobu: raz-a, dva-a…";
+      ui.instructions.textContent = triola?"Tři stejné části: TRI–O–LA.":"Dvě osminové na každou dobu: raz-a, dva-a…";
     }
     while (index < cviceni.length && ubehlo > OSMINA_UVODNI_DOBY * dobaMs + index * pulDobyMs + toleranceOsminy()) {
       if (!cviceni[index].stav) {
         cviceni[index].stav = "miss";
         if (typeof zapisDebug === "function") zapisDebug("OSMINA", `nota ${index + 1}/${cviceni.length} · bez stisku · ZMEŠKÁNO (±${toleranceOsminy()} ms)`);
-        zpetnaVazba("Tahle osminová chyběla. Počítej dál: raz-a, dva-a…", "bad");
+        zpetnaVazba(triola?"Tón chyběl. Počítej dál TRI–O–LA.":"Tahle osminová chyběla. Počítej dál: raz-a, dva-a…", "bad");
       }
       index += 1;
       zmenaStatistik();
@@ -3899,12 +3944,12 @@ function spustRytmus(typ) {
     ui.instructions.classList.add("is-countdown");
     ui.instructions.textContent = "4";
     ui.instructions.style.setProperty("--countdown-progress", "360deg");
-    zpetnaVazba(typeof jeLekceOsminova === "function" && jeLekceOsminova() ? "Připrav se… 4, 3, 2, 1. Hned po jedničce zahraj první osminovou společně s úderem!"
+    zpetnaVazba(typeof jeLekceTriol==="function"&&jeLekceTriol()?"Připrav se… po jedničce zahraj TRI–O–LA.":typeof jeLekceOsminova === "function" && jeLekceOsminova() ? "Připrav se… 4, 3, 2, 1. Hned po jedničce zahraj první osminovou společně s úderem!"
       : typeof jeMelodieJenStisky === "function" && jeMelodieJenStisky() ? "Připrav se… 4, 3, 2, 1. Zahraj správný tón na první tik."
       : jeLekceDelek() ? "Připrav se… 4, 3, 2, 1. Pak zahraj a drž noty podle jejich délky." : "Připrav se… 4, 3, 2, 1. Hned po jedničce zahraj spolu s PRVNÍM úderem.");
   } else {
     ui.rhythmTry.disabled = true;
-    zpetnaVazba(typeof jeLekceOsminova === "function" && jeLekceOsminova() ? "Poslouchej osm osminových: dvě na každé kliknutí metronomu." : jeLekceDelek() ? "Poslouchej, kdy klavír zahraje novou notu a jak dlouho ji drží." : "Poslouchej čtyři stejně vzdálené údery a sleduj čísla.");
+    zpetnaVazba(typeof jeLekceTriol==="function"&&jeLekceTriol()?"Poslouchej čtyři trioly, tři tóny na hlavní dobu.":typeof jeLekceOsminova === "function" && jeLekceOsminova() ? "Poslouchej osm osminových: dvě na každé kliknutí metronomu." : jeLekceDelek() ? "Poslouchej, kdy klavír zahraje novou notu a jak dlouho ji drží." : "Poslouchej čtyři stejně vzdálené údery a sleduj čísla.");
   }
   const ctx = ziskejZvukovyKontext();
   if (ctx?.state === "suspended") void ctx.resume();
@@ -4064,7 +4109,7 @@ function vygenerujDelkyNot() {
 
 function vygenerujCviceni() {
   if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) {
-    return Array.from({length: CELKEM_OSMIN}, () => ({midi: 64, klic: "treble", stav: null,
+    return Array.from({length: typeof jeLekceTriol==="function"&&jeLekceTriol()?12:CELKEM_OSMIN}, () => ({midi: 64, klic: "treble", stav: null,
       odchylkaRytmu: null, kresba: null}));
   }
   if (typeof jeLekceDrzeni === "function" && jeLekceDrzeni()) {
@@ -4224,6 +4269,7 @@ function pripravCviceni() {
   ui.shell.classList.toggle("rhythm-mode", rytmus);
   ui.shell.classList.toggle("intro-pulse-mode", rytmus && typeof jeUvodniDoba === "function" && jeUvodniDoba());
   ui.shell.classList.toggle("eighth-mode", osminy);
+  ui.shell.classList.toggle("triplet-mode",typeof jeLekceTriol==="function"&&jeLekceTriol());
   ui.shell.classList.toggle("beat-guide-mode", rytmus && !delky && !osminy);
   ui.shell.classList.toggle("rhythm-exam-mode", rytmus && lekceRezim === "exam");
   if (ui.eighthGuide) {
@@ -4312,6 +4358,12 @@ function pripravCviceni() {
     ui.inputHint.textContent = jenStisky ? "Čti noty, poslouchej tik. Půlová zabírá dvě doby; na druhou znovu nemačkej." : "Hraj správné tóny C4–G4 na klaviatuře nebo MIDI; čtvrťová jedna doba, půlová dvě.";
     zpetnaVazba("Poslechni si tuto melodii, nebo rovnou stiskni Zkusit. ❤️");
     return;
+  }
+  if(typeof jeLekceTriol==="function"&&jeLekceTriol()){
+    ui.clefCaption.textContent="Triola · 3 tóny na dobu";
+    ui.instructions.textContent=lekceRezim==="exam"?"Čtyři trioly bez časové linky.":"Poslechni si ukázku, potom zahraj TRI–O–LA čtyřikrát.";
+    ui.inputHint.textContent="Hodnotí se jen okamžik stisku, ne délka držení.";
+    zpetnaVazba("Tři rovnoměrné tóny mezi dvěma hlavními tiky.");return;
   }
   if (rytmus && lekceRezim === "exam") { zpetnaVazba("Zkouška bez časové linky. Počítej si doby."); return; }
   zpetnaVazba(rytmus ? (osminy ? "Dvě osminové na každou dobu. Nejdřív poslouchej, potom zahraj RAZ–A spolu s metronomem. ❤️" : drzeni ? (jeSmisenaLekceDelek() ? "Střídáme délky not. Vždy se nejdřív podívej na značku v osnově. ❤️" : pocetDobDrzeni() === 0.5 ? `Osminová = půl doby, při ${RYTMUS_TEMPO} dob/min ${Math.round(30000 / RYTMUS_TEMPO)} ms. ❤️` : pocetDobDrzeni() === 4 ? "Jedna celá = čtyři pravidelné doby. Sleduj kruh RAZ–DVA–TŘI–ČTYŘI. ❤️" : pocetDobDrzeni() === 2 ? "Jedna půlová = dvě pravidelné doby. Sleduj kruh. ❤️" : "Jedna čtvrťová = jedna pravidelná doba. Sleduj kruh. ❤️") : jeLekceDelek() ? "Dvě čtvrťové a půlová = čtyři doby. Půlovou nepřerušuj! ❤️" : "Nejdřív si poslechni čtyři doby. Potom si je společně zahrajeme. ❤️") : akademieAktivni ? (volba.mode === "moving" ? `Připraveno! Noty pojedou tempem ${volba.tempo} not/min. 🎹` : lekceRezim === "exam" ? "Připraven na zkoušku. Žádný spěch. 🎓" : "Učíme se spolu. Klidně si dej na čas. ❤️") : "Připraveno. Stiskni „Začít“ a hraj.");
@@ -5211,6 +5263,7 @@ function zobrazObrazovku(obrazovka) {
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
   if (obrazovka === "lesson" && typeof aktualizujRaduPrstokladu==="function")aktualizujRaduPrstokladu();
+  if(obrazovka==="lesson"&&typeof document!=="undefined"){const b=document.getElementById("lessonVisualOpen");if(b)b.hidden=!(typeof lzeOtevritVizualniTrioly==="function"&&lzeOtevritVizualniTrioly(vybranaLekce));}
   if (obrazovka === "free") zajistiVolnePole();
   if (obrazovka !== "free") zavriVolnaPole();
   if (hra) requestAnimationFrame(() => { vykresliOsnovu(); vytvorKlaviaturu(); prepniOdpoved(); });
@@ -5226,6 +5279,7 @@ function zobrazObrazovku(obrazovka) {
 function jdiZpet() {
   if (!ui.settingsOverlay.hidden) { zavriNastaveni(); return; }
   if (aktualniObrazovka === "play") zobrazObrazovku(navratPoHrani);
+  else if (aktualniObrazovka === "lesson" && typeof vizualniTrioly!=="undefined"&&vizualniTrioly)zavriVizualniTrioly();
   else if (aktualniObrazovka === "lesson") zobrazObrazovku("academy");
   else if (aktualniObrazovka === "intro") zobrazObrazovku("home");
   else if (aktualniObrazovka === "welcome") ukonciPruvodce();
@@ -5603,6 +5657,8 @@ function pripravOvladani() {
     pripravCviceni();
   }));
   document.getElementById("lessonBonusManual")?.addEventListener("click",bonusRucne);
+  document.getElementById("lessonVisualOpen")?.addEventListener("click",otevriVizualniTrioly);
+  document.getElementById("lessonVisualContinue")?.addEventListener("click",zavriVizualniTrioly);
   ui.lessonPractice.addEventListener("click", () => spustLekci("practice"));
   ui.lessonExam.addEventListener("click", () => spustLekci("exam"));
   document.querySelectorAll("button[data-rest-step]").forEach(b=>b.addEventListener("click",()=>{
