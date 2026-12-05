@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.132 – Experimentální MIDI zápisník
+- Debug Hub: samostatné nahrávání MIDI stisků, uvolnění a CC včetně pedálu. Průběžné lokální ukládání oddělené od Akademie, samostatné záznamy, export standardního MIDI a záloha všech událostí JSON. Pracovní přepis v 4/4 se zvoleným tempem, orientačními délkami a rozdělením osnov podle C4. Bez automatických pomlk, vazeb a úplné sazečské interpretace; originální MIDI zůstává zachováno. Záznam nehodnotí lekce.
+
 ## 0.1.8.131 – Vývojové odemčení všech lekcí
 - Debug Hub na Domů, v Akademii, Pokroku a úvodu: trvalý místní přepínač odemčení všech dostupných hlavních i bonusových lekcí, včetně budoucích dokončených lekcí. Rozpracované lekce se neodemknou. Zkoušky, oblíbené položky a výsledky se při přepnutí nemění; opětovné stisknutí obnoví běžná pravidla. Výklad lze v tomto režimu skutečně dokončit i mimo pořadí.
 
