@@ -140,3 +140,24 @@ test("Klid: přechody mezi takty a celkové hodnocení zachovají první pokus z
  assert.equal(f.faze,"done");assert.equal(ctx.cviceni.length,32);assert.equal(ctx.cviceni[16].zacatekNoty,16);assert.equal(ctx.cviceni[0].stav,rezim==="exam"?"bad":"ok");assert.equal(konce,1);konec();assert.equal(konce,1);
  }
 });
+
+test("Klid: skupiny taktů odpovídají šířce, zůstávají pevné a nepřekročí konec",()=>{
+ const f=fn("rozlozeniZaverecnychTaktu");
+ for(const [w,pocet] of [[280,1],[375,1],[720,2],[1024,3],[1280,4]]){
+  const a=f(w,0,8);assert.equal(a.length,pocet);
+  for(let i=0;i<pocet;i++)assert.deepEqual(structuredClone(f(w,i,8)),structuredClone(a));
+  assert.ok(Math.abs(a.at(-1).konec-(w-16))<.001);
+  assert.ok(a.every(b=>b.zacatek<b.konec));
+  assert.equal(f(w,7,8).at(-1).poradi,7);
+ }
+});
+test("Klid: správný stisk obarví jen aktuální notu, zkouška bez nápovědy",()=>{
+ const n=serie([[4,60],[12,62]]),tridy=new Set();
+ const g={dataset:{rhythmNote:"0"},classList:{toggle(k,v){if(v)tridy.add(k);else tridy.delete(k);}}};
+ const ctx={jeKlidZaveru:()=>true,finaleTakty:{faze:"run"},lekceRezim:"practice",cviceni:n,rytmusStav:{typ:"run",drzeno:{cislo:0}},ui:{svg:{querySelectorAll(s){assert.equal(s,'.rhythm-note[data-final-current="true"]');return [g];}}}};
+ const f=fn("zmenZvyraznenouDobu",ctx);
+ f();assert.ok(tridy.has("is-active"));assert.ok(!tridy.has("is-correct"));
+ n[0].stav="ok";ctx.rytmusStav.drzeno=null;f();assert.ok(!tridy.has("is-active"));assert.ok(tridy.has("is-correct"));
+ n[0].stav="bad";f();assert.ok(tridy.has("is-incorrect"));assert.ok(!tridy.has("is-correct"));
+ ctx.lekceRezim="exam";tridy.clear();f();assert.equal(tridy.size,0);
+});
