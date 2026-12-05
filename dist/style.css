@@ -2686,3 +2686,19 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 }
 
 .app-shell[data-screen="play"].harmony-quiz-mode.midi-ready .input-card{flex:0 0 auto;margin:0;}
+
+/* 0.1.8.132 – samostatný MIDI zápisník v diagnostice */
+.midi-zapisnik[hidden],#debugMidiNotebook[hidden]{display:none!important;}
+.midi-zapisnik{display:grid;gap:10px;grid-column:1/-1;min-width:0;padding:12px;border:1px solid #4f9cab;border-radius:12px;background:#0d3440;}
+.midi-zapisnik header,.mz-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.midi-zapisnik header strong{flex:1;}
+.midi-zapisnik p,.midi-zapisnik label{font-size:13px;color:#c5e0e5;}
+.midi-zapisnik input,.midi-zapisnik select{max-width:100%;background:#092a36;color:#eaf9fb;border:1px solid #4f9cab;border-radius:6px;padding:7px;}
+.midi-zapisnik input{width:80px;}
+.mz-score{display:grid;gap:12px;min-width:0;}
+.mz-score section{min-width:0;display:grid;gap:6px;border-top:1px solid #396779;padding-top:8px;}
+.mz-score-scroll{overflow-x:auto;min-width:0;}
+.mz-score-scroll svg{display:block;width:820px;max-width:none;height:auto;}
+.mz-note-list{white-space:pre-line;user-select:text;-webkit-user-select:text;}
+#mzStatus{color:#91ebed;}
+@media (orientation:landscape) and (max-height:500px){#debugMidiNotebook{grid-column:1;}.midi-zapisnik{grid-column:1/-1;}}
