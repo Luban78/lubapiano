@@ -4746,17 +4746,21 @@ function serieHarmonickehoKvizu(krok,zkouska=false,nahoda=Math.random){
     }
   }else return [];
   const moznosti=moznostiHarmonickehoKvizu(krok);
-  const a=[];
+  // Nejprve pokryjeme všechny názvy a u kvality každý z 12 druhů.
+  // Celou zkoušku pak promícháme, aby nevznikal předvídatelný vzorec.
+  const klic=q=>krok==="interval-quality-quiz"?q.harmonie.napoveda:q.harmonie.cil;
+  const skupiny=[...new Set(pool.map(klic))];
+  const a=skupiny.map(k=>vyber(pool.filter(q=>klic(q)===k)));
   while(a.length<20){
-    const poradi=zkouska?zamichej(moznosti):moznosti;
+    const poradi=zamichej(moznosti);
     for(const cil of poradi){
       if(a.length>=20)break;
-      const kandidati=pool.filter(x=>x.harmonie.cil===cil);
-      const q=vyber(kandidati);
-      a.push({...q,harmonie:{...q.harmonie,noty:q.harmonie.noty.map(n=>({...n,zapis:{...n.zapis}}))}});
+      const kandidati=pool.filter(x=>x.harmonie.cil===cil&&!a.includes(x));
+      a.push(vyber(kandidati.length?kandidati:pool.filter(x=>x.harmonie.cil===cil)));
     }
   }
-  return a;
+  const poradi=zkouska?zamichej(a):[...a.slice(0,skupiny.length),...zamichej(a.slice(skupiny.length))];
+  return poradi.map(q=>({...q,harmonie:{...q.harmonie,noty:q.harmonie.noty.map(n=>({...n,zapis:{...n.zapis}}))}}));
 }
 function vykresliHarmonickyKviz(){
   const q=cviceni[Math.min(index,cviceni.length-1)]?.harmonie;
@@ -4775,6 +4779,7 @@ function vykresliHarmonickyKviz(){
     k.skupina.setAttribute("transform",`translate(${x[i]} 0)`);
     k.hlavicka.setAttribute("fill",barva);k.stonek.setAttribute("stroke",barva);
     if(akord){
+      k.hlavicka.setAttribute("rx",String(Math.min(9,r*.63)));k.hlavicka.setAttribute("ry",String(Math.min(5.8,r*.32)));
       k.stonek.setAttribute("visibility","hidden");
       // Stagger the signs so close accidentals cannot overlap.
       const znak=k.skupina.querySelector?.(".score-accidental");
@@ -4785,7 +4790,9 @@ function vykresliHarmonickyKviz(){
   if(akord){
     const ys=q.noty.map(n=>vyskaNoty(n.zapis.zaklad,"treble",top,r));
     const y=Math.max(...ys);
-    ui.svg.append(svg("line",{x1:x[0]+8,x2:x[0]+8,y1:y-2,y2:Math.min(...ys)-Math.max(28,r*2.7),stroke:barva,"stroke-width":1.8,"stroke-linecap":"round"}));
+    const nahoru=(Math.min(...ys)+y)/2>=top+2*r;
+    const sx=x[0]+(nahoru?1:-1)*Math.min(8,r*.55);
+    ui.svg.append(svg("line",{x1:sx,x2:sx,y1:nahoru?y-2:Math.min(...ys)+2,y2:nahoru?Math.max(23,Math.min(...ys)-Math.max(22,r*2.4)):Math.min(h-5,y+Math.max(22,r*2.4)),stroke:barva,"stroke-width":1.8,"stroke-linecap":"round"}));
   }
   const popis=lekceRezim==="exam"?"Bez nápovědy":q.napoveda;
   ui.svg.append(svg("text",{x:w/2,y:14,"font-size":12,"text-anchor":"middle",fill:"#abc2c8"},popis));
@@ -5532,7 +5539,7 @@ function vytvorNazvy() {
 function prepniOdpoved() {
   const kviz=typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz();
   const bylKviz=ui.shell?.classList?.contains?.("harmony-quiz-mode");
-  ui.shell?.classList?.toggle("harmony-quiz-mode",kviz);
+  ui.shell?.classList?.toggle?.("harmony-quiz-mode",kviz);
   if(kviz){
     ui.keyboard.hidden=true;ui.names.hidden=false;
     ui.inputTitle.textContent="Vyber odpověď";ui.inputHint.textContent="Hodnotí se první odpověď. Bez časového tlaku.";
@@ -5882,7 +5889,7 @@ function aktualizujShrnutiNastaveni() {
   ui.lessonSettingsSummary.textContent = typeof ucitelRidiCteni==="function"&&ucitelRidiCteni()
     ? (planCteniUcitel().mode==="still"?"Učitel · Klid":"Učitel · "+planCteniUcitel().tempo+" not/min")
     : typeof jeRytmickaLekce === "function" && jeRytmickaLekce()
-    ? `Pravidelná doba · ${tempoRytmuProLekci()} dob/min · klaviatura` : `${rezim} · ${odpoved}`;
+    ? `Pravidelná doba · ${tempoRytmuProLekci()} dob/min · klaviatura` : typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz()?"Kvíz · výběr odpovědi · bez časového tlaku":`${rezim} · ${odpoved}`;
   const klic = volba.clef === "treble" ? "𝄞 Houslový klíč" : volba.clef === "bass" ? "𝄢 Basový klíč" : typeof volnyPar==="function"&&volnyPar()?"𝄞 + 𝄢 Obě ruce":"𝄞 + 𝄢 Střídání klíčů";
   ui.freeClefValue.textContent = klic;
   ui.freeModeValue.textContent = rezim;
