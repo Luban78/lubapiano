@@ -2684,3 +2684,5 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .app-shell.harmony-quiz-mode.focus .note-names{grid-template-columns:repeat(4,minmax(0,1fr));}
  .app-shell.harmony-quiz-mode.focus .name-key{min-height:38px;font-size:clamp(12px,2.1vw,18px);}
 }
+
+.app-shell[data-screen="play"].harmony-quiz-mode.midi-ready .input-card{flex:0 0 auto;margin:0;}
