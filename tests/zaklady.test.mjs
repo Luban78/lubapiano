@@ -119,3 +119,15 @@ test("Lekce 0: výuka prstokladu a zachování dokončeného starého úvodu",()
   Z.uloz(store,{stupen:11,otazka:1,chyba:false,hotovo:false});
   assert.equal(Z.nacti(store).stupen,11);
 });
+
+test("Lekce 0: posuvky a půltóny mají šest nových kontrolních otázek bez přečíslování",()=>{
+ const k=Z.STUPNE[2],q=k.otazky.slice(-6);
+ assert.equal(Z.STUPNE.length,13);
+ assert.match(k.text,/Cis a Des/);assert.match(k.text,/H snížené o půltón se česky jmenuje B/);
+ assert.equal(q.map(x=>x.moznosti[x.cil]).join("|"),"Zvýší na Cis|Sníží na Des|Cis a Des|Zrušit změnu výšky|B|E–F");
+ let p={stupen:2,otazka:k.otazky.length-6,chyba:false,hotovo:false};
+ for(const ot of q){assert.equal(Z.odpovez(p,-1).spravne,false);p=Z.odpovez(p,ot.cil).stav;}
+ assert.equal(p.stupen,3);
+ const old={stupen:12,otazka:10,chyba:false,hotovo:true,verze:2};
+ assert.equal(Z.nacti({getItem:()=>JSON.stringify(old)}).hotovo,true);
+});
