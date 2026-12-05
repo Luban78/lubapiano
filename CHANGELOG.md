@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.123 – Neměnná pozice statické osnovy
+- Lekce 38: časová linka a přehled chyb sdílejí pevně vysoký prostor, včetně úspěšného taktu a opakování. Chyby jsou po jednotlivých řádcích s vnitřním posuvem. Zkouška má vlastní menší vyhrazenou plochu. Průběh hraní se nemění.
+
 ## 0.1.8.122 – Stabilní velikost statické osnovy
 - Lekce 38: výuková linka se obnoví před měřením osnovy. ResizeObserver sladí viewBox se skutečnou plochou po změně rozměrů, bez resetu taktu a časování. Skrytá osnova se neměří náhradní šířkou. Ostatní režimy beze změny.
 
