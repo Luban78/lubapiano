@@ -2482,3 +2482,27 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .rhythm-note.is-tied.is-incorrect .tied-half .rhythm-note-head {fill:#0e3541;stroke:#ffabab;}
 .rhythm-note.is-tied.is-correct .rhythm-tie {stroke:#79e5b2;}
 .rhythm-note.is-tied.is-incorrect .rhythm-tie {stroke:#ffabab;}
+
+/* 0.1.8.111 – vizuální učitel, náhled triol */
+.visual-preview-status { display:none; }
+.visual-rhythm-teacher { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.visual-rhythm-teacher[hidden] { display:none!important; }
+.visual-rhythm-teacher p { margin:0; color:#d4e6eb; line-height:1.45; }
+.visual-rhythm-example { display:grid; gap:8px; border:1px solid #397080; border-radius:12px; padding:10px; background:#0b2833; }
+.visual-rhythm-example strong { color:#eaf9fb; }
+.visual-rhythm-example svg { display:block; width:100%; height:auto; max-height:130px; }
+.visual-rhythm-example small { text-align:center; color:#b3d3d8; }
+.visual-rhythm-parts { display:flex; gap:4px; margin-left:30.625%; }
+.visual-rhythm-parts span { flex:1; min-width:0; padding:7px 2px; text-align:center; border-radius:5px; background:#23717e; color:white; font-size:clamp(11px,3vw,15px); }
+.visual-rhythm-parts span.is-playing { background:#62d5e0; color:#082b36; }
+.visual-rhythm-note.is-playing { fill:#62d5e0; stroke:#62d5e0; }
+.visual-rhythm-conclusion { border-left:3px solid #62d5e0; padding-left:9px; }
+#visualRhythmStatus { font-size:13px; color:#b3d3d8; }
+.visual-teacher-preview #academyCoach,.visual-teacher-preview #lessonTeacherPlan,.visual-teacher-preview #lessonTeacherProfile,.visual-teacher-preview #academyMastered,.visual-teacher-preview #lessonMasteryCompact,.visual-teacher-preview .trainer-panel,.visual-teacher-preview .academy-start,.visual-teacher-preview #lessonSettingsButton { display:none!important; }
+.visual-teacher-preview .visual-preview-status { display:block; color:#b3d3d8; margin:0; text-align:center; }
+@media (orientation:landscape) {
+ .app-shell[data-screen="lesson"] .visual-teacher-preview .academy-guide { grid-column:1/-1; overflow-y:auto; }
+ .app-shell[data-screen="lesson"] .visual-teacher-preview .visual-rhythm-teacher { flex-shrink:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+ .visual-teacher-preview .visual-rhythm-teacher > p { grid-column:1/-1; }
+ .app-shell[data-screen="lesson"] .visual-teacher-preview .lesson-actions-row { grid-template-columns:1fr; }
+}

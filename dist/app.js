@@ -328,6 +328,8 @@ let orientaceGenerovani = null;
 let panelPozastavilHru = false;
 let akademieAktivni = false;
 let vybranaLekce = 0;
+let vizualniTrioly=false;
+let vizualniPoslech=null;
 let lekceRezim = "practice";
 let volnaNastaveni = {...volba};
 const VOLNE_ROZSAHY = {treble:[[60,62,64,65,67],[67,69,71,72,74],[72,74,76,77,79]],bass:[[40,41,43,45,47],[47,48,50,52,53],[50,52,53,55,57]]};
@@ -440,7 +442,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.110";
+const DEBUG_VERZE = "0.1.8.111";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1844,12 +1846,13 @@ function vytvorObsahKapitoly(kapitola, dostupne, priprava) {
       const tlacitko = document.createElement("button");
       tlacitko.type = "button";
       tlacitko.className = "academy-lesson";
-      tlacitko.disabled = !odemcena;
+      const nahled=typeof lzeOtevritVizualniTrioly==="function"&&lzeOtevritVizualniTrioly(i);
+      tlacitko.disabled = !odemcena&&!nahled;
       if (i === vybranaLekce) tlacitko.setAttribute("aria-current", "step");
       const nazev = document.createElement("strong");
       nazev.textContent = `${LEKCE[i].pripravujeme ? "⏳" : hotova ? "✓" : !odemcena ? "🔒" : "♫"} Lekce ${i + 1}`;
       const podtitulek = document.createElement("span");
-      podtitulek.textContent = LEKCE[i].pripravujeme ? `${LEKCE[i].nazev} · připravujeme` : LEKCE[i].nazev;
+      podtitulek.textContent = nahled?"Trioly · nový vizuální výklad":LEKCE[i].pripravujeme ? `${LEKCE[i].nazev} · připravujeme` : LEKCE[i].nazev;
       tlacitko.append(nazev, podtitulek);
       const slabina = typeof slabinaLekce === "function" ? slabinaLekce(i) : (slabeNotyTrenera(i).length ? {text:slabeNotyTrenera(i).length+" k zopakování"} : null);
       if (slabina) {
@@ -1995,8 +1998,109 @@ function vykresliAkademii() {
   if(typeof vykresliBonus==="function")vykresliBonus();
 }
 
+function lzeOtevritVizualniTrioly(cislo) {
+  return cislo===33&&LEKCE[cislo]?.pripravujeme===true&&postupAkademie.zkousky[32]===2;
+}
+function vizualniRytmusPlan(deleni,bpm,doby=4) {
+  if(![2,3].includes(deleni)||!Number.isFinite(bpm)||bpm<=0)return [];
+  const doba=60000/bpm;
+  return Array.from({length:deleni*doby},(_,i)=>({cas:i*doba/deleni,index:i%deleni,hlavni:i%deleni===0,delka:doba/deleni}));
+}
+function vykresliVizualniRytmus(osnova,deleni) {
+  const x0=98,sirka=210,y=62,top=23;
+  osnova.setAttribute("viewBox","0 0 320 91");
+  osnova.replaceChildren();
+  for(let i=0;i<5;i++)osnova.append(svg("line",{x1:12,x2:308,y1:26+i*12,y2:26+i*12,stroke:"#bbdce2","stroke-width":1.1}));
+  osnova.append(svg("text",{x:20,y:79,"font-size":60,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eaf9fb"},"𝄞"));
+  const body=[];
+  for(let i=0;i<deleni;i++){
+    const x=x0+(i+.5)*sirka/deleni;
+    const g=svg("g",{class:"visual-rhythm-note","data-visual-note":i,fill:"#eaf9fb",stroke:"#eaf9fb"});
+    g.append(svg("line",{x1:x+10,x2:x+10,y1:y-4,y2:top,"stroke-width":2.7,"stroke-linecap":"round"}));
+    g.append(svg("ellipse",{cx:x,cy:y,rx:11,ry:7,transform:`rotate(-22 ${x} ${y})`}));
+    osnova.append(g);body.push(x);
+  }
+  osnova.append(svg("line",{x1:body[0]+10,x2:body.at(-1)+10,y1:top,y2:top,stroke:"#eaf9fb","stroke-width":5}));
+  if(deleni===3)osnova.append(svg("text",{x:(body[0]+body.at(-1))/2+10,y:15,"font-size":15,"text-anchor":"middle",fill:"#eaf9fb"},"3"));
+}
+function oznacVizualniRytmus(panel,index) {
+  panel.querySelectorAll("[data-visual-note],[data-visual-part]").forEach(n=>{
+    const i=Number(n.dataset.visualNote??n.dataset.visualPart);
+    n.classList.toggle("is-playing",i===index);
+  });
+}
+function zastavVizualniPoslech() {
+  const p=vizualniPoslech;
+  if(!p)return;
+  vizualniPoslech=null;
+  for(const id of p.casovace)clearTimeout(id);
+  if(p.hlas)ukonciDrzenyZvuk(p.hlas,.035);
+  oznacVizualniRytmus(p.panel,-1);
+  p.tlacitko.textContent=p.popisek;
+  p.tlacitko.setAttribute("aria-pressed","false");
+}
+function spustVizualniPoslech(panel,deleni) {
+  const stejny=vizualniPoslech?.panel===panel;
+  zastavVizualniPoslech();
+  if(stejny||!vizualniTrioly)return;
+  const tlacitko=panel.querySelector("button");
+  const stav=document.getElementById("visualRhythmStatus");
+  const bpm=Number(akademieVolby.rytmusTempo)||60;
+  const plan=vizualniRytmusPlan(deleni,bpm);
+  if(!plan.length)return;
+  const p={panel,tlacitko,popisek:tlacitko.textContent,hlas:null,casovace:[]};
+  vizualniPoslech=p;
+  tlacitko.textContent="■ Zastavit";
+  tlacitko.setAttribute("aria-pressed","true");
+  if(stav)stav.textContent=(zvukZapnuty?"Poslech":"Zvuk vypnutý · vizuální ukázka")+" · "+bpm+" dob/min · 4 doby";
+  const krok=u=>{
+    if(vizualniPoslech!==p)return;
+    if(p.hlas)ukonciDrzenyZvuk(p.hlas,.025);
+    oznacVizualniRytmus(panel,u.index);
+    if(u.hlavni)zahrajKlikRytmu(true);
+    const hlas=vytvorZvukovyHlas(64,true);
+    p.hlas=hlas;
+    p.casovace.push(setTimeout(()=>{
+      if(vizualniPoslech===p&&p.hlas===hlas){ukonciDrzenyZvuk(hlas,.025);p.hlas=null;}
+    },u.delka*.82));
+  };
+  krok(plan[0]);
+  for(const u of plan.slice(1))p.casovace.push(setTimeout(()=>krok(u),u.cas));
+  p.casovace.push(setTimeout(()=>{if(vizualniPoslech===p){zastavVizualniPoslech();if(stav)stav.textContent="Celkový čas je stejný. Zkus si poslechnout druhý příklad."; }},4*60000/bpm));
+}
+function otevriVizualniTrioly() {
+  if(!lzeOtevritVizualniTrioly(33))return;
+  const panel=document.getElementById("visualRhythmTeacher");
+  if(!panel)return;
+  zastavVizualniPoslech();
+  zobrazObrazovku("lesson");
+  vizualniTrioly=true;
+  ui.lessonPanel.classList.add("visual-teacher-preview");
+  ui.lessonLandscapeTitle.textContent="Lekce 34: Trioly";
+  ui.academyLessonTitle.textContent="Lekce 34: Trioly";
+  ui.pageHeading.textContent="Vizuální učitel";
+  panel.hidden=false;
+  for(const karta of panel.querySelectorAll("[data-visual-rhythm]")){
+    const deleni=Number(karta.dataset.visualRhythm);
+    vykresliVizualniRytmus(karta.querySelector("svg"),deleni);
+    karta.querySelector("button").onclick=()=>spustVizualniPoslech(karta,deleni);
+  }
+  const stav=document.getElementById("visualRhythmStatus");
+  if(stav)stav.textContent="Poslech ve zvoleném tempu: "+(Number(akademieVolby.rytmusTempo)||60)+" dob/min.";
+  panel.scrollTop=0;
+}
+function zavriVizualniTrioly() {
+  if(!vizualniTrioly)return;
+  zastavVizualniPoslech();
+  vizualniTrioly=false;
+  ui.lessonPanel.classList.remove("visual-teacher-preview");
+  const panel=document.getElementById("visualRhythmTeacher");
+  if(panel)panel.hidden=true;
+}
+
 function vyberLekci(cislo) {
   if(typeof zakladyPovinne==="function"&&zakladyPovinne()){otevriZaklady();return;}
+  if(typeof lzeOtevritVizualniTrioly==="function"&&lzeOtevritVizualniTrioly(cislo)){otevriVizualniTrioly();return;}
   if (!lekceOdemcena(cislo)) return;
   if(cislo!==vybranaLekce&&typeof pomlkyKrok!=="undefined")pomlkyKrok=0;
   vybranaLekce = cislo;
@@ -2045,6 +2149,7 @@ function prepniVyuku(rezim) {
 }
 
 function spustLekci(rezim) {
+  if(typeof vizualniTrioly!=="undefined"&&vizualniTrioly)return;
   if (!akademieAktivni) return;
   const bonus=typeof bonusProLekci==="function"?bonusProLekci():null;
   if(bonus){spustBonus(bonus);return;}
@@ -5069,6 +5174,7 @@ function vykresliStatistiky(){
 }
 function zobrazObrazovku(obrazovka) {
   if (!OBRAZOVKY.includes(obrazovka)) return;
+  if(obrazovka!=="lesson"&&typeof zavriVizualniTrioly==="function")zavriVizualniTrioly();
   if (aktualniObrazovka === "play" && obrazovka !== "play") {
     if(typeof zastavCasovyTrenink==="function")zastavCasovyTrenink();
     if (casovacVysledku !== null) { clearTimeout(casovacVysledku); casovacVysledku = null; }
@@ -5606,11 +5712,13 @@ function pripravOvladani() {
     if (ui.shell.classList.contains("focus")) window.scrollTo(0, 0);
   });
   document.addEventListener("visibilitychange", () => {
+    if(document.hidden&&typeof zastavVizualniPoslech==="function")zastavVizualniPoslech();
     if (document.hidden) uvolniVsechnyZvuky();
     if (document.hidden && bezi) pauza();
     if (document.hidden && rytmusStav?.typ === "demo") zastavRytmus();
   });
   window.addEventListener("blur", uvolniVsechnyZvuky);
+  window.addEventListener("blur",zastavVizualniPoslech);
   // V hlavičce uvádíme skutečně spuštěný JS, ne potenciálně novější HTML.
   const znackaVerze=document.querySelector(".brand-version");
   if(znackaVerze)znackaVerze.textContent=DEBUG_VERZE;

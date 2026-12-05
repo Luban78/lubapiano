@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.111 – Vizuální učitel: trioly
+- Po dokončení lekce 33 je v Akademii otevřený náhled lekce 34: SVG porovnání osmin a triol, stejně dlouhé bloky, čtyřdobý poslech s metronomem a zvýrazněním. Bez změny uloženého pokroku; trénink a zkouška zatím připravované. Poslech se zastaví při odchodu či skrytí aplikace.
+
 ## 0.1.8.110 – Vázání not
 - Lekce 33: deset samostatných dvojic not stejné výšky s ligaturou. Jeden souvislý stisk, součet délek, poslech, linka v tréninku a dvě náhodné zkoušky bez linky. Lekce 1–32 i uložený postup beze změny.
 
