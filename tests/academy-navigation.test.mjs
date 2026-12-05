@@ -30,10 +30,12 @@ test("Kapitoly přidávají střídání obou klíčů až po osmi původních l
   assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4, 5, 6, 7]);
   assert.deepEqual(Array.from(KAPITOLY[2].lekce), [8, 9, 10]);
   assert.deepEqual(Array.from(KAPITOLY[3].lekce), Array.from({length: 27}, (_, i) => i + 11));
-  assert.deepEqual(Array.from(KAPITOLY[4].lekce), [], "krátké pomlky i závěr patří do rytmu");
+  assert.equal(KAPITOLY[4].lekce[0],38,"pokročilé čtení začíná lekcí 39");
+  assert.ok(KAPITOLY[4].lekce.every(i=>i>37),"krátké pomlky i závěr patří do rytmu");
+  assert.deepEqual(Array.from(KAPITOLY.flatMap(k=>k.lekce)),Array.from({length:LEKCE.length},(_,i)=>i),"každá lekce je právě jednou ve správném pořadí");
   assert.equal(LEKCE[36].typ,"theory");assert.equal(LEKCE[37].krok,"rhythm-final");
-  assert.equal(KAPITOLY[5].lekce.length,0);
-  assert.equal(LEKCE.length, 38, "plán výuky obsahuje 38 lekcí");
+  assert.ok(KAPITOLY[5].lekce.every(i=>i>38));
+  assert.ok(LEKCE.length>=39,"základní a první pokročilá lekce nesmějí zmizet");
   assert.equal(LEKCE[30].krok, "rests-basic");
   assert.equal(LEKCE[30].typ, "duration");
   assert.ok(!LEKCE[30].pripravujeme);
