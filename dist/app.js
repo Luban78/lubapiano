@@ -303,6 +303,7 @@ const ui = {
   debugOverlay: document.getElementById("debugOverlay"),
   debugClose: document.getElementById("debugClose"),
   debugCopy: document.getElementById("debugCopy"),
+  debugUnlockAll: document.getElementById("debugUnlockAll"),
   debugClear: document.getElementById("debugClear"),
   debugContext: document.getElementById("debugContext"),
   debugTarget: document.getElementById("debugTarget"),
@@ -428,6 +429,14 @@ function odpovedNaPar(nota,midi,identifikator,drzene){
   if(prvni&&prvni.midi!==midi&&drzene.has(prvni.id)){nota.parPrvni=null;return "ok";}
   nota.parPrvni={midi,id:identifikator.slice(5)};return "wait";
 }
+// Lokální vývojový režim je nezávislý na výsledcích Akademie.
+function nactiDebugOdemceni(uloziste){
+  try{return uloziste.getItem("lubapiano-debug-odemceni-01")==="1";}catch{return false;}
+}
+function ulozDebugOdemceni(uloziste,zapnuto){
+  try{uloziste.setItem("lubapiano-debug-odemceni-01",zapnuto?"1":"0");return true;}catch{return false;}
+}
+let debugVsechnyLekce=nactiDebugOdemceni(localStorage);
 let postupAkademie = nactiPostupAkademie();
 let akademieVolby = nactiVolbyAkademie();
 let zaznamyTrenera = nactiZaznamyTrenera();
@@ -459,7 +468,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.130";
+const DEBUG_VERZE = "0.1.8.131";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -903,12 +912,33 @@ function debugCteni(druh, midi=null, cas=null, detail="") {
   zapisDebug("ČTENÍ "+druh, "krok="+(index+1)+"/"+cviceni.length+" očekává="+popis(n)+" další="+popis(dalsi)+" zahráno="+(midi??"—")+" pozice="+pozice.toFixed(3)+" od čáry="+formatDebugMs(odchylka,true)+" snímek="+formatDebugMs(posledniSnimek?ted-posledniSnimek:null)+" "+volba.mode+"/"+volba.error+" běží="+Number(bezi)+" oprava="+Number(cekamNaOpravu)+" pauza="+Number(rucnePozastaveno)+" hotovo="+Number(hotovo)+" držené="+(typeof midiAktivni!=="undefined"?[...midiAktivni].join(","):"—")+casText+(detail?" · "+detail:""));
 }
 
+function vykresliDebugOdemceni(){
+  const b=ui.debugUnlockAll;if(!b)return;
+  b.hidden=!["home","academy","progress","intro"].includes(aktualniObrazovka);
+  b.textContent=debugVsechnyLekce?"Obnovit postupné odemykání":"Odemknout všechny lekce";
+  b.setAttribute("aria-pressed",String(debugVsechnyLekce));
+}
+function prepniDebugOdemceni(){
+  if(ui.debugOverlay.hidden||!["home","academy","progress","intro"].includes(aktualniObrazovka))return;
+  const zapnout=!debugVsechnyLekce;
+  if(!ulozDebugOdemceni(localStorage,zapnout)){
+    ui.debugStatus.hidden=false;ui.debugStatus.textContent="Nastavení se nepodařilo uložit. Pokrok zůstal beze změny.";return;
+  }
+  debugVsechnyLekce=zapnout;
+  vykresliDebugOdemceni();
+  if(aktualniObrazovka==="academy")vykresliAkademii();
+  else if(aktualniObrazovka==="progress")vykresliPokrok();
+  else if(aktualniObrazovka==="home")vykresliDomov();
+  ui.debugStatus.hidden=false;
+  ui.debugStatus.textContent=zapnout?"Všechny dostupné lekce jsou odemčené. Výsledky zkoušek zůstaly beze změny.":"Postupné odemykání obnoveno. Výsledky zkoušek zůstaly beze změny.";
+}
 function otevriDebugHub() {
   if (!ui.debugOverlay.hidden) return;
   if (aktualniObrazovka === "play" && bezi) pauza();
   navratFocusDebug = document.activeElement;
   ui.debugOverlay.hidden = false;
   ui.debugStatus.hidden = true;
+  if(typeof vykresliDebugOdemceni==="function")vykresliDebugOdemceni();
   document.body.classList.add("modal-open");
   obnovDebugHub();
   ui.debugClose.focus({preventScroll: true});
@@ -1875,6 +1905,7 @@ function lekceOdemcena(cislo) {
   if(!Number.isInteger(cislo)||cislo<0)return false;
   const lekce=typeof LEKCE!=="undefined"?LEKCE:null;
   if(lekce&&(!lekce[cislo]||lekce[cislo].pripravujeme))return false;
+  if(lekce&&typeof debugVsechnyLekce!=="undefined"&&debugVsechnyLekce)return true;
   if(cislo===0||(lekce?.[cislo]?.nepovinna&&postupAkademie.zkousky[cislo]===2)||(cislo===12&&postupAkademie.zkousky[cislo]>0))return true;
   let pred=cislo-1;
   while(pred>=0&&lekce?.[pred]?.nepovinna)pred--;
@@ -1968,6 +1999,7 @@ function vykresliSeznamLekci() {
     if(ui.academyLead)ui.academyLead.textContent="🏆 Hlavní výuku máš zvládnutou. Další připravujeme; dosavadní můžeš dobrovolně opakovat.";
     ui.lessonRecent.textContent="✓ Hlavní výuka dokončena";ui.lessonRecent.disabled=true;
   }
+  if(ui.academyLead&&typeof debugVsechnyLekce!=="undefined"&&debugVsechnyLekce)ui.academyLead.textContent+=" · Vývoj: všechny dostupné lekce odemčené.";
   document.querySelectorAll("button[data-lesson-filter]").forEach((tlacitko) => {
     tlacitko.setAttribute("aria-pressed", String(tlacitko.dataset.lessonFilter === filtrLekci));
   });
@@ -2259,7 +2291,7 @@ function lzeOtevritVizualniTrioly(cislo) {
 function dokonceniTeorie(cislo,lekce,postup,uloz) {
   if(lekce[cislo]?.typ!=="theory")return false;
   let pred=cislo-1;while(pred>=0&&lekce[pred]?.nepovinna)pred--;
-  if(pred>=0&&postup.zkousky[pred]!==2)return false;
+  if(pred>=0&&postup.zkousky[pred]!==2&&!(typeof debugVsechnyLekce!=="undefined"&&debugVsechnyLekce))return false;
   const puvodni=postup.zkousky[cislo];
   if(puvodni===2)return true;
   // Hodnota 2 je historický příznak dokončení, nikoli nově vytvořené výsledky zkoušek.
@@ -5961,6 +5993,7 @@ function lekceProPokracovani() {
 
 let uvodZakladu=null;
 function zakladyPovinne() {
+  if(typeof debugVsechnyLekce!=="undefined"&&debugVsechnyLekce)return false;
   return typeof LubaZaklady!=="undefined"
     && !LubaZaklady.nacti(localStorage).hotovo && !postupAkademie.zkousky.some(n=>n>0);
 }
@@ -6318,6 +6351,7 @@ function pripravOvladani() {
   }
   ui.debugClose.addEventListener("click", zavriDebugHub);
   ui.debugCopy.addEventListener("click", () => void kopirujDebugHub());
+  ui.debugUnlockAll?.addEventListener("click",prepniDebugOdemceni);
   ui.debugClear.addEventListener("click", () => {
     debugRadky.length = 0;
     posledniMereniDrzeni = null;
@@ -6331,7 +6365,7 @@ function pripravOvladani() {
     if (ui.debugOverlay.hidden) return;
     if (event.key === "Escape") { event.preventDefault(); zavriDebugHub(); }
     if (event.key !== "Tab") return;
-    const prvky = [ui.debugClose, ui.debugCopy, ui.debugClear];
+    const prvky = [ui.debugClose, ui.debugUnlockAll, ui.debugCopy, ui.debugClear].filter(b=>b&&!b.hidden);
     const aktualni = prvky.indexOf(document.activeElement);
     if (event.shiftKey && aktualni <= 0) { event.preventDefault(); prvky.at(-1).focus(); }
     else if (!event.shiftKey && aktualni === prvky.length - 1) { event.preventDefault(); prvky[0].focus(); }
