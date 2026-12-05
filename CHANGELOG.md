@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.117 – Závěr kapitoly Délky a rytmus
+- Trioly nepovinné, původní výsledky beze změny. Lekce 37 vizuální výklad krátkých pomlk. Lekce 38 závěrečná náhodná melodie v C4–G4, osm taktů, známé hodnoty, tečky, ligatura a běžné pomlky. Dvě zkoušky. Žádné povinné trioly ani krátké pomlky. Pokrok počítá pouze povinné lekce.
+
 ## 0.1.8.116 – Teoretické lekce
 - Lekce 35 a 36 jsou vizuální výklady bez povinného hraní a zkoušek. Dokončení potvrzuje žák, stávající pokrok a statistiky zůstávají. Lekce 36 porovnává šest osmin v 3/4 a 6/8, ukazuje přirozené skupiny a přehrává rozdílné důrazy. Lekce 37 nadále plánovaná.
 
