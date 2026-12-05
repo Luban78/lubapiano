@@ -430,6 +430,189 @@ function odpovedNaPar(nota,midi,identifikator,drzene){
   nota.parPrvni={midi,id:identifikator.slice(5)};return "wait";
 }
 // Lokální vývojový režim je nezávislý na výsledcích Akademie.
+// Experimentální MIDI zápisník. Originální MIDI je nezávislé na odhadu not.
+const MIDI_ZAPISNIK_KLIC="lubapiano-midi-zapisnik-01";
+function nactiMidiZapisnik(uloziste){
+  try{const a=JSON.parse(uloziste.getItem("lubapiano-midi-zapisnik-01")||"[]");return Array.isArray(a)?a.filter(x=>x&&Array.isArray(x.events)&&Number.isFinite(x.bpm)):[];}catch{return [];}
+}
+function ulozMidiZapisnik(uloziste,zaznamy){
+  try{uloziste.setItem("lubapiano-midi-zapisnik-01",JSON.stringify(zaznamy));return true;}catch{return false;}
+}
+function midiZapisnikNoty(zaznam){
+  const aktivni=new Map(),noty=[];
+  for(const e of zaznam.events){
+    const typ=e.data[0]&240,kanal=e.data[0]&15,m=e.data[1],v=e.data[2],id=kanal+":"+m;
+    if(typ===144&&v>0){
+      if(aktivni.has(id)){const n=aktivni.get(id);noty.push({...n,konec:e.t});}
+      aktivni.set(id,{midi:m,kanal,zacatek:e.t,velocity:v});
+    }else if(typ===128||(typ===144&&v===0)){
+      if(aktivni.has(id)){const n=aktivni.get(id);noty.push({...n,konec:e.t});aktivni.delete(id);}
+    }
+  }
+  const posledni=Math.max(0,zaznam.konec||0,zaznam.events.at(-1)?.t||0);
+  for(const n of aktivni.values())noty.push({...n,konec:Math.max(n.zacatek+1,posledni)});
+  return noty.sort((a,b)=>a.zacatek-b.zacatek||a.midi-b.midi);
+}
+function midiZapisnikPrepis(zaznam){
+  const noty=midiZapisnikNoty(zaznam);if(!noty.length)return [];
+  const zac=noty[0].zacatek,jednotka=60000/zaznam.bpm/4;
+  const hodnoty=[1,2,3,4,6,8,12,16];
+  return noty.map(n=>{
+    const krok=Math.max(0,Math.round((n.zacatek-zac)/jednotka));
+    const skutecna=Math.max(1,(n.konec-n.zacatek)/jednotka);
+    const delka=hodnoty.reduce((a,b)=>Math.abs(b-skutecna)<Math.abs(a-skutecna)?b:a);
+    return {...n,krok,delka,takt:Math.floor(krok/16),pozice:krok%16};
+  });
+}
+function midiZapisnikSoubor(zaznam){
+  // Standard MIDI File 0, jedna stopa, 480 PPQ; zachovává kanály, velocity i CC.
+  const vlq=n=>{n=Math.max(0,Math.round(n));const a=[n&127];while(n>=128){n=Math.floor(n/128);a.unshift((n&127)|128);}return a;};
+  const bpm=Math.max(20,Math.min(240,zaznam.bpm)),tempo=Math.round(60000000/bpm);
+  const stopa=[0,255,81,3,(tempo>>16)&255,(tempo>>8)&255,tempo&255,0,255,88,4,4,2,24,8];
+  let pred=0;const drzi=new Map(),pedaly=new Set();
+  for(const e of zaznam.events){
+    const data=e.data,typ=data[0]&240,id=(data[0]&15)+":"+data[1];
+    if(![128,144,176].includes(typ)||data.length!==3)continue;
+    const tick=Math.max(pred,Math.round(e.t*bpm*480/60000));
+    stopa.push(...vlq(tick-pred),...data);pred=tick;
+    if(typ===144&&data[2]>0)drzi.set(id,data);
+    else if(typ===128||typ===144)drzi.delete(id);
+    if(typ===176&&data[1]===64){if(data[2]>=64)pedaly.add(data[0]&15);else pedaly.delete(data[0]&15);}
+  }
+  const konec=Math.max(pred,Math.round((zaznam.konec||0)*bpm*480/60000));
+  let delta=konec-pred;
+  for(const data of drzi.values()){stopa.push(...vlq(delta),128|(data[0]&15),data[1],0);delta=0;}
+  for(const kanal of pedaly){stopa.push(...vlq(delta),176|kanal,64,0);delta=0;}
+  stopa.push(...vlq(delta),255,47,0);
+  const n=stopa.length;
+  return new Uint8Array([77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255,...stopa]);
+}
+let midiZapisnikData=nactiMidiZapisnik(localStorage),midiZapisnikAktivni=null,midiZapisnikStart=0,midiZapisnikVybrany=-1;
+function midiZapisnikOtevren(){
+  const p=document.getElementById("midiZapisnik");return Boolean(p&&!p.hidden&&!ui.debugOverlay.hidden);
+}
+function midiZapisnikStav(zprava){
+  document.getElementById("mzStatus").textContent=zprava;
+}
+function midiZapisnikUloz(){
+  const ok=ulozMidiZapisnik(localStorage,midiZapisnikData);
+  if(!ok)midiZapisnikStav("Úložiště odmítlo zápis! Stáhni zálohu JSON nebo MIDI, než aplikaci zavřeš.");
+  return ok;
+}
+function midiZapisnikPrijmi(event){
+  if(!midiZapisnikOtevren())return false;
+  const a=event.data,typ=a[0]&240;
+  if(midiZapisnikAktivni&&a.length===3&&[128,144,176].includes(typ)){
+    const z=midiZapisnikAktivni,t=Math.max(z.events.at(-1)?.t||0,Math.round(casVstupu(event)-midiZapisnikStart));
+    z.events.push({t,data:Array.from(a)});z.konec=t;
+    if(midiZapisnikUloz())midiZapisnikStav("● Nahrávám · "+z.events.length+" MIDI událostí · průběžně uloženo");
+  }
+  return true;
+}
+function midiZapisnikNahrat(){
+  if(!midiZapisnikOtevren()||midiZapisnikAktivni)return;
+  if(!midiVstup||midiVstup.state==="disconnected"){midiZapisnikStav("Nejprve připoj MIDI piano.");return;}
+  const bpm=Math.max(20,Math.min(240,Number(document.getElementById("mzBpm").value)||60));
+  const z={datum:new Date().toISOString(),bpm,events:[],konec:0};
+  midiZapisnikData.push(z);midiZapisnikVybrany=midiZapisnikData.length-1;
+  midiZapisnikAktivni=z;midiZapisnikStart=performance.now();
+  midiAktivni.clear();
+  document.getElementById("mzRecord").disabled=true;
+  document.getElementById("mzStop").disabled=false;
+  document.getElementById("mzBpm").disabled=true;
+  document.getElementById("mzTakes").disabled=true;
+  document.getElementById("mzScore").replaceChildren();
+  midiZapisnikSeznam();
+  if(midiZapisnikUloz())midiZapisnikStav("● Nahrávám. Začni hrát; první tón určí začátek osnovy.");
+}
+function midiZapisnikStop(){
+  if(!midiZapisnikAktivni)return;
+  midiZapisnikAktivni.konec=Math.max(midiZapisnikAktivni.konec,Math.round(performance.now()-midiZapisnikStart));
+  midiZapisnikAktivni=null;midiAktivni.clear();
+  document.getElementById("mzRecord").disabled=false;
+  document.getElementById("mzStop").disabled=true;
+  document.getElementById("mzBpm").disabled=false;
+  document.getElementById("mzTakes").disabled=false;
+  midiZapisnikSeznam();midiZapisnikKresli();
+  if(midiZapisnikUloz())midiZapisnikStav("Uloženo. Stáhni si MIDI i zálohu JSON.");
+}
+function midiZapisnikSeznam(){
+  const select=document.getElementById("mzTakes");select.replaceChildren();
+  for(const [i,z] of midiZapisnikData.entries()){
+    const o=document.createElement("option");o.value=String(i);o.textContent="Záznam "+(i+1)+" · "+new Date(z.datum).toLocaleString("cs-CZ")+" · "+z.events.length+" událostí";select.append(o);
+  }
+  if(midiZapisnikVybrany<0)midiZapisnikVybrany=midiZapisnikData.length-1;
+  select.value=String(midiZapisnikVybrany);
+}
+function midiZapisnikKresli(){
+  const z=midiZapisnikData[midiZapisnikVybrany],cil=document.getElementById("mzScore");cil.replaceChildren();
+  if(!z)return;
+  const n=midiZapisnikPrepis({...z,bpm:Math.max(20,Math.min(240,Number(document.getElementById("mzBpm").value)||z.bpm))});
+  if(!n.length){cil.textContent="Zatím žádné noty.";return;}
+  const prirozene=[0,2,4,5,7,9,11],jmena=["C","Cis","D","Dis","E","F","Fis","G","Gis","A","B","H"];
+  const zapis=m=>prirozene.includes(m%12)?{zaklad:m,znak:null}:m%12===10?{zaklad:m+1,znak:"♭"}:{zaklad:m-1,znak:"♯"};
+  const delky={1:"šestnáctinová",2:"osminová",3:"osminová s tečkou",4:"čtvrťová",6:"čtvrťová s tečkou",8:"půlová",12:"půlová s tečkou",16:"celá"};
+  const takty=[...new Set(n.map(x=>x.takt))];
+  for(const takt of takty){
+    const a=n.filter(x=>x.takt===takt),box=document.createElement("section"),title=document.createElement("strong");
+    title.textContent="Takt "+(takt+1)+" · pracovní přepis";box.append(title);
+    const r=12,w=820,horni=88,dolni=215,score=svg("svg",{viewBox:"0 0 820 320",role:"img","aria-label":"Pracovní notová osnova taktu "+(takt+1)});
+    for(const [k,y,znak] of [["treble",horni,"𝄞"],["bass",dolni,"𝄢"]]){
+      for(let j=0;j<5;j++)score.append(svg("line",{x1:14,x2:w-12,y1:y+j*r,y2:y+j*r,stroke:"#abc2c8"}));
+      score.append(svg("text",{x:18,y:y+4*r,"font-size":46,fill:"#eaf9fb"},znak));
+      for(const [i,v] of [4,4].entries())score.append(svg("text",{x:65,y:y+(i?3.7:1.75)*r,"font-size":18,fill:"#eaf9fb"},String(v)));
+    }
+    const x0=117,dx=43;
+    for(let i=0;i<4;i++){const x=x0+i*4*dx;score.append(svg("text",{x,y:18,"font-size":12,fill:"#abc2c8"},String(i+1)));if(i)score.append(svg("line",{x1:x-18,x2:x-18,y1:30,y2:300,stroke:"#abc2c8","stroke-opacity":.18}));}
+    const stavPosuvek=new Map();
+    for(const q of a){
+      const k=q.midi>=60?"treble":"bass",top=k==="treble"?horni:dolni,p=zapis(q.midi),id=k+":"+p.zaklad,drive=stavPosuvek.get(id)||null;
+      const znak=drive===p.znak?null:p.znak||"♮";stavPosuvek.set(id,p.znak);
+      const note=kresliJednuNotu(q.midi,k,top,r,true,{zaklad:p.zaklad,znak}),y=vyskaNoty(p.zaklad,k,top,r),x=x0+q.pozice*dx;
+      // Velmi vzdálené tóny jsou čitelné v přesném seznamu pod osnovou.
+      if(y<34||y>298)continue;
+      note.skupina.setAttribute("transform","translate("+x+" 0)");
+      note.hlavicka.setAttribute("fill",q.delka>=8?"#0d3440":"#eaf9fb");note.hlavicka.setAttribute("stroke","#eaf9fb");note.stonek.setAttribute("stroke","#eaf9fb");
+      if(q.delka===16)note.stonek.setAttribute("visibility","hidden");
+      if([3,6,12].includes(q.delka))note.skupina.append(svg("circle",{cx:14,cy:y-2,r:2.2,fill:"#eaf9fb"}));
+      if(q.delka<=3){const sx=Number(note.stonek.getAttribute("x2")),sy=Number(note.stonek.getAttribute("y2")),dir=y>=top+2*r?1:-1;for(let j=0;j<(q.delka===1?2:1);j++)note.skupina.append(svg("path",{d:"M"+sx+" "+(sy+j*7*dir)+" q15 "+(8*dir)+" 7 "+(20*dir),fill:"none",stroke:"#eaf9fb","stroke-width":2.5}));}
+      score.append(note.skupina);
+    }
+    score.append(svg("line",{x1:w-12,x2:w-12,y1:horni,y2:dolni+4*r,stroke:"#abc2c8"}));
+    const wrap=document.createElement("div");wrap.className="mz-score-scroll";wrap.append(score);box.append(wrap);
+    const list=document.createElement("p");list.className="mz-note-list";
+    list.textContent=a.map(q=>jmena[q.midi%12]+(Math.floor(q.midi/12)-1)+" · "+(1+q.pozice/4)+" doba · "+delky[q.delka]+" ("+Math.round(q.konec-q.zacatek)+" ms)").join("\n");
+    box.append(list);cil.append(box);
+  }
+}
+function midiZapisnikStahni(typ){
+  const z=midiZapisnikData[midiZapisnikVybrany];if(typ==="mid"&&!z)return;
+  const blob=typ==="mid"?new Blob([midiZapisnikSoubor(z)],{type:"audio/midi"}):new Blob([JSON.stringify({format:"LubaPiano MIDI",version:1,zaznamy:midiZapisnikData},null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=typ==="mid"?"LubaPiano-"+(midiZapisnikVybrany+1)+".mid":"LubaPiano-MIDI-zaloha.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function midiZapisnikUkaz(){
+  const panel=document.getElementById("midiZapisnik");if(!panel)return;
+  panel.hidden=false;midiAktivni.clear();midiZapisnikSeznam();
+  const z=midiZapisnikData[midiZapisnikVybrany];if(z)document.getElementById("mzBpm").value=z.bpm;
+  midiZapisnikKresli();
+  midiZapisnikStav(midiVstup&&midiVstup.state!=="disconnected"?"MIDI připojeno. Můžeš nahrávat.":"Připoj piano pomocí tlačítka Připojit MIDI.");
+}
+function midiZapisnikZavri(){
+  const p=document.getElementById("midiZapisnik");if(!p||p.hidden)return;
+  midiZapisnikStop();p.hidden=true;midiAktivni.clear();
+}
+function midiZapisnikOvladani(){
+  const el=id=>document.getElementById(id);
+  el("debugMidiNotebook").addEventListener("click",midiZapisnikUkaz);
+  el("mzClose").addEventListener("click",midiZapisnikZavri);
+  el("mzConnect").addEventListener("click",async()=>{await pripojMidi();midiZapisnikStav(midiVstup&&midiVstup.state!=="disconnected"?"MIDI připojeno. Můžeš nahrávat.":"Piano nenalezeno. Zkontroluj kabel a oprávnění.");});
+  el("mzRecord").addEventListener("click",midiZapisnikNahrat);el("mzStop").addEventListener("click",midiZapisnikStop);
+  el("mzTakes").addEventListener("change",()=>{midiZapisnikVybrany=Number(el("mzTakes").value);const z=midiZapisnikData[midiZapisnikVybrany];if(z)el("mzBpm").value=z.bpm;midiZapisnikKresli();});
+  el("mzBpm").addEventListener("change",()=>{if(!midiZapisnikAktivni)midiZapisnikKresli();});
+  el("mzMidi").addEventListener("click",()=>midiZapisnikStahni("mid"));el("mzJson").addEventListener("click",()=>midiZapisnikStahni("json"));
+  window.addEventListener("pagehide",()=>{if(midiZapisnikAktivni){midiZapisnikAktivni.konec=Math.max(midiZapisnikAktivni.konec,Math.round(performance.now()-midiZapisnikStart));ulozMidiZapisnik(localStorage,midiZapisnikData);}});
+}
+
 function nactiDebugOdemceni(uloziste){
   try{return uloziste.getItem("lubapiano-debug-odemceni-01")==="1";}catch{return false;}
 }
@@ -468,7 +651,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.131";
+const DEBUG_VERZE = "0.1.8.132";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -939,6 +1122,7 @@ function otevriDebugHub() {
   ui.debugOverlay.hidden = false;
   ui.debugStatus.hidden = true;
   if(typeof vykresliDebugOdemceni==="function")vykresliDebugOdemceni();
+  const zapisnik=document.getElementById("debugMidiNotebook");if(zapisnik)zapisnik.hidden=!["home","academy","progress","free","intro"].includes(aktualniObrazovka);
   document.body.classList.add("modal-open");
   obnovDebugHub();
   ui.debugClose.focus({preventScroll: true});
@@ -946,6 +1130,7 @@ function otevriDebugHub() {
 
 function zavriDebugHub() {
   if (ui.debugOverlay.hidden) return;
+  if(typeof midiZapisnikZavri==="function")midiZapisnikZavri();
   ui.debugOverlay.hidden = true;
   if (ui.settingsOverlay.hidden && ui.resultOverlay.hidden && ui.exitOverlay.hidden) document.body.classList.remove("modal-open");
   navratFocusDebug?.focus?.({preventScroll: true});
@@ -5706,6 +5891,7 @@ function obarviMidiKlavesu(midi, stisknuta) {
 }
 
 function prijmiMidi(event) {
+  if(typeof midiZapisnikPrijmi==="function"&&midiZapisnikPrijmi(event))return;
   const zprava = event.data;
   if (zprava.length < 3) return;
   const typ = zprava[0] & 0xf0;
@@ -6352,6 +6538,7 @@ function pripravOvladani() {
   ui.debugClose.addEventListener("click", zavriDebugHub);
   ui.debugCopy.addEventListener("click", () => void kopirujDebugHub());
   ui.debugUnlockAll?.addEventListener("click",prepniDebugOdemceni);
+  if(typeof midiZapisnikOvladani==="function")midiZapisnikOvladani();
   ui.debugClear.addEventListener("click", () => {
     debugRadky.length = 0;
     posledniMereniDrzeni = null;
@@ -6365,7 +6552,7 @@ function pripravOvladani() {
     if (ui.debugOverlay.hidden) return;
     if (event.key === "Escape") { event.preventDefault(); zavriDebugHub(); }
     if (event.key !== "Tab") return;
-    const prvky = [ui.debugClose, ui.debugUnlockAll, ui.debugCopy, ui.debugClear].filter(b=>b&&!b.hidden);
+    const prvky = Array.from(ui.debugOverlay.querySelectorAll("button,select,input")).filter(b=>!b.disabled&&!b.closest("[hidden]"));
     const aktualni = prvky.indexOf(document.activeElement);
     if (event.shiftKey && aktualni <= 0) { event.preventDefault(); prvky.at(-1).focus(); }
     else if (!event.shiftKey && aktualni === prvky.length - 1) { event.preventDefault(); prvky[0].focus(); }
