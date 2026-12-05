@@ -450,7 +450,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.125";
+const DEBUG_VERZE = "0.1.8.126";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -891,10 +891,22 @@ function debugCteni(druh, midi=null, cas=null, detail="") {
   zapisDebug("ČTENÍ "+druh, "krok="+(index+1)+"/"+cviceni.length+" očekává="+popis(n)+" další="+popis(dalsi)+" zahráno="+(midi??"—")+" pozice="+pozice.toFixed(3)+" od čáry="+formatDebugMs(odchylka,true)+" snímek="+formatDebugMs(posledniSnimek?ted-posledniSnimek:null)+" "+volba.mode+"/"+volba.error+" běží="+Number(bezi)+" oprava="+Number(cekamNaOpravu)+" pauza="+Number(rucnePozastaveno)+" hotovo="+Number(hotovo)+" držené="+(typeof midiAktivni!=="undefined"?[...midiAktivni].join(","):"—")+casText+(detail?" · "+detail:""));
 }
 
+// Výslovný lokální vývojový zásah, nikoliv automatické splnění při aktualizaci.
+function testoveDokonceni38(postup,lekce,uloz){
+  if(lekce[37]?.krok!=="rhythm-final"||lekce[38]?.krok!=="sharp-reading"||postup.zkousky.length<39||postup.zkousky[36]!==2)return false;
+  const puvodni=postup.zkousky[37];
+  if(puvodni===2)return false;
+  postup.zkousky[37]=2;
+  try{if(uloz())return true;}catch{}
+  postup.zkousky[37]=puvodni;
+  return false;
+}
 function otevriDebugHub() {
   if (!ui.debugOverlay.hidden) return;
   if (aktualniObrazovka === "play" && bezi) pauza();
   navratFocusDebug = document.activeElement;
+  const test38=document.getElementById("debugComplete38");
+  if(test38){test38.hidden=aktualniObrazovka!=="academy"||LEKCE[38]?.krok!=="sharp-reading"||postupAkademie.zkousky[36]!==2||postupAkademie.zkousky[37]===2;}
   ui.debugOverlay.hidden = false;
   ui.debugStatus.hidden = true;
   document.body.classList.add("modal-open");
@@ -1967,12 +1979,13 @@ function vykresliSeznamLekci() {
     const jmeno = document.createElement("strong");
     jmeno.textContent = `${poradi + 1}. ${kapitola.nazev}`;
     const popis = document.createElement("span");
-    popis.textContent = kapitola.popis;
+    const nepovinnych=kapitola.lekce.filter(i=>LEKCE[i].nepovinna).length;
+    popis.textContent = kapitola.popis+(nepovinnych?` · ${kapitola.lekce.length} lekcí (${nepovinnych} nepovinná${nepovinnych===1?"":"/é"})`:"");
     leva.append(jmeno, popis);
     const prava = document.createElement("span");
     prava.className = "academy-chapter-right";
     prava.textContent = priprava ? "Připravujeme"
-      : `${kapitola.lekce.filter((i) => !LEKCE[i].nepovinna&&postupAkademie.zkousky[i] === 2).length}/${kapitola.lekce.filter(i=>!LEKCE[i].nepovinna).length} ✓`;
+      : `${kapitola.lekce.filter((i) => !LEKCE[i].nepovinna&&postupAkademie.zkousky[i] === 2).length}/${kapitola.lekce.filter(i=>!LEKCE[i].nepovinna).length}${nepovinnych?" pov.":""} ✓`;
     const sipka = document.createElement("span");
     sipka.className = "academy-chapter-chevron";
     sipka.setAttribute("aria-hidden", "true");
@@ -2017,7 +2030,8 @@ function vykresliSeznamLekci() {
 function vykresliAkademii() {
   vykresliSeznamLekci();
   const hotovych = postupAkademie.zkousky.filter((p,i) => p === 2 && !LEKCE[i]?.nepovinna).length;
-  ui.academyOverview.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} lekcí`;
+  ui.academyOverview.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} povinných`;
+  ui.academyOverview.title=`Celkem ${LEKCE.length} lekcí, z toho ${LEKCE.filter(l=>l.nepovinna).length} nepovinná.`;
   ui.academyLessonTitle.textContent = `Lekce ${vybranaLekce + 1}: ${LEKCE[vybranaLekce].nazev}`;
   ui.lessonLandscapeTitle.textContent = ui.academyLessonTitle.textContent;
   ui.academyMastered.textContent = postupAkademie.zkousky[vybranaLekce] === 2
@@ -5721,7 +5735,7 @@ function vykresliDomov() {
     ? "✓ Zvládnuto"
     : zvolena.typ==="theory"?"K prostudování":"K procvičení";
   const hotovych = postupAkademie.zkousky.filter((n,i) => n === 2 && !LEKCE[i]?.nepovinna).length;
-  ui.homeAcademyProgress.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} lekcí`;
+  ui.homeAcademyProgress.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} povinných`;
   if(typeof zakladyPovinne==="function"&&zakladyPovinne()){
     ui.homeRecentTitle.textContent="Lekce 0: Moje první setkání s notami";
     ui.homeRecentAdvice.textContent="Nejdřív se seznámíme s klaviaturou, oktávami a notovou osnovou. Všechno si vyzkoušíš.";
@@ -6023,6 +6037,13 @@ function pripravOvladani() {
   }
   ui.debugClose.addEventListener("click", zavriDebugHub);
   ui.debugCopy.addEventListener("click", () => void kopirujDebugHub());
+  document.getElementById("debugComplete38")?.addEventListener("click",()=>{
+    if(aktualniObrazovka!=="academy"||ui.debugOverlay.hidden)return;
+    if(!window.confirm("Vývojový test: označit lekci 38 na tomto zařízení jako splněnou bez zkoušky a odemknout lekci 39? Lekci 38 můžeš dál trénovat."))return;
+    const ok=testoveDokonceni38(postupAkademie,LEKCE,ulozPostupAkademie);
+    ui.debugStatus.hidden=false;ui.debugStatus.textContent=ok?"Lekce 38 testově označena jako splněná. Lekce 39 je dostupná.":"Změnu se nepodařilo uložit nebo nejsou splněny podmínky.";
+    if(ok){document.getElementById("debugComplete38").hidden=true;vykresliAkademii();}
+  });
   ui.debugClear.addEventListener("click", () => {
     debugRadky.length = 0;
     posledniMereniDrzeni = null;
