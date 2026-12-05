@@ -179,3 +179,17 @@ test("Klid: výuková linka pouze v tréninku a lze ji vypnout",()=>{
  ctx.finaleVoditko=false;f();assert.equal(ctx.ui.rhythmHelpArea.hidden,true);
  ctx.finaleVoditko=true;ctx.lekceRezim="exam";f();assert.equal(ctx.ui.rhythmHelpArea.hidden,true);
 });
+
+test("Klid: viewBox odpovídá skutečnému prostoru i po změně výšky linkou",()=>{
+ const f=fn("rozmeryKlidoveOsnovy");
+ assert.equal(f({width:0,height:0}),null);
+ assert.equal(f({width:320,height:280}).viewBox,"0 0 320 280");
+ assert.equal(f({width:320,height:150}).viewBox,"0 0 320 150");
+ assert.equal(f({width:720,height:82}).viewBox,"0 0 720 82");
+});
+test("Klid: změna rozměrů překreslí pouze osnovu bez resetu taktu",()=>{
+ let box="0 0 320 280",pocet=0;
+ const ctx={aktualniObrazovka:"play",jeKlidZaveru:()=>true,finaleTakty:{poradi:2,faze:"run"},ui:{svg:{getBoundingClientRect:()=>({width:320,height:150}),getAttribute:()=>box}},rozmeryKlidoveOsnovy:fn("rozmeryKlidoveOsnovy"),vykresliOsnovuRytmu(){pocet++;box="0 0 320 150";}};
+ const f=fn("obnovRozmeryKlidoveOsnovy",ctx);f();f();assert.equal(pocet,1);assert.equal(ctx.finaleTakty.poradi,2);assert.equal(ctx.finaleTakty.faze,"run");
+ ctx.aktualniObrazovka="lesson";box="0 0 320 280";f();assert.equal(pocet,1);
+});
