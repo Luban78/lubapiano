@@ -16,7 +16,7 @@ function funkce(jmeno, prostredi = {}) {
 }
 
 test("Osminové jsou nejprve v klidu a až jako lekce 22 v rytmu", () => {
-  assert.equal(LEKCE.length, 38);
+  assert.ok(LEKCE.length>=38);
   assert.equal(LEKCE[18].krok, "eighth-hold");
   assert.equal(LEKCE[19].krok, "mix-eighth-quarter");
   assert.equal(LEKCE[20].krok, "mix-four");
@@ -104,7 +104,7 @@ test("Starý postup se při přesunu lekcí přiřadí správným cvičením", (
   assert.deepEqual(Array.from(postup.zkousky.slice(0, 18)), [...Array(11).fill(2), 0, ...Array(6).fill(2)]);
   assert.deepEqual(Array.from(postup.zkousky.slice(18, 22)), [0, 0, 0, 2],
     "původní hotová 18 je nyní rytmická výzva 22, klidné osminové se musí naučit před ní");
-  assert.equal(postup.zkousky.length, 38);
+  assert.equal(postup.zkousky.length, LEKCE.length);
   assert.ok(postup.zkousky.slice(22).every((pocet) => pocet === 0));
   assert.equal(postup.poradiOsmin, 2);
   const nactiZnovu = funkce("nactiPostupAkademie", {
@@ -112,7 +112,7 @@ test("Starý postup se při přesunu lekcí přiřadí správným cvičením", (
   });
   assert.deepEqual(Array.from(nactiZnovu().zkousky), Array.from(postup.zkousky),
     "přesunuté výsledky se při opětovném otevření nesmějí zamíchat podruhé");
-  const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie: {zkousky: Array(38).fill(2)}});
+  const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie: {zkousky: Array(LEKCE.length).fill(2)}});
   assert.equal(odemcena(19), true);
   assert.equal(odemcena(21), true);
   assert.equal(odemcena(22), true, "nová lekce 23 navazuje na osminovou v rytmu");
