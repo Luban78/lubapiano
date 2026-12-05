@@ -449,7 +449,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.121";
+const DEBUG_VERZE = "0.1.8.122";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2099,7 +2099,7 @@ function pripravZaverecnyTakt(poradi){
   ui.rhythmListen.disabled=lekceRezim==="exam";
   ui.rhythmListen.textContent=lekceRezim==="exam"?"Bez poslechu":"▶ Poslechnout takt";
   stavZaverecnehoTaktu("Přečti si noty");
-  zmenaStatistik();vykresliOsnovuRytmu();if(typeof vykresliPomocnouLinkuRytmu==="function")vykresliPomocnouLinkuRytmu();aktualizujPomocnouLinkuRytmu();
+  zmenaStatistik();if(typeof vykresliPomocnouLinkuRytmu==="function")vykresliPomocnouLinkuRytmu();aktualizujPomocnouLinkuRytmu();vykresliOsnovuRytmu();
   zpetnaVazba("Prohlédni si celý takt. Až budeš připravený, spusť odpočet.");
 }
 function ukonciZaverecnyTakt(){
@@ -2948,13 +2948,28 @@ function vykresliOsnovu() {
   posunNot();
 }
 
+// U statické osnovy musí viewBox sledovat skutečný rozměr SVG, nikoli
+// starý rozměr z okamžiku před změnou výukové linky či panelu výsledků.
+function rozmeryKlidoveOsnovy(rect){
+  const sirka=Math.round(rect.width),vyska=Math.round(rect.height);
+  if(!(sirka>0&&vyska>0))return null;
+  return {sirka,vyska,viewBox:`0 0 ${sirka} ${vyska}`};
+}
+function obnovRozmeryKlidoveOsnovy(){
+  if(aktualniObrazovka!=="play"||!jeKlidZaveru()||!finaleTakty)return;
+  const r=rozmeryKlidoveOsnovy(ui.svg.getBoundingClientRect());
+  if(r&&ui.svg.getAttribute("viewBox")!==r.viewBox)vykresliOsnovuRytmu();
+}
 function vykresliOsnovuRytmu() {
   const delky = typeof jeLekceDelek === "function" && jeLekceDelek();
   const samostatnaDelka = typeof jeLekceDrzeni === "function" && jeLekceDrzeni();
   const osminy = typeof jeLekceOsminova === "function" && jeLekceOsminova();
-  const sirka = Math.max(280, Math.round(ui.svg.getBoundingClientRect().width || 720));
-  const vyska = Math.max(90, Math.round(ui.svg.getBoundingClientRect().height || 138));
   const klid=typeof jeKlidZaveru==="function"&&jeKlidZaveru()&&finaleTakty;
+  const rect=ui.svg.getBoundingClientRect();
+  const skutecne=klid?rozmeryKlidoveOsnovy(rect):null;
+  if(klid&&!skutecne)return; // skrytá obrazovka: překreslí ji ResizeObserver po zobrazení
+  const sirka=skutecne?.sirka??Math.max(280,Math.round(rect.width||720));
+  const vyska=skutecne?.vyska??Math.max(90,Math.round(rect.height||138));
   const roztec = klid?Math.min(17,Math.max(8,(vyska-24)/6)):Math.min(17, (vyska - 32) / 4);
   const vrch = (vyska - roztec * 4) / 2;
   ui.svg.setAttribute("viewBox", `0 0 ${sirka} ${vyska}`);
@@ -6300,6 +6315,10 @@ function pripravOvladani() {
     if (ui.shell.classList.contains("focus") && bezi) pauza();
     nastavSoustredeni(!ui.shell.classList.contains("focus"));
   });
+  if(typeof ResizeObserver==="function"){
+    const pozorovatelKlidu=new ResizeObserver(()=>obnovRozmeryKlidoveOsnovy());
+    pozorovatelKlidu.observe(ui.svg);
+  }
   window.addEventListener("resize", () => {
     if (!ui.settingsOverlay.hidden && jeLandscapeNastaveni()) {
       const otevrena = [...ui.settingsOverlay.querySelectorAll(".settings-sections > .settings-group")]
