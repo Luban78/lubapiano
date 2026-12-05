@@ -52,7 +52,7 @@ test("Postup Akademie ignoruje poškozená data a drží se nejvýše dvou zkou�
     localStorage: {getItem: () => JSON.stringify(ulozene)},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, ...Array(35).fill(0)]);
+  assert.deepEqual(Array.from(nacti().zkousky), [2, 2, ...Array(36).fill(0)]);
   const chyba = funkce("nactiPostupAkademie", {
     localStorage: {getItem: () => "{bad json"},
     AKADEMIE_KLIC: "test", LEKCE,
@@ -100,7 +100,7 @@ test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen 
     AKADEMIE_KLIC: "test", LEKCE,
   });
   const postup = nacti();
-  assert.deepEqual(Array.from(postup.zkousky), [...Array(8).fill(2), ...Array(29).fill(0)]);
+  assert.deepEqual(Array.from(postup.zkousky), [...Array(8).fill(2), ...Array(30).fill(0)]);
   const odemcena = funkce("lekceOdemcena", {postupAkademie: postup});
   assert.equal(odemcena(4), true);
   assert.equal(odemcena(5), true);
