@@ -2673,3 +2673,5 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 /* 0.1.8.127 – bonusy jsou samostatná kapitola */
 .academy-chapter.is-bonus-chapter .academy-chapter-symbol{color:#e5c992;}
 .academy-chapter.is-bonus-chapter .academy-chapter-right{color:#e5c992;}
+
+.progress-group-heading{margin:8px 0 2px;color:var(--text);font-size:13px;font-weight:750;}
