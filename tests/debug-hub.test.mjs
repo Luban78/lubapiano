@@ -128,3 +128,16 @@ test("MIDI zápisník: data mají samostatný klíč a odolají selhání úlož
  assert.match(html,/id="midiZapisnik"[^>]*hidden/);
  assert.match(js,/function prijmiMidi\(event\) \{\n  if\(typeof midiZapisnikPrijmi/);
 });
+
+test("MIDI zápisník: průběžně ukládá i pedál a izoluje vstup od hodnocení lekce",()=>{
+ const z={events:[],konec:0},ulozene=[],ctx={midiZapisnikOtevren:()=>true,midiZapisnikAktivni:z,midiZapisnikStart:100,casVstupu:e=>e.timeStamp,midiZapisnikUloz(){ulozene.push(z.events.length);return true;},midiZapisnikStav(){}};
+ const f=funkce("midiZapisnikPrijmi",ctx);
+ assert.equal(f({data:[144,60,90],timeStamp:150}),true);
+ assert.equal(f({data:[176,64,127],timeStamp:210}),true);
+ assert.equal(f({data:[128,60,0],timeStamp:450}),true);
+ assert.deepEqual(ulozene,[1,2,3]);assert.equal(z.konec,350);assert.equal(z.events[1].data[1],64);
+ const midi=funkce("prijmiMidi",{midiZapisnikPrijmi:f,odpovez(){throw Error("nesmí hodnotit lekci");}});
+ midi({data:[144,67,80],timeStamp:500});assert.equal(z.events.length,4);
+ ctx.midiZapisnikOtevren=()=>false;
+ assert.equal(f({data:[144,60,80],timeStamp:600}),false);assert.equal(z.events.length,4);
+});
