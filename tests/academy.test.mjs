@@ -348,3 +348,31 @@ test("Kontextové čtení: předznamenání a všechny čtyři noty zůstávají
  ctx.index=8;ctx.lekceRezim="exam";draw();assert.equal(root.children.filter(n=>n.attrs.class==="score-key-signature").length,2);assert.ok(!root.children.some(n=>n.txt?.includes("D dur")));
  ctx.cviceni=gen("bar-accidentals");ctx.index=0;draw();assert.equal(root.children.filter(n=>n.tag==="line").length,7);
 });
+
+test("Harmonický kvíz: správný počet stupňů a půltónů, všechny odpovědi a 20 otázek",()=>{
+ const moznosti=funkce("moznostiHarmonickehoKvizu"),g=funkce("serieHarmonickehoKvizu",{moznostiHarmonickehoKvizu:moznosti});
+ const bile=[60,62,64,65,67,69,71,72,74,76,77,79,81,83,84];
+ for(const krok of ["interval-number-quiz","interval-quality-quiz","triad-quality-quiz"])for(const exam of [false,true])for(const rnd of [()=>0,()=>.4,()=>.999]){
+  const a=g(krok,exam,rnd);assert.equal(a.length,20);
+  assert.equal(new Set(a.map(x=>x.harmonie.cil)).size,moznosti(krok).length);
+  for(const x of a){
+   const q=x.harmonie,n=q.noty;assert.equal(x.stav,null);
+   assert.ok(n.every(x=>Math.abs(x.midi-x.zapis.zaklad)<=1));
+   if(krok==="interval-number-quiz")assert.equal(q.cil,moznosti(krok)[bile.indexOf(n[1].zapis.zaklad)-bile.indexOf(n[0].zapis.zaklad)]);
+   if(krok==="interval-quality-quiz"){const p=n[1].midi-n[0].midi;assert.equal(q.cil,[0,5,7,12].includes(p)?"Čistý":[1,3,8,10].includes(p)?"Malý":"Velký");}
+   if(krok==="triad-quality-quiz"){assert.equal(n.length,3);assert.equal(n[2].midi-n[0].midi,7);assert.equal(n[1].midi-n[0].midi,q.cil==="Dur"?4:3);assert.equal(bile.indexOf(n[1].zapis.zaklad)-bile.indexOf(n[0].zapis.zaklad),2);}
+  }
+ }
+ const p={zkousky:Array(LEKCE.length).fill(0)},unlock=funkce("lekceOdemcena",{LEKCE,postupAkademie:p});
+ for(let i=43;i<=45;i++){assert.equal(unlock(i),false);p.zkousky[i-1]=2;assert.equal(unlock(i),true);}
+});
+test("Harmonický kvíz: první chyba se nezapomene, pauza a MIDI nepřeskakují otázky",()=>{
+ const q={stav:null,harmonie:{cil:"Dur",vysvetleni:"4 + 3"}},n={stav:null,harmonie:{cil:"Moll",vysvetleni:"3 + 4"}};
+ const ctx={jeHarmonickyKviz:()=>true,spusteno:true,hotovo:false,bezi:true,rucnePozastaveno:false,cviceni:[q,n],index:0,LEKCE:[{krok:"triad-quality-quiz"}],vybranaLekce:0,moznostiHarmonickehoKvizu:()=>["Dur","Moll"],zpetnaVazba(){},zmenaStatistik(){},vykresliHarmonickyKviz(){},konciCviceni(){ctx.hotovo=true}};
+ const f=funkce("odpovezHarmonickyKviz",ctx);
+ ctx.rucnePozastaveno=true;f("Dur");assert.equal(q.stav,null);ctx.rucnePozastaveno=false;
+ f("Moll");assert.equal(q.stav,"bad");assert.equal(ctx.index,0);
+ f("Dur");assert.equal(q.stav,"bad");assert.equal(ctx.index,1);
+ f("Moll");assert.equal(n.stav,"ok");assert.equal(ctx.hotovo,true);
+ assert.match(js,/function odpovez\([^\n]*\{\n  if\(typeof jeHarmonickyKviz/);
+});
