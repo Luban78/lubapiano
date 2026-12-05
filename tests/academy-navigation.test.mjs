@@ -26,13 +26,17 @@ const KAPITOLY = konstanta("KAPITOLY");
 
 test("Kapitoly přidávají střídání obou klíčů až po osmi původních lekcích", () => {
   assert.deepEqual(Array.from(KAPITOLY[0].lekce), [0, 1, 2, 3]);
-  assert.equal(KAPITOLY.length, 6);
+  assert.equal(KAPITOLY.length, 7);
   assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4, 5, 6, 7]);
   assert.deepEqual(Array.from(KAPITOLY[2].lekce), [8, 9, 10]);
-  assert.deepEqual(Array.from(KAPITOLY[3].lekce), Array.from({length: 27}, (_, i) => i + 11));
+  assert.deepEqual(Array.from(KAPITOLY[3].lekce), [11,12,13,14,15,16,17,18,19,20,21,22,30,31,32,34,35,36]);
+  assert.deepEqual(Array.from(KAPITOLY[6].lekce),[23,24,25,26,27,28,29,33,37]);
+  assert.equal(KAPITOLY[6].id,"bonusy");
+  assert.ok(KAPITOLY.slice(0,6).every(k=>k.lekce.every(i=>!LEKCE[i].nepovinna)));
+  assert.ok(KAPITOLY[6].lekce.every(i=>LEKCE[i].nepovinna));
   assert.equal(KAPITOLY[4].lekce[0],38,"pokročilé čtení začíná lekcí 39");
   assert.ok(KAPITOLY[4].lekce.every(i=>i>37),"krátké pomlky i závěr patří do rytmu");
-  assert.deepEqual(Array.from(KAPITOLY.flatMap(k=>k.lekce)),Array.from({length:LEKCE.length},(_,i)=>i),"každá lekce je právě jednou ve správném pořadí");
+  assert.deepEqual(Array.from(KAPITOLY.flatMap(k=>k.lekce)).sort((a,b)=>a-b),Array.from({length:LEKCE.length},(_,i)=>i),"každá lekce je právě jednou v Akademii");
   assert.equal(LEKCE[36].typ,"theory");assert.equal(LEKCE[37].krok,"rhythm-final");
   assert.ok(KAPITOLY[5].lekce.every(i=>i>38));
   assert.ok(LEKCE.length>=39,"základní a první pokročilá lekce nesmějí zmizet");
@@ -96,8 +100,10 @@ test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odem
   prostredi.vykresliSeznamLekci();
 
   const rytmus=ui.academyLessons.children[3].children[0];
-  assert.match(rytmus.children[1].children[1].textContent,/27 lekcí \(1 nepovinná\)/);
-  assert.match(rytmus.children[2].textContent,/0\/26 pov\./);
+  assert.equal(rytmus.children[2].textContent,"0/18 ✓");
+  const bonusy=ui.academyLessons.children[6].children[0];
+  assert.match(bonusy.children[1].children[0].textContent,/Bonusové výzvy/);
+  assert.equal(bonusy.children[2].textContent,"0/9 ✓");
   let basovy = ui.academyLessons.children[1];
   assert.equal(basovy.children[0].attrs["aria-expanded"], "false");
   assert.equal(basovy.children[1].hidden, true);
@@ -265,17 +271,17 @@ test("Akademie si pamatuje otevřenou kapitolu a migruje poslední lekci ze star
   assert.match(js, /ulozNavigaciAkademie\(\)/);
 });
 
-test("Vývoj: splnění lekce 38 je výslovný lokální zásah, ostatní výsledky beze změny",()=>{
- const f=funkce("testoveDokonceni38");
- const p={zkousky:Array.from(LEKCE,(_,i)=>i<37?2:0)};
- const pred=Array.from(p.zkousky);
- assert.equal(f(p,LEKCE,()=>false),false);assert.deepEqual(p.zkousky,pred);
- assert.equal(f(p,LEKCE,()=>{throw Error("storage");}),false);assert.deepEqual(p.zkousky,pred);
- let ulozeno=0;assert.equal(f(p,LEKCE,()=>{ulozeno++;return true;}),true);
- assert.equal(ulozeno,1);assert.equal(p.zkousky[37],2);assert.equal(p.zkousky[38],0);
- assert.deepEqual(p.zkousky.slice(0,37),pred.slice(0,37));
- assert.equal(funkce("lekceOdemcena",{LEKCE,postupAkademie:p})(38),true);
- assert.equal(f(p,LEKCE,()=>{throw Error("already complete");}),false);
- const zamceno={zkousky:LEKCE.map(()=>0)};assert.equal(f(zamceno,LEKCE,()=>true),false);
- assert.match(html,/id="debugComplete38"[^>]*hidden/);
+test("Bonusy: hlavní cesta se odemyká bez zkoušek dobrovolných lekcí",()=>{
+ const p={zkousky:Array.from(LEKCE,()=>0)},ctx={LEKCE,postupAkademie:p};
+ const f=funkce("lekceOdemcena",ctx),next=funkce("dalsiHlavniLekce");
+ const cesta=Array.from(LEKCE,(_,i)=>i).filter(i=>!LEKCE[i].nepovinna&&!LEKCE[i].pripravujeme);
+ for(let j=0;j<cesta.length;j++){
+  const i=cesta[j];assert.equal(f(i),true);
+  assert.equal(next(i,LEKCE),cesta[j+1]??-1);
+  if(j+1<cesta.length){assert.equal(f(cesta[j+1]),false);p.zkousky[i]=1;assert.equal(f(cesta[j+1]),false);}
+  p.zkousky[i]=2;
+ }
+ for(const i of KAPITOLY[6].lekce){assert.equal(f(i),true);assert.equal(p.zkousky[i],0);assert.equal(next(i,LEKCE),-1);}
+ assert.equal(funkce("dostupnaVyukaHotova",ctx)(),true);
+ assert.doesNotMatch(html,/id="debugComplete38"/);
 });
