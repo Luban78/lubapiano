@@ -2686,12 +2686,12 @@ function vyhodnotLekci(spravne, presnost) {
       dalsiKrokAkademie = dalsi ? "next" : hotova ? "practice" : "exam";
       ui.resultTitle.textContent = hotova ? (osminy ? (takt?"Takty zvládnuté! 🏆":triola?"Trioly zvládnuté! 🏆":"Osminové zvládnuté! 🏆") : delky ? "Délky not zvládnuté! 🏆" : "Rytmus zvládnutý! 🏆") : (osminy ? (takt?"První bezchybná série taktů! 🥳":triola?"První bezchybná série triol! 🥳":"První bezchybná osminová série! 🥳") : delky ? "První bezchybná délka! 🥳" : "První bezchybný puls! 🥳");
       ui.resultSummary.textContent = hotova
-        ? (hotovaPredPokusem ? "Bezchybná opakovací zkouška! Původní splnění i další lekce zůstávají zachované." : dalsi ? "Dvě bezchybné zkoušky! Další lekce je odemčená." : "Dvě bezchybné zkoušky! Další lekci společně připravíme.")
+        ? (hotovaPredPokusem ? "Bezchybná opakovací zkouška! Původní splnění i další lekce zůstávají zachované." : dalsi ? "Dvě bezchybné zkoušky! Další lekce je odemčená." : LEKCE[vybranaLekce].nepovinna?"Bonusová výzva zvládnutá! Můžeš se vrátit do Akademie.":"Dvě bezchybné zkoušky! Další lekci společně připravíme.")
         : osminy ? (takt?"První zkouška zvládnutá. Ještě jednou všechny tři takty.":triola?"První zkouška zvládnutá. Ještě jednou čtyři trioly.":"První zkouška zvládnutá. Ještě jednou šestnáct osminových ve správném rytmu!")
         : drzeni ? (typeof jeSmisenaLekceDelek === "function" && jeSmisenaLekceDelek() ? "První zkouška zvládnutá. Ještě jednou deset správně rozpoznaných délek!" : `První zkouška zvládnutá. Ještě jednou deset správně držených ${pocetDobDrzeni() === 4 ? "celých" : pocetDobDrzeni() === 2 ? "půlových" : "čtvrťových"} not!`)
           : (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25?(typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()?"První zkouška zvládnutá. Ještě jedna nová melodie!":"První zkouška zvládnutá. Ještě jedna nová série krátkých pomlk!"): delky ? "První zkouška zvládnutá. Ještě jednou dvacet správně zahraných a držených dob!" : "První zkouška zvládnutá. Ještě jednou dvacet stejně pravidelných dob!";
       ui.resultAgain.textContent = dalsi ? "Další lekce 🎹" : hotova ? "Procvičit znovu" : "Druhá zkouška 🎓";
-      if(hotova&&typeof dostupnaVyukaHotova==="function"&&dostupnaVyukaHotova()){
+      if(hotova&&!LEKCE[vybranaLekce].nepovinna&&typeof dostupnaVyukaHotova==="function"&&dostupnaVyukaHotova()){
         dalsiKrokAkademie="available-done";ui.resultTitle.textContent=typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()?"Délky not a rytmus zvládnuté! 🏆":"Hlavní výuka zvládnutá! 🏆";ui.resultSummary.textContent="Další lekce připravujeme. Zkoušku už nemusíš opakovat. Tvůj pokrok je zachovaný.";ui.resultAgain.textContent="Zpět do Akademie 🎓";
       }
     }
@@ -2724,7 +2724,7 @@ function vyhodnotLekci(spravne, presnost) {
   } else {
     dalsiKrokAkademie = dalsi ? "next" : hotova ? "practice" : "exam";
     ui.resultTitle.textContent = hotova ? "Lekce zvládnuta! 🏆" : "Bezchybná zkouška! 🥳";
-    ui.resultSummary.textContent = hotova ? "Dvě samostatné bezchybné zkoušky! Další lekce je odemčená." : "Paráda! Jednu bezchybnou zkoušku máš. Ještě druhá, s jiným pořadím not.";
+    ui.resultSummary.textContent = hotova ? (dalsiCislo>=0?"Dvě samostatné bezchybné zkoušky! Další lekce je odemčená.":"Dvě samostatné bezchybné zkoušky! Lekce je zvládnutá.") : "Paráda! Jednu bezchybnou zkoušku máš. Ještě druhá, s jiným pořadím not.";
     ui.resultAgain.textContent = dalsi ? "Další lekce 🎹" : hotova ? "Procvičit znovu" : "Druhá zkouška 🎓";
   }
   if (!ulozeno) ui.resultSummary.textContent += " Pozor: prohlížeč neumožnil uložit postup.";
@@ -5713,7 +5713,7 @@ function dostupnaVyukaHotova(){
 function domaciCil(){
   const prvni = LEKCE.findIndex((l,i)=>!l.pripravujeme && !l.nepovinna && postupAkademie.zkousky[i]<2 && lekceOdemcena(i));
   if(prvni>=0)return prvni;
-  for(let i=LEKCE.length-1;i>=0;i--)if(!LEKCE[i].pripravujeme&&postupAkademie.zkousky[i]===2&&lekceOdemcena(i))return i;
+  for(let i=LEKCE.length-1;i>=0;i--)if(!LEKCE[i].pripravujeme&&!LEKCE[i].nepovinna&&postupAkademie.zkousky[i]===2&&lekceOdemcena(i))return i;
   return lekceProPokracovani();
 }
 function maDosavadniVyuku(){
@@ -5773,7 +5773,7 @@ function vykresliPokrok() {
     if (Number.isFinite(data.best) && data.best >= 0 && data.best <= 100) rekord = data.best;
   } catch { /* Historické výsledky se nemění ani při poškozené cache. */ }
   ui.progressOverview.replaceChildren();
-  for (const [index, [cislo, popis]] of [[`${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length}`, "Zvládnuté lekce"], [String(serii), "Série s trenérem"], [rekord === null ? "—" : `${rekord} %`, "Osobní rekord"]].entries()) {
+  for (const [index, [cislo, popis]] of [[`${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length}`, LEKCE.some(l=>l.nepovinna)?"Zvládnuté hlavní lekce":"Zvládnuté lekce"], [String(serii), "Série s trenérem"], [rekord === null ? "—" : `${rekord} %`, "Osobní rekord"]].entries()) {
     const polozka = document.createElement("div");
     const hodnota = document.createElement("strong");
     const popisek = document.createElement("span");
@@ -5797,7 +5797,12 @@ function vykresliPokrok() {
     ui.progressOverview.append(polozka);
   }
   ui.progressLessons.replaceChildren();
-  LEKCE.forEach((lekce, i) => {
+  const poradi=LEKCE.map((l,i)=>({l,i}));
+  const skupiny=[poradi.filter(p=>!p.l.nepovinna),poradi.filter(p=>p.l.nepovinna)];
+  for(const [skupina,polozky] of skupiny.entries()){
+    if(!polozky.length)continue;
+    if(skupiny[1].length){const nadpis=document.createElement("h3");nadpis.className="progress-group-heading";nadpis.textContent=skupina===0?"Hlavní výuka":`Bonusové výzvy · ${polozky.filter(p=>postupAkademie.zkousky[p.i]===2).length}/${polozky.length}`;ui.progressLessons.append(nadpis);}
+    for(const {l:lekce,i} of polozky){
     const radek = document.createElement("button");
     radek.type = "button";
     radek.className = "progress-lesson";
@@ -5807,11 +5812,11 @@ function vykresliPokrok() {
     const stav = document.createElement("span");
     jmeno.textContent = `Lekce ${i + 1}: ${lekce.nazev}`;
     stav.textContent = postupAkademie.zkousky[i] === 2 ? "✓ Zvládnuto" : !lekceOdemcena(i) ? "🔒 Zamčeno" : lekce.typ==="theory"?"K prostudování":`${postupAkademie.zkousky[i]} / 2 zkoušky`;
-    if(lekce.nepovinna)jmeno.textContent+=" · bonus";
     radek.append(jmeno, stav);
     radek.addEventListener("click", () => { prepniVyuku("academy"); vyberLekci(i); });
     ui.progressLessons.append(radek);
-  });
+    }
+  }
 }
 
 let statistikyProfil="dotyk",statistikyRezim="still",statistikyObdobi="20";
