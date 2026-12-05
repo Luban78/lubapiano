@@ -431,7 +431,6 @@ function odpovedNaPar(nota,midi,identifikator,drzene){
 }
 // Lokální vývojový režim je nezávislý na výsledcích Akademie.
 // Experimentální MIDI zápisník. Originální MIDI je nezávislé na odhadu not.
-const MIDI_ZAPISNIK_KLIC="lubapiano-midi-zapisnik-01";
 function nactiMidiZapisnik(uloziste){
   try{const a=JSON.parse(uloziste.getItem("lubapiano-midi-zapisnik-01")||"[]");return Array.isArray(a)?a.filter(x=>x&&Array.isArray(x.events)&&Number.isFinite(x.bpm)):[];}catch{return [];}
 }
@@ -533,8 +532,10 @@ function midiZapisnikStop(){
   document.getElementById("mzStop").disabled=true;
   document.getElementById("mzBpm").disabled=false;
   document.getElementById("mzTakes").disabled=false;
-  midiZapisnikSeznam();midiZapisnikKresli();
-  if(midiZapisnikUloz())midiZapisnikStav("Uloženo. Stáhni si MIDI i zálohu JSON.");
+  const ulozeno=midiZapisnikUloz();
+  midiZapisnikSeznam();
+  if(ulozeno)midiZapisnikStav("Uloženo. Stáhni si MIDI i zálohu JSON.");
+  try{midiZapisnikKresli();}catch{midiZapisnikStav("Přepis se nepodařilo vykreslit. MIDI zůstává k dispozici; stáhni si MIDI a zálohu JSON.");}
 }
 function midiZapisnikSeznam(){
   const select=document.getElementById("mzTakes");select.replaceChildren();
@@ -591,8 +592,8 @@ function midiZapisnikStahni(typ){
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=typ==="mid"?"LubaPiano-"+(midiZapisnikVybrany+1)+".mid":"LubaPiano-MIDI-zaloha.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function midiZapisnikUkaz(){
-  const panel=document.getElementById("midiZapisnik");if(!panel)return;
-  panel.hidden=false;midiAktivni.clear();midiZapisnikSeznam();
+  const panel=document.getElementById("midiZapisnik");if(!panel||!panel.hidden)return;
+  panel.hidden=false;panel.scrollIntoView?.({block:"start"});midiAktivni.clear();midiZapisnikSeznam();
   const z=midiZapisnikData[midiZapisnikVybrany];if(z)document.getElementById("mzBpm").value=z.bpm;
   midiZapisnikKresli();
   midiZapisnikStav(midiVstup&&midiVstup.state!=="disconnected"?"MIDI připojeno. Můžeš nahrávat.":"Připoj piano pomocí tlačítka Připojit MIDI.");
