@@ -292,3 +292,12 @@ test("Váhání: váha trenéra roste i po správných odpovědích, zkouška z�
   assert.equal(ctx.vahaNotyTrenera({spravne:5,chyby:0,zmeskane:0,serie:3,vahani:0}),1);
   assert.ok(app.includes('akademieAktivni && lekceRezim === "practice"'));
 });
+
+test("Učitel: harmonický kvíz nepoužije starý pokus a běžná hra jej nadále vytváří",()=>{
+ const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+ const zac=app.indexOf("function zacniPokusUcitel("),kon=app.indexOf("\n}",zac)+2;
+ const ctx={ucitelPokus:{stary:true},akademieAktivni:true,ucitelData:{},jeHarmonickyKviz:()=>true,ucitelPodminky:()=>({profil:"dotyk"}),LubaUcitel:{novyPokus:p=>p}};
+ const f=vm.runInNewContext("("+app.slice(zac,kon)+")",ctx);
+ f();assert.equal(ctx.ucitelPokus,null);
+ ctx.jeHarmonickyKviz=()=>false;f();assert.equal(ctx.ucitelPokus.profil,"dotyk");
+});
