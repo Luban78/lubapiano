@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.122 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.123 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -23,7 +23,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.122</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.123</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -471,6 +471,7 @@
           <div class="sheet-holder">
             <svg id="musicSheet" class="music-sheet" viewBox="0 0 720 215" role="img" aria-label="Notová osnova s aktuálním cvičením"></svg>
           </div>
+          <div id="finalBarTools" class="final-bar-tools">
           <div id="finalBarErrors" class="final-bar-errors" hidden aria-live="polite"></div>
           <div class="rhythm-help-area" id="rhythmHelpArea" hidden>
             <div class="rhythm-help" id="rhythmHelp" aria-label="Pomocná časová linka běžící podle metronomu">
@@ -479,6 +480,7 @@
               <span class="rhythm-help-cue" id="rhythmHelpCue" data-phase="ready">PŘIPRAV SE</span>
             </div>
             <button type="button" class="rhythm-help-toggle" id="rhythmHelpToggle" aria-pressed="true" aria-label="Skrýt pomocnou linku">📏 Skrýt</button>
+          </div>
           </div>
           <div class="eighth-guide" id="eighthGuide" aria-label="Časová linka jedné doby, dvě osminové" hidden>
             <div class="eighth-guide-labels"><span id="eighthGuideStart">RAZ</span><span class="eighth-only-label">A</span><span class="triplet-label">O</span><span class="triplet-label">LA</span><span id="eighthGuideEnd">DVA</span></div>
@@ -631,7 +633,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.122</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.123</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
