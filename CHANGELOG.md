@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.124 – Příprava pokročilého čtení
+- Lekce 0: v existující části o názvech tónů vysvětlení půltónu, křížku, béčka, odrážky a českého B; šest kontrolních otázek. Indexy a uložený pokrok zůstávají beze změny. Kapitola 5 přejmenována na Pokročilé čtení not, vlastní lekce zatím v přípravě.
+
 ## 0.1.8.123 – Neměnná pozice statické osnovy
 - Lekce 38: časová linka a přehled chyb sdílejí pevně vysoký prostor, včetně úspěšného taktu a opakování. Chyby jsou po jednotlivých řádcích s vnitřním posuvem. Zkouška má vlastní menší vyhrazenou plochu. Průběh hraní se nemění.
 
