@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.118 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.119 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -23,7 +23,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.118</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.119</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -349,6 +349,7 @@
             <button type="button" data-rhythm-tempo="60" aria-pressed="true">60 <small>běžně</small></button>
           </div>
         </div>
+        <div class="lesson-rhythm-tempo" id="finalRhythmMode" hidden><span>Jak chceš hrát závěrečnou melodii?</span><div class="segmented" role="group" aria-label="Režim závěrečné melodie"><button type="button" class="segment" data-final-mode="still" aria-pressed="true">Klid · po taktech</button><button type="button" class="segment" data-final-mode="moving" aria-pressed="false">Pohyb</button></div></div>
         <div class="lesson-rhythm-tempo" id="lessonMetronomeVolume" hidden>
           <span>Hlasitost metronomu (kliknutím uslyšíš ukázku)</span>
           <div class="segmented" role="group" aria-label="Hlasitost metronomu">
@@ -466,6 +467,7 @@
             <span id="clefCaption">Houslový klíč</span>
             <span id="modeCaption">Noty přijíždějí zprava</span>
           </div>
+          <div id="finalBarStatus" class="final-bar-status" hidden><span data-final-bar>Takt 1 / 8</span><strong data-final-phase>Přečti si noty</strong></div>
           <div class="sheet-holder">
             <svg id="musicSheet" class="music-sheet" viewBox="0 0 720 215" role="img" aria-label="Notová osnova s aktuálním cvičením"></svg>
           </div>
@@ -628,7 +630,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.118</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.119</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>

@@ -2582,3 +2582,12 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .rest-explain-parts {display:flex;gap:6px;margin-left:24%;}
 .rest-explain-parts span {flex:1;background:#23717e;border-radius:5px;text-align:center;padding:7px 2px;color:#fff;font-size:12px;}
 .rest-explain-parts span+span {background:#173e4a;border:1px dashed #7caab1;}
+
+/* 0.1.8.119 – pevný takt bez pohybu, odpočet nad osnovou */
+.final-bar-status[hidden]{display:none!important;}
+.final-bar-status{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;min-height:36px;padding:3px 8px;gap:4px;color:#b6dce4;font-size:12px;}
+.final-bar-status strong{text-align:center;font-size:clamp(16px,3.8vw,25px);color:#72e7f0;white-space:nowrap;}
+.app-shell.final-still-mode .play-instruction,.app-shell.final-still-mode .rhythm-help-area{display:none!important;}
+.app-shell.final-still-mode.rhythm-exam-mode .progress-track{display:none!important;}
+.app-shell.final-still-mode .sheet-holder{overflow:hidden;}
+@media (orientation:landscape) and (max-height:650px){.final-bar-status{min-height:25px;padding:0 6px;}.final-bar-status strong{font-size:17px;}}

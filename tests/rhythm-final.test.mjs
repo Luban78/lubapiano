@@ -102,3 +102,27 @@ test("Závěr: běžná pomlka toleruje hranice, nikoliv hraní uvnitř",()=>{
  const r=finaleKontext([[4,64],[-4,64],[4,62]]);
  r.stisk("dotyk:1",1400,64);r.pust("dotyk:1",1500);assert.equal(r.cviceni[4].rusena,true);
 });
+
+test("Klid: rozdělení a spojení celé melodie bez změny rytmu a tónů",()=>{
+ const n=fn("vygenerujZaverecnouMelodii")(()=>.4),takty=fn("rozdelZaverecneTakty")(n);
+ assert.equal(takty.length,8);for(const t of takty){assert.equal(t.length,16);assert.ok(t.every((p,i)=>p.zacatekNoty<=i&&p.zacatekNoty>=0));}
+ assert.deepEqual(fn("spojZaverecneTakty")(takty),n);
+});
+test("Klid: trénink opakuje jen chybný takt, zkouška nefalšuje první pokus",()=>{
+ const f=fn("rozhodniZaverecnyTakt"),n=serie([[4,60],[12,62]]);
+ n[0].stav="bad";n[4].stav="ok";
+ assert.equal(f(n,false,2,8).akce,"retry");assert.equal(f(n,true,2,8).akce,"next");assert.equal(f(n,true,7,8).akce,"finish");
+ n[0].stav="ok";assert.equal(f(n,false,2,8).akce,"next");assert.equal(f(n,false,7,8).akce,"finish");
+ const c=fn("cistyZaverecnyTakt")(n);assert.ok(c.every(x=>x.stav===null));assert.equal(n[0].stav,"ok");
+});
+test("Klid: statická osnova obsahuje všechny symboly, ligaturu, tečku i pomlku",()=>{
+ const svg=(tag,attrs={},text)=>({tag,attrs,text,children:[],append(...x){this.children.push(...x)}});
+ const ctx={svg};ctx.vytvorSymbolPomlky=fn("vytvorSymbolPomlky",ctx);const f=fn("vykresliStatickyTakt",ctx);
+ for(const sirka of [280,375,720]){
+ const n=serie([[6,60],[2,62],[-4,62],[4,64]]);const root=svg("svg");f(root,n,sirka,138,35,17);
+ assert.equal(root.children.filter(x=>x.attrs["data-rhythm-note"]!==undefined).length,4);
+ assert.ok(root.children[2].children.some(x=>x.attrs.class==="rhythm-note-dot"));
+ assert.ok(root.children.some(x=>x.attrs.class==="rhythm-note is-rest"));
+ const l=serie([[8,64],[8,60]]);l[0].vazba=[4,4];const r=svg("svg");f(r,l,sirka,138,35,17);assert.ok(r.children[2].children.some(x=>x.attrs.class==="rhythm-tie"));
+ }assert.match(html,/id="finalBarStatus"/);assert.match(html,/data-final-mode="still"/);
+});

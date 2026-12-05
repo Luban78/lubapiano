@@ -90,6 +90,9 @@ const ZVUK_VZOREK_NOTY = ["C", "Cs", "D", "Ds", "E", "F", "Fs", "G", "Gs", "A", 
 const TRVANI_POSUNU_KLIDU = 320;
 // Jedno tempo pro všechny rytmické lekce v Akademii (i zkoušky).
 let RYTMUS_TEMPO = 60;
+let finaleTakty=null;
+let finaleRezim="still";
+try{if(localStorage.getItem("lubapiano-final-mode")==="moving")finaleRezim="moving";}catch{}
 const TEMPA_RYTMU_AKADEMIE = [20, 30, 40, 50, 60];
 // Lekce 12–13 začínají hned po viditelném odpočtu 4–3–2–1, bez skrytých úvodních dob.
 const RYTMUS_ROZBEH = 0;
@@ -444,7 +447,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.118";
+const DEBUG_VERZE = "0.1.8.119";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1489,6 +1492,9 @@ function tempoRytmuProLekci() {
 
 function vykresliTempoVyukyDelek() {
   if (!ui.lessonRhythmTempo) return;
+  if(typeof document!=="undefined"&&typeof finaleRezim!=="undefined"){
+    const p=document.getElementById("finalRhythmMode");if(p){p.hidden=!(typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus());p.querySelectorAll("button[data-final-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.finalMode===finaleRezim)));}
+  }
   ui.lessonRhythmTempo.hidden = !jeRytmickaLekce();
   const tempa = TEMPA_RYTMU_AKADEMIE;
   const uvod = typeof jeUvodniDoba === "function" && jeUvodniDoba();
@@ -2032,6 +2038,98 @@ function oznacVizualniVyklad(cislo){
   vizualniVykladViden.add(cislo);
   try{localStorage.setItem("lubapiano-vizualni-vyklad-"+cislo+"-v1","1");}catch{}
 }
+function jeKlidZaveru(){
+  return typeof finaleRezim!=="undefined"&&finaleRezim==="still"&&typeof akademieAktivni!=="undefined"&&akademieAktivni&&typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus();
+}
+function rozdelZaverecneTakty(n){
+  const takty=[];
+  for(let i=0;i<n.length;i+=16)takty.push(n.slice(i,i+16).map(p=>({...p,zacatekNoty:p.zacatekNoty-i})));
+  return takty;
+}
+function cistyZaverecnyTakt(takt){
+  return takt.map(p=>({...p,stav:null,odchylkaRytmu:null,odchylkaDelky:null,chybaTonu:false,rusena:false,kresba:null}));
+}
+function spojZaverecneTakty(takty){
+  return takty.flatMap((t,i)=>t.map(p=>({...p,zacatekNoty:p.zacatekNoty+i*16})));
+}
+function rozhodniZaverecnyTakt(takt,exam,poradi,pocet){
+  const spravne=takt.filter(p=>p.delkaDoby).every(p=>p.stav==="ok");
+  return {spravne,akce:!spravne&&!exam?"retry":poradi+1>=pocet?"finish":"next"};
+}
+function stavZaverecnehoTaktu(text){
+  if(typeof document==="undefined")return;
+  const panel=document.getElementById("finalBarStatus");
+  if(!panel)return;
+  panel.hidden=!jeKlidZaveru()||!finaleTakty;
+  if(panel.hidden)return;
+  panel.querySelector("[data-final-bar]").textContent="Takt "+(finaleTakty.poradi+1)+" / "+finaleTakty.takty.length;
+  panel.querySelector("[data-final-phase]").textContent=text;
+}
+function pripravZaverecnyTakt(poradi){
+  finaleTakty.poradi=poradi;finaleTakty.faze="ready";
+  cviceni=cistyZaverecnyTakt(finaleTakty.takty[poradi]);index=0;
+  spusteno=false;bezi=false;rucnePozastaveno=false;hotovo=false;
+  ui.rhythmTry.disabled=false;ui.rhythmTry.textContent="🎹 Spustit takt";
+  ui.rhythmListen.disabled=lekceRezim==="exam";
+  ui.rhythmListen.textContent=lekceRezim==="exam"?"Bez poslechu":"▶ Poslechnout takt";
+  stavZaverecnehoTaktu("Přečti si noty");
+  zmenaStatistik();vykresliOsnovuRytmu();aktualizujPomocnouLinkuRytmu();
+  zpetnaVazba("Prohlédni si celý takt. Až budeš připravený, spusť odpočet.");
+}
+function ukonciZaverecnyTakt(){
+  const f=finaleTakty;
+  if(!f||f.faze!=="run")return;
+  const rozhodnuti=rozhodniZaverecnyTakt(cviceni,lekceRezim==="exam",f.poradi,f.takty.length);
+  // Uložíme dokončené takty až po výsledku, nikoli během rozběhu.
+  zastavRytmus();bezi=false;spusteno=false;rucnePozastaveno=false;
+  if(rozhodnuti.akce!=="retry")f.hotove[f.poradi]=cviceni.map(p=>({...p}));
+  if(rozhodnuti.akce==="finish"){
+    cviceni=spojZaverecneTakty(f.hotove);index=cviceni.length;f.faze="done";
+    stavZaverecnehoTaktu("Hotovo");konciCviceni();return;
+  }
+  f.faze=rozhodnuti.akce;
+  ui.rhythmTry.textContent=rozhodnuti.akce==="retry"?"↻ Zopakovat takt":"Další takt →";
+  ui.rhythmListen.disabled=true;
+  stavZaverecnehoTaktu(rozhodnuti.spravne?"✓ Takt zvládnutý":"Takt obsahuje chybu");
+  zmenaStatistik();vykresliOsnovuRytmu();
+  zpetnaVazba(rozhodnuti.spravne?"Výborně! Pokračuj, až budeš připravený.":rozhodnuti.akce==="retry"?"Zopakujeme pouze tento takt.":"Výsledek je zaznamenaný. Pokračuj dalším taktem.",rozhodnuti.spravne?"good":"bad");
+}
+function vykresliStatickyTakt(osnova,polozky,sirka,vyska,vrch,roztec){
+  const zacatky=polozky.map((n,i)=>n.delkaDoby?i:-1).filter(i=>i>=0);
+  const kroky={60:0,62:1,64:2,65:3,67:4};
+  const leva=Math.max(102,sirka*.25),prava=sirka-31;
+  // Rovnoměrná, neměnná vzdálenost symbolů; ligatura má prostor navíc.
+  const sloty=zacatky.reduce((a,i)=>a+(polozky[i].vazba?2:1),0);
+  const krok=Math.min(68,Math.max(1,(prava-leva)/Math.max(1,sloty-1)));
+  const meritko=Math.min(1,krok/38),rx=10*meritko,ry=6.5*meritko,stem=Math.min(36,roztec*2.7);
+  osnova.append(svg("text",{x:76,y:vrch+roztec*1.7,"font-size":roztec*1.7,"font-weight":700,"text-anchor":"middle",fill:"#eaf9fb"},"4"));
+  osnova.append(svg("text",{x:76,y:vrch+roztec*3.5,"font-size":roztec*1.7,"font-weight":700,"text-anchor":"middle",fill:"#eaf9fb"},"4"));
+  let slot=0;
+  for(const i of zacatky){
+    const n=polozky[i],d=n.delkaDoby/4,x=leva+slot*krok,ny=vrch+roztec*(5-(kroky[n.midi]??2)/2);
+    const g=svg("g",{class:"rhythm-note"+(!n.pomlka&&!n.vazba?(d===4?" is-whole":d===2||d===3?" is-half":""):"")+(n.pomlka?" is-rest":"")+(n.stav==="ok"?" is-correct":n.stav==="bad"||n.stav==="miss"?" is-incorrect":""),"data-rhythm-note":i});
+    if(n.pomlka)g.append(vytvorSymbolPomlky(x,vrch,roztec,d));
+    else{
+      const xs=n.vazba?[x,x+krok]:[x];
+      for(const xx of xs){
+        if(n.midi===60)g.append(svg("line",{x1:xx-14*meritko,x2:xx+14*meritko,y1:ny,y2:ny,stroke:"#bbdce2","stroke-width":1.5}));
+        g.append(svg("ellipse",{class:"rhythm-note-head",cx:xx,cy:ny,rx,ry,transform:`rotate(-22 ${xx} ${ny})`}));
+        if(d!==4||n.vazba)g.append(svg("line",{class:"rhythm-note-stem",x1:xx+rx,x2:xx+rx,y1:ny-3,y2:ny-stem,"stroke-width":2.4,"stroke-linecap":"round"}));
+        if(!n.vazba&&(d===.5||d===.25||d===.75||d===.125)){
+          for(let f=0;f<(d===.125?3:d===.25?2:1);f++){
+            const yy=ny-stem+f*8;
+            g.append(svg("path",{class:"rhythm-eighth-flag",d:`M ${xx+rx} ${yy} Q ${xx+rx+16*meritko} ${yy+7} ${xx+rx+8*meritko} ${yy+17}`,fill:"none",stroke:"#eaf9fb","stroke-width":2.5}));
+          }
+        }
+        if(!n.vazba&&[.75,1.5,3].includes(d))g.append(svg("circle",{class:"rhythm-note-dot",cx:xx+rx+6,cy:ny-roztec/2,r:2.6,fill:"#eaf9fb"}));
+      }
+      if(n.vazba)g.append(svg("path",{class:"rhythm-tie",d:`M ${x+4} ${ny+8} Q ${x+krok/2} ${ny+21} ${x+krok-4} ${ny+8}`,stroke:"#eaf9fb","stroke-width":2,fill:"none"}));
+    }
+    osnova.append(g);slot+=n.vazba?2:1;
+  }
+  osnova.append(svg("line",{x1:sirka-16,x2:sirka-16,y1:vrch,y2:vrch+4*roztec,stroke:"#bbdce2","stroke-width":2}));
+}
+
 function jeZaverecnyRytmus(cislo=vybranaLekce){
   return typeof LEKCE!=="undefined"&&LEKCE[cislo]?.krok==="rhythm-final";
 }
@@ -2530,7 +2628,7 @@ function vyhodnotLekci(spravne, presnost) {
         ? (hotovaPredPokusem ? "Bezchybná opakovací zkouška! Původní splnění i další lekce zůstávají zachované." : dalsi ? "Dvě bezchybné zkoušky! Další lekce je odemčená." : "Dvě bezchybné zkoušky! Další lekci společně připravíme.")
         : osminy ? (takt?"První zkouška zvládnutá. Ještě jednou všechny tři takty.":triola?"První zkouška zvládnutá. Ještě jednou čtyři trioly.":"První zkouška zvládnutá. Ještě jednou šestnáct osminových ve správném rytmu!")
         : drzeni ? (typeof jeSmisenaLekceDelek === "function" && jeSmisenaLekceDelek() ? "První zkouška zvládnutá. Ještě jednou deset správně rozpoznaných délek!" : `První zkouška zvládnutá. Ještě jednou deset správně držených ${pocetDobDrzeni() === 4 ? "celých" : pocetDobDrzeni() === 2 ? "půlových" : "čtvrťových"} not!`)
-          : (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25?"První zkouška zvládnutá. Ještě jedna nová série krátkých pomlk!": delky ? "První zkouška zvládnutá. Ještě jednou dvacet správně zahraných a držených dob!" : "První zkouška zvládnutá. Ještě jednou dvacet stejně pravidelných dob!";
+          : (typeof jednotkaKratkychPomlk==="function"?jednotkaKratkychPomlk():1)===.25?(typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()?"První zkouška zvládnutá. Ještě jedna nová melodie!":"První zkouška zvládnutá. Ještě jedna nová série krátkých pomlk!"): delky ? "První zkouška zvládnutá. Ještě jednou dvacet správně zahraných a držených dob!" : "První zkouška zvládnutá. Ještě jednou dvacet stejně pravidelných dob!";
       ui.resultAgain.textContent = dalsi ? "Další lekce 🎹" : hotova ? "Procvičit znovu" : "Druhá zkouška 🎓";
       if(hotova&&typeof dostupnaVyukaHotova==="function"&&dostupnaVyukaHotova()){
         dalsiKrokAkademie="available-done";ui.resultTitle.textContent=typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()?"Délky not a rytmus zvládnuté! 🏆":"Všechny dostupné lekce zvládnuté! 🏆";ui.resultSummary.textContent="Další lekce připravujeme. Zkoušku už nemusíš opakovat. Tvůj pokrok je zachovaný.";ui.resultAgain.textContent="Zpět do Akademie 🎓";
@@ -2834,6 +2932,11 @@ function vykresliOsnovuRytmu() {
   }
   ui.svg.append(svg("text", {x: 25, y: vrch + roztec * 4.4, "font-size": Math.min(82, roztec * 5), "font-family": "Noto Music, Segoe UI Symbol, serif", fill: "#eaf9fb"}, "𝄞"));
   const y = vrch + roztec * 3;
+  if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()&&finaleTakty){
+    const zdroj=finaleTakty.faze==="done"?finaleTakty.hotove.at(-1):cviceni;
+    const n=lekceRezim==="exam"&&finaleTakty.faze==="run"?zdroj.map(p=>({...p,stav:null})):zdroj;
+    vykresliStatickyTakt(ui.svg,n,sirka,vyska,vrch,roztec);stavSvg=null;return;
+  }
   if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) {
     // Jeden statický čtyřdobý takt; stránku změní pouze dokončení taktu.
     const takt = Math.floor(Math.min(index, Math.max(0,cviceni.length-1))/4)*4;
@@ -3043,6 +3146,7 @@ function vykresliOsnovuRytmu() {
 }
 
 function aktualizujProudRytmu(cas = performance.now()) {
+  if(typeof jeKlidZaveru==="function"&&jeKlidZaveru())return;
   if (typeof jeLekceRytmuBezLinky !== "function" || !jeLekceRytmuBezLinky()) return;
   const proud = ui.svg.querySelector(".rhythm-note-stream");
   if (!proud) return;
@@ -3075,6 +3179,9 @@ function aktualizujProudRytmu(cas = performance.now()) {
 }
 
 function vykresliPomocnouLinkuRytmu() {
+  if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()){
+    ui.rhythmHelpArea.hidden=true;return;
+  }
   const lekce = jeLekceRytmuBezLinky();
   const melodie = typeof jeMelodieRytmu === "function" && jeMelodieRytmu();
   const pomlky=typeof jeLekcePomlk==="function" && jeLekcePomlk();
@@ -3091,6 +3198,7 @@ function vykresliPomocnouLinkuRytmu() {
 }
 
 function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
+  if(typeof jeKlidZaveru==="function"&&jeKlidZaveru())return;
   if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) return;
   if (!jeLekceRytmuBezLinky()) return;
   const pomlky=typeof jeLekcePomlk==="function" && jeLekcePomlk();
@@ -3242,6 +3350,12 @@ function aktualizujPomocnouLinkuRytmu(cas = performance.now()) {
 }
 
 function zmenZvyraznenouDobu(cislo = -1) {
+  if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()&&finaleTakty){
+    if(lekceRezim!=="exam")for(const g of ui.svg.querySelectorAll(".rhythm-note")){
+      const p=cviceni[Number(g.dataset.rhythmNote)];g.classList.toggle("is-active",false);g.classList.toggle("is-correct",p?.stav==="ok");g.classList.toggle("is-incorrect",p?.stav==="bad"||p?.stav==="miss");
+    }
+    return;
+  }
   if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) return;
   if (typeof jeLekceOsminova === "function" && jeLekceOsminova()) return;
   if (typeof jeLekceDrzeni === "function" && jeLekceDrzeni()) {
@@ -4045,6 +4159,7 @@ function aktualizujRytmus(cas, token) {
       if (stav.posledniOdpocet !== zbyva) {
         stav.posledniOdpocet = zbyva;
         ui.instructions.textContent = String(zbyva);
+        if(typeof jeKlidZaveru==="function"&&jeKlidZaveru())stavZaverecnehoTaktu(String(zbyva));
         zpetnaVazba(`Za ${zbyva}… Po jedničce hraj hned s prvním úderem.`);
         zahrajKlikRytmu(false);
       }
@@ -4075,6 +4190,7 @@ function aktualizujRytmus(cas, token) {
       && (stav.posledniTik - RYTMUS_ROZBEH) % 4 === 0
       && !(typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky())) vykresliOsnovuRytmu();
     zmenZvyraznenouDobu(stav.posledniTik % 4);
+    if(typeof jeKlidZaveru==="function"&&jeKlidZaveru())stavZaverecnehoTaktu(stav.typ==="demo"?"Poslech": "HRAJ");
     if (stav.typ === "run" && stav.posledniTik === 0) {
       ui.instructions.classList.remove("is-countdown");
       ui.instructions.classList.add("is-go");
@@ -4114,6 +4230,7 @@ function aktualizujRytmus(cas, token) {
   }
   if (stav.typ === "demo" && ubehlo >= delkaUkazky * delka * jednotka) {
     if (typeof zastavRytmus === "function") zastavRytmus();
+    if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()&&finaleTakty){stavZaverecnehoTaktu("Přečti si noty");ui.rhythmTry.textContent="🎹 Spustit takt";zpetnaVazba("Poslech hotový. Zahraj, až budeš připravený.","good");return;}
     zpetnaVazba(typeof jeLekceRytmuBezLinky === "function" && jeLekceRytmuBezLinky()
       ? (melodie ? "Slyšel jsi tuto melodii. Zkus ji zahrát ve stejném rytmu." : "Slyšel jsi pravidelné doby i délky not. Pomocnou linku si klidně nech zapnutou a zkus je s metronomem! ❤️")
       : "Slyšel jsi čtyři stejně vzdálené údery. Teď je zkus zahrát! ❤️", "good");
@@ -4182,7 +4299,7 @@ function spustRytmus(typ) {
   if (typeof jeMelodieCteni === "function" && jeMelodieCteni()) {
     if (typ !== "run") return;
     zastavRytmus();
-    if (spusteno || hotovo) { melodieVzor = null; pripravCviceni(); }
+    if ((spusteno || hotovo)&&!(typeof jeKlidZaveru==="function"&&jeKlidZaveru())) { melodieVzor = null; pripravCviceni(); }
     spusteno=true;bezi=true;rucnePozastaveno=false;
     if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
     rytmusStav={typ:"run",zacatek:performance.now(),posledniTik:-1};
@@ -4192,6 +4309,15 @@ function spustRytmus(typ) {
     zpetnaVazba("Hraj ve vlastním tempu. Další nota počká. 🎵");
     vykresliOsnovuRytmu();
     return; // žádný metronom, odpočet ani animační smyčka
+  }
+  if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()&&finaleTakty){
+    const f=finaleTakty;
+    if(f.faze==="done")return;
+    if(f.faze==="retry"||f.faze==="next"){
+      if(typ==="run")pripravZaverecnyTakt(f.poradi+(f.faze==="next"?1:0));return;
+    }
+    if(f.faze==="run")return;
+    if(typ==="run"){f.faze="run";stavZaverecnehoTaktu("4");}
   }
   zastavRytmus();
   if (jeLekceDrzeni()) {
@@ -4246,7 +4372,7 @@ function spustRytmus(typ) {
     rucnePozastaveno = false;
     if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
     ui.rhythmListen.disabled = true;
-    ui.rhythmTry.textContent = "Pozastavit";
+    ui.rhythmTry.textContent = typeof jeKlidZaveru==="function"&&jeKlidZaveru()?"Zrušit takt":"Pozastavit";
     ui.instructions.classList.add("is-countdown");
     ui.instructions.textContent = "4";
     ui.instructions.style.setProperty("--countdown-progress", "360deg");
@@ -4501,6 +4627,12 @@ function zpetnaVazba(text, druh = "") {
 }
 
 function zmenaStatistik() {
+  if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()&&finaleTakty&&finaleTakty.faze!=="done"){
+    const f=finaleTakty,hotove=f.hotove.flat(),aktualni=f.hotove[f.poradi]?[]:cviceni;
+    const n=[...hotove,...aktualni].filter(p=>p.delkaDoby),spravne=n.filter(p=>p.stav==="ok").length,pokusy=n.filter(p=>p.stav).length;
+    ui.correct.textContent=String(spravne);ui.accuracy.textContent=pokusy?Math.round(spravne/pokusy*100)+" %":"—";
+    ui.progress.textContent=f.hotove.filter(Boolean).length+" / "+f.takty.length+" taktů";ui.progressFill.style.width=(100*f.hotove.filter(Boolean).length/f.takty.length)+"%";return;
+  }
   const hodnocene=typeof kratkePomlkyHodnocene==="function"?kratkePomlkyHodnocene(cviceni):cviceni;
   const spravne = hodnocene.filter((nota) => nota.stav === "ok").length;
   const spatne = hodnocene.filter((nota) => nota.stav === "bad" || nota.stav === "miss").length;
@@ -4549,6 +4681,13 @@ function pripravCviceni() {
   panelPozastavilHru = false;
   orientaceGenerovani = window.innerWidth > window.innerHeight;
   cviceni = vygenerujCviceni();
+  if(typeof finaleTakty!=="undefined"){
+    finaleTakty=null;
+    if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()){
+      finaleTakty={takty:rozdelZaverecneTakty(cviceni),hotove:[],poradi:0,faze:"ready"};
+      cviceni=cistyZaverecnyTakt(finaleTakty.takty[0]);
+    }
+  }
   index = 0;
   pozice = 0;
   posledniSnimek = 0;
@@ -4594,6 +4733,10 @@ function pripravCviceni() {
   const pomlky=typeof jeLekcePomlk==="function" && jeLekcePomlk();
   ui.shell.classList.toggle("melody-mode", melodie || pomlky);
   ui.shell.classList.toggle("rest-mode",pomlky);
+  if(typeof jeKlidZaveru==="function"){
+    ui.shell.classList.toggle("final-still-mode",jeKlidZaveru());
+    stavZaverecnehoTaktu("Přečti si noty");
+  }
   ui.rhythmBeats.hidden = !rytmus || drzeni || melodie || pomlky;
   const cteniMelodie = typeof jeMelodieCteni === "function" && jeMelodieCteni();
   ui.shell.classList.toggle("melody-read-mode",cteniMelodie);
@@ -4640,6 +4783,11 @@ function pripravCviceni() {
     ui.rhythmListen.disabled=lekceRezim==="exam";ui.rhythmListen.textContent=lekceRezim==="exam"?"Bez poslechu":"▶ Poslechnout";
     ui.instructions.textContent=lekceRezim==="exam"?"Hraj novou melodii s metronomem.":"Poslechni si melodii a pak ji zahraj.";
     ui.inputHint.textContent="Hodnotíme tón, nástup, délku a pomlky. Ligaturu hraj jedním stiskem.";
+    if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()){
+      ui.modeCaption.textContent=RYTMUS_TEMPO+" BPM · Klid";
+      ui.rhythmTry.textContent="🎹 Spustit takt";ui.rhythmListen.textContent=lekceRezim==="exam"?"Bez poslechu":"▶ Poslechnout takt";
+      ui.instructions.textContent="Přečti si celý takt.";zpetnaVazba("Až budeš připravený, spusť takt. Po odpočtu zahraj.");return;
+    }
     zpetnaVazba("Osm taktů. Počítej pravidelně RAZ–DVA–TŘI–ČTYŘI.");return;
   }
   if(pomlky){
@@ -4697,6 +4845,7 @@ function pripravCviceni() {
 
 function konciCviceni() {
   if (hotovo) return;
+  if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()&&finaleTakty&&finaleTakty.faze==="run"){ukonciZaverecnyTakt();return;}
   if(typeof casovyTrenink!=="undefined"&&casovyTrenink){zastavCasovyTrenink();cviceni=cviceni.filter(n=>!!n.stav);index=cviceni.length;}
   hotovo = true;
   if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) zastavRytmus();
@@ -5932,7 +6081,7 @@ function pripravOvladani() {
       vykresliAkademii();
       pripravCviceni();
     }
-    if (!(akademieAktivni && vybranaLekce === 28)) spustCviceni();
+    if (!(akademieAktivni && vybranaLekce === 28)&&!(typeof jeKlidZaveru==="function"&&jeKlidZaveru())) spustCviceni();
     nastavPanelSoustredeni(false, false);
   });
   if (ui.resultRepeatMelody) ui.resultRepeatMelody.addEventListener("click", () => {
@@ -6011,7 +6160,15 @@ function pripravOvladani() {
     aktualizujShrnutiNastaveni();
   }));
   ui.rhythmListen.addEventListener("click", () => spustRytmus("demo"));
+  document.querySelectorAll("button[data-final-mode]").forEach(b=>b.addEventListener("click",()=>{
+    if(!jeZaverecnyRytmus()||aktualniObrazovka==="play")return;
+    finaleRezim=b.dataset.finalMode==="moving"?"moving":"still";try{localStorage.setItem("lubapiano-final-mode",finaleRezim);}catch{}
+    vykresliTempoVyukyDelek();pripravCviceni();
+  }));
   ui.rhythmTry.addEventListener("click", () => {
+    if(typeof jeKlidZaveru==="function"&&jeKlidZaveru()&&finaleTakty?.faze==="run"){
+      zastavRytmus();uvolniVsechnyZvuky();pripravZaverecnyTakt(finaleTakty.poradi);return;
+    }
     if (rytmusStav?.typ === "run" && spusteno && !hotovo) pauza();
     else spustRytmus("run");
   });

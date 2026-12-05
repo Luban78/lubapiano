@@ -1,5 +1,8 @@
 # LubaPiano – historie verzí
 
+## 0.1.8.119 – Závěrečná melodie po taktech
+- Klid jako výchozí režim lekce 38, Pohyb jako volitelný. Celý takt je zobrazen bez posunu. Vlastní odpočet a poslech taktu, trénink opakuje chybný takt, zkouška hodnotí první dokončený pokus každého taktu. Uložení až po celé melodii, dvě bezchybné zkoušky. Režim se pamatuje odděleně.
+
 ## 0.1.8.118 – Spravedlivější časování závěrečné melodie
 - Lekce 38: individuální okna nástupu a uvolnění podle hodnoty a vzdálenosti sousedních symbolů, kontrola skutečného držení, přesné hledání noty a obnovení hry po chybě. Oranžová zóna, pomlky, poslech a diagnostika sdílejí pravidla. Ostatní lekce beze změny.
 
