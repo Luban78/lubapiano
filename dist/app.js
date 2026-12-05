@@ -2030,7 +2030,7 @@ function vykresliSeznamLekci() {
 function vykresliAkademii() {
   vykresliSeznamLekci();
   const hotovych = postupAkademie.zkousky.filter((p,i) => p === 2 && !LEKCE[i]?.nepovinna).length;
-  ui.academyOverview.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} povinných`;
+  ui.academyOverview.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} ${LEKCE.some(l=>l.nepovinna)?"povinných":"lekcí"}`;
   ui.academyOverview.title=`Celkem ${LEKCE.length} lekcí, z toho ${LEKCE.filter(l=>l.nepovinna).length} nepovinná.`;
   ui.academyLessonTitle.textContent = `Lekce ${vybranaLekce + 1}: ${LEKCE[vybranaLekce].nazev}`;
   ui.lessonLandscapeTitle.textContent = ui.academyLessonTitle.textContent;
@@ -5735,7 +5735,7 @@ function vykresliDomov() {
     ? "✓ Zvládnuto"
     : zvolena.typ==="theory"?"K prostudování":"K procvičení";
   const hotovych = postupAkademie.zkousky.filter((n,i) => n === 2 && !LEKCE[i]?.nepovinna).length;
-  ui.homeAcademyProgress.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} povinných`;
+  ui.homeAcademyProgress.textContent = `${hotovych} / ${LEKCE.filter(l=>!l.nepovinna).length} ${LEKCE.some(l=>l.nepovinna)?"povinných":"lekcí"}`;
   if(typeof zakladyPovinne==="function"&&zakladyPovinne()){
     ui.homeRecentTitle.textContent="Lekce 0: Moje první setkání s notami";
     ui.homeRecentAdvice.textContent="Nejdřív se seznámíme s klaviaturou, oktávami a notovou osnovou. Všechno si vyzkoušíš.";
