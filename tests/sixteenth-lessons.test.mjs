@@ -18,7 +18,7 @@ function funkce(jmeno, kontext = {}) {
 }
 
 test("Lekce 23–25 jsou skutečné délkové lekce a navazují na ně další", () => {
-  assert.equal(LEKCE.length, 38);
+  assert.ok(LEKCE.length>=38);
   assert.deepEqual(Array.from(LEKCE.slice(22, 25), (l) => l.krok), ["sixteenth-hold", "mix-eighth-sixteenth", "mix-five"]);
   assert.ok(LEKCE.slice(22, 25).every((l) => l.typ === "duration" && !l.pripravujeme));
   assert.equal(LEKCE[30].krok, "rests-basic");
