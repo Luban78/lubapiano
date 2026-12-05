@@ -6,10 +6,10 @@ const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
 const html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
 const LEKCE=vm.runInNewContext(js.slice(js.indexOf("const LEKCE ="),js.indexOf("\n];",js.indexOf("const LEKCE ="))+3)+"\nLEKCE");
 function fn(n,ctx={}){const i=js.indexOf("function "+n+"(");return vm.runInNewContext("("+js.slice(i,js.indexOf("\n}",i)+2)+")",ctx);}
-test("Takty: lekce 35 dostupná po 34, žádný zásah do pokroku",()=>{
+test("Takty: lekce 35 dostupná po 33 bez bonusových triol, žádný zásah do pokroku",()=>{
  assert.equal(LEKCE[34].krok,"meter-quarter");assert.equal(LEKCE[34].typ,"theory");assert.equal(LEKCE[35].typ,"theory");assert.equal(LEKCE[36].typ,"theory");assert.equal(LEKCE[37].krok,"rhythm-final");
  const ctx={LEKCE,postupAkademie:{zkousky:Array(37).fill(0)}},f=fn("lekceOdemcena",ctx),v=fn("lzeOtevritVizualniTrioly",ctx);
- assert.equal(f(34),false);assert.equal(v(34),false);ctx.postupAkademie.zkousky[33]=2;assert.equal(f(34),true);assert.equal(v(34),true);assert.equal(f(35),false);
+ assert.equal(f(34),false);assert.equal(v(34),false);ctx.postupAkademie.zkousky[32]=2;assert.equal(ctx.postupAkademie.zkousky[33],0);assert.equal(f(34),true);assert.equal(v(34),true);assert.equal(f(35),false);
 });
 test("Takty: každý pokus obsahuje přesně 2, 3 a 4 doby, zkouška promíchá skupiny",()=>{
  const gen=fn("vygenerujTakty");
