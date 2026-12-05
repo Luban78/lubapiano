@@ -38,7 +38,7 @@ test("Lekce 0: rozpracovaný stav přežije restart, neplatná data bezpečně z
 });
 test("Lekce 0: noty jsou bílé klávesy v zobrazeném rozsahu, linky a mezery mají správné tóny",()=>{
   for(const k of Z.STUPNE)for(const q of k.otazky)if(q.typ==="key"||q.typ==="note"){
-    assert.ok(q.cil>=60&&q.cil<=83);assert.ok([0,2,4,5,7,9,11].includes(q.cil%12));
+    assert.ok(q.cil>=60&&q.cil<=83);if(!q.posuvka)assert.ok([0,2,4,5,7,9,11].includes(q.cil%12));
   }
   assert.equal(Z.STUPNE[7].memo.n.join(""),"EGHDF");
   assert.equal(Z.STUPNE[8].memo.n.join(""),"FACE");
@@ -121,13 +121,21 @@ test("Lekce 0: výuka prstokladu a zachování dokončeného starého úvodu",()
 });
 
 test("Lekce 0: posuvky a půltóny mají šest nových kontrolních otázek bez přečíslování",()=>{
- const k=Z.STUPNE[2],q=k.otazky.slice(-6);
+ const k=Z.STUPNE[2],q=k.otazky.filter(x=>x.typ==="choice");
  assert.equal(Z.STUPNE.length,13);
  assert.match(k.text,/Cis a Des/);assert.match(k.text,/H snížené o půltón se česky jmenuje B/);
  assert.equal(q.map(x=>x.moznosti[x.cil]).join("|"),"Zvýší na Cis|Sníží na Des|Cis a Des|Zrušit změnu výšky|B|E–F");
- let p={stupen:2,otazka:k.otazky.length-6,chyba:false,hotovo:false};
+ let p={stupen:2,otazka:k.otazky.indexOf(q[0]),chyba:false,hotovo:false};
  for(const ot of q){assert.equal(Z.odpovez(p,-1).spravne,false);p=Z.odpovez(p,ot.cil).stav;}
- assert.equal(p.stupen,3);
+ assert.equal(p.stupen,2);assert.equal(k.otazky[p.otazka].posuvka,true);
  const old={stupen:12,otazka:10,chyba:false,hotovo:true,verze:2};
  assert.equal(Z.nacti({getItem:()=>JSON.stringify(old)}).hotovo,true);
+});
+
+test("Lekce 0: praktické posuvky ukazují černé klávesy i výjimky na bílých",()=>{
+ const q=Z.STUPNE[2].otazky.filter(x=>x.posuvka);
+ assert.equal(q.length,12);assert.equal(q[0].cil,61);assert.equal(q[1].cil,61);
+ assert.equal(q.at(-2).cil,65);assert.equal(q.at(-1).cil,71);
+ assert.equal(q.slice(0,6).every(x=>x.navod),true);assert.equal(q.slice(6).every(x=>!x.navod),true);
+ assert.match(code,/m\+1===q.cil\)b.classList.add\("intro-key-hint"\)/);
 });
