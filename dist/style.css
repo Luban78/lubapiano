@@ -2587,7 +2587,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .final-bar-status[hidden]{display:none!important;}
 .final-bar-status{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;min-height:36px;padding:3px 8px;gap:4px;color:#b6dce4;font-size:12px;}
 .final-bar-status strong{text-align:center;font-size:clamp(16px,3.8vw,25px);color:#72e7f0;white-space:nowrap;}
-.app-shell.final-still-mode .play-instruction,.app-shell.final-still-mode .rhythm-help-area{display:none!important;}
+.app-shell.final-still-mode .play-instruction{display:none!important;}
 .app-shell.final-still-mode.rhythm-exam-mode .progress-track{display:none!important;}
 .app-shell.final-still-mode .sheet-holder{overflow:hidden;}
 @media (orientation:landscape) and (max-height:650px){.final-bar-status{min-height:25px;padding:0 6px;}.final-bar-status strong{font-size:17px;}}
@@ -2607,4 +2607,15 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 @media (orientation:landscape) and (max-height:650px){
  .final-bar-status{height:44px;min-height:44px;padding:0 6px;}
  .final-bar-status[data-phase="countdown"] strong{width:42px;height:42px;font-size:26px;}
+}
+
+/* 0.1.8.121 – výuková linka ve statickém tréninku, chyby po taktu */
+.app-shell.final-still-mode .rhythm-help-area[hidden],.final-bar-errors[hidden]{display:none!important;}
+.app-shell.final-still-mode .rhythm-help-area{position:relative;inset:auto;grid-template-columns:minmax(0,1fr);margin:3px 12px 6px;min-height:0;flex:0 0 auto;}
+.app-shell.final-still-mode .rhythm-help{min-width:0;}
+.final-bar-errors{margin:4px 12px 8px;padding:6px 8px;max-height:68px;overflow:auto;flex:0 0 auto;color:#ffabab;font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;touch-action:pan-y;}
+#finalGuideToggle[hidden]{display:none!important;}
+@media (orientation:landscape) and (max-height:650px){
+ .app-shell.final-still-mode .rhythm-help-area{margin:0 8px 3px;padding:2px 6px;}
+ .final-bar-errors{margin:0 8px 3px;padding:3px 6px;max-height:44px;font-size:12px;}
 }
