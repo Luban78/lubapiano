@@ -17,8 +17,8 @@ function funkce(jmeno, context = {}) {
   return vm.runInNewContext(`(${js.slice(zac, kon)})`, context);
 }
 
-test("Akademie má 11 lekcí čtení not a 37 lekcí celkem", () => {
-  assert.equal(LEKCE.length, 37);
+test("Akademie má 11 lekcí čtení not a 38 lekcí celkem", () => {
+  assert.equal(LEKCE.length, 38);
   assert.deepEqual(Array.from(LEKCE[0].noty), [64, 65, 67]);
   assert.ok(LEKCE[1].noty.length > LEKCE[0].noty.length);
   assert.equal(LEKCE[4].klic, "bass");
@@ -57,7 +57,7 @@ test("Postup Akademie ignoruje poškozená data a drží se nejvýše dvou zkou�
     localStorage: {getItem: () => "{bad json"},
     AKADEMIE_KLIC: "test", LEKCE,
   });
-  assert.deepEqual(Array.from(chyba().zkousky), Array(37).fill(0));
+  assert.deepEqual(Array.from(chyba().zkousky), Array(38).fill(0));
 });
 
 test("Basová lekce automaticky přepne osnovu i klaviaturu do správného klíče", () => {
@@ -112,7 +112,7 @@ test("Po aktualizaci zůstane osm hotových lekcí uložených a odemkne se jen 
     localStorage: {getItem: () => JSON.stringify(staraData)}, TRENER_KLIC: "test",
     LEKCE, bezpecnyPocet: funkce("bezpecnyPocet"),
   })();
-  assert.equal(trener.lekce.length, 37);
+  assert.equal(trener.lekce.length, 38);
   assert.equal(trener.lekce[0].pocet, 3);
   assert.equal(trener.lekce[4].pocet, 3);
   assert.equal(trener.lekce[7].pocet, 3);

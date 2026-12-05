@@ -18,7 +18,7 @@ function funkce(jmeno, kontext = {}) {
 }
 
 test("Lekce 23–25 jsou skutečné délkové lekce a navazují na ně další", () => {
-  assert.equal(LEKCE.length, 37);
+  assert.equal(LEKCE.length, 38);
   assert.deepEqual(Array.from(LEKCE.slice(22, 25), (l) => l.krok), ["sixteenth-hold", "mix-eighth-sixteenth", "mix-five"]);
   assert.ok(LEKCE.slice(22, 25).every((l) => l.typ === "duration" && !l.pripravujeme));
   assert.equal(LEKCE[30].krok, "rests-basic");
@@ -26,7 +26,7 @@ test("Lekce 23–25 jsou skutečné délkové lekce a navazují na ně další",
   assert.equal(LEKCE[31].krok, "dotted-hold");
   assert.equal(LEKCE[31].typ, "duration");
   assert.ok(!LEKCE[31].pripravujeme);
-  assert.ok(LEKCE.slice(36).every((l) => l.pripravujeme === true));
+  assert.equal(LEKCE[36].typ,"theory");assert.equal(LEKCE[37].krok,"rhythm-final");
   const jeDrzeni = funkce("jeLekceDrzeni", {jeLekceDelek: () => true, LEKCE});
   assert.ok([22, 23, 24].every((i) => jeDrzeni(i)));
   assert.equal(jeDrzeni(25), true, "26 rozšiřuje klidné délky o dvaatřicetinovou");

@@ -1833,7 +1833,7 @@ function vykresliTrenera() {
 
 function lekceOdemcena(cislo) {
   return !(typeof LEKCE !== "undefined" && LEKCE[cislo]?.pripravujeme)
-    && (cislo === 0 || postupAkademie.zkousky[cislo === 34 && typeof LEKCE !== "undefined" && LEKCE[33]?.nepovinna ? 32 : cislo - 1] === 2 || (cislo === 12 && postupAkademie.zkousky[cislo] > 0));
+    && (cislo === 0 || (postupAkademie.zkousky[cislo - 1] === 2 || (cislo===34 && typeof LEKCE!=="undefined" && LEKCE[33]?.nepovinna && postupAkademie.zkousky[32]===2)) || (cislo === 12 && postupAkademie.zkousky[cislo] > 0));
 }
 
 function klicLekce(cislo) {
@@ -2082,7 +2082,7 @@ function lzeOtevritVizualniTrioly(cislo) {
   return (cislo===33&&LEKCE[cislo]?.krok==="triplet-only"&&postupAkademie.zkousky[32]===2)||(cislo===34&&LEKCE[cislo]?.krok==="meter-quarter"&&(postupAkademie.zkousky[33]===2||(LEKCE[33]?.nepovinna&&postupAkademie.zkousky[32]===2)))||(cislo===35&&LEKCE[cislo]?.krok==="meter-compound"&&postupAkademie.zkousky[34]===2)||(cislo===36&&LEKCE[cislo]?.krok==="short-rest-theory"&&postupAkademie.zkousky[35]===2);
 }
 function dokonceniTeorie(cislo,lekce,postup,uloz) {
-  if(lekce[cislo]?.typ!=="theory"||!(cislo===0||postup.zkousky[cislo===34&&lekce[33]?.nepovinna?32:cislo-1]===2))return false;
+  if(lekce[cislo]?.typ!=="theory"||!(cislo===0||postup.zkousky[cislo-1]===2||(cislo===34&&lekce[33]?.nepovinna&&postup.zkousky[32]===2)))return false;
   const puvodni=postup.zkousky[cislo];
   if(puvodni===2)return true;
   // Hodnota 2 je historický příznak dokončení, nikoli nově vytvořené výsledky zkoušek.
@@ -2500,7 +2500,7 @@ function vyhodnotLekci(spravne, presnost) {
     const brzy = chyby.filter((p) => p.stav === "bad" && !(Math.abs(p.odchylkaDelky ?? 0) > tolerance) && p.odchylkaRytmu < 0).length;
     const pozde = chyby.filter((p) => p.stav === "bad" && !(Math.abs(p.odchylkaDelky ?? 0) > tolerance) && p.odchylkaRytmu >= 0).length;
     const vynechano = chyby.filter((p) => p.stav === "miss").length;
-    const rada = (typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25&&chyby.length) ? (chyby.some(p=>p.pomlka)?"Zkontroluj ticho během pomlky. Počítej čtyři stejné díly každé doby.":"Sleduj krátké hodnoty a načasuj stisk i uvolnění podle poddělení doby.") : chyby.some(p=>p.chybaTonu) ? "Některé tóny nebyly správné. Při čtení sleduj linky a mezery." : drzeni && kratce ? "Klávesu pouštíš příliš brzy. Počkej na oranžovou zónu nebo konec linky."
+    const rada = (typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()&&chyby.some(p=>p.chybaTonu)) ? "Přečti si výšku not ještě jednou." : (typeof jednotkaKratkychPomlk==="function"&&jednotkaKratkychPomlk()===.25&&chyby.length) ? (chyby.some(p=>p.pomlka)?"Zkontroluj ticho během pomlky. Počítej čtyři stejné díly každé doby.":"Sleduj krátké hodnoty a načasuj stisk i uvolnění podle poddělení doby.") : chyby.some(p=>p.chybaTonu) ? "Některé tóny nebyly správné. Při čtení sleduj linky a mezery." : drzeni && kratce ? "Klávesu pouštíš příliš brzy. Počkej na oranžovou zónu nebo konec linky."
       : drzeni && dlouze ? "Klávesu držíš moc dlouho. Uvolni ji na konci linky."
         : vynechano ? "Zkus počítat nahlas raz, dva, tři, čtyři."
       : delky && kratce > dlouze && kratce ? "Některé noty pouštíš předčasně. Půlovou podrž i přes druhou dobu." : delky && dlouze ? "Některé tóny držíš moc dlouho. Uvolni je včas."

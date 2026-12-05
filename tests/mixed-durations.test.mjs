@@ -18,7 +18,7 @@ const konec = js.indexOf("\n];", zacatek) + 3;
 const LEKCE = vm.runInNewContext(`${js.slice(zacatek, konec)}\nLEKCE`);
 
 test("Lekce 17 a 18 navazují na celou notu a učí střídání, nikoli pomlky", () => {
-  assert.equal(LEKCE.length, 37);
+  assert.equal(LEKCE.length, 38);
   assert.equal(LEKCE[15].krok, "whole-only");
   assert.equal(LEKCE[16].krok, "mix-quarter-half");
   assert.equal(LEKCE[17].krok, "mix-all");

@@ -8,7 +8,7 @@ function fn(n,ctx={}){const i=js.indexOf("function "+n+"(");return vm.runInNewCo
 test("Tečky: nová lekce 32, původní plán bez povinných krátkých pomlk",()=>{
  assert.equal(LEKCE[31].krok,"dotted-hold");
  assert.equal(LEKCE[32].nazev,"Vázání not");
- assert.equal(LEKCE[36].pripravujeme,true);
+ assert.equal(LEKCE[36].typ,"theory");assert.equal(LEKCE[37].krok,"rhythm-final");
  const ctx={LEKCE,vybranaLekce:31,jeLekceDelek:()=>true};
  assert.ok(fn("jeLekceDrzeni",ctx)());assert.ok(fn("jeSmisenaLekceDelek",ctx)());
  assert.equal(fn("jednotkaKratkychPomlk",ctx)(),1);

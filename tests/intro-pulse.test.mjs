@@ -10,7 +10,7 @@ function fn(name,ctx={}) {
   return vm.runInNewContext("("+js.slice(start,end)+")",ctx);
 }
 test("Nová lekce 12 je vložená před původní lekce a nechává je přístupné ve správném pořadí",()=>{
-  assert.equal(LEKCE.length,37);
+  assert.equal(LEKCE.length, 38);
   assert.equal(LEKCE[11].krok,"pulse-intro");
   assert.equal(LEKCE[12].nazev,"Co je doba?");
   assert.equal(LEKCE[13].krok,"quarter-only");
