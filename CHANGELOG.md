@@ -1,3 +1,9 @@
+## 0.1.8.140 – lekce 38: více prostoru na noty
+
+- V krátkém landscape soustředění jsou Poslechnout a Spustit/Zopakovat/Zrušit v horním stavovém řádku, ne pod osnovou. Na výšku a v dalších lekcích původní umístění.
+- Pomocná linka má dvouřádkové kompaktní rozložení se stavem vedle, nikoli oříznutým pod pruhem. Výpis chyb používá stejnou pevnou výšku a vnitřní scroll.
+- Klaviatura a hodnocení beze změny. Fyzické ověření rozměrů na mobilu zůstává nutné.
+
 ## 0.1.8.139 – volný trénink: pevné takty a stabilní lekce 38
 
 - Třetí režim čtení Pevné takty: čtvrťové noty 4/4 bez pohybu, bez kontroly rytmu a délek, jedna stránka 1 takt na výšku / 2 na šířku, změna stránky až po dohrání. Podporuje oba klíče, názvy, MIDI a časový trénink.

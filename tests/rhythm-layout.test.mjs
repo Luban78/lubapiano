@@ -118,3 +118,18 @@ test('Harmonické kvízy zobrazují odpovědi jen ve vlastním režimu, nikoli v
   assert.ok(selectors.every(x=>x.includes('.harmony-quiz-mode')));
   assert.match(js,/ui\.shell\?\.classList\?\.toggle\?\.\("harmony-quiz-mode",kviz\)/);
 });
+
+test("Lekce 38: tlačítka v horní liště pouze v krátkém landscape focus",()=>{
+ const source=js.split('function rozmistniRytmickaTlacitka() {')[1].split('\n}')[0];
+ const presun=new Function("ui","window","jeRytmickaLekce","jeKlidZaveru","document",source);
+ const rodic=()=>({append(prvek){prvek.parentElement=this;}});
+ const practiceArea=rodic(),rhythmControlsRow=rodic(),header=rodic();
+ const ui={practiceArea,rhythmControlsRow,rhythmActions:{parentElement:practiceArea},shell:{classList:{contains:()=>true}}};
+ const w={innerWidth:834,innerHeight:375},doc={getElementById:id=>id==="finalBarStatus"?header:null};
+ presun(ui,w,()=>true,()=>true,doc);assert.equal(ui.rhythmActions.parentElement,header);
+ w.innerWidth=375;w.innerHeight=834;presun(ui,w,()=>true,()=>true,doc);assert.equal(ui.rhythmActions.parentElement,practiceArea);
+ w.innerWidth=834;w.innerHeight=375;presun(ui,w,()=>true,()=>false,doc);assert.equal(ui.rhythmActions.parentElement,rhythmControlsRow);
+ presun(ui,w,()=>false,()=>false,doc);assert.equal(ui.rhythmActions.parentElement,practiceArea);
+ assert.match(css,/#rhythmControlsRow\{display:none!important;\}/);
+ assert.match(css,/#rhythmHelp \.rhythm-help-cue\{\s*grid-column:2;grid-row:1\/3/);
+});

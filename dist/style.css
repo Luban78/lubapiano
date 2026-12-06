@@ -2737,3 +2737,56 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .app-shell.free-bars-mode.focus .sheet-holder{position:relative;flex:1 1 0;min-height:0;}
  .app-shell.free-bars-mode.focus .music-sheet{position:absolute;inset:0;width:100%;height:100%;min-height:0;}
 }
+
+/* 0.1.8.140 – lekce 38 v krátkém landscape: ovládání sdílí stavovou lištu.
+   Klaviatura zůstává v původním layoutu; samostatný řádek tlačítek odpadá. */
+@media (orientation:landscape) and (min-width:560px) and (max-height:650px){
+ .app-shell.final-still-mode.focus #finalBarStatus{
+   grid-template-columns: minmax(64px,auto) minmax(0,1fr) auto;
+   height:36px;min-height:36px;max-height:36px;flex:0 0 36px;
+   gap:6px;padding:2px 6px;
+ }
+ .app-shell.final-still-mode.focus #finalBarStatus > strong{
+   font-size:clamp(11px,1.8vw,16px);max-width:100%;overflow-wrap:anywhere;line-height:1.05;
+ }
+ .app-shell.final-still-mode.focus #finalBarStatus[data-phase="countdown"] > strong{
+   font-size:22px;width:30px;height:30px;
+ }
+ .app-shell.final-still-mode.focus #finalBarStatus #rhythmActions{
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+   width:clamp(172px,32vw,260px);min-width:0;margin:0;
+ }
+ .app-shell.final-still-mode.focus #finalBarStatus #rhythmActions[hidden]{display:none!important;}
+ .app-shell.final-still-mode.focus #finalBarStatus #rhythmActions button{
+   width:100%;min-width:0;max-width:none;height:30px;min-height:30px;max-height:30px;
+   padding:2px 4px;font-size:clamp(10px,1.6vw,14px);line-height:1.05;white-space:normal;
+   position:relative;z-index:4;
+ }
+ .app-shell.final-still-mode.focus #rhythmControlsRow{display:none!important;}
+ .app-shell.final-still-mode.focus #finalBarTools,
+ .app-shell.final-still-mode.focus.rhythm-exam-mode #finalBarTools{
+   flex:0 0 36px;height:36px;min-height:36px;max-height:36px;
+ }
+ .app-shell.final-still-mode.focus #finalBarTools #rhythmHelpArea{
+   position:relative;inset:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;
+   align-items:center;gap:4px;padding:2px 6px;
+ }
+ .app-shell.final-still-mode.focus #rhythmHelpArea[hidden]{display:none!important;}
+ .app-shell.final-still-mode.focus #rhythmHelp{
+   display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,auto);
+   grid-template-rows:14px 10px;gap:2px 6px;min-height:0;align-items:center;
+ }
+ .app-shell.final-still-mode.focus #rhythmHelp .rhythm-help-labels{
+   grid-column:1;grid-row:1;display:flex;flex-direction:row;flex-wrap:nowrap;
+   justify-content:space-between;align-items:center;gap:4px;height:14px;min-height:14px;max-height:14px;
+   overflow:hidden;font-size:10px;
+ }
+ .app-shell.final-still-mode.focus #rhythmHelp .rhythm-help-labels > span{
+   min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;line-height:12px;
+ }
+ .app-shell.final-still-mode.focus #rhythmHelp .rhythm-help-track{grid-column:1;grid-row:2;height:8px;min-height:8px;}
+ .app-shell.final-still-mode.focus #rhythmHelp .rhythm-help-cue{
+   grid-column:2;grid-row:1/3;align-self:center;line-height:15px;height:15px;font-size:11px;
+ }
+ .app-shell.final-still-mode.focus #rhythmHelpToggle{height:26px;min-height:26px;min-width:54px;padding:2px 4px;}
+}

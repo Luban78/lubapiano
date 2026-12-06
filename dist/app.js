@@ -925,7 +925,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.139";
+const DEBUG_VERZE = "0.1.8.140";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -6373,6 +6373,11 @@ function rozmistniRytmickaTlacitka() {
     && window.innerWidth >= 560
     && window.innerWidth > window.innerHeight
     && window.innerHeight <= 650;
+  // Závěrečná melodie nemá kolečka dob; ovládání sdílí horní lištu.
+  if(vRadku && typeof jeKlidZaveru==="function" && jeKlidZaveru()){
+    const hlavicka=document.getElementById("finalBarStatus");
+    if(hlavicka){if(ui.rhythmActions.parentElement!==hlavicka)hlavicka.append(ui.rhythmActions);return;}
+  }
   const cil = vRadku ? ui.rhythmControlsRow : ui.practiceArea;
   if (ui.rhythmActions.parentElement !== cil) cil.append(ui.rhythmActions);
 }
