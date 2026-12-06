@@ -1,3 +1,9 @@
+## 0.1.8.139 – volný trénink: pevné takty a stabilní lekce 38
+
+- Třetí režim čtení Pevné takty: čtvrťové noty 4/4 bez pohybu, bez kontroly rytmu a délek, jedna stránka 1 takt na výšku / 2 na šířku, změna stránky až po dohrání. Podporuje oba klíče, názvy, MIDI a časový trénink.
+- Na krátké landscape obrazovce má lekce 38 pevné kompaktní pásy stavu a výpisu chyb; dlouhé chyby se rolují uvnitř pásu. Více prostoru pro osnovu, klaviatura beze změny. Praktické měření na mobilu ještě nutné.
+- MIDI zápisník beze změny.
+
 ## 0.1.8.138 – volný trénink: ochrana před řetězením chyb
 
 - V režimu Pohyb / Pokračovat dál je předčasné okno omezeno na 450 ms, při vyšším tempu nejvýše dosavadních 0,58 rozestupu. Pozdní okno, Akademie a režim opravy beze změny.

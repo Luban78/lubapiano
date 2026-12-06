@@ -64,3 +64,20 @@ test("Volný pohyb: ruční pauza nehodnotí ani správný stisk",()=>{
  assert.equal(h.index,0);assert.equal(h.cviceni[0].stav,null);assert.ok(log.includes("POZASTAVENO"));
  h.rucnePozastaveno=false;h.bezi=true;h.odpovez(64);assert.equal(h.cviceni[0].stav,"ok");
 });
+
+test("Volný trénink: pevné takty mají stálé souřadnice a mění stránku po 4/8 notách",()=>{
+ const f=fn("rozlozeniVolnychTaktu");
+ for(const [w,h,l,n] of [[375,200,false,4],[834,170,true,8]]){
+  const a=f(w,h,0,20,l,false),b=f(w,h,n-1,20,l,false);
+  assert.equal(JSON.stringify(a),JSON.stringify(b));
+  assert.equal(a.velikost,n);assert.equal(f(w,h,n,20,l,false).od,n);
+  assert.equal(f(w,h,20,20,l,false).od,Math.floor(19/n)*n);
+ }
+ assert.ok(html.includes('data-mode="bars"'));
+});
+test("Volný trénink: pevné takty nepouští animaci a opravují chybnou notu",()=>{
+ const h=hra([64,65,67,69],"continue","bars");let anim=0;
+ h.zahajPosunKlidu=()=>anim++;h.spustAnimaci=()=>anim++;
+ h.odpovez(60);assert.equal(h.index,0);h.odpovez(64);assert.equal(h.index,1);
+ h.odpovez(65);assert.equal(h.index,2);assert.equal(anim,0);
+});
