@@ -2738,7 +2738,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .app-shell.free-bars-mode.focus .music-sheet{position:absolute;inset:0;width:100%;height:100%;min-height:0;}
 }
 
-/* 0.1.8.140 – lekce 38 v krátkém landscape: ovládání sdílí stavovou lištu.
+/* 0.1.8.141 – lekce 38 v krátkém landscape: ovládání sdílí stavovou lištu.
    Klaviatura zůstává v původním layoutu; samostatný řádek tlačítek odpadá. */
 @media (orientation:landscape) and (min-width:560px) and (max-height:650px){
  .app-shell.final-still-mode.focus #finalBarStatus{
@@ -2789,4 +2789,48 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
    grid-column:2;grid-row:1/3;align-self:center;line-height:15px;height:15px;font-size:11px;
  }
  .app-shell.final-still-mode.focus #rhythmHelpToggle{height:26px;min-height:26px;min-width:54px;padding:2px 4px;}
+}
+
+/* 0.1.8.141 – pevný střed odpočtu, vyšší ovládání a vodorovné chyby. */
+.final-bar-error-item{display:block;}
+@media (orientation:landscape) and (min-width:560px) and (max-height:650px){
+ .app-shell.final-still-mode.focus #finalBarStatus{
+   position:relative;grid-template-columns:1fr 1fr;
+   height:46px;min-height:46px;max-height:46px;flex:0 0 46px;
+ }
+ .app-shell.final-still-mode.focus #finalBarStatus > strong{
+   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+   width:30%;font-size:clamp(11px,1.7vw,15px);
+ }
+ .app-shell.final-still-mode.focus #finalBarStatus[data-phase="countdown"] > strong{
+   width:40px;height:40px;font-size:30px;
+ }
+ .app-shell.final-still-mode.focus #finalBarStatus #rhythmActions{
+   grid-column:2;justify-self:end;width:clamp(156px,29vw,250px);
+ }
+ .app-shell.final-still-mode.focus #finalBarStatus #rhythmActions button{
+   height:40px;min-height:40px;max-height:40px;
+ }
+ .app-shell.final-still-mode.focus #finalBarTools #finalBarErrors:not([hidden]){
+   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+   align-content:start;gap:3px 12px;padding:2px 6px;
+   white-space:normal;overflow:auto;
+ }
+ .app-shell.final-still-mode.focus #finalBarErrors .final-bar-error-item{
+   min-width:0;overflow-wrap:anywhere;line-height:1.15;
+ }
+ .app-shell.final-still-mode.focus #rhythmHelp .rhythm-help-labels{display:none;}
+ .app-shell.final-still-mode.focus #finalBarTools #rhythmHelpArea{
+   align-items:center;align-content:center;padding:2px 8px;
+ }
+ .app-shell.final-still-mode.focus #rhythmHelp{
+   grid-template-columns:minmax(0,1fr) minmax(75px,auto);
+   grid-template-rows:1fr;align-items:center;gap:8px;
+ }
+ .app-shell.final-still-mode.focus #rhythmHelp .rhythm-help-track{
+   grid-column:1;grid-row:1;height:14px;min-height:14px;
+ }
+ .app-shell.final-still-mode.focus #rhythmHelp .rhythm-help-cue{
+   grid-column:2;grid-row:1;align-self:center;
+ }
 }

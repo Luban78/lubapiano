@@ -1,3 +1,9 @@
+## 0.1.8.141 – doladění lekce 38 na šířku
+
+- Odpočet přesně uprostřed, kruh 40 px, tlačítka 40 px.
+- Chyby ve třech sloupcích, při přetečení vnitřní scroll; stejný prostor jako pomocná linka.
+- Pomocná linka bez TEĎ/DALŠÍ na šířku, vyšší a vertikálně centrovaná. Klaviatura a hodnocení beze změny.
+
 ## 0.1.8.140 – lekce 38: více prostoru na noty
 
 - V krátkém landscape soustředění jsou Poslechnout a Spustit/Zopakovat/Zrušit v horním stavovém řádku, ne pod osnovou. Na výšku a v dalších lekcích původní umístění.

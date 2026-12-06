@@ -133,3 +133,14 @@ test("Lekce 38: tlačítka v horní liště pouze v krátkém landscape focus",(
  assert.match(css,/#rhythmControlsRow\{display:none!important;\}/);
  assert.match(css,/#rhythmHelp \.rhythm-help-cue\{\s*grid-column:2;grid-row:1\/3/);
 });
+
+test("Lekce 38: centrovaný odpočet a vodorovný přehled chyb",()=>{
+ const design=css.split("/* 0.1.8.141 – pevný střed")[1];
+ assert.ok(design);
+ assert.match(design,/left:50%;top:50%;transform:translate\(-50%,-50%\)/);
+ assert.match(design,/width:40px;height:40px;font-size:30px/);
+ assert.match(design,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(design,/rhythm-help-labels\{display:none;\}/);
+ assert.match(design,/grid-row:1;height:14px/);
+ assert.match(js,/prehled\.replaceChildren\(\.\.\.chyby\.map/);
+});
