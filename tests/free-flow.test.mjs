@@ -37,3 +37,30 @@ test("Mobilní volby mají dva pružné sloupce a bez přetékání; pravý plac
  assert.match(css,/#freePanel \.free-setting-options \.segmented \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(html,/id="freeErrorControl"/);assert.match(html,/data-error="continue" aria-pressed="true">Pokračovat dál/);
 });
+
+test("Volný pohyb 35 not/min: opožděný stisk po ujeté notě nesmí vytvořit další chybu",()=>{
+ const h=hra([43,41,62,69,47]);h.volba.tempo=35;
+ h.pozice=3-.165;h.odpovez(40);assert.equal(h.cviceni[0].stav,"bad");
+ h.pozice=4+.424;h.zaznamenejZmeskanou();assert.equal(h.cviceni[1].stav,"miss");
+ h.pozice=5-.469;h.odpovez(45);assert.equal(h.index,2);assert.equal(h.cviceni[2].stav,null);
+ h.pozice=5-.502;h.odpovez(38);assert.equal(h.index,2);
+ h.pozice=5-.207;h.odpovez(62);assert.equal(h.cviceni[2].stav,"ok");
+ h.pozice=6;h.odpovez(69);h.pozice=7;h.odpovez(47);
+ assert.equal(h.cviceni.map(n=>n.stav).join(","),"bad,miss,ok,ok,ok");
+});
+test("Volný pohyb: po chybné notě se předčasný stisk nezapočítá ani když je správný",()=>{
+ const h=hra();h.volba.tempo=20;h.odpovez(60);h.pozice=3.55;h.odpovez(65);
+ assert.equal(h.index,1);assert.equal(h.cviceni[1].stav,null);
+ h.pozice=4-.13;h.odpovez(65);assert.equal(h.cviceni[1].stav,"ok");
+});
+test("Volný pohyb: rychlé tempo nezvětší původní okno a Akademie se nemění",()=>{
+ const h=hra();h.volba.tempo=140;h.pozice=3-.59;h.odpovez(64);assert.equal(h.index,0);
+ h.pozice=3-.57;h.odpovez(64);assert.equal(h.index,1);
+ const a=hra();a.akademieAktivni=true;a.volba.tempo=35;a.pozice=3-.9;a.odpovez(64);assert.equal(a.index,1);
+});
+test("Volný pohyb: ruční pauza nehodnotí ani správný stisk",()=>{
+ const h=hra();h.bezi=false;h.rucnePozastaveno=true;const log=[];
+ h.debugCteni=(d)=>log.push(d);h.odpovez(64);
+ assert.equal(h.index,0);assert.equal(h.cviceni[0].stav,null);assert.ok(log.includes("POZASTAVENO"));
+ h.rucnePozastaveno=false;h.bezi=true;h.odpovez(64);assert.equal(h.cviceni[0].stav,"ok");
+});

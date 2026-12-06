@@ -925,7 +925,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.137";
+const DEBUG_VERZE = "0.1.8.138";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -5807,7 +5807,7 @@ function zaznamenejZmeskanou() {
     zpetnaVazba("Nota ujela. Zahraj ji správně a pokračujeme.", "bad");
   } else {
     index += 1;
-    zpetnaVazba("Nota ujela. Nic se neděje, čti dál.", "bad");
+    zpetnaVazba("Nota ujela. Sleduj další zvýrazněnou notu u modré čáry.", "bad");
   }
   zmenaStatistik();
   if(typeof doplnCasoveNoty==="function")doplnCasoveNoty();
@@ -5848,6 +5848,7 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
     return;
   }
   if (rucnePozastaveno) {
+    if(typeof debugCteni==="function")debugCteni("POZASTAVENO",midi,casStisku,"stisk se nehodnotí");
     zpetnaVazba("Cvičení je pozastavené. Klikni na Pokračovat.");
     return;
   }
@@ -5865,10 +5866,14 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
       predstih = index + (stavSvg?.nastup ?? 3) - pozice;
     }
     if (hotovo || !cviceni[index]) return;
-    // Volný pohyb: okna sousedních not se nepřekrývají.
+    // Volný pohyb: mezera mezi okny musí zůstat i při pomalém tempu.
+    // Např. 35 not/min: .58 doby = 994 ms, takže opožděný stisk
+    // po ujeté notě mohl být omylem vyhodnocen jako chyba další noty.
     const volnyPohyb = typeof akademieAktivni !== "undefined" && !akademieAktivni && volba.error === "continue";
-    if (predstih > (volnyPohyb ? .58 : 1.2)) {
-      if(typeof debugCteni==="function")debugCteni("PŘÍLIŠ BRZY",midi,casStisku,"předstih="+predstih.toFixed(3));
+    const tempoCteni = Number(volba.tempo) > 0 ? Number(volba.tempo) : 60;
+    const oknoPred = volnyPohyb ? Math.min(.58,450*tempoCteni/60000) : 1.2;
+    if (predstih > oknoPred) {
+      if(typeof debugCteni==="function")debugCteni("PŘÍLIŠ BRZY",midi,casStisku,"předstih="+predstih.toFixed(3)+" · hranice="+Math.round(oknoPred*60000/tempoCteni)+" ms");
       zpetnaVazba("Počkej na další notu u modré čáry.");
       return;
     }

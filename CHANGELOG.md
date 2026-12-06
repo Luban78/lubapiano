@@ -1,3 +1,9 @@
+## 0.1.8.138 – volný trénink: ochrana před řetězením chyb
+
+- V režimu Pohyb / Pokračovat dál je předčasné okno omezeno na 450 ms, při vyšším tempu nejvýše dosavadních 0,58 rozestupu. Pozdní okno, Akademie a režim opravy beze změny.
+- Předčasné stisky po ujeté nebo chybné notě nevyhodnotí následující notu, dokud nepřijede k čáře. Diagnostika uvádí hranici okna a stisky při pauze.
+- MIDI zápisník beze změny.
+
 ## 0.1.8.137 – MIDI zápisník: oprava deploye
 
 - Volný a starší záznam nevstupuje do časovačů taktů. Zachováno průběžné ukládání a původní test izolace MIDI.
