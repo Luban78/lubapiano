@@ -365,7 +365,7 @@ test("Harmonický kvíz: správný počet stupňů a půltónů, všechny odpov�
   }
  }
  const p={zkousky:Array(LEKCE.length).fill(0)},unlock=funkce("lekceOdemcena",{LEKCE,postupAkademie:p});
- for(let i=43;i<=45;i++){assert.equal(unlock(i),false);p.zkousky[i-1]=2;assert.equal(unlock(i),true);}
+ for(let i=43;i<=45;i++){assert.equal(unlock(i),true);assert.equal(p.zkousky[i],0);assert.ok(LEKCE[i].nepovinna);}
 });
 test("Harmonický kvíz: první chyba se nezapomene, pauza a MIDI nepřeskakují otázky",()=>{
  const q={stav:null,harmonie:{cil:"Dur",vysvetleni:"4 + 3"}},n={stav:null,harmonie:{cil:"Moll",vysvetleni:"3 + 4"}};

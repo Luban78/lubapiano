@@ -2834,3 +2834,22 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
    grid-column:2;grid-row:1;align-self:center;
  }
 }
+
+/* 0.1.8.142 – učebna stupnic a úvod do akordů. */
+.scale-study{display:grid;gap:10px;padding:12px;border:1px solid #396779;border-radius:12px;min-width:0;}
+.scale-study[hidden]{display:none!important;}
+.scale-study h3,.scale-study p{margin:0;line-height:1.45;overflow-wrap:anywhere;}
+.scale-options,.scale-actions,.scale-notes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.scale-options label{display:grid;gap:4px;flex:1 1 105px;font-size:12px;}
+.scale-options select{width:100%;min-width:0;background:#173f4c;color:#eaf9fb;border:1px solid #477f8b;border-radius:8px;padding:9px 5px;}
+.scale-study svg{display:block;width:100%;height:auto;min-width:0;}
+.scale-notes button{flex:1 1 30px;min-width:0;padding:7px 3px;}
+.scale-notes .scale-current{background:#65deeb;color:#082934;}
+.scale-piano{height:112px;position:relative;overflow:hidden;border-radius:8px;background:#102e39;}
+.scale-key{position:absolute;top:0;padding:0;min-width:0;border-radius:0 0 5px 5px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;}
+.scale-key.white{height:100%;background:#eaf3f6;color:#102e39;border:1px solid #91afb8;z-index:1;}
+.scale-key.black{height:63%;background:#18252b;color:white;z-index:2;border:1px solid #101820;}
+.scale-key.scale-target{background:#65deeb;color:#082934;box-shadow:inset 0 0 0 2px #197580;}
+.scale-status{min-height:2.9em;color:#9ce7ed;font-size:13px;}
+.chord-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;}
+.chord-example{display:grid;gap:6px;padding:8px;border:1px solid #396779;border-radius:8px;}

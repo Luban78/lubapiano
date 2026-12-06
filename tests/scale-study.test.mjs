@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {test} from "node:test";
+const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+const fn=n=>{const i=js.indexOf("function "+n+"(");return new Function("return ("+js.slice(i,js.indexOf("\n}",i)+2)+")")();};
+test("Studovna: všechny běžné zápisy dur/moll, správné půltóny a diatonický pravopis",()=>{
+ const gen=fn("modelStupnice"),keys=fn("toninyStudovny");
+ for(const [d,pattern] of [["dur",[2,2,1,2,2,2,1]],["prirozena",[2,1,2,2,1,2,2]],["harmonicka",[2,1,2,2,1,3,1]],["melodicka",[2,1,2,2,2,2,1]]]){
+ const t=keys(d!=="dur");assert.equal(t.length,15);
+ for(const k of t){const a=gen(k,d);assert.equal(a.length,8);assert.deepEqual(a.slice(1).map((n,i)=>n.midi-a[i].midi),pattern);assert.ok(a.every(n=>Math.abs(n.midi-n.zaklad)<=2));assert.equal(a[7].nazev,a[0].nazev);const b=gen(k,d,true);assert.equal(b[0].midi-b[7].midi,12);if(d==="melodicka")assert.deepEqual(b.slice(1).map((n,i)=>b[i].midi-n.midi),[2,2,1,2,2,1,2]);}
+ }
+ assert.deepEqual(gen("C").map(n=>n.nazev),["C","D","E","F","G","A","H","C"]);
+ assert.deepEqual(gen("F").map(n=>n.nazev),["F","G","A","B","C","D","E","F"]);
+ assert.deepEqual(gen("fis","harmonicka").map(n=>n.nazev),["Fis","Gis","A","H","Cis","D","Eis","Fis"]);
+ assert.match(js,/volnePristupna:true/);
+});
+test("Zvuk: diagnostika zachovává samostatné hlasy, dobu puštění a typ zdroje",()=>{
+ const rows=[],map=new Map();const ctx={state:"running",currentTime:1};
+ const f=new Function("debugZvukHlasy","zapisDebug","performance","zvukovyKontext","let debugZvukId=0;return "+fn("debugZvuk").toString())(map,(...a)=>rows.push(a),{now:()=>1000},ctx);
+ const a={ctx,vzorek:true},b={ctx,vzorek:true};f("START",a,36);f("START",b,36);f("PUŠTĚNÍ",a,null);f("KONEC",a,36);
+ assert.equal(map.size,1);assert.match(rows[1][1],/stejné=2/);assert.match(rows[2][1],/midi=36/);assert.match(rows[2][1],/zdroj=vzorek/);
+});

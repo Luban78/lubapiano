@@ -1,3 +1,9 @@
+## 0.1.8.142 – stupnice, pokročilá nauka a diagnostika zvuku
+
+- Lekce 44–46 beze změny čísel, dobrovolné a samostatně dostupné v Pokročilé nauce. Lekce 46 má výklad a poslech čtyř ukázkových akordů před kvízem.
+- Studovna Stupnice: 15 zápisů dur a 15 zápisů moll (přirozená, harmonická, klasická melodická), nahoru/dolů, jednotlivé tóny, poslech a vedené dotykové hraní bez zkoušky. Prstoklad C dur; další prstoklady a MIDI trénink zatím ne.
+- Debug Hub sleduje start, puštění a konec zvukových hlasů, počet souběžných hlasů a typ zdroje, bez úpravy audio obálek.
+
 ## 0.1.8.141 – doladění lekce 38 na šířku
 
 - Odpočet přesně uprostřed, kruh 40 px, tlačítka 40 px.
