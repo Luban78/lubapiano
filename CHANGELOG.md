@@ -1,3 +1,9 @@
+## 0.1.8.144 – Stupnice: oddělený učitel a stabilní trénink
+
+- Výklad, výběr stupnice a prstoklad jsou před tréninkem; vlastní trénink bez dlouhých textů a bez popisku pod klaviaturou. Zpět z tréninku k učiteli, následně do Akademie.
+- Vlastní tlačítkové nabídky v barvách aplikace místo systémových selectů. Zachován obsah stupnic a vedené hraní.
+- Trénink používá dosavadní třídy notové osnovy a klaviatury, pevné řádky ovládání a výšku klaviatury podle orientace. Mění se pouze barvy not a krátký stav. Praktické ověření velikosti na telefonu/tabletu nutné.
+
 ## 0.1.8.143 – samostatná obrazovka Stupnice
 
 - V Akademii zůstává devátá kapitola Stupnice, ale otevře vlastní plnošířkovou obrazovku místo rozbalovacího panelu. Zpět vrací do Akademie.

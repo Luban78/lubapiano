@@ -928,7 +928,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.143";
+const DEBUG_VERZE = "0.1.8.144";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2610,52 +2610,78 @@ function modelStupnice(tonina,druh="dur",dolu=false){
 }
 function vytvorVyukuStupnic(){
   const el=(tag,txt,cls)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;if(cls)a.className=cls;return a;};
-  const box=el("section","","scale-study");
-  box.append(el("h3","Stupnice krok za krokem"),el("p","Stupnice je řada tónů od základního tónu k jeho další oktávě. Půltón je sousední klávesa (bílá nebo černá), celý tón jsou dva půltóny. Začni C dur: všechny klávesy jsou bílé. Nejdřív se dívej, poslouchej a potom hraj; žádný časový limit ani zkouška."));
-  const volby=el("div","","scale-options"),druh=el("select"),tonina=el("select"),smer=el("select");
-  for(const [v,t] of [["dur","Dur"],["prirozena","Moll přirozená"],["harmonicka","Moll harmonická"],["melodicka","Moll melodická"]]){const o=el("option",t);o.value=v;druh.append(o);}
-  for(const [v,t] of [["nahoru","Nahoru ↑"],["dolu","Dolů ↓"]]){const o=el("option",t);o.value=v;smer.append(o);}
-  for(const [t,e] of [["Druh",druh],["Tónina",tonina],["Směr",smer]]){const l=el("label",t);l.append(e);volby.append(l);}
-  box.append(volby);
-  const popis=el("p","","scale-pattern"),rada=el("p","","scale-pattern"),score=svg("svg",{viewBox:"0 0 640 160",role:"img","aria-label":"Stupnice v houslovém klíči"}),nazvy=el("div","","scale-notes"),keys=el("div","","scale-piano"),stav=el("p","","scale-status"),actions=el("div","","scale-actions");
-  stav.setAttribute("aria-live","polite");const poslech=el("button","▶ Poslechnout","secondary-button"),cvic=el("button","🎹 Hrát s nápovědou","primary-button");poslech.type=cvic.type="button";actions.append(poslech,cvic);
-  box.append(popis,score,nazvy,rada,keys,actions,stav);
-  let a=[],krok=0,aktivni=false,seq=0,casovac=null;
+  const btn=(txt,cls="secondary-button")=>{const b=el("button",txt,cls);b.type="button";return b;};
+  const box=el("section","","scale-study scale-workspace");
+  const ucitel=el("section","","scale-teacher"),hra=el("section","","scale-training");hra.hidden=true;
+  const vyklad=el("div","","scale-explanation");
+  vyklad.append(el("p","TVŮJ OSOBNÍ UČITEL","eyebrow"),el("h3","Stupnice krok za krokem"),el("p","Stupnice je řada tónů od základního tónu k jeho další oktávě. Půltón je sousední klávesa (bílá nebo černá), celý tón jsou dva půltóny. Začni C dur: všechny klávesy jsou bílé. Nejdřív se dívej, poslouchej a potom hraj; žádný časový limit ani zkouška."));
+  const volby=el("div","","scale-options"),popis=el("p","","scale-pattern"),rada=el("p","","scale-pattern"),zacni=btn("Začít trénink","primary-button");
+  const nast={druh:"dur",tonina:"C",smer:"nahoru"},druhy=[["dur","Dur"],["prirozena","Moll přirozená"],["harmonicka","Moll harmonická"],["melodicka","Moll melodická"]],smery=[["nahoru","Nahoru ↑"],["dolu","Dolů ↓"]];
+  const skupiny=[];let otevrena=null;
+  const vytvorVolbu=(id,titulek,moznosti)=>{
+    const pole=el("div","","scale-choice"),toggle=btn("","free-setting-toggle"),levy=el("span"),hodnota=el("strong"),sipka=el("span","⌄","free-setting-chevron"),nabidka=el("div","","scale-choice-options");
+    levy.append(el("small",titulek),hodnota);toggle.append(levy,sipka);toggle.setAttribute("aria-controls","scale-choice-"+id);nabidka.id="scale-choice-"+id;nabidka.setAttribute("role","group");nabidka.setAttribute("aria-label",titulek);pole.append(toggle,nabidka);volby.append(pole);
+    toggle.onclick=()=>{otevrena=otevrena===id?null:id;aktualizujVolby();};
+    skupiny.push({id,toggle,hodnota,nabidka,moznosti});
+  };
+  vytvorVolbu("druh","Druh",()=>druhy);
+  vytvorVolbu("tonina","Tónina",()=>toninyStudovny(nast.druh!=="dur").map(t=>[t,t+(nast.druh==="dur"?" dur":" moll")]));
+  vytvorVolbu("smer","Směr",()=>smery);
+  function aktualizujVolby(){
+    for(const g of skupiny){
+      const seznam=g.moznosti();g.hodnota.textContent=seznam.find(x=>x[0]===nast[g.id])?.[1]||nast[g.id];
+      const rozbaleno=otevrena===g.id;g.toggle.setAttribute("aria-expanded",String(rozbaleno));g.nabidka.hidden=!rozbaleno;g.nabidka.replaceChildren();
+      if(rozbaleno)for(const [v,t] of seznam){const b=btn(t,"segment");b.setAttribute("aria-pressed",String(nast[g.id]===v));b.onclick=()=>{nast[g.id]=v;if(g.id==="druh")nast.tonina=toninyStudovny(v!=="dur")[0];otevrena=null;aktualizujVolby();kresli();g.toggle.focus?.();};g.nabidka.append(b);}
+    }
+  }
+  ucitel.append(vyklad,volby,popis,rada,zacni);
+  // Stejné stavební prvky a rozměry klaviatury jako běžné cvičení.
+  // Učitel a trénink jsou dva oddělené pohledy, nikoli jeden rolovací formulář.
+  const cviceniBox=el("div","","practice-area scale-practice"),karta=el("div","","score-card scale-score-card"),hlavicka=el("div","","scale-training-header"),titulek=el("strong"),stav=el("span","","scale-status"),actions=el("div","","scale-actions"),poslech=btn("▶ Poslechnout"),cvic=btn("Hrát s nápovědou","primary-button");
+  stav.setAttribute("aria-live","polite");actions.append(poslech,cvic);hlavicka.append(titulek,stav,actions);
+  const holder=el("div","","sheet-holder scale-sheet-holder"),score=svg("svg",{viewBox:"0 0 640 160",class:"music-sheet",role:"group","aria-label":"Stupnice v houslovém klíči"});
+  holder.append(score);karta.append(hlavicka,holder);cviceniBox.append(karta);
+  const input=el("div","","input-card scale-input"),keys=el("div","","virtual-keyboard scale-piano");keys.setAttribute("aria-label","Dotyková klaviatura stupnice");input.append(keys);hra.append(cviceniBox,input);box.append(ucitel,hra);
+  let a=[],znacky=[],krok=0,aktivni=false,seq=0,casovac=null;
   const zastav=()=>{seq++;clearTimeout(casovac);aktivni=false;poslech.textContent="▶ Poslechnout";};
-  const doplnToniny=()=>{tonina.replaceChildren();for(const t of toninyStudovny(druh.value!=="dur")){const o=el("option",t+(druh.value==="dur"?" dur":" moll"));o.value=t;tonina.append(o);}};
   const oznac=()=>{
     for(const k of keys.children)k.classList.toggle("scale-target",aktivni&&Number(k.dataset.midi)===a[krok]?.midi);
-    for(const [i,n] of Array.from(nazvy.children).entries())n.classList.toggle("scale-current",aktivni&&i===krok);
+    for(const [i,n] of znacky.entries()){const barva=i<krok?"#6ee0b4":aktivni&&i===krok?"#65deeb":"#eaf9fb";n.hlavicka.setAttribute("fill",barva);n.stonek.setAttribute("stroke",barva);n.popisek.setAttribute("fill",barva);}
   };
   const zahraj=m=>zahrajZvukNoty(m);
-  const kresli=()=>{
-    zastav();krok=0;a=modelStupnice(tonina.value,druh.value,smer.value==="dolu");
-    if(!a.length)return;
-    const mezery=a.slice(1).map((n,i)=>Math.abs(n.midi-a[i].midi));popis.textContent="Rozestupy "+(smer.value==="dolu"?"dolů":"nahoru")+": "+mezery.map(x=>x===1?"½":x===2?"1":"1½").join(" – ")+" tónu.";
-    rada.textContent=druh.value==="dur"&&tonina.value==="C"?"Prstoklad C dur nahoru: pravá 1–2–3–1–2–3–4–5, levá 5–4–3–2–1–3–2–1; dolů obráceně.":"Značky jsou zapsané přímo u not, bez předznamenání. Prstoklad této stupnice zatím nepředepisujeme.";
-    if(druh.value==="melodicka")rada.textContent+=" Klasická melodická moll má nahoru zvýšený 6. a 7. stupeň, dolů přirozenou moll.";
-    score.replaceChildren();const top=60,r=13;
+  const prijmi=m=>{if(!aktivni)return;if(m!==a[krok]?.midi){stav.textContent="Zkus "+a[krok].nazev;return;}krok++;if(krok===a.length){aktivni=false;stav.textContent="✓ Celá stupnice";cvic.textContent="Zopakovat";}else stav.textContent="Další tón: "+a[krok].nazev;oznac();};
+  function kresli(){
+    zastav();krok=0;a=modelStupnice(nast.tonina,nast.druh,nast.smer==="dolu");if(!a.length)return;
+    const mezery=a.slice(1).map((n,i)=>Math.abs(n.midi-a[i].midi));popis.textContent="Rozestupy "+(nast.smer==="dolu"?"dolů":"nahoru")+": "+mezery.map(x=>x===1?"½":x===2?"1":"1½").join(" – ")+" tónu.";
+    rada.textContent=nast.druh==="dur"&&nast.tonina==="C"?"Prstoklad C dur nahoru: pravá 1–2–3–1–2–3–4–5, levá 5–4–3–2–1–3–2–1; dolů obráceně.":"Značky jsou zapsané přímo u not, bez předznamenání. Prstoklad této stupnice zatím nepředepisujeme.";
+    if(nast.druh==="melodicka")rada.textContent+=" Klasická melodická moll má nahoru zvýšený 6. a 7. stupeň, dolů přirozenou moll.";
+    titulek.textContent=nast.tonina+(nast.druh==="dur"?" dur":" moll")+" · "+(nast.smer==="dolu"?"↓":"↑");
+    score.replaceChildren();znacky=[];const top=60,r=13;
     for(let i=0;i<5;i++)score.append(svg("line",{x1:14,x2:626,y1:top+i*r,y2:top+i*r,stroke:"#abc2c8","stroke-width":1.4}));
     score.append(svg("text",{x:18,y:top+4.15*r,"font-size":54,fill:"#eaf9fb"},"𝄞"));
-    nazvy.replaceChildren();
     for(const [i,n] of a.entries()){
-      const q=kresliJednuNotu(n.midi,"treble",top,r,true,n);q.skupina.setAttribute("transform","translate("+(94+i*72)+" 0)");q.hlavicka.setAttribute("fill","#eaf9fb");q.stonek.setAttribute("stroke","#eaf9fb");score.append(q.skupina);
-      const b=el("button",n.nazev,"secondary-button");b.type="button";b.onclick=()=>zahraj(n.midi);nazvy.append(b);
+      const x=94+i*72,q=kresliJednuNotu(n.midi,"treble",top,r,true,n);q.skupina.setAttribute("transform","translate("+x+" 0)");q.skupina.setAttribute("role","button");q.skupina.setAttribute("tabindex","0");q.skupina.setAttribute("aria-label","Poslechnout "+n.nazev);q.skupina.addEventListener("click",()=>zahraj(n.midi));q.skupina.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();zahraj(n.midi);}});
+      const popisek=svg("text",{x,y:153,"font-size":15,"text-anchor":"middle",fill:"#eaf9fb"},n.nazev);score.append(q.skupina,popisek);znacky.push({...q,popisek});
     }
     keys.replaceChildren();const min=Math.min(...a.map(n=>n.midi)),max=Math.max(...a.map(n=>n.midi));
     let od=min;while(!BILE.has(od%12))od--;let konec=max;while(!BILE.has(konec%12))konec++;
     const bile=Array.from({length:konec-od+1},(_,i)=>od+i).filter(m=>BILE.has(m%12)),w=100/bile.length;
     for(let m=od;m<=konec;m++){
-      const bila=BILE.has(m%12),i=bile.filter(x=>x<m).length,k=el("button",bila?NAZVY[m%12]:"","scale-key "+(bila?"white":"black"));k.type="button";k.dataset.midi=String(m);k.style.left=(bila?i*w:i*w-w*.30)+"%";k.style.width=(bila?w:w*.60)+"%";k.setAttribute("aria-label",nazevNoty(m));
-      k.onclick=()=>{zahraj(m);if(!aktivni)return;if(m!==a[krok]?.midi){stav.textContent="Zkus zvýrazněnou klávesu · "+a[krok].nazev;return;}krok++;if(krok===a.length){aktivni=false;stav.textContent="✓ Celá stupnice! Můžeš si ji zopakovat nebo vybrat další.";}else stav.textContent="Další tón: "+a[krok].nazev;oznac();};keys.append(k);
+      const bila=BILE.has(m%12),i=bile.filter(x=>x<m).length,k=btn("","piano-key "+(bila?"white":"black"));k.dataset.midi=String(m);k.style.left=(bila?i*w:i*w-w*.315)+"%";k.style.width=(bila?w:w*.63)+"%";k.setAttribute("aria-label",nazevNoty(m));if(bila)k.append(el("span",NAZVY[m%12],"piano-label"));
+      const hlasy=new Map();let pointer=false;
+      k.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0||hlasy.has(e.pointerId))return;pointer=true;const hlas=vytvorZvukovyHlas(m,true);hlasy.set(e.pointerId,hlas);k.classList.add("active");try{k.setPointerCapture?.(e.pointerId);}catch{}prijmi(m);});
+      const pust=e=>{if(!hlasy.has(e.pointerId))return;ukonciDrzenyZvuk(hlasy.get(e.pointerId));hlasy.delete(e.pointerId);if(!hlasy.size)k.classList.remove("active");};
+      k.addEventListener("pointerup",pust);k.addEventListener("lostpointercapture",pust);k.addEventListener("pointercancel",e=>{pust(e);pointer=false;});
+      k.addEventListener("click",e=>{if(pointer&&e.detail!==0){pointer=false;return;}pointer=false;zahraj(m);prijmi(m);});keys.append(k);
     }
-    stav.textContent="Klikni na jednotlivé názvy tónů, poslechni si stupnici nebo začni vedené hraní.";oznac();
-  };
-  druh.onchange=()=>{doplnToniny();kresli();};tonina.onchange=smer.onchange=kresli;
-  cvic.onclick=()=>{zastav();krok=0;aktivni=true;stav.textContent="Začni tónem "+a[0].nazev;oznac();};
-  poslech.onclick=()=>{if(poslech.textContent==="■ Zastavit"){zastav();oznac();return;}zastav();oznac();const id=seq;poslech.textContent="■ Zastavit";let i=0;const hraj=()=>{if(seq!==id||!box.isConnected||!box.getClientRects().length){zastav();return;}if(i===a.length){zastav();return;}zahraj(a[i++].midi);casovac=setTimeout(hraj,650);};hraj();};
-  box.ukonciStudovnu=()=>{zastav();oznac();stav.textContent="Vyber stupnici, poslechni si ji nebo začni vedené hraní.";};
-  doplnToniny();kresli();return box;
+    pripravVzorkyKlaviatury(od,konec);stav.textContent="Připraveno";cvic.textContent="Hrát s nápovědou";oznac();
+  }
+  zacni.onclick=()=>{otevrena=null;aktualizujVolby();kresli();ucitel.hidden=true;hra.hidden=false;box.classList.add("scale-playing");ui.scalesPanel.classList.add("scale-playing");ui.scalesPanel.parentElement.scrollTop=0;cvic.focus?.();};
+  cvic.onclick=()=>{zastav();krok=0;aktivni=true;cvic.textContent="Začít znovu";stav.textContent="Začni: "+a[0].nazev;oznac();};
+  poslech.onclick=()=>{if(poslech.textContent==="■ Zastavit"){zastav();krok=0;oznac();stav.textContent="Připraveno";return;}zastav();krok=0;oznac();const id=seq;poslech.textContent="■ Zastavit";stav.textContent="Poslech";let i=0;const hraj=()=>{if(seq!==id||!box.isConnected||hra.hidden||!box.getClientRects().length){zastav();return;}if(i===a.length){zastav();krok=0;oznac();stav.textContent="Připraveno";return;}aktivni=true;krok=i;oznac();aktivni=false;zahraj(a[i++].midi);casovac=setTimeout(hraj,650);};hraj();};
+  box.zpetZeTreninku=()=>{if(hra.hidden)return false;zastav();uvolniVsechnyZvuky();krok=0;oznac();hra.hidden=true;ucitel.hidden=false;box.classList.remove("scale-playing");ui.scalesPanel.classList.remove("scale-playing");return true;};
+  box.ukonciStudovnu=()=>{box.zpetZeTreninku();zastav();};
+  aktualizujVolby();kresli();return box;
 }
 function vykresliUvodAkordu(){
   const panel=document.getElementById("chordStudy");if(!panel)return;
@@ -6828,7 +6854,7 @@ function jdiZpet() {
   else if(aktualniObrazovka==="lesson"&&typeof jeTeoretickaLekce==="function"&&jeTeoretickaLekce())zobrazObrazovku("academy");
   else if (aktualniObrazovka === "lesson" && typeof vizualniTrioly!=="undefined"&&vizualniTrioly)zavriVizualniTrioly();
   else if (aktualniObrazovka === "lesson") zobrazObrazovku("academy");
-  else if (aktualniObrazovka === "scales") zobrazObrazovku("academy");
+  else if (aktualniObrazovka === "scales") {if(!ui.scalesPanel?.firstElementChild?.zpetZeTreninku?.())zobrazObrazovku("academy");}
   else if (aktualniObrazovka === "intro") zobrazObrazovku("home");
   else if (aktualniObrazovka === "welcome") ukonciPruvodce();
   else if (aktualniObrazovka !== "home") zobrazObrazovku("home");

@@ -20,3 +20,21 @@ test("Zvuk: diagnostika zachovává samostatné hlasy, dobu puštění a typ zdr
  const a={ctx,vzorek:true},b={ctx,vzorek:true};f("START",a,36);f("START",b,36);f("PUŠTĚNÍ",a,null);f("KONEC",a,36);
  assert.equal(map.size,1);assert.match(rows[1][1],/stejné=2/);assert.match(rows[2][1],/midi=36/);assert.match(rows[2][1],/zdroj=vzorek/);
 });
+
+test("Studovna: oddělený učitel, vlastní nabídky, pevný trénink a návrat",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+ const zdroj=fn("vytvorVyukuStupnic").toString();
+ assert.doesNotMatch(zdroj,/el\("select"\)/);
+ assert.match(zdroj,/ucitel\.hidden=true;hra\.hidden=false/);
+ assert.match(zdroj,/hra\.hidden=true;ucitel\.hidden=false/);
+ assert.match(zdroj,/input\.append\(keys\)/);
+ assert.match(zdroj,/virtual-keyboard scale-piano/);
+ assert.match(zdroj,/karta\.append\(hlavicka,holder\)/);
+ assert.match(css,/\.scale-training \.virtual-keyboard\{height:clamp\(110px,37dvh,240px\)/);
+ assert.match(css,/\.scale-training \.scale-sheet-holder\{position:relative;flex:1 1 0;min-height:0;/);
+ const back=fn("jdiZpet");
+ const nav=[];let trening=true;
+ const env={ui:{settingsOverlay:{hidden:true},scalesPanel:{firstElementChild:{zpetZeTreninku(){const a=trening;trening=false;return a;}}}},aktualniObrazovka:"scales",zobrazObrazovku:x=>nav.push(x)};
+ const z=new Function("env","with(env){return "+back.toString()+";}")(env);
+ z();assert.deepEqual(nav,[]);z();assert.deepEqual(nav,["academy"]);
+});

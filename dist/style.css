@@ -2866,3 +2866,48 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .scales-panel .scale-study>svg{max-height:160px;}
  .scales-panel .scale-piano{height:clamp(90px,28dvh,150px);}
 }
+
+/* 0.1.8.144 – Stupnice: učitel oddělený od pevného tréninku. */
+.scales-panel .scale-workspace{display:block;padding:0;border:0;background:none;}
+.scale-teacher[hidden],.scale-training[hidden],.scale-choice-options[hidden]{display:none!important;}
+.scale-teacher{display:grid;gap:12px;padding:12px;border:1px solid #396779;border-radius:12px;}
+.scale-explanation{display:grid;gap:9px;}
+.scale-teacher .scale-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px;}
+.scale-choice{display:contents;}
+.scale-choice .free-setting-toggle{width:100%;min-width:0;min-height:44px;text-align:left;}
+.scale-choice .free-setting-toggle strong{font-size:clamp(11px,3.2vw,15px);overflow-wrap:anywhere;}
+.scale-choice-options{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;border:1px solid #396779;border-radius:10px;}
+.scale-choice-options .segment{min-width:0;min-height:38px;padding:4px;}
+.app-shell[data-screen="scales"]:has(.scales-panel.scale-playing) main{display:flex;flex-direction:column;overflow:hidden;}
+.scales-panel.scale-playing{display:flex;flex:1 1 0;min-height:0;max-width:none;padding:0;}
+.scales-panel.scale-playing .scale-workspace{display:flex;flex:1 1 0;min-height:0;}
+.scale-training{display:flex;flex:1 1 0;flex-direction:column;gap:8px;min-height:0;min-width:0;}
+.scale-training .scale-practice{display:flex;flex:1 1 0;min-height:0;flex-direction:column;padding:0;margin:0;}
+.scale-training .scale-score-card{display:flex;flex:1 1 0;flex-direction:column;min-height:0;}
+.scale-training-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:24px 42px;align-items:center;gap:4px;padding:6px 8px;flex:0 0 auto;}
+.scale-training-header>strong,.scale-training-header .scale-status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;}
+.scale-training-header .scale-status{min-height:0;text-align:right;}
+.scale-training-header .scale-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;height:42px;}
+.scale-training-header .scale-actions button{height:100%;min-height:0;min-width:0;padding:4px;font-size:13px;line-height:1.1;}
+.scale-training .scale-sheet-holder{position:relative;flex:1 1 0;min-height:0;}
+.scale-training .scale-sheet-holder .music-sheet{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;}
+.scale-training .scale-input{flex:0 0 auto;margin:0;padding:8px;}
+.scale-training .virtual-keyboard{height:clamp(96px,19dvh,150px);}
+.scale-training .piano-key.white{height:calc(100% - 2px);}
+.scale-training .piano-key.black{height:61%;}
+.scale-training .piano-key.scale-target{background:linear-gradient(#9bf8fa,#49bdd5);color:#062b37;}
+@media (orientation:landscape) and (max-height:650px){
+ .scale-teacher{gap:8px;}
+ .scale-teacher .scale-options{grid-template-columns:repeat(3,minmax(0,1fr));}
+ .scale-training{gap:4px;}
+ .scale-training-header{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(220px,2fr);grid-template-rows:40px;padding:2px 6px;}
+ .scale-training-header .scale-status{text-align:center;}
+ .scale-training-header .scale-actions{grid-column:3;height:40px;}
+ .scale-training .scale-input{padding:5px;}
+ .scale-training .virtual-keyboard{height:clamp(110px,37dvh,240px);}
+ .app-shell[data-screen="scales"]:has(.scales-panel.scale-playing) .topbar{padding-block:0 4px;}
+}
+@media (orientation:portrait) and (max-width:480px){
+ .scale-teacher .scale-options{grid-template-columns:1fr;}
+ .scale-choice-options{grid-row:auto;}
+}
