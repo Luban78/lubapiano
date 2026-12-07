@@ -1,3 +1,8 @@
+## 0.1.8.155 – Učitel stupnic na šířku
+
+- Výhradně landscape učitel: tři volby v horním řádku, zvětšená klaviatura a osnova vlevo, výklad vpravo s vlastním scrollováním, pevné tlačítko Začít trénink vpravo dole. Náhledy zachovávají poměr stran.
+- Zobrazení na výšku, herní logika, prstoklad a ostatní lekce beze změny.
+
 ## 0.1.8.154 – Stupnice: prstoklad a odstup popisků
 
 - Doporučený prstoklad pravé ruky pro všechny 4 druhy a 15 tónin, včetně odlišného vzestupu melodické cis/fis moll. Výklad učitele odpovídá zvolenému směru.

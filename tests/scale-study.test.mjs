@@ -261,3 +261,18 @@ test("Studovna: čitelné popisky a prstoklad bez kolize, klaviatura beze změny
  assert.match(z,/n.prstoklad.setAttribute\("fill",barva\)/);
  assert.match(z,/score.append\(q.skupina,popisek,prstoklad\)/);
 });
+
+test("Studovna: na šířku učitel ve dvou sloupcích, náhledy a výklad bez scrollování celé obrazovky",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8"),z=fn("vytvorVyukuStupnic").toString();
+ const p=css.split("/* 0.1.8.155")[1];
+ assert.match(p,/@media \(orientation:landscape\)/);
+ assert.doesNotMatch(p,/orientation:portrait|\.scale-training/);
+ assert.match(p,/\.scales-panel:not\(\.scale-playing\) \.scale-teacher\{\s*display:grid;grid-template-columns:minmax\(0,52fr\) minmax\(0,48fr\)/);
+ assert.match(p,/grid-template-rows:46px minmax\(0,0\.45fr\) minmax\(0,0\.55fr\) 44px/);
+ assert.match(p,/\.scale-options\{\s*grid-column:1\/-1;grid-row:1/);
+ assert.match(p,/\.scale-teacher-piano\{\s*grid-column:1;grid-row:2;display:block;width:100%;height:100%/);
+ assert.match(p,/\.scale-teacher-score\{\s*grid-column:1;grid-row:3\/5;display:block;width:100%;height:100%/);
+ assert.match(p,/\.scale-explanation\{\s*grid-column:2;grid-row:2\/4;min-height:0;min-width:0;\s*overflow-y:auto/);
+ assert.match(p,/> \.primary-button\{\s*grid-column:2;grid-row:4/);
+ assert.match(z,/ucitel\.append\(volby,nahledKlaviatury,nahledOsnovy,vyklad,zacni\)/);
+});

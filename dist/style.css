@@ -3059,3 +3059,44 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .scale-training .scale-choice-options .segment{border:1px solid #477f8b;border-radius:8px;}
  .scale-training .scale-choice-options .segment[aria-pressed="true"]{border-color:#65deeb;}
 }
+
+/* 0.1.8.155 – učitel stupnic na šířku: náhledy vlevo, výklad vpravo.
+   Bez zásahu do portrait nebo tréninku, pouze výklad má vlastní scroll. */
+@media (orientation:landscape){
+ .scales-panel:not(.scale-playing) .scale-teacher{
+  display:grid;grid-template-columns:minmax(0,52fr) minmax(0,48fr);
+  grid-template-rows:46px minmax(0,0.45fr) minmax(0,0.55fr) 44px;
+  gap:6px 12px;padding:8px;
+  align-items:stretch;min-height:0;min-width:0;
+ }
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-options{
+  grid-column:1/-1;grid-row:1;align-self:start;min-width:0;
+ }
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-teacher-piano{
+  grid-column:1;grid-row:2;display:block;width:100%;height:100%;
+  min-width:0;min-height:0;max-height:none;align-self:center;
+ }
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-teacher-score{
+  grid-column:1;grid-row:3/5;display:block;width:100%;height:100%;
+  min-width:0;min-height:0;max-height:none;align-self:center;
+ }
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-explanation{
+  grid-column:2;grid-row:2/4;min-height:0;min-width:0;
+  overflow-y:auto;overscroll-behavior:contain;
+ }
+ .scales-panel:not(.scale-playing) .scale-teacher > .primary-button{
+  grid-column:2;grid-row:4;width:100%;height:44px;min-height:44px;
+ }
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-choice-options .segment{
+  border:1px solid #477f8b;border-radius:8px;
+ }
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-choice-options .segment[aria-pressed="true"]{
+  border-color:#65deeb;
+ }
+}
+@media (orientation:landscape) and (max-height:650px){
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-explanation{padding:8px;}
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-teacher-copy{gap:6px;margin-top:4px;}
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-teacher-copy p{font-size:clamp(14px,2.1vw,17px);line-height:1.4;margin:0;}
+ .scales-panel:not(.scale-playing) .scale-teacher .scale-teacher-copy h3{margin:0;}
+}
