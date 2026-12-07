@@ -928,7 +928,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.147";
+const DEBUG_VERZE = "0.1.8.148";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -6531,6 +6531,12 @@ function jeLandscapeSoustredeni() {
 }
 
 function nastavPanelSoustredeni(otevrit, obnovitHru = true) {
+  // Stejné tlačítko Zavřít obsluhuje i samostatnou studovnu.
+  // Při běžném resize (obnovitHru=false) její překryv spravuje sama studovna.
+  if(typeof aktualniObrazovka!=="undefined"&&aktualniObrazovka==="scales"){
+    if(!otevrit&&obnovitHru)ui.scalesPanel?.firstElementChild?.zavriMenuStupnic?.();
+    return;
+  }
   const zobrazit = otevrit && jeLandscapeSoustredeni();
   const byloOtevreno = ui.shell.classList.contains("controls-open");
   if (zobrazit && !byloOtevreno && bezi && volba.mode === "moving") {
@@ -7396,10 +7402,7 @@ function pripravOvladani() {
   ui.scoreControlsButton.addEventListener("click", () => {
     nastavPanelSoustredeni(!ui.shell.classList.contains("controls-open"));
   });
-  ui.focusPanelClose.addEventListener("click", () => {
-    if(aktualniObrazovka==="scales"){ui.scalesPanel?.firstElementChild?.zavriMenuStupnic?.();return;}
-    nastavPanelSoustredeni(false);
-  });
+  ui.focusPanelClose.addEventListener("click", () => nastavPanelSoustredeni(false));
   ui.midi.addEventListener("click", () => void pripojMidi());
   ui.focus.addEventListener("click", () => {
     soustredeniRucne = true;

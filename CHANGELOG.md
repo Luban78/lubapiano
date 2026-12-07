@@ -1,3 +1,8 @@
+## 0.1.8.148 – sjednocení zavírání horního panelu
+
+- Obnovena původní obsluha tlačítka Zavřít; společná funkce rozlišuje studovnu stupnic a běžné cvičení. Starší orientační test opět prochází beze změny původního očekávání. Přidán test izolace studovny a resize.
+- Rozložení a obsah stupnic z 0.1.8.147 beze změny.
+
 ## 0.1.8.147 – Stupnice: jedna oktáva na výšku, soustředění na šířku
 
 - Portrait: 7 bílých a 5 černých kláves. Vedené hraní mapuje správnou klávesu na skutečnou oktávu očekávaného tónu. Landscape: původních 14 bílých a 10 černých kláves, přesná oktáva.

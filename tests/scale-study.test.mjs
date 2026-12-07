@@ -84,5 +84,5 @@ test("Studovna: skrytá horní navigace na šířku bez přepočtu plochy při o
  assert.match(z,/menu.onclick=\(\)=>nastavMenuStupnic/);
  assert.match(z,/holder.append\(score,menu\)/);
  assert.match(z,/box.zavriMenuStupnic=\(\)=>nastavMenuStupnic\(false\)/);
- assert.match(js,/aktualniObrazovka==="scales"\)\{ui.scalesPanel\?\.firstElementChild\?\.zavriMenuStupnic/);
+ assert.match(js,/aktualniObrazovka==="scales"\)\{\s*if\(!otevrit&&obnovitHru\)ui.scalesPanel\?\.firstElementChild\?\.zavriMenuStupnic/);
 });

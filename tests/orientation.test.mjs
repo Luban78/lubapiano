@@ -258,3 +258,14 @@ test("zamítnuté otočení vrátí aplikaci z fullscreen a neschová chybu", as
   assert.match(zprava, /nepovolil/i);
   assert.equal(stav.orientation, "auto");
 });
+
+test("Společné tlačítko Zavřít ve stupnicích nezasahuje do stavu běžného cvičení",()=>{
+ let zavreno=0;
+ const panel=funkce("nastavPanelSoustredeni",{
+  aktualniObrazovka:"scales",
+  ui:{scalesPanel:{firstElementChild:{zavriMenuStupnic(){zavreno++;}}}}
+ });
+ panel(false,false);assert.equal(zavreno,0,"resize obsluhuje studovna");
+ panel(false);assert.equal(zavreno,1);
+ panel(true);assert.equal(zavreno,1);
+});
