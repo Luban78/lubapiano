@@ -928,7 +928,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.149";
+const DEBUG_VERZE = "0.1.8.150";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2622,15 +2622,19 @@ function rozlozeniOsnovyStupnic(sirka,vyska){
   const leva=Math.min(100,Math.max(58,sirka*.12)),prava=sirka-15;
   return {r,top,leva,prava,krok:(prava-leva)/8,popisek:Math.min(vyska-5,top+5*r+16)};
 }
-// Stejná kompaktní klaviatura jako při čtení not: na výšku jedna,
-// na šířku dvě oktávy. Vedené hraní v jedné oktávě mapuje správnou
-// klávesu na skutečnou výšku právě čtené noty.
-function rozsahKlaviaturyStupnic(sirka,vyska){
+// Výjimka pro stupnice: na výšku skutečný rozsah od tóniky k oktávě.
+// U černé tóniky ponecháme sousední bílé klávesy, aby černé neležely
+// mimo klaviaturu. Na šířku zůstává dosavadní rozsah dvou oktáv.
+function rozsahKlaviaturyStupnic(sirka,vyska,noty=[]){
   const kompaktni=vyska>=sirka;
-  return {od:60,konec:kompaktni?71:83,bilych:kompaktni?7:14,kompaktni};
-}
-function tonDotykuStupnice(midi,ocekavany,kompaktni){
-  return kompaktni&&Number.isInteger(ocekavany)&&midi%12===ocekavany%12?ocekavany:midi;
+  if(!kompaktni)return {od:60,konec:83,bilych:14,kompaktni};
+  const bila=m=>[0,2,4,5,7,9,11].includes((m%12+12)%12);
+  let od=noty.length?Math.min(...noty.map(n=>n.midi)):60;
+  let konec=noty.length?Math.max(...noty.map(n=>n.midi)):72;
+  while(!bila(od))od--;
+  while(!bila(konec))konec++;
+  let bilych=0;for(let m=od;m<=konec;m++)if(bila(m))bilych++;
+  return {od,konec,bilych,kompaktni};
 }
 function jeSoustredeniStupnic(sirka,vyska){
   return sirka>=560&&sirka>vyska&&vyska<=650;
@@ -2683,7 +2687,7 @@ function vytvorVyukuStupnic(){
   const nastavStav=(t)=>{stav.textContent=t;stav.dataset.idle=String(t==="Připraveno");};
   const popisekCviceni=()=>kompaktni?"Zkusit":"Hrát s nápovědou";
   const oznac=()=>{
-    for(const k of keys.children)k.classList.toggle("scale-target",aktivni&&!bezNapovedy&&tonDotykuStupnice(Number(k.dataset.midi),a[krok]?.midi,kompaktni)===a[krok]?.midi);
+    for(const k of keys.children)k.classList.toggle("scale-target",aktivni&&!bezNapovedy&&Number(k.dataset.midi)===a[krok]?.midi);
     for(const [i,n] of znacky.entries()){const barva=i<krok?"#6ee0b4":aktivni&&i===krok?(chyba?"#ff9b9b":"#65deeb"):"#eaf9fb";n.hlavicka.setAttribute("fill",barva);n.stonek.setAttribute("stroke",barva);n.popisek.setAttribute("fill",barva);n.popisek.setAttribute("visibility",bezNapovedy?"hidden":"visible");}
   };
   const zahraj=m=>zahrajZvukNoty(m);
@@ -2730,15 +2734,17 @@ function vytvorVyukuStupnic(){
     uvolniKlavesy();uvolneni.length=0;keys.replaceChildren();
     const {od,konec,bilych}=rozsah;kompaktni=rozsah.kompaktni;
     keys.dataset.oktavy=kompaktni?"1":"2";
+    keys.dataset.od=String(od);keys.dataset.konec=String(konec);
     const bile=Array.from({length:konec-od+1},(_,i)=>od+i).filter(m=>BILE.has(m%12)),w=100/bilych;
     for(let m=od;m<=konec;m++){
-      const bila=BILE.has(m%12),i=bile.filter(x=>x<m).length,k=btn("","piano-key "+(bila?"white":"black"));k.dataset.midi=String(m);k.style.left=(bila?i*w:i*w-w*.315)+"%";k.style.width=(bila?w:w*.63)+"%";k.setAttribute("aria-label",nazevNoty(m));if(bila&&m%12===0)k.append(el("span","C","piano-label"));
+      const bila=BILE.has(m%12),i=bile.filter(x=>x<m).length,k=btn("","piano-key "+(bila?"white":"black"));k.dataset.midi=String(m);k.style.left=(bila?i*w:i*w-w*.315)+"%";k.style.width=(bila?w:w*.63)+"%";k.setAttribute("aria-label",nazevNoty(m));const krajni=kompaktni&&bila&&(m===od||m===konec);
+      if(bila&&(m%12===0||krajni))k.append(el("span",NAZVY[m%12],"piano-label"));
       const hlasy=new Map();let pointer=false;
       uvolneni.push(()=>{for(const hlas of hlasy.values())ukonciDrzenyZvuk(hlas);hlasy.clear();k.classList.remove("active");pointer=false;});
-      k.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0||hlasy.has(e.pointerId))return;pointer=true;const ton=tonDotykuStupnice(m,aktivni?a[krok]?.midi:null,kompaktni);const hlas=vytvorZvukovyHlas(ton,true);hlasy.set(e.pointerId,hlas);k.classList.add("active");try{k.setPointerCapture?.(e.pointerId);}catch{}prijmi(ton);});
+      k.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0||hlasy.has(e.pointerId))return;pointer=true;const ton=m;const hlas=vytvorZvukovyHlas(ton,true);hlasy.set(e.pointerId,hlas);k.classList.add("active");try{k.setPointerCapture?.(e.pointerId);}catch{}prijmi(ton);});
       const pust=e=>{if(!hlasy.has(e.pointerId))return;ukonciDrzenyZvuk(hlasy.get(e.pointerId));hlasy.delete(e.pointerId);if(!hlasy.size)k.classList.remove("active");};
       k.addEventListener("pointerup",pust);k.addEventListener("lostpointercapture",pust);k.addEventListener("pointercancel",e=>{pust(e);pointer=false;});
-      k.addEventListener("click",e=>{if(pointer&&e.detail!==0){pointer=false;return;}pointer=false;const ton=tonDotykuStupnice(m,aktivni?a[krok]?.midi:null,kompaktni);zahraj(ton);prijmi(ton);});keys.append(k);
+      k.addEventListener("click",e=>{if(pointer&&e.detail!==0){pointer=false;return;}pointer=false;const ton=m;zahraj(ton);prijmi(ton);});keys.append(k);
     }
     pripravVzorkyKlaviatury(od,konec);
   }
@@ -2753,8 +2759,8 @@ function vytvorVyukuStupnic(){
   box.zavriMenuStupnic=()=>nastavMenuStupnic(false);
   function obnovRozlozeniStupnic(){
     if(hra.hidden)return;
-    const rozsah=rozsahKlaviaturyStupnic(window.innerWidth,window.innerHeight);
-    if(!keys.children.length||kompaktni!==rozsah.kompaktni)postavKlaviaturu(rozsah);
+    const rozsah=rozsahKlaviaturyStupnic(window.innerWidth,window.innerHeight,a);
+    if(!keys.children.length||kompaktni!==rozsah.kompaktni||Number(keys.dataset.od)!==rozsah.od||Number(keys.dataset.konec)!==rozsah.konec)postavKlaviaturu(rozsah);
     if(!jeSoustredeniStupnic(window.innerWidth,window.innerHeight))nastavMenuStupnic(false);
     if(!aktivni&&!prehrava&&krok===0)cvic.textContent=popisekCviceni();
     oznac();kresliOsnovuStupnic();

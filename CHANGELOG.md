@@ -1,3 +1,9 @@
+## 0.1.8.150 – Stupnice: skutečná oktáva na výšku
+
+- Klaviatura stupnic na výšku pokrývá tóniku až její další oktávu; při sestupu zůstává ve stejném pořadí kláves. U černé tóniky přidává krajní sousední bílé klávesy pro správnou geometrii.
+- Každá klávesa přehrává a hodnotí vlastní MIDI výšku bez přemapování oktávy. Změna tóniny aktualizuje rozsah, nikoliv výšku nebo pozici klaviatury. Na šířku zůstávají dvě oktávy C4–H5.
+- Učitel, CSS, osnova a ostatní lekce beze změny.
+
 ## 0.1.8.149 – doladění stupnic na výšku
 
 - Nadpis tóniny je uprostřed nad osnovou; prázdný stav místo Připraveno. Poslech a Zkusit jsou pod osnovou nad klaviaturou, pevné řádky, výška klaviatury nezměněna.

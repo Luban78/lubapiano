@@ -50,7 +50,7 @@ test("Studovna: dvě pevné oktávy obsáhnou každou tóninu a směr",()=>{
  assert.match(z,/w=100\/bilych/);
  assert.match(z,/hlavicka\.insertBefore\(volby,actions\)/);
  assert.match(z,/ucitel\.insertBefore\(volby,popis\)/);
- assert.match(z,/if\(!keys.children.length\|\|kompaktni!==rozsah.kompaktni\)postavKlaviaturu/);
+ assert.match(z,/if\(!keys.children.length\|\|kompaktni!==rozsah.kompaktni\|\|Number\(keys.dataset.od\)!==rozsah.od\|\|Number\(keys.dataset.konec\)!==rozsah.konec\)postavKlaviaturu/);
 });
 test("Studovna: osnova využívá skutečnou plochu bez změny geometrie při změně tóniny",()=>{
  const r=fn("rozlozeniOsnovyStupnic"),a=r(800,150),b=r(340,400);
@@ -61,20 +61,48 @@ test("Studovna: osnova využívá skutečnou plochu bez změny geometrie při zm
  assert.match(z,/new ResizeObserver/);
 });
 
-test("Studovna: na výšku jedna oktáva, správná výška všech tónů a při otočení dvě",()=>{
- const gen=fn("modelStupnice"),toniny=fn("toninyStudovny"),fit=fn("stupniceProKlaviaturu"),rozsah=fn("rozsahKlaviaturyStupnic"),dotyk=fn("tonDotykuStupnice");
- assert.deepEqual(rozsah(375,834),{od:60,konec:71,bilych:7,kompaktni:true});
+test("Studovna: skutečná oktáva všech stupnic na výšku, dvě na šířku",()=>{
+ const gen=fn("modelStupnice"),toniny=fn("toninyStudovny"),fit=fn("stupniceProKlaviaturu"),rozsah=fn("rozsahKlaviaturyStupnic");
+ const r=a=>rozsah(375,834,a);
+ assert.deepEqual(r(fit(gen("C"))),{od:60,konec:72,bilych:8,kompaktni:true});
+ assert.deepEqual(r(fit(gen("G"))),{od:67,konec:79,bilych:8,kompaktni:true});
+ assert.deepEqual(r(fit(gen("Fis"))),{od:65,konec:79,bilych:9,kompaktni:true});
  assert.equal(rozsah(834,375).bilych,14);
- for(const d of ["dur","prirozena","harmonicka","melodicka"])for(const t of toniny(d!=="dur"))for(const dolu of [false,true])for(const n of fit(gen(t,d,dolu))){
-  const k=60+n.midi%12;assert.equal(dotyk(k,n.midi,true),n.midi);
-  assert.equal(dotyk(k,n.midi,false),k);
-  const spatne=60+(n.midi+1)%12;assert.equal(dotyk(spatne,n.midi,true),spatne);
+ for(const d of ["dur","prirozena","harmonicka","melodicka"])for(const t of toniny(d!=="dur")){
+  const nahoru=fit(gen(t,d)),dolu=fit(gen(t,d,true)),p=r(nahoru);
+  assert.deepEqual(p,r(dolu));
+  assert.ok(p.bilych===8||p.bilych===9);
+  assert.ok([0,2,4,5,7,9,11].includes(p.od%12));
+  assert.ok([0,2,4,5,7,9,11].includes(p.konec%12));
+  for(const a of [nahoru,dolu]){
+   assert.ok(a.every(n=>n.midi>=p.od&&n.midi<=p.konec));
+   assert.equal(Math.abs(a[7].midi-a[0].midi),12);
+   assert.equal(new Set(a.map(n=>n.midi)).size,8);
+  }
  }
- assert.equal(dotyk(60,null,true),60);
  const z=fn("vytvorVyukuStupnic").toString();
  assert.match(z,/hlasy.set\(e.pointerId,hlas\)/);
  assert.match(z,/prijmi\(ton\)/);
  assert.match(z,/uvolniKlavesy\(\);uvolneni.length=0;keys.replaceChildren\(\)/);
+ assert.doesNotMatch(z,/tonDotykuStupnice/);
+ assert.match(z,/rozsahKlaviaturyStupnic\(window.innerWidth,window.innerHeight,a\)/);
+});
+test("Studovna: skutečné dotyky G4 a G5 mají různou výšku, klik se neduplikuje",()=>{
+ const z=fn("vytvorVyukuStupnic").toString(),start=z.indexOf("  function postavKlaviaturu("),end=z.indexOf("  const uvolniKlavesy=",start);
+ const played=[],accepted=[],released=[],preload=[];
+ const keys={children:[],dataset:{},replaceChildren(){this.children=[];},append(k){this.children.push(k);}};
+ const btn=()=>({dataset:{},style:{},events:{},classList:{add(){},remove(){}},setAttribute(){},append(){},addEventListener(n,fn){this.events[n]=fn;}});
+ const postav=new Function("keys","btn","el","BILE","NAZVY","nazevNoty","vytvorZvukovyHlas","ukonciDrzenyZvuk","prijmi","zahraj","pripravVzorkyKlaviatury","let kompaktni=false;const uvolneni=[];const uvolniKlavesy=()=>uvolneni.forEach(fn=>fn());"+z.slice(start,end)+";return postavKlaviaturu;")(keys,btn,()=>({}),new Set([0,2,4,5,7,9,11]),["C","Cis","D","Dis","E","F","Fis","G","Gis","A","B","H"],String,(m)=>{played.push(m);return {m};},h=>released.push(h.m),m=>accepted.push(m),m=>played.push(m),(...p)=>preload.push(p));
+ const rozsah=fn("rozsahKlaviaturyStupnic"),gen=fn("modelStupnice");
+ postav(rozsah(375,834,gen("G")));
+ assert.equal(keys.children.length,13);
+ assert.equal(keys.children[0].dataset.midi,"67");assert.equal(keys.children[12].dataset.midi,"79");
+ for(const k of [keys.children[0],keys.children[12]]){
+  const e={pointerId:1,pointerType:"touch",detail:1};k.events.pointerdown(e);k.events.pointerup(e);k.events.click(e);
+ }
+ assert.deepEqual(played,[67,79]);assert.deepEqual(accepted,[67,79]);assert.deepEqual(released,[67,79]);assert.deepEqual(preload,[[67,79]]);
+ postav(rozsah(375,834,gen("F")));
+ assert.equal(keys.children[0].dataset.midi,"65");assert.equal(keys.children[12].dataset.midi,"77");
 });
 test("Studovna: skrytá horní navigace na šířku bez přepočtu plochy při otevření",()=>{
  const landscape=fn("jeSoustredeniStupnic"),css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8"),z=fn("vytvorVyukuStupnic").toString();
@@ -97,7 +125,7 @@ test("Studovna portrait: pevné pořadí, nadpis, obrysy a pokus bez nápovědy"
  assert.match(p,/data-idle="true"\]\{visibility:hidden/);
  assert.match(p,/scale-choice-options .segment\{\s*border:1px solid/);
  assert.match(z,/kompaktni\?"Zkusit":"Hrát s nápovědou"/);
- assert.match(z,/aktivni&&!bezNapovedy&&tonDotykuStupnice/);
+ assert.match(z,/aktivni&&!bezNapovedy&&Number\(k.dataset.midi\)===a\[krok\]\?\.midi/);
  assert.match(z,/bezNapovedy\?"hidden":"visible"/);
  assert.match(z,/bezNapovedy=kompaktni/);
  assert.match(z,/x:naVysku\?12:15/);
