@@ -124,11 +124,11 @@ test("Studovna portrait: pevné pořadí, nadpis, obrysy a pokus bez nápovědy"
  assert.match(p,/scale-actions\{\s*grid-column:1;grid-row:4/);
  assert.match(p,/data-idle="true"\]\{visibility:hidden/);
  assert.match(p,/scale-choice-options .segment\{\s*border:1px solid/);
- assert.match(z,/kompaktni\?"Zkusit":"Hrát s nápovědou"/);
+ assert.match(z,/popisekCviceni=\(\)=>"Zkusit"/);
  assert.match(z,/aktivni&&!bezNapovedy&&Number\(k.dataset.midi\)===a\[krok\]\?\.midi/);
  assert.match(z,/bezNapovedy\?"hidden":"visible"/);
- assert.match(z,/bezNapovedy=kompaktni/);
- assert.match(z,/x:naVysku\?1:11/);
+ assert.match(z,/bezNapovedy=true;chyba=false;aktivni=true/);
+ assert.match(z,/x:naVysku\?1:5/);
  assert.match(z,/x:sirka\/2,y:nadpis/);
  const r=fn("rozlozeniOsnovyStupnicNaVysku"),a=r(340,400);
  assert.equal(a.r,17);assert.equal(a.top,156);assert.ok(a.nadpis<a.top);
@@ -185,8 +185,38 @@ test("Studovna portrait: vyšší náhled kláves, široké linky a kompaktní p
  const z=fn("vytvorVyukuStupnic").toString(),css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
  assert.match(z,/nahledNaVysku\?"0 0 340 126":"0 0 340 78"/);
  assert.match(z,/nahledNaVysku\?\(bila\?122:74\):\(bila\?74:45\)/);
- assert.match(z,/x1:naVysku\?1:8,x2:naVysku\?g.prava:prava\+4/);
+ assert.match(z,/x1:1,x2:sirka-1/);
  assert.match(z,/"font-size":r\*4.5/);
  assert.match(z,/naVysku\?geometrieStupniceNaVysku/);
  assert.match(css,/@media \(orientation:portrait\)\{\s*\.scale-teacher \.scale-teacher-piano\{width:100%;height:clamp\(88px,18dvh,145px\)/);
+});
+
+test("Studovna landscape: skutečná šířka klíče, předznamenání bez překrytí a linky až k okraji",()=>{
+ const g=fn("geometrieTreninkuStupnic"),old=fn("geometriePredznamenaniStupnice"),portrait=fn("geometrieStupniceNaVysku");
+ for(const [w,r,okraj] of [[300,17,48],[340,17,50],[375,17,54],[700,14,50],[800,17,62],[1200,17,62]])for(let n=0;n<=7;n++){
+  const p=w<500?portrait(w,r,n):old(w,r,100,w-15,n),a=g(w,r,n,p,okraj);
+  assert.equal(a.prava,w-1);assert.ok(a.zacatek>okraj+8);
+  assert.ok(a.leva>=p.leva);
+  if(n)assert.ok(a.leva>=a.zacatek+(n-1)*a.krokZnaku+13);
+  assert.ok(a.krok>15);
+  assert.ok(a.leva+7.5*a.krok+12*Math.min(1,a.krok/34)<=a.prava);
+ }
+ const z=fn("vytvorVyukuStupnic").toString();
+ assert.match(z,/klic.getBBox\(\)/);
+ assert.match(z,/geometrieTreninkuStupnic\(sirka,r,pred.length,puvodni,pravyOkrajKlice\)/);
+ assert.match(z,/x1:1,x2:sirka-1/);
+ assert.match(z,/else score.append\(svg\("text",\{x:8,y:16/);
+});
+test("Studovna landscape: ovládání nahoře, název nad osnovou a stejný pokus bez nápovědy",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8"),p=css.split("/* 0.1.8.153")[1],z=fn("vytvorVyukuStupnic").toString();
+ assert.match(p,/@media \(orientation:landscape\)/);
+ assert.match(p,/grid-template-rows:44px/);
+ assert.match(p,/scale-training-header>strong\{display:none/);
+ assert.match(p,/scale-options\{grid-column:1;grid-row:1/);
+ assert.match(p,/scale-actions\{grid-column:2;grid-row:1/);
+ assert.match(p,/data-idle="true"\]\{visibility:hidden/);
+ assert.match(p,/width:calc\(100% \+ 16px\);margin-inline:-8px/);
+ assert.match(z,/cvic=btn\("Zkusit"/);
+ assert.match(z,/bezNapovedy=true;chyba=false;aktivni=true/);
+ assert.doesNotMatch(z,/Hrát s nápovědou/);
 });

@@ -3036,3 +3036,26 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .scale-teacher .scale-teacher-piano{width:100%;height:clamp(88px,18dvh,145px);}
  .scale-training .scale-sheet-holder{margin-inline:-6px;}
 }
+
+/* 0.1.8.153 – stupnice: plná šířka osnovy, jediný horní řádek na šířku.
+   Stav má vlastní pevnou překryvnou pozici a při přípravě je skrytý. */
+@media (orientation:portrait){
+ .scale-training .scale-sheet-holder{width:calc(100% + 16px);margin-inline:-8px;}
+}
+@media (orientation:landscape){
+ .scale-training .scale-training-header{
+  position:relative;grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+  grid-template-rows:44px;gap:6px;padding:2px 6px;
+ }
+ .scale-training .scale-training-header>strong{display:none;}
+ .scale-training .scale-training-header .scale-options{grid-column:1;grid-row:1;height:44px;z-index:5;}
+ .scale-training .scale-training-header .scale-actions{grid-column:2;grid-row:1;height:44px;}
+ .scale-training .scale-training-header .scale-status{
+  position:absolute;top:calc(100% + 3px);right:8px;
+  max-width:65%;font-size:12px;line-height:16px;text-align:right;pointer-events:none;
+ }
+ .scale-training .scale-status[data-idle="true"]{visibility:hidden;}
+ .scale-training .scale-sheet-holder{width:100%;margin-inline:0;}
+ .scale-training .scale-choice-options .segment{border:1px solid #477f8b;border-radius:8px;}
+ .scale-training .scale-choice-options .segment[aria-pressed="true"]{border-color:#65deeb;}
+}

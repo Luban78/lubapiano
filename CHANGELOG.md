@@ -1,3 +1,9 @@
+## 0.1.8.153 – Stupnice: čitelnější landscape trénink
+
+- V tréninku linky osnovy až k okrajům a předznamenání podle skutečné šířky houslového klíče. Velikost klíče zachována.
+- Na šířku všech pět ovládacích prvků v prvním řádku, název tóniny nad levou částí osnovy, stav Připraveno skrytý. Zpětná vazba se zobrazuje v pevném prostoru bez posunu osnovy.
+- Zkusit v obou orientacích bez názvů not a zvýraznění správné klávesy. Učitel, klaviatura, ostatní lekce a MIDI beze změny.
+
 ## 0.1.8.152 – čitelnější stupnice na výšku
 
 - Vyšší barevný náhled klaviatury učitele, zachované samostatné scrollování výkladu.
