@@ -19,7 +19,15 @@ test('Klaviatura se v rytmu řídí stejným focus rozložením jako v lekcích 
   assert.match(css, /\.app-shell\.focus \.virtual-keyboard \{ width: 100%; height: clamp\(110px, 37dvh, 240px\); \}/);
   const opravaRytmu = css.split('/* Rytmus používá již schválenou pevnou hrací plochu')[1];
   assert.ok(opravaRytmu);
-  assert.doesNotMatch(opravaRytmu, /\.virtual-keyboard|\.piano-key/);
+  // Nová studovna má vlastní klaviaturu. Povolené jsou výhradně selektory
+  // pod .scale-training; ostatní selektory zůstávají pod původní ochranou.
+  const klavesoveSelektory = [...opravaRytmu.matchAll(/^[ \t]*([^{}\n]+)\s*\{/gm)]
+    .flatMap(m => m[1].split(",").map(x => x.trim()))
+    .filter(x => /\.virtual-keyboard|\.piano-key/.test(x));
+  assert.ok(klavesoveSelektory.length > 0, "Studovna má oddělené styly klaviatury");
+  for (const selector of klavesoveSelektory) {
+    assert.match(selector, /^\.scale-training\s+\.(?:virtual-keyboard|piano-key)(?:[.\s:]|$)/, "Změna klaviatury mimo studovnu: " + selector);
+  }
   assert.match(css, /\.app-shell\.rhythm-mode \.input-hint \{ display: none; \}/);
 });
 

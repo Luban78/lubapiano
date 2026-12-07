@@ -1,3 +1,8 @@
+## 0.1.8.145 – oprava kontroly izolace klaviatury
+
+- Starší test rytmického rozložení nově kontroluje selektory: styly klaviatury v nových stupnicích jsou povolené jen pod `.scale-training`. Zásahy do běžné klaviatury zůstávají zakázané.
+- Výuka stupnic, jejich rozložení, zvuk, MIDI i ostatní lekce beze změny. Pouze test a verze nasazení.
+
 ## 0.1.8.144 – Stupnice: oddělený učitel a stabilní trénink
 
 - Výklad, výběr stupnice a prstoklad jsou před tréninkem; vlastní trénink bez dlouhých textů a bez popisku pod klaviaturou. Zpět z tréninku k učiteli, následně do Akademie.
