@@ -165,7 +165,7 @@ test("Studovna: dynamický učitel, pevné náhledy a vlastní scroll",()=>{
  assert.doesNotMatch(z,/Rozestupy |Značky jsou zapsané/);
  assert.match(css,/\.scale-teacher \.scale-explanation\{\s*display:block;flex:1 1 0;min-height:0;overflow-y:auto/);
  const gen=fn("modelStupnice"),pred=fn("predznamenaniStupnice"),zapis=fn("zapisNotyStupnice");
- const vyklad=new Function("zapisNotyStupnice","return "+fn("vykladStupnice").toString())(zapis);
+ const vyklad=new Function("zapisNotyStupnice","prstokladStupnice","return "+fn("vykladStupnice").toString())(zapis,fn("prstokladStupnice"));
  const d=vyklad("d","harmonicka",false,gen("d","harmonicka"),pred("d","harmonicka"));
  assert.equal(d.nazev,"d moll");assert.match(d.odstavce.join(" "),/sedmý stupeň/);assert.match(d.odstavce.join(" "),/Cis/);
  const g=fn("geometriePredznamenaniStupnice")(340,17,66,325,7);
@@ -219,4 +219,45 @@ test("Studovna landscape: ovládání nahoře, název nad osnovou a stejný poku
  assert.match(z,/cvic=btn\("Zkusit"/);
  assert.match(z,/bezNapovedy=true;chyba=false;aktivni=true/);
  assert.doesNotMatch(z,/Hrát s nápovědou/);
+});
+
+test("Studovna: doporučený prstoklad pravé ruky všech tónin a směrů",()=>{
+ const prsty=fn("prstokladStupnice"),gen=fn("modelStupnice"),toniny=fn("toninyStudovny"),bile=new Set([0,2,4,5,7,9,11]);
+ assert.deepEqual(prsty("C","dur"),[1,2,3,1,2,3,4,5]);
+ assert.deepEqual(prsty("F","dur"),[1,2,3,4,1,2,3,4]);
+ assert.deepEqual(prsty("Fis","dur"),[2,3,4,1,2,3,1,2]);
+ assert.deepEqual(prsty("Ges","dur"),prsty("Fis","dur"));
+ assert.deepEqual(prsty("cis","harmonicka"),[3,4,1,2,3,1,2,3]);
+ assert.deepEqual(prsty("cis","melodicka"),[2,3,1,2,3,4,1,2]);
+ assert.deepEqual(prsty("fis","melodicka",true),prsty("fis","prirozena").reverse());
+ for(const d of ["dur","prirozena","harmonicka","melodicka"])for(const t of toniny(d!=="dur"))for(const dolu of [false,true]){
+  const p=prsty(t,d,dolu),a=gen(t,d,dolu);
+  assert.equal(p.length,8,t+" "+d);
+  assert.ok(p.every(n=>Number.isInteger(n)&&n>=1&&n<=5));
+  assert.ok(p.every((n,i)=>n!==1||bile.has(a[i].midi%12)),t+" "+d+" palec");
+  if(dolu)assert.deepEqual(p,prsty(t,d==="melodicka"?"prirozena":d).reverse());
+ }
+});
+test("Studovna: čitelné popisky a prstoklad bez kolize, klaviatura beze změny",()=>{
+ const g=fn("rozlozeniPopiskuStupnic"),gen=fn("modelStupnice"),toniny=fn("toninyStudovny"),fit=fn("stupniceProKlaviaturu");
+ const vyskaNoty=new Function("NAZVY","PRIROZENE","return "+fn("vyskaNoty").toString())(["C","Cis","D","Dis","E","F","Fis","G","Gis","A","B","H"],["C","D","E","F","G","A","H"]);
+ for(const [w,h,p] of [[340,320,true],[340,400,true],[780,150,false],[780,165,false],[1200,220,false]]){
+  const b=fn(p?"rozlozeniOsnovyStupnicNaVysku":"rozlozeniOsnovyStupnic")(w,h);
+  for(const d of ["dur","prirozena","harmonicka","melodicka"])for(const t of toniny(d!=="dur")){
+   const ys=fit(gen(t,d)).map(n=>vyskaNoty(n.zaklad,"treble",b.top,b.r));
+   const a=g(b.top,b.r,h,b.popisek,p,ys);
+   assert.ok(a.popisek<=h-(p?20:5));
+   assert.ok(a.prstoklad<=h-5);
+   for(const y of ys){
+    const spod=y>=b.top+2*b.r?y+8:y+4+Math.max(34,b.r*2.9);
+    assert.ok(a.popisek-(spod-a.posun)>=14-1e-8);
+   }
+   assert.ok(a.posun>=(p?0:3));
+  }
+ }
+ const z=fn("vytvorVyukuStupnic").toString();
+ assert.match(z,/xPopisku=naVysku\?x:x-5,xPrstokladu=naVysku\?x:x\+n.nazev.length/);
+ assert.match(z,/n.popisek.setAttribute\("visibility",bezNapovedy\?"hidden":"visible"\)/);
+ assert.match(z,/n.prstoklad.setAttribute\("fill",barva\)/);
+ assert.match(z,/score.append\(q.skupina,popisek,prstoklad\)/);
 });

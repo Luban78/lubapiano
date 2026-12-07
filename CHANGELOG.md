@@ -1,3 +1,9 @@
+## 0.1.8.154 – Stupnice: prstoklad a odstup popisků
+
+- Doporučený prstoklad pravé ruky pro všechny 4 druhy a 15 tónin, včetně odlišného vzestupu melodické cis/fis moll. Výklad učitele odpovídá zvolenému směru.
+- Na výšku čísla pod názvy not, na šířku vedle názvů, osnova posunuta vzhůru. Popisky mají odstup i od nejnižších hlaviček a stonků. Při Zkusit jsou názvy skryté, prsty zůstávají viditelné jako v notách.
+- Klaviatura, tlačítka a ostatní lekce beze změny. Prstoklad je doporučení, aplikace hodnotí MIDI tóny, nikoli použitý prst.
+
 ## 0.1.8.153 – Stupnice: čitelnější landscape trénink
 
 - V tréninku linky osnovy až k okrajům a předznamenání podle skutečné šířky houslového klíče. Velikost klíče zachována.

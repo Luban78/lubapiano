@@ -928,7 +928,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.153";
+const DEBUG_VERZE = "0.1.8.154";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2687,6 +2687,26 @@ function vykresliPredznamenaniStupnice(score,predznamenani,g,top,r){
     score.append(svg("text",{x:g.zacatek+i*g.krokZnaku,y:vyskaNoty(p.midi,"treble",top,r)+r*.28,"font-size":Math.min(23,r*1.35),"font-family":"Noto Music, Segoe UI Symbol, serif","text-anchor":"middle",fill:"#eaf9fb",class:"scale-key-signature"},p.znak));
   }
 }
+// Doporučený jedno-oktávový prstoklad pravé ruky. Enharmonické
+// tóniny mají stejnou klaviaturu. Zdroj hlavních vzorů: UWF Piano
+// Proficiency Requirements, Scale Fingering Chart, a běžné školní prstoklady.
+function prstokladStupnice(tonina,druh,dolu=false){
+  const dur={C:"12312345",G:"12312345",D:"12312345",A:"12312345",E:"12312345",H:"12312345",Ces:"12312345",F:"12341234",Fis:"23412312",Ges:"23412312",Cis:"23123412",Des:"23123412",B:"41231234",Es:"31234123",As:"34123123"};
+  const moll={a:"12312345",e:"12312345",h:"12312345",d:"12312345",g:"12312345",c:"12312345",f:"12341234",fis:"34123123",cis:"34123123",gis:"34123123",as:"34123123",dis:"31234123",es:"31234123",ais:"41231234",b:"41231234"};
+  let vzor=druh==="dur"?dur[tonina]:moll[tonina];
+  if(druh==="melodicka"&&!dolu&&(tonina==="cis"||tonina==="fis"))vzor="23123412";
+  if(!vzor)return [];
+  const prsty=Array.from(vzor,Number);
+  return dolu?prsty.reverse():prsty;
+}
+// Popisky nesmí zasahovat do hlaviček ani dolů mířících stonků.
+// V landscape posouváme notový systém vzhůru, ale neměníme rozteč linek.
+function rozlozeniPopiskuStupnic(top,r,vyska,puvodniPopisek,naVysku,ys){
+  const spodek=Math.max(top+4*r,...ys.map(y=>y>=top+2*r?y+8:y+4+Math.max(34,r*2.9)));
+  const cil=Math.max(puvodniPopisek+3,spodek+14);
+  const posun=Math.max(naVysku?0:3,cil-(vyska-(naVysku?20:5)));
+  return {top:top-posun,popisek:cil-posun,prstoklad:cil-posun+(naVysku?14:0),posun};
+}
 function vykladStupnice(tonina,druh,dolu,noty,predznamenani){
   const nazev=tonina+(druh==="dur"?" dur":" moll");
   const druhNazev={dur:"durová",prirozena:"přirozená mollová",harmonicka:"harmonická mollová",melodicka:"melodická mollová"}[druh];
@@ -2700,7 +2720,8 @@ function vykladStupnice(tonina,druh,dolu,noty,predznamenani){
   const pred=predznamenani.length?("Za houslovým klíčem je "+predznamenani.length+" "+(predznamenani[0].znak==="♯"?"♯":"♭")+". Platí pro příslušné tóny ve všech oktávách."):"Za houslovým klíčem není žádné předznamenání.";
   const dodatecne=noty.filter(n=>zapisNotyStupnice(n,predznamenani).znak).map(n=>n.nazev);
   const posuvky=dodatecne.length?" V této podobě navíc sleduj posuvky u tónů "+dodatecne.join(", ")+".":"";
-  const rada=tonina==="C"&&druh==="dur"?"Pravou rukou nahoru: 1–2–3–1–2–3–4–5. Levou: 5–4–3–2–1–3–2–1. Dolů opačně.":"Na skutečném pianu hraj nejdřív pomalu jednou rukou a uvolněně; pro tuto tóninu zatím prstoklad nepředepisujeme.";
+  const prsty=prstokladStupnice(tonina,druh,dolu);
+  const rada="Doporučený prstoklad pravé ruky "+(dolu?"dolů":"nahoru")+": "+prsty.join("–")+". Číslo 1 je palec, 5 malíček. Čísla u not v tréninku označují prsty pravé ruky. Hraj pomalu a uvolněně.";
   return {nazev,odstavce:[
     nazev+" je "+druhNazev+" stupnice se základním tónem "+zaklad+". "+vysvetleni,
     "Tóny "+(dolu?"dolů":"nahoru")+": "+noty.map(n=>n.nazev).join(" – ")+".",
@@ -2752,7 +2773,7 @@ function vytvorVyukuStupnic(){
   const popisekCviceni=()=>"Zkusit";
   const oznac=()=>{
     for(const k of keys.children)k.classList.toggle("scale-target",aktivni&&!bezNapovedy&&Number(k.dataset.midi)===a[krok]?.midi);
-    for(const [i,n] of znacky.entries()){const barva=i<krok?"#6ee0b4":aktivni&&i===krok?(chyba?"#ff9b9b":"#65deeb"):"#eaf9fb";n.hlavicka.setAttribute("fill",barva);n.stonek.setAttribute("stroke",barva);n.popisek.setAttribute("fill",barva);n.popisek.setAttribute("visibility",bezNapovedy?"hidden":"visible");}
+    for(const [i,n] of znacky.entries()){const barva=i<krok?"#6ee0b4":aktivni&&i===krok?(chyba?"#ff9b9b":"#65deeb"):"#eaf9fb";n.hlavicka.setAttribute("fill",barva);n.stonek.setAttribute("stroke",barva);n.popisek.setAttribute("fill",barva);n.popisek.setAttribute("visibility",bezNapovedy?"hidden":"visible");n.prstoklad.setAttribute("fill",barva);if(n.naVysku)n.prstoklad.setAttribute("y",bezNapovedy?n.yPopisku:n.yPrstokladu);else n.prstoklad.setAttribute("x",bezNapovedy?n.x:n.xPrstokladu);}
   };
   const zahraj=m=>zahrajZvukNoty(m);
   const prijmi=m=>{
@@ -2806,7 +2827,10 @@ function vytvorVyukuStupnic(){
     const rect=holder.getBoundingClientRect(),sirka=Math.round(rect.width),vyska=Math.round(rect.height);
     if(!sirka||!vyska)return;
     const naVysku=window.innerHeight>=window.innerWidth;
-    const {r,top,leva,prava,krok:rozestup,popisek:yPopisku,nadpis}=naVysku?rozlozeniOsnovyStupnicNaVysku(sirka,vyska):rozlozeniOsnovyStupnic(sirka,vyska);
+    const {r,top:puvodniTop,leva,prava,popisek:puvodniPopisek,nadpis}=naVysku?rozlozeniOsnovyStupnicNaVysku(sirka,vyska):rozlozeniOsnovyStupnic(sirka,vyska);
+    const ys=a.map(n=>vyskaNoty(n.zaklad,"treble",puvodniTop,r));
+    const {top,popisek:yPopisku,prstoklad:yPrstokladu}=rozlozeniPopiskuStupnic(puvodniTop,r,vyska,puvodniPopisek,naVysku,ys);
+    const prsty=prstokladStupnice(nast.tonina,nast.druh,nast.smer==="dolu");
     score.setAttribute("viewBox","0 0 "+sirka+" "+vyska);
     score.replaceChildren();znacky=[];
     const nazev=nast.tonina+(nast.druh==="dur"?" dur":" moll");
@@ -2822,7 +2846,10 @@ function vytvorVyukuStupnic(){
     vykresliPredznamenaniStupnice(score,pred,g,top,r);
     for(const [i,n] of a.entries()){
       const x=g.leva+(i+.5)*g.krok,q=kresliJednuNotu(n.midi,"treble",top,r,true,zapisNotyStupnice(n,pred));q.skupina.setAttribute("transform","translate("+x+" 0) scale("+Math.min(1,g.krok/(naVysku&&!zapisNotyStupnice(n,pred).znak?26:34))+" 1)");q.skupina.setAttribute("role","button");q.skupina.setAttribute("tabindex","0");q.skupina.setAttribute("aria-label","Poslechnout "+n.nazev);q.skupina.addEventListener("click",()=>{if(!bezNapovedy)zahraj(n.midi);});q.skupina.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!bezNapovedy)zahraj(n.midi);}});
-      const popisek=svg("text",{x,y:yPopisku,"font-size":12,"text-anchor":"middle",fill:"#eaf9fb"},n.nazev);score.append(q.skupina,popisek);znacky.push({...q,popisek});
+      const xPopisku=naVysku?x:x-5,xPrstokladu=naVysku?x:x+n.nazev.length*3.3+3;
+      const popisek=svg("text",{x:xPopisku,y:yPopisku,"font-size":12,"text-anchor":"middle",fill:"#eaf9fb"},n.nazev);
+      const prstoklad=svg("text",{x:xPrstokladu,y:yPrstokladu,"font-size":11,"text-anchor":"middle",fill:"#eaf9fb",class:"scale-fingering","aria-label":"Pravá ruka, prst "+prsty[i]},String(prsty[i]??""));
+      score.append(q.skupina,popisek,prstoklad);znacky.push({...q,popisek,prstoklad,naVysku,x,xPrstokladu,yPopisku,yPrstokladu});
     }
     oznac();
   }
