@@ -1,3 +1,9 @@
+## 0.1.8.149 – doladění stupnic na výšku
+
+- Nadpis tóniny je uprostřed nad osnovou; prázdný stav místo Připraveno. Poslech a Zkusit jsou pod osnovou nad klaviaturou, pevné řádky, výška klaviatury nezměněna.
+- Na výšku Zkusit ověřuje noty bez názvů a zvýraznění správné klávesy; chybný tón lze opravit, bez časového limitu. Na šířku zatím původní vedené hraní.
+- Vlastní nabídky na výšku mají obrysy jednotlivých voleb. Houslový klíč posunut o 3 px doleva, svislá geometrie vychází z běžného cvičení. Ostatní lekce a landscape rozložení beze změny.
+
 ## 0.1.8.148 – sjednocení zavírání horního panelu
 
 - Obnovena původní obsluha tlačítka Zavřít; společná funkce rozlišuje studovnu stupnic a běžné cvičení. Starší orientační test opět prochází beze změny původního očekávání. Přidán test izolace studovny a resize.

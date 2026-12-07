@@ -2968,3 +2968,30 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .scale-training .scale-menu-toggle{display:block;position:absolute;inset:0;z-index:3;width:100%;padding:0;border:0;background:transparent;cursor:pointer;}
  .scale-training .scale-menu-toggle:focus-visible{outline:3px solid #9df1fa;outline-offset:-5px;}
 }
+
+/* 0.1.8.149 – výhradně portrait: běžné pořadí osnova, stav, tlačítka,
+   klaviatura. Výšky řádků se nemění s obsahem ani otevřením nabídky. */
+@media (orientation:portrait){
+ .scale-training .scale-score-card{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:46px minmax(0,1fr) 24px 44px;
+  gap:4px;padding:8px;
+ }
+ .scale-training .scale-training-header{display:contents;}
+ .scale-training .scale-training-header>strong{display:none;}
+ .scale-training .scale-training-header .scale-options{grid-column:1;grid-row:1;align-self:start;z-index:5;}
+ .scale-training .scale-sheet-holder{grid-column:1;grid-row:2;min-height:0;}
+ .scale-training .scale-training-header .scale-status{
+  grid-column:1;grid-row:3;text-align:center;align-self:center;line-height:20px;
+ }
+ .scale-training .scale-status[data-idle="true"]{visibility:hidden;}
+ .scale-training .scale-training-header .scale-actions{
+  grid-column:1;grid-row:4;height:44px;align-self:end;
+ }
+ .scale-training .scale-choice-options .segment,
+ .scale-teacher .scale-choice-options .segment{
+  border:1px solid #477f8b;border-radius:8px;
+ }
+ .scale-training .scale-choice-options .segment[aria-pressed="true"],
+ .scale-teacher .scale-choice-options .segment[aria-pressed="true"]{border-color:#65deeb;}
+}

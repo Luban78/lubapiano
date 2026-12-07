@@ -86,3 +86,23 @@ test("Studovna: skrytá horní navigace na šířku bez přepočtu plochy při o
  assert.match(z,/box.zavriMenuStupnic=\(\)=>nastavMenuStupnic\(false\)/);
  assert.match(js,/aktualniObrazovka==="scales"\)\{\s*if\(!otevrit&&obnovitHru\)ui.scalesPanel\?\.firstElementChild\?\.zavriMenuStupnic/);
 });
+
+test("Studovna portrait: pevné pořadí, nadpis, obrysy a pokus bez nápovědy",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8"),z=fn("vytvorVyukuStupnic").toString();
+ const p=css.split("/* 0.1.8.149")[1];
+ assert.match(p,/@media \(orientation:portrait\)/);
+ assert.match(p,/grid-template-rows:46px minmax\(0,1fr\) 24px 44px/);
+ assert.match(p,/scale-sheet-holder\{grid-column:1;grid-row:2/);
+ assert.match(p,/scale-actions\{\s*grid-column:1;grid-row:4/);
+ assert.match(p,/data-idle="true"\]\{visibility:hidden/);
+ assert.match(p,/scale-choice-options .segment\{\s*border:1px solid/);
+ assert.match(z,/kompaktni\?"Zkusit":"Hrát s nápovědou"/);
+ assert.match(z,/aktivni&&!bezNapovedy&&tonDotykuStupnice/);
+ assert.match(z,/bezNapovedy\?"hidden":"visible"/);
+ assert.match(z,/bezNapovedy=kompaktni/);
+ assert.match(z,/x:naVysku\?12:15/);
+ assert.match(z,/x:sirka\/2,y:nadpis/);
+ const r=fn("rozlozeniOsnovyStupnicNaVysku"),a=r(340,400);
+ assert.equal(a.r,17);assert.equal(a.top,156);assert.ok(a.nadpis<a.top);
+ assert.deepEqual(r(340,400),a);
+});
