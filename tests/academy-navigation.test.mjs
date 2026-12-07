@@ -99,6 +99,15 @@ test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odem
   prostredi.vykresliSeznamLekci = funkce("vykresliSeznamLekci", prostredi);
   prostredi.vykresliSeznamLekci();
 
+  const stupnice=ui.academyLessons.children[8];
+  assert.equal(stupnice.children.length,1,"Stupnice nemají rozbalovací obsah");
+  assert.equal(stupnice.children[0].attrs["aria-expanded"],undefined);
+  prostredi.zobrazObrazovku=(obrazovka)=>otevrene.push(obrazovka);
+  stupnice.children[0].events.click();
+  assert.deepEqual(otevrene,["scales"]);
+  otevrene.length=0;
+  assert.equal(prostredi.otevrenaKapitola,null);
+  assert.deepEqual(ulozeno,[]);
   const rytmus=ui.academyLessons.children[3].children[0];
   assert.equal(rytmus.children[2].textContent,"0/18 ✓");
   const bonusy=ui.academyLessons.children[6].children[0];

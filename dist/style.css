@@ -2853,3 +2853,16 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .scale-status{min-height:2.9em;color:#9ce7ed;font-size:13px;}
 .chord-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;}
 .chord-example{display:grid;gap:6px;padding:8px;border:1px solid #396779;border-radius:8px;}
+
+/* 0.1.8.143 – Stupnice jako vlastní obrazovka uvnitř Akademie. */
+.app-shell[data-screen="scales"]{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+.app-shell[data-screen="scales"] .topbar{flex:0 0 auto;}
+.app-shell[data-screen="scales"] main{flex:1;min-height:0;display:block;overflow-y:auto;overscroll-behavior:contain;}
+.scales-panel{width:100%;max-width:1000px;margin:0 auto;padding-bottom:8px;min-width:0;}
+.scales-panel[hidden]{display:none!important;}
+.scales-panel .scale-study{width:100%;box-sizing:border-box;}
+@media (orientation:landscape) and (min-width:560px){
+ .scales-panel .scale-study{padding:10px;gap:8px;}
+ .scales-panel .scale-study>svg{max-height:160px;}
+ .scales-panel .scale-piano{height:clamp(90px,28dvh,150px);}
+}

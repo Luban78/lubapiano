@@ -195,6 +195,7 @@ const ui = {
   inputCard: document.getElementById("inputCard"),
   practiceTitle: document.getElementById("practiceTitle"),
   academyPanel: document.getElementById("academyPanel"),
+  scalesPanel: document.getElementById("scalesPanel"),
   academyLessons: document.getElementById("academyLessons"),
   academyLead: document.getElementById("academyLead"),
   academyIntro: document.getElementById("academyIntro"),
@@ -927,7 +928,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.142";
+const DEBUG_VERZE = "0.1.8.143";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2412,7 +2413,7 @@ function nastavKlicAktualniLekce() {
 function vytvorObsahKapitoly(kapitola, dostupne, priprava) {
   const obsah = document.createElement("div");
   obsah.className = "academy-chapter-content";
-  if(kapitola.studovna){if(typeof vytvorVyukuStupnic==="function")obsah.append(vytvorVyukuStupnic());return obsah;}
+  if(kapitola.studovna)return obsah;
   if (priprava) {
     const zprava = document.createElement("p");
     zprava.className = "academy-coming";
@@ -2495,7 +2496,7 @@ function vykresliSeznamLekci() {
     if ((priprava||kapitola.studovna) && filtrLekci !== "all") return;
     if (!priprava && !kapitola.studovna && !dostupne.length) return;
     pocetViditelnych += 1;
-    const rozbalena = otevrenaKapitola === kapitola.id;
+    const rozbalena = !kapitola.studovna && otevrenaKapitola === kapitola.id;
     const kapitolaElement = document.createElement("section");
     kapitolaElement.className = rozbalena ? "academy-chapter is-open" : "academy-chapter";
     if (priprava) kapitolaElement.classList.add("is-coming");
@@ -2503,8 +2504,8 @@ function vykresliSeznamLekci() {
     const nadpis = document.createElement("button");
     nadpis.type = "button";
     nadpis.className = "academy-chapter-toggle";
-    nadpis.setAttribute("aria-expanded", String(rozbalena));
-    nadpis.setAttribute("aria-controls", `academy-chapter-${kapitola.id}`);
+    if(kapitola.studovna){nadpis.setAttribute("aria-label","Stupnice – otevřít samostatnou výuku");}
+    else{nadpis.setAttribute("aria-expanded", String(rozbalena));nadpis.setAttribute("aria-controls", `academy-chapter-${kapitola.id}`);}
     const symbol = document.createElement("span");
     symbol.className = kapitola.id === "oba" ? "academy-chapter-symbol is-both" : "academy-chapter-symbol";
     symbol.setAttribute("aria-hidden", "true");
@@ -2523,9 +2524,10 @@ function vykresliSeznamLekci() {
     const sipka = document.createElement("span");
     sipka.className = "academy-chapter-chevron";
     sipka.setAttribute("aria-hidden", "true");
-    sipka.textContent = rozbalena ? "⌃" : "⌄";
+    sipka.textContent = kapitola.studovna?"›":rozbalena ? "⌃" : "⌄";
     nadpis.append(symbol, leva, prava, sipka);
     nadpis.addEventListener("click", () => {
+      if(kapitola.studovna){zobrazObrazovku("scales");return;}
       otevrenaKapitola = rozbalena ? null : kapitola.id;
       if (filtrLekci === "all") {
         navigaceAkademie.otevrenaKapitola = otevrenaKapitola;
@@ -2534,6 +2536,7 @@ function vykresliSeznamLekci() {
       vykresliSeznamLekci();
       ui.academyLessons.querySelector?.(`#academy-chapter-${kapitola.id}`)?.previousSibling?.focus({preventScroll: true});
     });
+    if(kapitola.studovna){kapitolaElement.append(nadpis);ui.academyLessons.append(kapitolaElement);return;}
     const obsah = vytvorObsahKapitoly(kapitola, dostupne, priprava);
     obsah.id = `academy-chapter-${kapitola.id}`;
     obsah.hidden = !rozbalena;
@@ -2651,6 +2654,7 @@ function vytvorVyukuStupnic(){
   druh.onchange=()=>{doplnToniny();kresli();};tonina.onchange=smer.onchange=kresli;
   cvic.onclick=()=>{zastav();krok=0;aktivni=true;stav.textContent="Začni tónem "+a[0].nazev;oznac();};
   poslech.onclick=()=>{if(poslech.textContent==="■ Zastavit"){zastav();oznac();return;}zastav();oznac();const id=seq;poslech.textContent="■ Zastavit";let i=0;const hraj=()=>{if(seq!==id||!box.isConnected||!box.getClientRects().length){zastav();return;}if(i===a.length){zastav();return;}zahraj(a[i++].midi);casovac=setTimeout(hraj,650);};hraj();};
+  box.ukonciStudovnu=()=>{zastav();oznac();stav.textContent="Vyber stupnici, poslechni si ji nebo začni vedené hraní.";};
   doplnToniny();kresli();return box;
 }
 function vykresliUvodAkordu(){
@@ -6542,10 +6546,10 @@ function nastavNahled(pocet) {
 
 // Navigace je pouze prezentační vrstva. Lekce, MIDI, generátor a
 // localStorage zůstávají stejné jako před rozdělením dlouhé stránky.
-const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress", "intro", "welcome", "stats"];
+const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress", "intro", "welcome", "stats", "scales"];
 const NAZVY_OBRAZOVEK = {
   home: "", academy: "🎓 Akademie", lesson: "🎓 Tvoje lekce", intro: "🎹 Lekce 0", welcome: "Vítej",
-  free: "🎹 Volný trénink", play: "🎼 Cvičení", progress: "📊 Můj pokrok", stats: "📈 Statistiky",
+  free: "🎹 Volný trénink", play: "🎼 Cvičení", progress: "📊 Můj pokrok", stats: "📈 Statistiky", scales: "♫ Stupnice",
 };
 
 function pripravRozlozeni() {
@@ -6765,6 +6769,7 @@ function vykresliStatistiky(){
 }
 function zobrazObrazovku(obrazovka) {
   if (!OBRAZOVKY.includes(obrazovka)) return;
+  if(aktualniObrazovka==="scales"&&obrazovka!=="scales")ui.scalesPanel?.firstElementChild?.ukonciStudovnu?.();
   if(obrazovka!=="lesson"&&typeof zavriVizualniTrioly==="function")zavriVizualniTrioly();
   if (aktualniObrazovka === "play" && obrazovka !== "play") {
     if(typeof zastavCasovyTrenink==="function")zastavCasovyTrenink();
@@ -6787,6 +6792,7 @@ function zobrazObrazovku(obrazovka) {
     intro: ui.introPanel?[ui.introPanel]:[],
     welcome: ui.welcomePanel?[ui.welcomePanel]:[],
     stats: ui.statsPanel?[ui.statsPanel]:[],
+    scales: ui.scalesPanel?[ui.scalesPanel]:[],
   })) for (const uzel of uzly) uzel.hidden = jmeno !== obrazovka;
   const doma = obrazovka === "home";
   const hra = obrazovka === "play";
@@ -6799,6 +6805,7 @@ function zobrazObrazovku(obrazovka) {
   if (obrazovka === "progress") vykresliPokrok();
   if (obrazovka === "academy" && typeof vykresliSeznamLekci === "function") vykresliSeznamLekci();
   if (obrazovka === "stats" && typeof vykresliStatistiky==="function") vykresliStatistiky();
+  if(obrazovka==="scales"&&ui.scalesPanel&&!ui.scalesPanel.firstElementChild)ui.scalesPanel.append(vytvorVyukuStupnic());
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
   if (obrazovka === "lesson" && typeof aktualizujRaduPrstokladu==="function")aktualizujRaduPrstokladu();
@@ -6821,6 +6828,7 @@ function jdiZpet() {
   else if(aktualniObrazovka==="lesson"&&typeof jeTeoretickaLekce==="function"&&jeTeoretickaLekce())zobrazObrazovku("academy");
   else if (aktualniObrazovka === "lesson" && typeof vizualniTrioly!=="undefined"&&vizualniTrioly)zavriVizualniTrioly();
   else if (aktualniObrazovka === "lesson") zobrazObrazovku("academy");
+  else if (aktualniObrazovka === "scales") zobrazObrazovku("academy");
   else if (aktualniObrazovka === "intro") zobrazObrazovku("home");
   else if (aktualniObrazovka === "welcome") ukonciPruvodce();
   else if (aktualniObrazovka !== "home") zobrazObrazovku("home");

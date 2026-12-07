@@ -1,3 +1,9 @@
+## 0.1.8.143 – samostatná obrazovka Stupnice
+
+- V Akademii zůstává devátá kapitola Stupnice, ale otevře vlastní plnošířkovou obrazovku místo rozbalovacího panelu. Zpět vrací do Akademie.
+- Učebna vzniká pouze při prvním otevření, nikoli dvakrát při kreslení Akademie. Při odchodu ukončí plánovaný poslech a vedené hraní, výběr stupnice zůstává během relace.
+- Domů, ostatní kapitoly, výuka a pokrok beze změny.
+
 ## 0.1.8.142 – stupnice, pokročilá nauka a diagnostika zvuku
 
 - Lekce 44–46 beze změny čísel, dobrovolné a samostatně dostupné v Pokročilé nauce. Lekce 46 má výklad a poslech čtyř ukázkových akordů před kvízem.

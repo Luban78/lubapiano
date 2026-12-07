@@ -304,11 +304,11 @@ test("Hudební cesta zobrazuje skutečné dokončení, rekord a dostupnost lekc�
 });
 
 test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
-  const nazvy = ["home", "academy", "lesson", "free", "play", "progress"];
+  const nazvy = ["home", "academy", "lesson", "free", "play", "progress", "scales"];
   const uzel = () => ({hidden: true});
   const ui = {
     homePanel: uzel(), academyPanel: uzel(), lessonPanel: uzel(), freePanel: uzel(),
-    progressPanel: uzel(), practiceArea: uzel(), inputCard: uzel(),
+    progressPanel: uzel(), practiceArea: uzel(), inputCard: uzel(), scalesPanel: {hidden:true, firstElementChild:null, append(x){this.firstElementChild=x;}},
     back: uzel(), pageHeading: {hidden: true, textContent: ""},
     rotate: uzel(), focus: uzel(),
     shell: {dataset: {}, classList: {contains: () => false}},
@@ -318,7 +318,7 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
   let zrusenyCasovac = null;
   const kontext = {
     OBRAZOVKY: nazvy,
-    NAZVY_OBRAZOVEK: {home: "", academy: "Akademie", lesson: "Lekce", free: "Volný", play: "Hra", progress: "Pokrok"},
+    NAZVY_OBRAZOVEK: {home: "", academy: "Akademie", lesson: "Lekce", free: "Volný", play: "Hra", progress: "Pokrok", scales:"Stupnice"},
     ui, aktualniObrazovka: "home", bezi: true, spusteno: true,
     casovacVysledku: null,
     clearTimeout: (id) => { zrusenyCasovac = id; },
@@ -327,6 +327,7 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
     uvolniVsechnyZvuky: () => { zastavenychZvuku += 1; },
     vykresliDomov: () => {}, vykresliPokrok: () => {}, aktualizujShrnutiNastaveni: () => {},
     zavriVolnaPole: () => {}, zajistiVolnePole: () => {},
+    vytvorVyukuStupnic: () => ({ukonciStudovnu(){this.ukonceno=true;}}),
     vykresliOsnovu: () => {}, vytvorKlaviaturu: () => {}, prepniOdpoved: () => {},
     requestAnimationFrame: (fn) => fn(), window: {scrollTo: () => {}},
   };
@@ -335,6 +336,16 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
   assert.equal(ui.academyPanel.hidden, false);
   assert.equal(ui.homePanel.hidden, true);
   assert.equal(ui.practiceArea.hidden, true);
+  zobraz("scales");
+  assert.equal(ui.scalesPanel.hidden,false);
+  assert.equal(ui.academyPanel.hidden,true);
+  const studovna=ui.scalesPanel.firstElementChild;
+  assert.ok(studovna);
+  zobraz("academy");
+  assert.equal(studovna.ukonceno,true);
+  assert.equal(ui.scalesPanel.hidden,true);
+  zobraz("scales");
+  assert.equal(ui.scalesPanel.firstElementChild,studovna);
   zobraz("lesson");
   assert.equal(ui.lessonPanel.hidden, false);
   zobraz("play");
@@ -447,4 +458,12 @@ test("Ukončit vyžaduje výslovné potvrzení a spustí odchod teprve po něm",
   assert.equal(kontext.potvrdilUkonceni, true);
   assert.equal(zavreniDialogu, 1);
   assert.equal(zpet, 1);
+});
+
+test("Zpět ze Stupnic vrací do Akademie, nikoli Domů",()=>{
+ const akce=[];
+ nactiFunkci("jdiZpet",{ui:{settingsOverlay:{hidden:true}},aktualniObrazovka:"scales",zobrazObrazovku:x=>akce.push(x)})();
+ assert.deepEqual(akce,["academy"]);
+ assert.match(html,/id="scalesPanel"/);
+ assert.match(css,/\.app-shell\[data-screen="scales"\] main\{[^}]*overflow-y:auto/);
 });
