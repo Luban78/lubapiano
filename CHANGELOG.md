@@ -1,3 +1,9 @@
+## 0.1.8.147 – Stupnice: jedna oktáva na výšku, soustředění na šířku
+
+- Portrait: 7 bílých a 5 černých kláves. Vedené hraní mapuje správnou klávesu na skutečnou oktávu očekávaného tónu. Landscape: původních 14 bílých a 10 černých kláves, přesná oktáva.
+- Na krátkém landscape je horní navigace skrytá, klepnutí do osnovy ji zobrazí jako překryv, tlačítko Zavřít ji skryje. Pět ovládacích prvků stupnic zůstává přístupných. Otočení zachová postup.
+- Větší prostor pro osnovu a rezervu pod pomocnými linkami. Ostatní lekce a MIDI zápisník beze změny.
+
 ## 0.1.8.146 – Stupnice: stálé ovládání a normální klaviatura
 
 - Druh, tónina a směr jsou dostupné v tréninku bez návratu k učiteli. Ohraničené vlastní nabídky se překrývají přes obsah, neposouvají osnovu. Na šířku sdílejí řádek s poslechem a hraním.

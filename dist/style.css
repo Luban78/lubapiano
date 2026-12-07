@@ -2946,3 +2946,25 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .scale-training-header .scale-actions button{font-size:12px;}
  .scale-training .scale-choice-options{grid-template-columns:repeat(5,minmax(0,1fr));}
 }
+
+/* 0.1.8.147 – stupnice: stejný soustředěný landscape jako čtení not.
+   Horní navigace je překryvná, nikoli součást výšky notové plochy.
+   Pět ovládacích prvků stupnic zůstává stále dostupných. */
+@media (orientation:landscape) and (min-width:560px) and (max-height:650px){
+ .app-shell[data-screen="scales"]:has(.scales-panel.scale-playing){
+  position:relative;width:100%;max-width:none;
+  padding-top:max(2px,env(safe-area-inset-top));
+  padding-bottom:max(3px,env(safe-area-inset-bottom));
+  padding-inline:max(5px,env(safe-area-inset-left)) max(5px,env(safe-area-inset-right));
+ }
+ .app-shell[data-screen="scales"]:has(.scales-panel.scale-playing) .topbar{
+  display:none;position:absolute;top:max(4px,env(safe-area-inset-top));
+  left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));
+  z-index:25;padding:4px;border:2px solid #7ce5ed;border-radius:12px;
+  background:rgba(8,39,50,.96);box-shadow:0 4px 18px #0008;
+ }
+ .app-shell[data-screen="scales"].scale-menu-open:has(.scales-panel.scale-playing) .topbar{display:flex;}
+ .app-shell[data-screen="scales"].scale-menu-open .topbar .focus-panel-close{display:inline-flex;}
+ .scale-training .scale-menu-toggle{display:block;position:absolute;inset:0;z-index:3;width:100%;padding:0;border:0;background:transparent;cursor:pointer;}
+ .scale-training .scale-menu-toggle:focus-visible{outline:3px solid #9df1fa;outline-offset:-5px;}
+}

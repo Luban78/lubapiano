@@ -46,11 +46,11 @@ test("Studovna: dvě pevné oktávy obsáhnou každou tóninu a směr",()=>{
   assert.deepEqual(b.map(n=>n.midi-n.zaklad),a.map(n=>n.midi-n.zaklad));
  }
  const z=fn("vytvorVyukuStupnic").toString();
- assert.match(z,/const od=60,konec=83/);
- assert.match(z,/w=100\/14/);
+ assert.deepEqual(fn("rozsahKlaviaturyStupnic")(834,375),{od:60,konec:83,bilych:14,kompaktni:false});
+ assert.match(z,/w=100\/bilych/);
  assert.match(z,/hlavicka\.insertBefore\(volby,actions\)/);
  assert.match(z,/ucitel\.insertBefore\(volby,popis\)/);
- assert.match(z,/if\(!hra.hidden&&!keys.children.length\)postavKlaviaturu/);
+ assert.match(z,/if\(!keys.children.length\|\|kompaktni!==rozsah.kompaktni\)postavKlaviaturu/);
 });
 test("Studovna: osnova využívá skutečnou plochu bez změny geometrie při změně tóniny",()=>{
  const r=fn("rozlozeniOsnovyStupnic"),a=r(800,150),b=r(340,400);
@@ -59,4 +59,30 @@ test("Studovna: osnova využívá skutečnou plochu bez změny geometrie při zm
  const z=fn("vytvorVyukuStupnic").toString();
  assert.match(z,/score\.setAttribute\("viewBox","0 0 "\+sirka\+" "\+vyska\)/);
  assert.match(z,/new ResizeObserver/);
+});
+
+test("Studovna: na výšku jedna oktáva, správná výška všech tónů a při otočení dvě",()=>{
+ const gen=fn("modelStupnice"),toniny=fn("toninyStudovny"),fit=fn("stupniceProKlaviaturu"),rozsah=fn("rozsahKlaviaturyStupnic"),dotyk=fn("tonDotykuStupnice");
+ assert.deepEqual(rozsah(375,834),{od:60,konec:71,bilych:7,kompaktni:true});
+ assert.equal(rozsah(834,375).bilych,14);
+ for(const d of ["dur","prirozena","harmonicka","melodicka"])for(const t of toniny(d!=="dur"))for(const dolu of [false,true])for(const n of fit(gen(t,d,dolu))){
+  const k=60+n.midi%12;assert.equal(dotyk(k,n.midi,true),n.midi);
+  assert.equal(dotyk(k,n.midi,false),k);
+  const spatne=60+(n.midi+1)%12;assert.equal(dotyk(spatne,n.midi,true),spatne);
+ }
+ assert.equal(dotyk(60,null,true),60);
+ const z=fn("vytvorVyukuStupnic").toString();
+ assert.match(z,/hlasy.set\(e.pointerId,hlas\)/);
+ assert.match(z,/prijmi\(ton\)/);
+ assert.match(z,/uvolniKlavesy\(\);uvolneni.length=0;keys.replaceChildren\(\)/);
+});
+test("Studovna: skrytá horní navigace na šířku bez přepočtu plochy při otevření",()=>{
+ const landscape=fn("jeSoustredeniStupnic"),css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8"),z=fn("vytvorVyukuStupnic").toString();
+ assert.equal(landscape(834,375),true);assert.equal(landscape(375,834),false);assert.equal(landscape(1200,800),false);
+ assert.match(css,/\.app-shell\[data-screen="scales"\]:has\(\.scales-panel.scale-playing\) \.topbar\{\s*display:none;position:absolute/);
+ assert.match(css,/scale-menu-open:has\(\.scales-panel.scale-playing\) \.topbar\{display:flex;/);
+ assert.match(z,/menu.onclick=\(\)=>nastavMenuStupnic/);
+ assert.match(z,/holder.append\(score,menu\)/);
+ assert.match(z,/box.zavriMenuStupnic=\(\)=>nastavMenuStupnic\(false\)/);
+ assert.match(js,/aktualniObrazovka==="scales"\)\{ui.scalesPanel\?\.firstElementChild\?\.zavriMenuStupnic/);
 });
