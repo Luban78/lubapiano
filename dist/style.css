@@ -3030,3 +3030,9 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .scale-teacher .scale-teacher-score{height:72px;}
  .scale-teacher{gap:4px;padding:6px;}
 }
+
+/* 0.1.8.152 – pouze na výšku: vyšší náhled kláves a širší notová plocha. */
+@media (orientation:portrait){
+ .scale-teacher .scale-teacher-piano{width:100%;height:clamp(88px,18dvh,145px);}
+ .scale-training .scale-sheet-holder{margin-inline:-6px;}
+}

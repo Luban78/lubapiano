@@ -1,3 +1,8 @@
+## 0.1.8.152 – čitelnější stupnice na výšku
+
+- Vyšší barevný náhled klaviatury učitele, zachované samostatné scrollování výkladu.
+- V tréninku linky osnovy až k okraji, klíč posunut doleva bez zmenšení výšky, kompaktnější předznamenání, širší noty. Samostatná geometrie na výšku; landscape, tóny, klaviatura tréninku a ostatní lekce beze změny.
+
 ## 0.1.8.151 – Stupnice: předznamenání a osobní učitel
 
 - Správné předznamenání dur a moll za klíčem; dodatečné posuvky harmonické a melodické moll zůstávají u not. Opraven základní tón As/as.

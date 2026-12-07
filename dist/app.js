@@ -928,7 +928,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.151";
+const DEBUG_VERZE = "0.1.8.152";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2666,6 +2666,13 @@ function geometriePredznamenaniStupnice(sirka,r,leva,prava,pocet){
   const zacatekNot=Math.max(leva,zacatek+pocet*krokZnaku+10);
   return {zacatek,krokZnaku,leva:zacatekNot,krok:(prava-zacatekNot)/8};
 }
+// Portrait: zachovat čitelnou výšku klíče a not, šetřit jen vodorovný prostor.
+function geometrieStupniceNaVysku(sirka,r,pocet){
+  const zacatek=Math.max(43,5+r*2.9),krokZnaku=Math.min(8.5,Math.max(6.5,r*.5));
+  const prava=sirka-2;
+  const leva=Math.max(56,pocet?zacatek+(pocet-1)*krokZnaku+13:zacatek);
+  return {zacatek,krokZnaku,leva,prava,krok:(prava-leva)/8};
+}
 function vykresliPredznamenaniStupnice(score,predznamenani,g,top,r){
   for(const [i,p] of predznamenani.entries()){
     score.append(svg("text",{x:g.zacatek+i*g.krokZnaku,y:vyskaNoty(p.midi,"treble",top,r)+r*.28,"font-size":Math.min(23,r*1.35),"font-family":"Noto Music, Segoe UI Symbol, serif","text-anchor":"middle",fill:"#eaf9fb",class:"scale-key-signature"},p.znak));
@@ -2759,7 +2766,10 @@ function vytvorVyukuStupnic(){
     if(!hra.hidden)obnovRozlozeniStupnic();
     nastavStav("Připraveno");cvic.textContent=popisekCviceni();oznac();
   }
+  let nahledNaVysku=null;
   function kresliNahledUcitel(){
+    nahledNaVysku=window.innerHeight>=window.innerWidth;
+    nahledKlaviatury.setAttribute("viewBox",nahledNaVysku?"0 0 340 126":"0 0 340 78");
     const pred=predznamenaniStupnice(nast.tonina,nast.druh);
     const obsah=vykladStupnice(nast.tonina,nast.druh,nast.smer==="dolu",a,pred);
     textUcitel.replaceChildren(el("h3",obsah.nazev),...obsah.odstavce.map(t=>el("p",t)));vyklad.scrollTop=0;
@@ -2767,7 +2777,7 @@ function vytvorVyukuStupnic(){
     const {od,konec,bilych}=rozsahKlaviaturyStupnic(375,834,a),bile=Array.from({length:konec-od+1},(_,i)=>od+i).filter(m=>BILE.has(m%12)),w=336/bilych;
     for(const bila of [true,false])for(let m=od;m<=konec;m++){
       if(BILE.has(m%12)!==bila)continue;
-      const i=bile.filter(x=>x<m).length,x=2+(bila?i*w:i*w-w*.315),sirka=bila?w:w*.63,vyska=bila?74:45,n=a.find(n=>n.midi===m),tonika=m===a[0].midi||m===a.at(-1).midi;
+      const i=bile.filter(x=>x<m).length,x=2+(bila?i*w:i*w-w*.315),sirka=bila?w:w*.63,vyska=nahledNaVysku?(bila?122:74):(bila?74:45),n=a.find(n=>n.midi===m),tonika=m===a[0].midi||m===a.at(-1).midi;
       nahledKlaviatury.append(svg("rect",{x,y:2,width:sirka,height:vyska,rx:3,fill:n?(tonika?"#65deeb":"#6ee0b4"):(bila?"#eaf3f6":"#18252b"),stroke:bila?"#91afb8":"#10202a","stroke-width":1}));
       if(n)nahledKlaviatury.append(svg("text",{x:x+sirka/2,y:vyska-5,"font-size":bila?11:10,"font-weight":700,"text-anchor":"middle",fill:"#082934"},n.nazev));
     }
@@ -2791,12 +2801,12 @@ function vytvorVyukuStupnic(){
     score.setAttribute("viewBox","0 0 "+sirka+" "+vyska);
     score.replaceChildren();znacky=[];
     if(naVysku)score.append(svg("text",{x:sirka/2,y:nadpis,"font-size":18,"font-weight":700,"text-anchor":"middle",fill:"#eaf9fb"},nast.tonina+(nast.druh==="dur"?" dur":" moll")));
-    const pred=predznamenaniStupnice(nast.tonina,nast.druh),g=geometriePredznamenaniStupnice(sirka,r,leva,prava,pred.length);
-    for(let i=0;i<5;i++)score.append(svg("line",{x1:8,x2:prava+4,y1:top+i*r,y2:top+i*r,stroke:"#abc2c8","stroke-width":1.35}));
-    score.append(svg("text",{x:naVysku?8:11,y:top+4.15*r,"font-size":r*4.5,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eaf9fb"},"𝄞"));
+    const pred=predznamenaniStupnice(nast.tonina,nast.druh),g=naVysku?geometrieStupniceNaVysku(sirka,r,pred.length):geometriePredznamenaniStupnice(sirka,r,leva,prava,pred.length);
+    for(let i=0;i<5;i++)score.append(svg("line",{x1:naVysku?1:8,x2:naVysku?g.prava:prava+4,y1:top+i*r,y2:top+i*r,stroke:"#abc2c8","stroke-width":1.35}));
+    score.append(svg("text",{x:naVysku?1:11,y:top+4.15*r,"font-size":r*4.5,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eaf9fb"},"𝄞"));
     vykresliPredznamenaniStupnice(score,pred,g,top,r);
     for(const [i,n] of a.entries()){
-      const x=g.leva+(i+.5)*g.krok,q=kresliJednuNotu(n.midi,"treble",top,r,true,zapisNotyStupnice(n,pred));q.skupina.setAttribute("transform","translate("+x+" 0) scale("+Math.min(1,g.krok/34)+" 1)");q.skupina.setAttribute("role","button");q.skupina.setAttribute("tabindex","0");q.skupina.setAttribute("aria-label","Poslechnout "+n.nazev);q.skupina.addEventListener("click",()=>{if(!bezNapovedy)zahraj(n.midi);});q.skupina.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!bezNapovedy)zahraj(n.midi);}});
+      const x=g.leva+(i+.5)*g.krok,q=kresliJednuNotu(n.midi,"treble",top,r,true,zapisNotyStupnice(n,pred));q.skupina.setAttribute("transform","translate("+x+" 0) scale("+Math.min(1,g.krok/(naVysku&&!zapisNotyStupnice(n,pred).znak?26:34))+" 1)");q.skupina.setAttribute("role","button");q.skupina.setAttribute("tabindex","0");q.skupina.setAttribute("aria-label","Poslechnout "+n.nazev);q.skupina.addEventListener("click",()=>{if(!bezNapovedy)zahraj(n.midi);});q.skupina.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!bezNapovedy)zahraj(n.midi);}});
       const popisek=svg("text",{x,y:yPopisku,"font-size":12,"text-anchor":"middle",fill:"#eaf9fb"},n.nazev);score.append(q.skupina,popisek);znacky.push({...q,popisek});
     }
     oznac();
@@ -2837,7 +2847,7 @@ function vytvorVyukuStupnic(){
     oznac();kresliOsnovuStupnic();
   }
   if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(obnovRozlozeniStupnic);observer.observe(holder);}
-  window.addEventListener("resize",obnovRozlozeniStupnic);
+  window.addEventListener("resize",()=>{obnovRozlozeniStupnic();if(a.length&&nahledNaVysku!==(window.innerHeight>=window.innerWidth))kresliNahledUcitel();});
   zacni.onclick=()=>{otevrena=null;aktualizujVolby();hlavicka.insertBefore(volby,actions);ucitel.hidden=true;hra.hidden=false;box.classList.add("scale-playing");ui.scalesPanel.classList.add("scale-playing");ui.scalesPanel.parentElement.scrollTop=0;kresli();cvic.focus?.();};
   cvic.onclick=()=>{zastav();uvolniKlavesy();krok=0;bezNapovedy=kompaktni;chyba=false;aktivni=true;cvic.textContent="Začít znovu";nastavStav(bezNapovedy?"0/"+a.length:"Začni: "+a[0].nazev);oznac();};
   poslech.onclick=()=>{

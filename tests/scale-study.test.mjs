@@ -128,7 +128,7 @@ test("Studovna portrait: pevné pořadí, nadpis, obrysy a pokus bez nápovědy"
  assert.match(z,/aktivni&&!bezNapovedy&&Number\(k.dataset.midi\)===a\[krok\]\?\.midi/);
  assert.match(z,/bezNapovedy\?"hidden":"visible"/);
  assert.match(z,/bezNapovedy=kompaktni/);
- assert.match(z,/x:naVysku\?8:11/);
+ assert.match(z,/x:naVysku\?1:11/);
  assert.match(z,/x:sirka\/2,y:nadpis/);
  const r=fn("rozlozeniOsnovyStupnicNaVysku"),a=r(340,400);
  assert.equal(a.r,17);assert.equal(a.top,156);assert.ok(a.nadpis<a.top);
@@ -171,4 +171,22 @@ test("Studovna: dynamický učitel, pevné náhledy a vlastní scroll",()=>{
  const g=fn("geometriePredznamenaniStupnice")(340,17,66,325,7);
  assert.ok(g.leva>g.zacatek+6*g.krokZnaku);
  assert.ok(g.krok>20);
+});
+
+test("Studovna portrait: vyšší náhled kláves, široké linky a kompaktní předznamenání bez zmenšení not",()=>{
+ const g=fn("geometrieStupniceNaVysku"),old=fn("geometriePredznamenaniStupnice");
+ for(const sirka of [300,340,375])for(let n=0;n<=7;n++){
+  const a=g(sirka,17,n),b=old(sirka,17,66,sirka-15,n);
+  assert.equal(a.prava,sirka-2);assert.ok(a.krok>b.krok);
+  assert.ok(a.krokZnaku<b.krokZnaku);
+  if(n)assert.ok(a.leva>=a.zacatek+(n-1)*a.krokZnaku+13);
+  assert.ok(a.leva+7.5*a.krok+9*Math.min(1,a.krok/26)<=a.prava);
+ }
+ const z=fn("vytvorVyukuStupnic").toString(),css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+ assert.match(z,/nahledNaVysku\?"0 0 340 126":"0 0 340 78"/);
+ assert.match(z,/nahledNaVysku\?\(bila\?122:74\):\(bila\?74:45\)/);
+ assert.match(z,/x1:naVysku\?1:8,x2:naVysku\?g.prava:prava\+4/);
+ assert.match(z,/"font-size":r\*4.5/);
+ assert.match(z,/naVysku\?geometrieStupniceNaVysku/);
+ assert.match(css,/@media \(orientation:portrait\)\{\s*\.scale-teacher \.scale-teacher-piano\{width:100%;height:clamp\(88px,18dvh,145px\)/);
 });
