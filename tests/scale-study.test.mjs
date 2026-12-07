@@ -49,7 +49,7 @@ test("Studovna: dvě pevné oktávy obsáhnou každou tóninu a směr",()=>{
  assert.deepEqual(fn("rozsahKlaviaturyStupnic")(834,375),{od:60,konec:83,bilych:14,kompaktni:false});
  assert.match(z,/w=100\/bilych/);
  assert.match(z,/hlavicka\.insertBefore\(volby,actions\)/);
- assert.match(z,/ucitel\.insertBefore\(volby,popis\)/);
+ assert.match(z,/ucitel\.insertBefore\(volby,nahledKlaviatury\)/);
  assert.match(z,/if\(!keys.children.length\|\|kompaktni!==rozsah.kompaktni\|\|Number\(keys.dataset.od\)!==rozsah.od\|\|Number\(keys.dataset.konec\)!==rozsah.konec\)postavKlaviaturu/);
 });
 test("Studovna: osnova využívá skutečnou plochu bez změny geometrie při změně tóniny",()=>{
@@ -128,9 +128,47 @@ test("Studovna portrait: pevné pořadí, nadpis, obrysy a pokus bez nápovědy"
  assert.match(z,/aktivni&&!bezNapovedy&&Number\(k.dataset.midi\)===a\[krok\]\?\.midi/);
  assert.match(z,/bezNapovedy\?"hidden":"visible"/);
  assert.match(z,/bezNapovedy=kompaktni/);
- assert.match(z,/x:naVysku\?12:15/);
+ assert.match(z,/x:naVysku\?8:11/);
  assert.match(z,/x:sirka\/2,y:nadpis/);
  const r=fn("rozlozeniOsnovyStupnicNaVysku"),a=r(340,400);
  assert.equal(a.r,17);assert.equal(a.top,156);assert.ok(a.nadpis<a.top);
  assert.deepEqual(r(340,400),a);
+});
+
+test("Studovna: předznamenání a dodatečné posuvky všech tónin",()=>{
+ const gen=fn("modelStupnice"),toniny=fn("toninyStudovny"),pred=fn("predznamenaniStupnice"),zapis=fn("zapisNotyStupnice");
+ assert.equal(gen("As")[0].midi,68);
+ assert.equal(gen("as","prirozena")[0].midi,68);
+ assert.deepEqual(pred("Ges","dur").map(p=>p.midi),[71,76,69,74,67,72]);
+ assert.deepEqual(pred("G","dur"),[{midi:77,znak:"♯"}]);
+ assert.equal(pred("Cis","dur").length,7);
+ assert.equal(pred("as","prirozena").length,7);
+ for(const d of ["dur","prirozena","harmonicka","melodicka"])for(const t of toniny(d!=="dur"))for(const dolu of [false,true]){
+  const a=gen(t,d,dolu),p=pred(t,d),z=a.map(n=>zapis(n,p));
+  const pocet=d==="harmonicka"?1:d==="melodicka"&&!dolu?2:0;
+  assert.equal(z.filter(n=>n.znak).length,pocet,t+" "+d+" "+dolu);
+  assert.deepEqual(z.map(n=>n.midi),a.map(n=>n.midi));
+  for(const [i,n] of z.entries()){
+   const znak=p.find(x=>x.midi%12===n.zaklad%12)?.znak||null;
+   assert.equal(n.znak==="♮"?null:n.znak||znak,a[i].znak);
+  }
+ }
+ assert.equal(zapis(gen("d","harmonicka")[6],pred("d","harmonicka")).znak,"♯");
+ assert.equal(zapis(gen("g","harmonicka")[6],pred("g","harmonicka")).znak,"♯");
+ assert.equal(zapis(gen("es","harmonicka")[6],pred("es","harmonicka")).znak,"♮");
+});
+test("Studovna: dynamický učitel, pevné náhledy a vlastní scroll",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8"),z=fn("vytvorVyukuStupnic").toString();
+ assert.match(z,/ucitel\.append\(volby,nahledKlaviatury,nahledOsnovy,vyklad,zacni\)/);
+ assert.match(z,/vyklad\.scrollTop=0/);
+ assert.match(z,/x1:8,x2:prava\+4/);
+ assert.doesNotMatch(z,/Rozestupy |Značky jsou zapsané/);
+ assert.match(css,/\.scale-teacher \.scale-explanation\{\s*display:block;flex:1 1 0;min-height:0;overflow-y:auto/);
+ const gen=fn("modelStupnice"),pred=fn("predznamenaniStupnice"),zapis=fn("zapisNotyStupnice");
+ const vyklad=new Function("zapisNotyStupnice","return "+fn("vykladStupnice").toString())(zapis);
+ const d=vyklad("d","harmonicka",false,gen("d","harmonicka"),pred("d","harmonicka"));
+ assert.equal(d.nazev,"d moll");assert.match(d.odstavce.join(" "),/sedmý stupeň/);assert.match(d.odstavce.join(" "),/Cis/);
+ const g=fn("geometriePredznamenaniStupnice")(340,17,66,325,7);
+ assert.ok(g.leva>g.zacatek+6*g.krokZnaku);
+ assert.ok(g.krok>20);
 });

@@ -1,3 +1,9 @@
+## 0.1.8.151 – Stupnice: předznamenání a osobní učitel
+
+- Správné předznamenání dur a moll za klíčem; dodatečné posuvky harmonické a melodické moll zůstávají u not. Opraven základní tón As/as.
+- Učitel: tři volby vedle sebe, barevná klaviatura, notový náhled a výklad pro každou tóninu, druh a směr; scrolluje jen výklad. Tréninková klaviatura a ostatní lekce beze změny.
+- Linky osnovy prodlouženy o 4 px na obou stranách, klíč posunut doleva, prostor pro předznamenání.
+
 ## 0.1.8.150 – Stupnice: skutečná oktáva na výšku
 
 - Klaviatura stupnic na výšku pokrývá tóniku až její další oktávu; při sestupu zůstává ve stejném pořadí kláves. U černé tóniky přidává krajní sousední bílé klávesy pro správnou geometrii.
