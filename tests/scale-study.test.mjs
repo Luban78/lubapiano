@@ -38,3 +38,25 @@ test("Studovna: oddělený učitel, vlastní nabídky, pevný trénink a návrat
  const z=new Function("env","with(env){return "+back.toString()+";}")(env);
  z();assert.deepEqual(nav,[]);z();assert.deepEqual(nav,["academy"]);
 });
+
+test("Studovna: dvě pevné oktávy obsáhnou každou tóninu a směr",()=>{
+ const gen=fn("modelStupnice"),toniny=fn("toninyStudovny"),fit=fn("stupniceProKlaviaturu");
+ for(const d of ["dur","prirozena","harmonicka","melodicka"])for(const t of toniny(d!=="dur"))for(const dolu of [false,true]){
+  const a=gen(t,d,dolu),b=fit(a);assert.ok(b.every(n=>n.midi>=60&&n.midi<=83));
+  assert.deepEqual(b.map(n=>n.midi-n.zaklad),a.map(n=>n.midi-n.zaklad));
+ }
+ const z=fn("vytvorVyukuStupnic").toString();
+ assert.match(z,/const od=60,konec=83/);
+ assert.match(z,/w=100\/14/);
+ assert.match(z,/hlavicka\.insertBefore\(volby,actions\)/);
+ assert.match(z,/ucitel\.insertBefore\(volby,popis\)/);
+ assert.match(z,/if\(!hra.hidden&&!keys.children.length\)postavKlaviaturu/);
+});
+test("Studovna: osnova využívá skutečnou plochu bez změny geometrie při změně tóniny",()=>{
+ const r=fn("rozlozeniOsnovyStupnic"),a=r(800,150),b=r(340,400);
+ assert.ok(a.prava-a.leva>680);assert.ok(a.r>=13);assert.equal(b.r,17);
+ assert.deepEqual(r(800,150),a);assert.ok(a.popisek<=145);
+ const z=fn("vytvorVyukuStupnic").toString();
+ assert.match(z,/score\.setAttribute\("viewBox","0 0 "\+sirka\+" "\+vyska\)/);
+ assert.match(z,/new ResizeObserver/);
+});

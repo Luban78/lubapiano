@@ -2911,3 +2911,38 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .scale-teacher .scale-options{grid-template-columns:1fr;}
  .scale-choice-options{grid-row:auto;}
 }
+
+/* 0.1.8.146 – volby stále dostupné, pevné dvě oktávy a osnova 1:1. */
+.scale-workspace .scale-choice .free-setting-toggle{
+ border:1px solid #477f8b;border-radius:10px;background:#173f4c;
+ min-height:44px;padding:5px 8px;gap:4px;
+}
+.scale-workspace .scale-choice .free-setting-toggle>span:first-child{gap:2px;}
+.scale-workspace .scale-choice .free-setting-toggle small{font-size:11px;}
+.scale-workspace .scale-choice .free-setting-toggle strong{font-size:13px;line-height:1.1;}
+.scale-training .scale-options{
+ position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:5px;min-width:0;grid-column:1/-1;
+}
+.scale-training .scale-choice-options{
+ position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;
+ grid-row:auto;background:#103542;box-shadow:0 6px 16px #0007;
+ max-height: min(45dvh,260px);overflow-y:auto;
+}
+.scale-training-header{grid-template-rows:20px 46px 42px;}
+.scale-training-header .scale-options{grid-row:2;}
+.scale-training-header .scale-actions{grid-row:3;}
+.scale-training .piano-key .piano-label{left:0;right:0;width:100%;text-align:center;}
+.scale-training .scale-sheet-holder .music-sheet{display:block;width:100%;height:100%;max-height:none;}
+@media (orientation:landscape) and (max-height:650px){
+ .scale-training-header{
+  grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+  grid-template-rows:18px 44px;gap:2px 6px;padding:2px 6px;
+ }
+ .scale-training-header .scale-status{text-align:right;}
+ .scale-training-header .scale-options{grid-column:1;grid-row:2;height:44px;}
+ .scale-training-header .scale-actions{grid-column:2;grid-row:2;height:44px;}
+ .scale-training .scale-choice .free-setting-toggle{height:44px;min-height:44px;padding:3px 6px;}
+ .scale-training-header .scale-actions button{font-size:12px;}
+ .scale-training .scale-choice-options{grid-template-columns:repeat(5,minmax(0,1fr));}
+}

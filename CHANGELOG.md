@@ -1,3 +1,9 @@
+## 0.1.8.146 – Stupnice: stálé ovládání a normální klaviatura
+
+- Druh, tónina a směr jsou dostupné v tréninku bez návratu k učiteli. Ohraničené vlastní nabídky se překrývají přes obsah, neposouvají osnovu. Na šířku sdílejí řádek s poslechem a hraním.
+- Pevné dvě oktávy C4–H5 (14 bílých kláves), změna stupnice nepřestavuje klávesy. Ces se přehrává o oktávu výš. Popisky C jsou vycentrované.
+- Osnova používá skutečný rozměr SVG s přepočtem při otočení, nikoli pevný poměr 640×160. Stejná geometrie při změně stupnice či zpětné vazby. Ostatní lekce a MIDI beze změny.
+
 ## 0.1.8.145 – oprava kontroly izolace klaviatury
 
 - Starší test rytmického rozložení nově kontroluje selektory: styly klaviatury v nových stupnicích jsou povolené jen pod `.scale-training`. Zásahy do běžné klaviatury zůstávají zakázané.
