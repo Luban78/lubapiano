@@ -3105,3 +3105,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 #pairStudy svg{display:block;width:100%;height:auto;max-height:180px;}
 #pairStudy button{width:100%;}
 #pairStudy[hidden]{display:none!important;}
+
+/* Lekce 47: pauza viditelná i při skrytém horním panelu. */
+#pairResume{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);min-height:44px;min-width:145px;box-shadow:0 0 0 8px #0b303ee6;}
+#pairResume[hidden]{display:none!important;}

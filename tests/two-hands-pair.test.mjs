@@ -36,3 +36,24 @@ test("Dvojice: skutečná konstrukce klaviatury, původní rozsahy a evidence dv
  assert.equal(t.stisky[0][0],48);assert.equal(t.stisky[1][0],64);assert.equal(t.stisky[0][1],false);
  l.handlery.pointerup({pointerId:1});r.handlery.pointercancel({pointerId:2});assert.equal(t.drzene.size,0);
 });
+
+test("Dvojice: odpověď přes skutečný vstup na výšku i na šířku, pauza a pokračování",()=>{
+ const a=js.indexOf("function odpovez(midi"),b=js.indexOf("\n}",a)+2,kod=js.slice(a,b);
+ for(const [w,h] of [[375,834],[834,375]]){
+  const n={midi:64,druhaMidi:48},d=new Set(),logs=[];
+  const ctx={window:{innerWidth:w,innerHeight:h},volba:{mode:"bars",error:"continue"},spusteno:true,hotovo:false,rucnePozastaveno:false,bezi:true,cekamNaOpravu:false,index:0,cviceni:[n,{midi:67,druhaMidi:48}],CELKEM:2,midiAktivni:new Set(),dotykDvojiceAktivni:d,jeLekceDvojic:()=>true,odpovedNaPar:()=>{throw Error("starý režim");},odpovedNaDvojici:fn("odpovedNaDvojici"),nazevNoty:String,sediNota:(a,b)=>a===b,zpetnaVazba:m=>logs.push(m),zmenaStatistik(){},posunNot(){},konciCviceni(){},debugCteni:(...a)=>logs.push(a)};
+  const f=new Function("ctx","with(ctx){return ("+kod+")}")(ctx);
+  d.add("dotyk:1");f(48,false,"dotyk:1");assert.equal(ctx.index,0);
+  d.add("dotyk:2");f(64,false,"dotyk:2");assert.equal(ctx.index,1);assert.equal(n.stav,"ok");
+  d.clear();ctx.rucnePozastaveno=true;ctx.bezi=false;d.add("dotyk:3");f(48,false,"dotyk:3");d.add("dotyk:4");f(67,false,"dotyk:4");assert.equal(ctx.index,1);
+  ctx.rucnePozastaveno=false;ctx.bezi=true;d.clear();d.add("dotyk:5");f(48,false,"dotyk:5");d.add("dotyk:6");f(67,false,"dotyk:6");assert.equal(ctx.index,2);
+ }
+});
+test("Dvojice: tlačítko pokračování reaguje na stav hry a orientace nevyvolá pauzu",()=>{
+ const a=js.indexOf("function aktualizujPauzuDvojic("),b=js.indexOf("\n}",a)+2,button={hidden:true};
+ const ctx={document:{getElementById:()=>button},jeLekceDvojic:()=>true,spusteno:true,hotovo:false,rucnePozastaveno:true};
+ const f=new Function("ctx","with(ctx){return ("+js.slice(a,b)+")}")(ctx);
+ f();assert.equal(button.hidden,false);ctx.rucnePozastaveno=false;f();assert.equal(button.hidden,true);ctx.rucnePozastaveno=true;ctx.hotovo=true;f();assert.equal(button.hidden,true);
+ assert.match(js,/if \(zTlacitka && bezi && !\(typeof jeLekceDvojic/);
+ assert.doesNotMatch(js,/if\(dvojice&&identifikator.startsWith\("dotyk:"\)&&window.innerWidth<=window.innerHeight\)/);
+});

@@ -1,3 +1,9 @@
+## 0.1.8.158 – Lekce 47: orientace a viditelné pokračování
+
+- Dotykové dvojice fungují v obou orientacích. Na šířku zůstává pohodlnější klaviatura.
+- Otočení tlačítkem a změna soustředění již u této bezčasové lekce nepozastavují hru. Skutečná pauza má viditelné tlačítko Pokračovat přímo na osnově, bezpečné pozastavení při skrytí aplikace nebo otevření modalu zůstává.
+- Diagnostika uvádí držené dotyky a změny pauzy, uvolnění ruší čekající první dotyk. Funkční testy vstupu v obou orientacích, pauzy a pokračování.
+
 ## 0.1.8.157 – Oprava klaviatury a testů lekce 47
 
 - Opraveno umístění příznaku dvojic přímo v konstrukci klaviatury, zachovány původní rozsahy pro všechny ostatní lekce a volný trénink.
