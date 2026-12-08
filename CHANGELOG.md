@@ -1,3 +1,8 @@
+## 0.1.8.160 – Čitelný výklad souhry na malé obrazovce
+
+- V lekci 47 se posouvá celý obsah učitelovy karty, nikoli pouze text. Osnova, zvuková ukázka i vysvětlení jsou dostupné v obou orientacích. Na šířku kompaktnější náhled.
+- Trenér, spodní tlačítka a samotný trénink zůstávají beze změny. Selektor platí jen při viditelné ukázce dvojic.
+
 ## 0.1.8.159 – Souhra: nové fráze a automatické otočení
 
 - Lekce 47 generuje novou dvacetidvojicovou frázi při každém tréninku i zkoušce. Pravá ruka má jednoduchý pohyb melodie, levá opakovaný bas. Bezprostředně předchozí zadání se neopakuje.

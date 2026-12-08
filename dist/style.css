@@ -3109,3 +3109,28 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 /* Lekce 47: pauza viditelná i při skrytém horním panelu. */
 #pairResume{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);min-height:44px;min-width:145px;box-shadow:0 0 0 8px #0b303ee6;}
 #pairResume[hidden]{display:none!important;}
+
+/* 0.1.8.160 – výklad dvojic: jeden scroll pro text i celou názornou ukázku.
+   Rám lekce, trenér a spodní akce zůstávají na svých místech. */
+.app-shell[data-screen="lesson"] #lessonPanel .academy-guide:has(> #pairStudy:not([hidden])){
+  min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;touch-action:pan-y;
+  scrollbar-color:#5da6b1 #092b36;
+}
+.app-shell[data-screen="lesson"] #lessonPanel .academy-guide:has(> #pairStudy:not([hidden])) > *{
+  flex-shrink:0;
+}
+.app-shell[data-screen="lesson"] #lessonPanel .academy-guide:has(> #pairStudy:not([hidden])) > #academyCoach{
+  flex:0 0 auto;overflow:visible;min-height:auto;
+}
+.app-shell[data-screen="lesson"] #pairStudy{
+  flex:0 0 auto;align-content:start;
+}
+@media (orientation:landscape){
+ .app-shell[data-screen="lesson"] #lessonPanel .academy-guide:has(> #pairStudy:not([hidden])){
+  gap:10px;
+ }
+ .app-shell[data-screen="lesson"] #pairStudy svg{
+  max-height:150px;
+ }
+}
