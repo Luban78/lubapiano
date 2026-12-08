@@ -30,7 +30,7 @@ test("Dynamika: běžná hlasitost vzorku se nemění, ukázka má vlastní ampl
 test("Dynamika: volba mění značku, výklad i zvuk; stop a odchod ruší čekající tón",async()=>{
  const uzel=()=>({children:[],attrs:{},textContent:"",append(...d){this.children.push(...d)},replaceChildren(...d){this.children=d},setAttribute(k,v){this.attrs[k]=v}});
  const hrane=[];let stop=0;let id=0;const casovace=new Map();
- const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:()=>uzel(),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)casovace.set(++id,f);return id;},clearTimeout(i){casovace.delete(i)},vytvorZvukovyHlas:(...a)=>{hrane.push(a);return {}},ukonciDrzenyZvuk:()=>stop++};
+ const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:()=>uzel(),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),modelArtikulace:fn("modelArtikulace"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)casovace.set(++id,f);return id;},clearTimeout(i){casovace.delete(i)},vytvorZvukovyHlas:(...a)=>{hrane.push(a);return {}},ukonciDrzenyZvuk:()=>stop++};
  const box=fn("vytvorVyukuVyrazu",ctx)(),[temata,volby,demo,vyklad]=box.children[0].children;
  const [nadpis,osnova,stav,poslech]=demo.children;
  assert.match(nadpis.textContent,/Piano/);assert.equal(volby.children.length,8);
@@ -44,4 +44,31 @@ test("Dynamika: volba mění značku, výklad i zvuk; stop a odchod ruší čeka
  assert.deepEqual(hrane.slice(2).map(a=>a[0]),[64,65,67,65]);
  assert.deepEqual(hrane.slice(2).map(a=>a[2]),[.24,.40,.58,.77]);
  assert.match(stav.textContent,/dokončen/);
+});
+
+test("Artikulace: pět variant, stejná doba nástupu a různé délky nebo důraz",()=>{
+ const a=fn("modelArtikulace")();assert.deepEqual(Array.from(a,x=>x.id),["legato","staccato","tenuto","accent","portato"]);
+ const [l,s,t,k,p]=a;assert.ok(l.drzeni===600&&t.drzeni+t.dozvuk*1000===600);
+ assert.ok(s.drzeni<p.drzeni&&p.drzeni<t.drzeni);
+ for(const x of a){assert.ok(x.drzeni>0&&x.drzeni<=600);assert.equal(x.sily.length,4);}
+ assert.ok(k.sily[0]>k.sily[1]&&k.sily[2]>k.sily[3]);
+ for(const x of [l,s,t,p])assert.ok(x.sily.every(y=>y===.55));
+});
+test("Artikulace: změna tématu, značky, skutečné délky ukázky a zastavení",async()=>{
+ const uzel=(tag,attrs={})=>({tag,children:[],attrs,textContent:"",append(...d){this.children.push(...d)},replaceChildren(...d){this.children=d},setAttribute(k,v){this.attrs[k]=v}});
+ const played=[],released=[],timers=new Map();let id=0,now=0;
+ const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:(t,a)=>uzel(t,a),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),modelArtikulace:fn("modelArtikulace"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)timers.set(++id,{f,at:now+ms});return id;},clearTimeout(i){timers.delete(i)},vytvorZvukovyHlas:(...a)=>{played.push([now,...a]);return {}},ukonciDrzenyZvuk:(_,r)=>released.push([now,r])};
+ const box=fn("vytvorVyukuVyrazu",ctx)(),[temata,volby,demo,vyklad]=box.children[0].children,[dyn,art]=temata.children[1].children,[nadpis,osnova,stav,poslech]=demo.children;
+ const marks=()=>osnova.children.map(x=>x.attrs["data-articulation"]).filter(Boolean);
+ art.onclick();assert.equal(volby.children.length,5);assert.match(nadpis.textContent,/Legato/);assert.deepEqual(marks(),["slur"]);
+ for(const [index,expected] of [[1,["dot","dot","dot","dot"]],[2,["tenuto","tenuto","tenuto","tenuto"]],[3,["accent","accent"]],[4,["slur","dot","dot","dot","dot"]]]){volby.children[index].onclick();assert.deepEqual(marks(),expected);}
+ for(const [index,hold] of [[0,600],[1,230],[2,565],[3,480],[4,420]]){
+   now=0;played.length=0;released.length=0;volby.children[index].onclick();await poslech.onclick();
+   while(timers.size){const [i,t]=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];timers.delete(i);now=t.at;t.f();}
+   assert.deepEqual(played.map(a=>a[0]),[0,600,1200,1800]);
+   assert.deepEqual(played.map(a=>a[1]),[64,65,67,65]);
+   assert.deepEqual(released.map(a=>a[0]),[hold,hold+600,hold+1200,hold+1800]);assert.match(stav.textContent,/dokončen/);
+ }
+ volby.children[1].onclick();await poslech.onclick();dyn.onclick();assert.equal(timers.size,0);assert.equal(volby.children.length,8);assert.match(nadpis.textContent,/Piano/);
+ art.onclick();assert.match(nadpis.textContent,/Staccato/);await poslech.onclick();box.ukonciStudovnu();assert.equal(timers.size,0);
 });

@@ -3177,3 +3177,20 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .expression-demo svg{height:100%;min-height:0;}
  .expression-copy{grid-column:2;grid-row:3;}
 }
+
+/* 0.1.8.167 – artikulace ve stejné studovně, bez přetékání popisků */
+.expression-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:3px 0;}
+.expression-tabs button{min-width:0;min-height:36px;border:1px solid #477f8b;border-radius:8px;padding:4px 8px;white-space:normal;}
+.expression-tabs button[aria-pressed="true"]{background:#65deeb;color:#082934;border-color:#65deeb;}
+.expression-options button{white-space:normal;overflow:hidden;}
+.expression-options small{display:block;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-align:center;}
+.expression-options[data-topic="artikulace"]{grid-template-columns:repeat(3,minmax(0,1fr));}
+.expression-options[data-topic="artikulace"] .expression-sign{line-height:1.2;font-family:inherit;font-style:normal;font-size:clamp(12px,3.8vw,16px);font-weight:600;white-space:normal;max-width:100%;overflow-wrap:anywhere;}
+@media (orientation:landscape){
+ .expression-topics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;}
+ .expression-topics .expression-tabs{margin:0;grid-column:2;grid-row:1;}
+ .expression-topics h2{grid-column:1;grid-row:1;}
+ .expression-tabs button{min-height:32px;}
+ .expression-options[data-topic="artikulace"]{grid-template-columns:repeat(5,minmax(0,1fr));}
+ .expression-options[data-topic="artikulace"] .expression-sign{font-size:clamp(12px,2vw,16px);}
+}

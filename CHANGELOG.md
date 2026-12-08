@@ -1,3 +1,8 @@
+## 0.1.8.167 – Artikulace
+
+- Studovna Hudební značky a výraz má přepínač Dynamika / Artikulace. Legato, staccato, tenuto, akcent a portato s notovými značkami, výkladem a poslechem stejných čtvrťových not při 100 BPM. Délka znění a důraz jsou názorné, ne hodnoticí pravidlo.
+- Přepnutí tématu zastaví poslech a pamatuje vybranou značku. Opravené zalamování popisků dynamiky. Bez změny lekcí, zkoušek a postupu.
+
 ## 0.1.8.166 – Hudební značky a výraz: dynamika
 
 - Nová volně přístupná studovna Akademie, mimo postup lekcí a bez zkoušek. pp–ff, crescendo a diminuendo: názorný notový zápis, měnící se výklad a poslech stejné melodie. Mobil i landscape, scrolluje výklad.
