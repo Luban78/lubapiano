@@ -308,7 +308,7 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
   const uzel = () => ({hidden: true});
   const ui = {
     homePanel: uzel(), academyPanel: uzel(), lessonPanel: uzel(), freePanel: uzel(),
-    progressPanel: uzel(), practiceArea: uzel(), inputCard: uzel(), scalesPanel: {hidden:true, firstElementChild:null, append(x){this.firstElementChild=x;}},
+    progressPanel: uzel(), practiceArea: uzel(), inputCard: uzel(), scalesPanel: {hidden:true, firstElementChild:null, append(x){this.firstElementChild=x;},replaceChildren(x){this.firstElementChild=x;},setAttribute(k,v){this[k]=v;}},
     back: uzel(), pageHeading: {hidden: true, textContent: ""},
     rotate: uzel(), focus: uzel(),
     shell: {dataset: {}, classList: {contains: () => false}},
@@ -327,7 +327,7 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
     uvolniVsechnyZvuky: () => { zastavenychZvuku += 1; },
     vykresliDomov: () => {}, vykresliPokrok: () => {}, aktualizujShrnutiNastaveni: () => {},
     zavriVolnaPole: () => {}, zajistiVolnePole: () => {},
-    vytvorVyukuStupnic: () => ({ukonciStudovnu(){this.ukonceno=true;}}),
+    vytvorVyukuStupnic: (akordy) => ({akordy,ukonciStudovnu(){this.ukonceno=true;}}),
     vykresliOsnovu: () => {}, vytvorKlaviaturu: () => {}, prepniOdpoved: () => {},
     requestAnimationFrame: (fn) => fn(), window: {scrollTo: () => {}},
   };
@@ -346,6 +346,12 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
   assert.equal(ui.scalesPanel.hidden,true);
   zobraz("scales");
   assert.equal(ui.scalesPanel.firstElementChild,studovna);
+  zobraz("scales","akordy");
+  const akordy=ui.scalesPanel.firstElementChild;
+  assert.notEqual(akordy,studovna);assert.equal(akordy.akordy,true);assert.match(ui.pageHeading.textContent,/Akordy/);
+  zobraz("academy");assert.equal(akordy.ukonceno,true);
+  zobraz("scales");assert.equal(ui.scalesPanel.firstElementChild,studovna);
+  zobraz("scales","akordy");assert.equal(ui.scalesPanel.firstElementChild,akordy);
   zobraz("lesson");
   assert.equal(ui.lessonPanel.hidden, false);
   zobraz("play");

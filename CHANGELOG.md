@@ -1,3 +1,8 @@
+## 0.1.8.164 – Akordy pro obě ruce a oprava navigace
+
+- Pravá ruka (houslový klíč) nebo levá (basový), odpovídající výška tónů a doporučený prstoklad. Výchozí pravá. Rozklad po jednom tónu na mobilu zůstává.
+- Opraven skutečný klíč vykreslených not v tréninku akordů i neexistující proměnná v náhledu stupnic. Rozšířen navigační test o přepínání obou studoven a zachování jejich stavu. Žádné nové lekce ani změny pokroku.
+
 ## 0.1.8.163 – Praktické akordy v Akademii
 
 - Nová nepovinná studovna Akordy vedle Stupnic, bez zkoušek. Dur/moll, základní poloha a dva obraty, souzvuk a rozklad v basovém klíči. Poslech obou variant, trénink čtyř postupných tónů levou rukou, doporučený prstoklad a přesné MIDI tóny.

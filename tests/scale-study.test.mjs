@@ -294,10 +294,30 @@ test("Akordy: všechny dur a moll trojzvuky, dva obraty a rozklad v basovém roz
 });
 test("Akordy: stejný učitel a trénink, basový klíč, oddělený poslech a MIDI",()=>{
  const z=fn("vytvorVyukuStupnic").toString();
- assert.match(z,/akordy\?"bass":"treble"/);
+ assert.match(z,/akordy&&nast.ruka==="leva"\?"bass":"treble"/);
  assert.match(z,/rozkladAkordu\(akord\(\)\)/);
  assert.match(z,/Poslechnout souzvuk/);assert.match(z,/Poslechnout rozklad/);
  assert.match(z,/box.prijmiMidiStudovny/);
  assert.match(js,/zobrazObrazovku\("scales","akordy"\)/);
  assert.match(js,/firstElementChild\.prijmiMidiStudovny\(cislo\)/);
+});
+
+test("Akordy: pravá i levá ruka, skutečná výška a doporučený prstoklad",()=>{
+ const gen=fn("modelAkordu"),model=fn("modelStupnice"),toniny=fn("toninyStudovny"),prsty=fn("prstokladAkordu"),range=fn("rozsahAkordoveKlaviatury");
+ for(const druh of ["dur","prirozena"])for(const t of toniny(druh!=="dur"))for(const o of [0,1,2]){
+  const l=gen(t,druh,o,model,"leva"),p=gen(t,druh,o,model,"prava");
+  assert.deepEqual(p.map(n=>n.midi%12),l.map(n=>n.midi%12));
+  assert.ok(p.every(n=>n.midi>=60&&n.midi<=83));assert.ok(l.every(n=>n.midi>=36&&n.midi<=65));
+  for(const a of [l,p])for(const [w,h] of [[375,834],[834,375]]){const r=range(w,h,a);assert.ok(a.every(n=>n.midi>=r.od&&n.midi<=r.konec));}
+ }
+ assert.deepEqual(gen("C","dur",0,model,"prava").map(n=>n.midi),[60,64,67]);
+ assert.deepEqual(prsty("prava",1),[1,2,5,2]);assert.deepEqual(prsty("leva",2),[5,2,1,2]);
+ const z=fn("vytvorVyukuStupnic").toString();
+ assert.match(z,/vytvorVolbu\("ruka","Ruka"/);
+ const nahled=z.slice(z.indexOf("function kresliNahledUcitel"),z.indexOf("function kresliOsnovuStupnic"));
+ const hra=z.slice(z.indexOf("function kresliOsnovuStupnic"),z.indexOf("function postavKlaviaturu"));
+ assert.match(nahled,/vykresliSlozenyAkord\(akord\(\),top,r,klicNot\)/);
+ assert.match(nahled,/kresliJednuNotu\(n.midi,"treble",top,r,true,zapisNotyStupnice/);
+ assert.match(hra,/vyskaNoty\(n.zaklad,klicNot,puvodniTop,r\)/);
+ assert.match(hra,/kresliJednuNotu\(n.midi,klicNot,top,r,true,zapisNotyStupnice/);
 });

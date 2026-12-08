@@ -3143,3 +3143,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 /* 0.1.8.163 – praktické akordy, stejné pevné rozložení jako stupnice. */
 .chord-workspace .scale-teacher-copy .secondary-button{width:100%;min-height:44px;margin-top:5px;}
 .chord-workspace .scale-teacher-copy{min-width:0;}
+
+/* 0.1.8.164 – volba ruky pouze v akordové studovně */
+.chord-workspace .scale-options{grid-template-columns:repeat(4,minmax(0,1fr));}
+.chord-workspace .scale-choice .free-setting-toggle strong{font-size:clamp(10px,2.7vw,12px);}
+@media (orientation:landscape){.chord-workspace [class~="scale-training-header"]{grid-template-columns:minmax(0,7fr) minmax(0,3fr);}}
