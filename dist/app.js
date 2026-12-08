@@ -951,7 +951,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.156";
+const DEBUG_VERZE = "0.1.8.157";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1465,8 +1465,8 @@ function nastavZvuk(povoleno) {
   if (!zvukZapnuty) uvolniVsechnyZvuky();
   else if (ui.keyboard) {
     const dvojice=typeof jeLekceDvojic==="function"&&jeLekceDvojic();
-  const zacatek = dvojice?48:volba.clef === "treble" ? 60 : 36;
-    pripravVzorkyKlaviatury(zacatek, zacatek + (jenJednaOktava(ui.keyboard.clientWidth, window.innerWidth, window.innerHeight) ? 11 : 23));
+    const zacatek = dvojice?48:volba.clef === "treble" ? 60 : 36;
+    pripravVzorkyKlaviatury(zacatek, zacatek + (!dvojice&&jenJednaOktava(ui.keyboard.clientWidth, window.innerWidth, window.innerHeight) ? 11 : 23));
   }
   try { localStorage.setItem(ZVUK_KLIC, zvukZapnuty ? "on" : "off"); }
   catch { /* Zvuk funguje i bez přístupu k úložišti. */ }
@@ -6417,7 +6417,8 @@ function vytvorKlaviaturu() {
   // Při otočení, změně klíče nebo přepnutí režimu staré klávesy zmizí;
   // žádný jejich tón proto nesmí zůstat viset.
   uvolniVsechnyZvuky();
-  const zacatek = volba.clef === "treble" ? 60 : 36;
+  const dvojice=typeof jeLekceDvojic==="function"&&jeLekceDvojic();
+  const zacatek = dvojice?48:volba.clef === "treble" ? 60 : 36;
   ui.keyboard.replaceChildren();
   const sirka = ui.keyboard.clientWidth || 660;
   // Na úzkém mobilu sedm bílých kláves; v širokém landscape 14 pro přiměřenou velikost.

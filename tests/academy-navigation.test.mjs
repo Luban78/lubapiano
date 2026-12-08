@@ -32,7 +32,11 @@ test("Kapitoly přidávají střídání obou klíčů až po osmi původních l
   assert.deepEqual(Array.from(KAPITOLY[3].lekce), [11,12,13,14,15,16,17,18,19,20,21,22,30,31,32,34,35,36]);
   assert.deepEqual(Array.from(KAPITOLY[6].lekce),[23,24,25,26,27,28,29,33,37]);
   assert.equal(KAPITOLY[6].id,"bonusy");
-  assert.ok(KAPITOLY.slice(0,6).every(k=>k.lekce.every(i=>!LEKCE[i].nepovinna)));
+  // Dobrovolná souhra patří do pokročilého čtení, nikoli do povinné cesty.
+  assert.ok(KAPITOLY.slice(0,6).every(k=>k.lekce.every(i=>!LEKCE[i].nepovinna||(k.id==="tempo"&&LEKCE[i].krok==="two-hands-pair"&&LEKCE[i].volnePristupna))));
+  assert.ok(KAPITOLY[4].lekce.includes(46));
+  assert.equal(LEKCE[46].nepovinna,true);
+  assert.equal(LEKCE[46].volnePristupna,true);
   assert.ok(KAPITOLY[6].lekce.every(i=>LEKCE[i].nepovinna));
   assert.equal(KAPITOLY[4].lekce[0],38,"pokročilé čtení začíná lekcí 39");
   assert.ok(KAPITOLY[4].lekce.every(i=>i>37),"krátké pomlky i závěr patří do rytmu");

@@ -7,3 +7,32 @@ test("Lekce 47: dvacet dvojic v dosažitelných oktávách",()=>{for(const zk of
 test("Dvojice: dotyk musí být současný, postupný ani smíšený zdroj se neuzná",()=>{const f=fn("odpovedNaDvojici"),n={midi:64,druhaMidi:48},d=new Set(["dotyk:1"]);assert.equal(f(n,64,"dotyk:1",d),"wait");d.delete("dotyk:1");d.add("dotyk:2");assert.equal(f(n,48,"dotyk:2",d),"wait");d.add("dotyk:3");assert.equal(f(n,64,"dotyk:3",d),"ok");assert.equal(f(n,64,"dotyk:3",d),"wait");d.add("midi:0:48");assert.equal(f(n,48,"midi:0:48",d),"wait");assert.equal(f(n,65,"dotyk:3",d),"wrong");});
 test("Dvojice: přesný MIDI stisk, v obou pořadích",()=>{for(const [a,b] of [[48,64],[64,48]]){const f=fn("odpovedNaDvojici"),n={midi:64,druhaMidi:48},d=new Set(["midi:0:"+a]);assert.equal(f(n,a,"midi:0:"+a,d),"wait");d.add("midi:0:"+b);assert.equal(f(n,b,"midi:0:"+b,d),"ok");}});
 test("Dvojice: samostatná nepovinná lekce, pevné takty a dvě oktávy",()=>{assert.match(js,/nazev:"Dva tóny současně",nepovinna:true,volnePristupna:true/);assert.match(js,/lekce: \[38,39,40,41,42,46\]/);assert.match(js,/volba.mode="bars";volba.answer="keyboard"/);assert.match(js,/zacatek = dvojice\?48/);assert.match(js,/kompaktni = !dvojice&&jenJednaOktava/);assert.match(js,/dotykDvojiceAktivni.delete/);});
+
+test("Dvojice: skutečná konstrukce klaviatury, původní rozsahy a evidence dvou dotyků",()=>{
+ const a=js.indexOf("function vytvorKlaviaturu("),b=js.indexOf("\n}",a)+2,kod=js.slice(a,b);
+ function postav(clef,pair,w,h){
+  const keys=[],stisky=[],drzene=new Set(),vzorky=[];
+  const ctx={
+   ui:{keyboard:{clientWidth:w,style:{},replaceChildren(){keys.length=0;},append:k=>keys.push(k)}},
+   document:{createElement(){const tridy=new Set();return {style:{},dataset:{},handlery:{},classList:{add:k=>tridy.add(k),remove:k=>tridy.delete(k)},setAttribute(){},append(){},addEventListener(k,f){this.handlery[k]=f;},setPointerCapture(){}};}},
+   window:{innerWidth:w,innerHeight:h},volba:{clef},BILE:new Set([0,2,4,5,7,9,11]),
+   jeLekceDvojic:()=>pair,jenJednaOktava:width=>width<616,presnaDotykovaOdpoved:()=>w>h&&w>=616&&clef!=="both",
+   nazevNoty:m=>String(m),jmenoBezOktavy:m=>String(m%12),
+   uvolniVsechnyZvuky:()=>drzene.clear(),pripravVzorkyKlaviatury:(...v)=>vzorky.push(v),
+   dotykDvojiceAktivni:drzene,vytvorZvukovyHlas:m=>({m}),ukonciDrzenyZvuk(){},casVstupu:()=>0,
+   odpovez:(...v)=>stisky.push(v),jeLekceDelek:()=>false
+  };
+  new Function(...Object.keys(ctx),"return ("+kod+")")(...Object.values(ctx))();
+  return {keys,stisky,drzene,vzorky};
+ }
+ for(const [clef,pair,w,h,od,do_] of [["treble",false,390,840,60,71],["bass",false,900,400,36,59],["both",false,900,400,36,59],["both",true,834,375,48,71],["both",true,375,834,48,71]]){
+  const t=postav(clef,pair,w,h);
+  assert.equal(Number(t.keys[0].dataset.midi),od);assert.equal(Number(t.keys.at(-1).dataset.midi),do_);
+  assert.equal(t.keys.length,do_-od+1);
+ }
+ const t=postav("both",true,834,375),l=t.keys[0],r=t.keys[16];
+ l.handlery.pointerdown({pointerId:1,pointerType:"touch"});r.handlery.pointerdown({pointerId:2,pointerType:"touch"});
+ assert.deepEqual([...t.drzene],["dotyk:1","dotyk:2"]);
+ assert.equal(t.stisky[0][0],48);assert.equal(t.stisky[1][0],64);assert.equal(t.stisky[0][1],false);
+ l.handlery.pointerup({pointerId:1});r.handlery.pointercancel({pointerId:2});assert.equal(t.drzene.size,0);
+});

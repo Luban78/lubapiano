@@ -1,3 +1,9 @@
+## 0.1.8.157 – Oprava klaviatury a testů lekce 47
+
+- Opraveno umístění příznaku dvojic přímo v konstrukci klaviatury, zachovány původní rozsahy pro všechny ostatní lekce a volný trénink.
+- Zvukový přednačítaný rozsah odpovídá dvěma oktávám nové lekce. Test Akademie výslovně povoluje dobrovolnou souhru v Pokročilém čtení.
+- Přidán funkční regresní test konstrukce klaviatury v obou orientacích a souběžných dotyků. Žádné přečíslování ani změna pokroku.
+
 ## 0.1.8.156 – Lekce 47: dva tóny současně
 
 - Dobrovolná volně přístupná lekce Pokročilého čtení not. Názorný výklad se zvukovou ukázkou, pevné takty a dvacet dvojic bez měření času. Na mobilu na šířku přesné dvě oktávy C3–H4, MIDI v obou orientacích.
