@@ -72,7 +72,7 @@ const LEKCE = [
   {nazev:"Intervaly – vzdálenost mezi notami", nepovinna:true, volnePristupna:true, krok:"interval-number-quiz", klic:"treble", noty:[], rada:"Interval je vzdálenost mezi dvěma tóny. Počítej názvy not včetně obou krajních: C–C prima (1), C–D sekunda (2), C–E tercie (3), C–F kvarta (4), C–G kvinta (5), C–A sexta (6), C–H septima (7), C–C další oktávy (8). Záleží na počtu linek a mezer, nikoli na počtu půltónů. Vybírej název intervalu ze dvou not. Při procvičování uvidíš počet stupňů, při zkoušce bez nápovědy. Dvě bezchybné zkoušky."},
   {nazev:"Malé, velké a čisté intervaly", nepovinna:true, volnePristupna:true, krok:"interval-quality-quiz", klic:"treble", noty:[], rada:"Číslo intervalu určuje počet názvů not. Jeho druh určuje počet půltónů. Malá sekunda = 1, velká sekunda = 2; malá tercie = 3, velká tercie = 4; čistá kvarta = 5, čistá kvinta = 7; malá sexta = 8, velká sexta = 9; malá septima = 10, velká septima = 11; čistá oktáva = 12. Čistá prima = 0. Například C–Es je malá tercie, C–E velká. Zvýšené a zmenšené intervaly zatím nezkoušíme. Urči druh podle notového zápisu; v tréninku pomůže počet půltónů."},
   {nazev:"Durové a mollové trojzvuky", nepovinna:true, volnePristupna:true, krok:"triad-quality-quiz", klic:"treble", noty:[], rada:"Trojzvuk jsou tři tóny. V základní poloze je to základní tón, tercie a kvinta. Durový trojzvuk má odspodu velkou tercii (4 půltóny), potom malou (3). Mollový má malou tercii (3), potom velkou (4). Oba mají od základního tónu čistou kvintu (7 půltónů). C–E–G je C dur, C–Es–G je c moll. Tři noty nad sebou znamenají souběžné hraní. V této lekci je zatím jen rozpoznáváme tlačítkem, nikoli současným stiskem kláves. V tréninku uvidíš vzdálenosti v půltónech, při zkoušce ne."},
-  {nazev:"Dva tóny současně",nepovinna:true,volnePristupna:true,krok:"two-hands-pair",klic:"both",noty:[48,50,52,53,55,64,65,67,69,71],notyKlice:{treble:[64,65,67,69,71],bass:[48,50,52,53,55]},rada:"Dvě noty přesně nad sebou znamenají, že obě ruce hrají společně. Horní osnova patří pravé ruce, dolní levé. Drž první správnou klávesu a přidej druhou, potom obě uvolni. Na mobilu je pohodlnější hrát na šířku, ale fungují obě orientace. Můžeš také použít MIDI piano. Čas ani délku zatím neměříme. Zkouška je dobrovolná."},
+  {nazev:"Dva tóny současně",nepovinna:true,volnePristupna:true,krok:"two-hands-pair",klic:"both",noty:[48,50,52,53,55,64,65,67,69,71],notyKlice:{treble:[64,65,67,69,71],bass:[48,50,52,53,55]},rada:"Dvě noty přesně nad sebou znamenají, že obě ruce hrají společně. Horní osnova patří pravé ruce, dolní levé. Drž první správnou klávesu a přidej druhou, potom obě uvolni. Na mobilu potřebují obě ruce dost místa. Při spuštění se proto pokusíme automaticky otočit displej na šířku. Pokud to telefon nepovolí, otoč jej ručně. S MIDI pianem můžeš hrát v libovolné orientaci. Čas ani délku zatím neměříme. Zkouška je dobrovolná."},
 ];
 // Lekce 18–21 mají od této verze pedagogické pořadí: nejprve délky v klidu,
 // až potom osminové s metronomem. Při čtení starého uložení se indexy převedou.
@@ -430,14 +430,38 @@ function doplnCasoveNoty(){
 function jeLekceDvojic(){
   return typeof akademieAktivni!=="undefined"&&akademieAktivni&&typeof vybranaLekce!=="undefined"&&LEKCE[vybranaLekce]?.krok==="two-hands-pair";
 }
-function serieDvojic(pocet,zkouska=false,nahoda=Math.random){
-  const vzor=[[48,64],[48,67],[50,65],[52,67],[48,69],[53,64],[55,71],[48,67]];
-  return Array.from({length:pocet},(_,i)=>{
-    const [b,t]=zkouska?[48+0,64+0]:vzor[i%vzor.length];
-    const bas=zkouska?[48,50,52,53,55][Math.floor(nahoda()*5)]:b;
-    const vrch=zkouska?[64,65,67,69,71][Math.floor(nahoda()*5)]:t;
-    return {midi:vrch,druhaMidi:bas,klic:"treble",stav:null,kresba:null};
-  });
+function serieDvojic(pocet,zkouska=false,nahoda=Math.random,predchozi=[]){
+  const basy=[48,50,52,53,55],vrchy=[64,65,67,69,71];
+  const vyber=a=>a[Math.min(a.length-1,Math.floor(nahoda()*a.length))];
+  const vysledek=[];
+  let bas=vyber(basy),vrch=vyber(vrchy);
+  for(let i=0;i<pocet;i++){
+    const minula=vysledek.at(-1);
+    // Jednoduchá melodie se pohybuje po sousedních tónech nebo malým skokem.
+    // Bas zůstává první dvě doby ve stejné poloze a pak může přejít dál.
+    if(i>0){
+      const blizke=vrchy.filter(m=>Math.abs(vrchy.indexOf(m)-vrchy.indexOf(vrch))<=(zkouska?2:1));
+      if(i%2===0)bas=vyber(basy.filter(m=>Math.abs(basy.indexOf(m)-basy.indexOf(bas))<=2));
+      const moznosti=blizke.filter(m=>m!==minula.midi||bas!==minula.druhaMidi);
+      vrch=vyber(moznosti.length?moznosti:blizke);
+    }
+    vysledek.push({midi:vrch,druhaMidi:bas,klic:"treble",stav:null,kresba:null});
+  }
+  // Ani při náhodně shodném výběru se bezprostředně předchozí série neopakuje.
+  if(pocet>0&&predchozi.length===pocet&&vysledek.every((n,i)=>n.midi===predchozi[i].midi&&n.druhaMidi===predchozi[i].druhaMidi)){
+    const n=vysledek[0],druha=vysledek[1];
+    n.midi=vrchy.find(m=>m!==n.midi&&Math.abs(vrchy.indexOf(m)-vrchy.indexOf(n.midi))<=1&&(!druha||m!==druha.midi||n.druhaMidi!==druha.druhaMidi))??n.midi;
+    if(n.midi===predchozi[0].midi){n.druhaMidi=basy.find(m=>m!==n.druhaMidi&&(!druha||m!==druha.druhaMidi||n.midi!==druha.midi));}
+  }
+  return vysledek;
+}
+function otoceniDvojicPredHrou(){
+  if(!jeLekceDvojic()||ucitelProfil()==="midi"||window.innerWidth>=window.innerHeight)return false;
+  const dotyk=window.matchMedia?.("(pointer: coarse)")?.matches||window.innerWidth<=600;
+  if(!dotyk)return false;
+  zpetnaVazba("Pro obě ruce potřebuješ více místa. Otáčím na šířku…");
+  void nastavOrientaci("landscape",true);
+  return true;
 }
 function aktualizujPauzuDvojic(){
   const b=document.getElementById("pairResume");
@@ -955,7 +979,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.158";
+const DEBUG_VERZE = "0.1.8.159";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -5858,7 +5882,7 @@ function vykresliKontextoveCteni(){
   ui.svg.append(svg("text",{x:sirka/2,y:14,"font-size":12,"text-anchor":"middle",fill:"#abc2c8"},popis));
 }
 function vygenerujCviceni() {
-  if(typeof jeLekceDvojic==="function"&&jeLekceDvojic())return serieDvojic(CELKEM,lekceRezim==="exam");
+  if(typeof jeLekceDvojic==="function"&&jeLekceDvojic())return serieDvojic(CELKEM,lekceRezim==="exam",Math.random,typeof cviceni!=="undefined"?cviceni:[]);
   if(typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz())return serieHarmonickehoKvizu(LEKCE[vybranaLekce].krok,lekceRezim==="exam");
   if(typeof jeKontextoveCteni==="function"&&jeKontextoveCteni())return serieKontextovehoCteni(LEKCE[vybranaLekce].krok,lekceRezim==="exam");
   if(typeof akademieAktivni!=="undefined"&&akademieAktivni&&typeof LEKCE!=="undefined"&&typeof vybranaLekce!=="undefined"&&LEKCE[vybranaLekce]?.krok==="flat-reading")return serieBecek(CELKEM,lekceRezim==="exam");
@@ -6249,6 +6273,7 @@ function spustCviceni() {
   if(typeof spustCasovyTrenink==="function")spustCasovyTrenink();
   zpetnaVazba(typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz()?"Přečti noty a vyber odpověď.":volba.mode === "moving" ? "Jedeme! Očima sleduj noty, které přicházejí. 🎹" : "Hraj první zvýrazněnou notu. 🎹");
   if (volba.mode === "moving") spustAnimaci();
+  if(typeof otoceniDvojicPredHrou==="function")otoceniDvojicPredHrou();
 }
 
 function pauza() {
@@ -6642,6 +6667,7 @@ async function nastavOrientaci(orientace, zTlacitka = false) {
     vyberTlacitko("orientation", orientace);
     // Otočení je viditelné samo. Nezakrývej jím hodnocení rozhraní cvičení.
     if (orientace === "auto") zpetnaVazba("Automatická orientace je zapnutá.", "good");
+    else if(zTlacitka&&orientace==="landscape"&&typeof jeLekceDvojic==="function"&&jeLekceDvojic()&&bezi)zpetnaVazba("Obě ruce mají více místa. Zahraj dva tóny současně.");
   } catch {
     if (novyFullscreen && document.fullscreenElement && document.exitFullscreen) {
       try { await document.exitFullscreen(); } catch { /* Vracíme se do původního stavu, pokud to jde. */ }

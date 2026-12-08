@@ -1,3 +1,8 @@
+## 0.1.8.159 – Souhra: nové fráze a automatické otočení
+
+- Lekce 47 generuje novou dvacetidvojicovou frázi při každém tréninku i zkoušce. Pravá ruka má jednoduchý pohyb melodie, levá opakovaný bas. Bezprostředně předchozí zadání se neopakuje.
+- Učitel vysvětluje orientaci před startem. Dotykový mobil na výšku se při spuštění pokusí využít nativní landscape zámek; pokud jej prohlížeč odmítne, zůstává možnost ručního otočení i hraní na výšku. MIDI orientaci nemění.
+
 ## 0.1.8.158 – Lekce 47: orientace a viditelné pokračování
 
 - Dotykové dvojice fungují v obou orientacích. Na šířku zůstává pohodlnější klaviatura.

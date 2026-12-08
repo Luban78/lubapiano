@@ -57,3 +57,25 @@ test("Dvojice: tlačítko pokračování reaguje na stav hry a orientace nevyvol
  assert.match(js,/if \(zTlacitka && bezi && !\(typeof jeLekceDvojic/);
  assert.doesNotMatch(js,/if\(dvojice&&identifikator.startsWith\("dotyk:"\)&&window.innerWidth<=window.innerHeight\)/);
 });
+
+test("Dvojice: každá nová série je odlišná i při shodné náhodě, jednoduché fráze",()=>{
+ const g=fn("serieDvojic");
+ for(const zk of [false,true])for(const x of [0,.3,.5,.999]){
+  const a=g(20,zk,()=>x),b=g(20,zk,()=>x,a);
+  const popis=a=>a.map(n=>[n.midi,n.druhaMidi]);
+  assert.notDeepEqual(popis(a),popis(b));
+  for(const s of [a,b]){assert.equal(s.length,20);assert.ok(s.every((n,i)=>!i||n.midi!==s[i-1].midi||n.druhaMidi!==s[i-1].druhaMidi));assert.ok(s.every(n=>[48,50,52,53,55].includes(n.druhaMidi)&&[64,65,67,69,71].includes(n.midi)));}
+ }
+ const a=g(20,false,()=>0),b=g(20,false,()=>.999);
+ assert.notDeepEqual(a.map(n=>n.midi),b.map(n=>n.midi));
+});
+test("Dvojice: automatické otočení pouze při dotykovém startu na výšku",()=>{
+ const a=js.indexOf("function otoceniDvojicPredHrou("),b=js.indexOf("\n}",a)+2,log=[];
+ const ctx={jeLekceDvojic:()=>true,ucitelProfil:()=>"dotyk",window:{innerWidth:375,innerHeight:834},zpetnaVazba:m=>log.push(m),nastavOrientaci:(...a)=>log.push(a)};
+ const f=new Function("ctx","with(ctx){return ("+js.slice(a,b)+")}")(ctx);
+ assert.equal(f(),true);assert.deepEqual(log[1],["landscape",true]);assert.match(log[0],/více místa/);
+ ctx.window={innerWidth:834,innerHeight:375};assert.equal(f(),false);
+ ctx.window={innerWidth:375,innerHeight:834};ctx.ucitelProfil=()=>"midi";assert.equal(f(),false);
+ ctx.ucitelProfil=()=>"dotyk";ctx.jeLekceDvojic=()=>false;assert.equal(f(),false);
+ assert.equal(log.length,2);
+});
