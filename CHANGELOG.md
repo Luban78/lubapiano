@@ -1,3 +1,8 @@
+## 0.1.8.171 – Další klavírní značky
+
+- K pedálu přibyly 8va, 8vb, předtakt ve 3/4, trylek, mordent a krátký příraz. Notový zápis, výklad a skutečný poslech s odpovídajícími tóny a délkami. Ozdoby mají názorné, nikoli univerzální provedení.
+- Osm voleb v kompaktní mřížce, bez zkoušek. Volný pedál beze změny.
+
 ## 0.1.8.170 – Pedál a šipky témat
 
 - Další značky: srovnání stejného rozloženého akordu s pravým pedálem a bez něj, Ped. a značka uvolnění, výklad výměny pedálu.

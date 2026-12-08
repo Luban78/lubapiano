@@ -3243,3 +3243,12 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .expression-tab-arrow{min-height:32px;}
  .free-pedal{top:3px;right:4px;}
 }
+
+/* 0.1.8.171 – osm kompaktních ukázek dalších značek. */
+.expression-options[data-topic="znacky"]{grid-template-columns:repeat(4,minmax(0,1fr));}
+.expression-options[data-topic="znacky"] .expression-sign{font:600 clamp(11px,3.4vw,15px)/1.15 sans-serif;max-width:100%;overflow-wrap:anywhere;white-space:normal;}
+.expression-demo svg[viewBox="0 0 340 142"]{aspect-ratio:340/142;}
+@media (orientation:landscape){
+ .expression-options[data-topic="znacky"]{grid-template-columns:repeat(8,minmax(0,1fr));}
+ .expression-options[data-topic="znacky"] .expression-sign{font-size:clamp(11px,1.8vw,15px);}
+}
