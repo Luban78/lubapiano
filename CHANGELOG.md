@@ -1,3 +1,8 @@
+## 0.1.8.168 – Tempo a hudební výraz
+
+- Třetí téma studovny: Adagio, Andante, Moderato, Allegro, Presto, ritardando, accelerando a fermata. Ukázky stejné melodie se skutečně měnícím tempem, koruna na poslední notě, vysvětlení a tempo. BPM jsou příklady, ne závazné definice.
+- Stejný výukový rám, bez zkoušek a změny pokroku. Při změně tématu nebo odchodu se poslech zastaví.
+
 ## 0.1.8.167 – Artikulace
 
 - Studovna Hudební značky a výraz má přepínač Dynamika / Artikulace. Legato, staccato, tenuto, akcent a portato s notovými značkami, výkladem a poslechem stejných čtvrťových not při 100 BPM. Délka znění a důraz jsou názorné, ne hodnoticí pravidlo.
