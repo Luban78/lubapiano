@@ -1,3 +1,7 @@
+## 0.1.8.174 – Oprava překrývání výkladu souhry
+
+- V lekci 47 je názorná ukázka posuvný svislý flex sloupec s nesmršťovanými prvky a vlastní výškou SVG. Pevné volby zůstávají nahoře. Na šířku se stav zkoušek zobrazuje v běžném toku pod výkladem namísto plovoucího štítku. Ostatní lekce a trénink beze změny.
+
 ## 0.1.8.173 – Viditelné volby doprovodu
 
 - Čtyři režimy lekce 47 jsou pevně nahoře v kartě učitele, mimo posuvný výklad. Dlouhý obecný úvod nahrazen výkladem konkrétní zvolené možnosti. Ostatní lekce a trénink beze změny.

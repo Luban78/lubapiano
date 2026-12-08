@@ -63,3 +63,13 @@ test("Doprovod: volba mimo výklad se zobrazí jen v lekci souhry",()=>{
  const ctx={document:{getElementById:id=>id==="pairStudy"?panel:bar},jeLekceDvojic:()=>false,ui};
  fn("vykresliUvodDvojic",ctx)();assert.equal(panel.hidden,true);assert.equal(bar.hidden,true);assert.equal(ui.lessonPractice.disabled,false);
 });
+
+test("Doprovod: posuvný sloupec nesmršťuje osnovu, tlačítko ani text; stav nepřekrývá volby",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8").split("/* 0.1.8.174")[1];
+ assert.ok(css);
+ assert.match(css,/> #pairStudy\{\s*display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch/);
+ assert.match(css,/#pairStudy > \*\{flex:0 0 auto;min-width:0/);
+ assert.match(css,/#pairStudy > svg\{height:clamp\(120px,42vw,180px\);max-height:none/);
+ assert.match(css,/> \.lesson-status-chip\{display:none/);
+ assert.match(css,/> #academyMastered\{display:block;flex:0 0 auto/);
+});

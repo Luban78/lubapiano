@@ -3283,3 +3283,16 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .app-shell[data-screen="lesson"] #lessonPanel .academy-guide:has(> #pairStudy:not([hidden])){gap:6px;padding:10px;}
  .app-shell[data-screen="lesson"] #pairModeOptions button{font-size:clamp(10px,1.4vw,13px);padding:4px 2px;}
 }
+
+/* 0.1.8.174 – ukázka má vlastní scroll; žádné smrštění řádků ani překrytí. */
+.app-shell[data-screen="lesson"] #lessonPanel .academy-guide:has(> #pairStudy:not([hidden])) > #pairStudy{
+  display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+}
+.app-shell[data-screen="lesson"] #pairStudy > *{flex:0 0 auto;min-width:0;}
+.app-shell[data-screen="lesson"] #pairStudy > svg{height:clamp(120px,42vw,180px);max-height:none;}
+.app-shell[data-screen="lesson"] #lessonPanel .academy-guide:has(> #pairStudy:not([hidden])) > .lesson-status-chip{display:none;}
+@media (orientation:landscape){
+ .app-shell[data-screen="lesson"] #lessonPanel .academy-guide:has(> #pairStudy:not([hidden])) > #academyMastered{display:block;flex:0 0 auto;margin:0;font-size:12px;line-height:1.15;}
+ .app-shell[data-screen="lesson"] #lessonPanel .academy-guide:has(> #pairStudy:not([hidden])) > .eyebrow{padding-right:0;}
+ .app-shell[data-screen="lesson"] #pairStudy > svg{height:150px;max-height:none;}
+}
