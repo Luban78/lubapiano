@@ -6,7 +6,7 @@ function fn(name){const a=js.indexOf("function "+name+"("),b=js.indexOf("\n}",a)
 test("Lekce 47: dvacet dvojic v dosažitelných oktávách",()=>{for(const zk of [false,true]){const a=fn("serieDvojic")(20,zk);assert.equal(a.length,20);assert.ok(a.every(n=>[64,65,67,69,71].includes(n.midi)&&[48,50,52,53,55].includes(n.druhaMidi)&&n.klic==="treble"));}});
 test("Dvojice: dotyk musí být současný, postupný ani smíšený zdroj se neuzná",()=>{const f=fn("odpovedNaDvojici"),n={midi:64,druhaMidi:48},d=new Set(["dotyk:1"]);assert.equal(f(n,64,"dotyk:1",d),"wait");d.delete("dotyk:1");d.add("dotyk:2");assert.equal(f(n,48,"dotyk:2",d),"wait");d.add("dotyk:3");assert.equal(f(n,64,"dotyk:3",d),"ok");assert.equal(f(n,64,"dotyk:3",d),"wait");d.add("midi:0:48");assert.equal(f(n,48,"midi:0:48",d),"wait");assert.equal(f(n,65,"dotyk:3",d),"wrong");});
 test("Dvojice: přesný MIDI stisk, v obou pořadích",()=>{for(const [a,b] of [[48,64],[64,48]]){const f=fn("odpovedNaDvojici"),n={midi:64,druhaMidi:48},d=new Set(["midi:0:"+a]);assert.equal(f(n,a,"midi:0:"+a,d),"wait");d.add("midi:0:"+b);assert.equal(f(n,b,"midi:0:"+b,d),"ok");}});
-test("Dvojice: samostatná nepovinná lekce, pevné takty a dvě oktávy",()=>{assert.match(js,/nazev:"Dva tóny současně",nepovinna:true,volnePristupna:true/);assert.match(js,/lekce: \[38,39,40,41,42,46\]/);assert.match(js,/volba.mode="bars";volba.answer="keyboard"/);assert.match(js,/zacatek = dvojice\?48/);assert.match(js,/kompaktni = !dvojice&&jenJednaOktava/);assert.match(js,/dotykDvojiceAktivni.delete/);});
+test("Dvojice: samostatná nepovinná lekce, pevné takty a dvě oktávy",()=>{assert.match(js,/nazev:"Dva tóny současně",nepovinna:true,volnePristupna:true/);assert.match(js,/lekce: \[38,39,40,41,42,46,47\]/);assert.match(js,/volba.mode="bars";volba.answer="keyboard"/);assert.match(js,/zacatek = dvojice\?48/);assert.match(js,/kompaktni = !dvojice&&jenJednaOktava/);assert.match(js,/dotykDvojiceAktivni.delete/);});
 
 test("Dvojice: skutečná konstrukce klaviatury, původní rozsahy a evidence dvou dotyků",()=>{
  const a=js.indexOf("function vytvorKlaviaturu("),b=js.indexOf("\n}",a)+2,kod=js.slice(a,b);
@@ -91,4 +91,40 @@ test("Dvojice: celý výklad a ukázka mají společný scroll uvnitř karty uč
  assert.match(p,/@media \(orientation:landscape\)[\s\S]*?#pairStudy svg\{\s*max-height:150px/);
  assert.doesNotMatch(p,/\.scale-training|\.virtual-keyboard|\.trainer-panel\s*\{|\.lesson-actions-row\s*\{/);
  assert.match(html,/id="academyCoach"[\s\S]*?id="pairStudy"[\s\S]*?Poslechnout oba tóny/);
+});
+
+test("Trojice: nové souzvuky mají tři různé tóny v dostupných oktávách",()=>{
+ const g=fn("serieTrojic");
+ for(const x of [0,.5,.999]){
+  const a=g(20,()=>x),b=g(20,()=>x,a);
+  const popis=a=>a.map(n=>[n.druhaMidi,n.midi,n.tretiMidi]);
+  assert.notDeepEqual(popis(a),popis(b));
+  for(const s of [a,b]){assert.equal(s.length,20);assert.ok(s.every((n,i)=>n.druhaMidi>=48&&n.druhaMidi<=55&&n.midi>=64&&n.tretiMidi<=71&&n.tretiMidi>n.midi&&(!i||n.druhaMidi!==s[i-1].druhaMidi)));}
+ }
+});
+test("Trojice: tři skutečně držené tóny ze stejného zdroje, libovolné pořadí",()=>{
+ const f=fn("odpovedNaTrojici"),cil=()=>({midi:64,druhaMidi:48,tretiMidi:67});
+ for(const druh of ["midi","dotyk"])for(const poradi of [[48,64,67],[67,48,64],[64,67,48]]){
+  const n=cil(),d=new Set();
+  for(const [i,m] of poradi.entries()){const id=druh+":"+(druh==="midi"?"0:"+m:i);d.add(id);assert.equal(f(n,m,id,d),i===2?"ok":"wait");}
+ }
+ const n=cil(),d=new Set(["dotyk:1"]);
+ assert.equal(f(n,48,"dotyk:1",d),"wait");d.delete("dotyk:1");d.add("dotyk:2");assert.equal(f(n,64,"dotyk:2",d),"wait");d.add("dotyk:3");assert.equal(f(n,67,"dotyk:3",d),"wait");d.add("dotyk:4");assert.equal(f(n,48,"dotyk:4",d),"ok");
+ const m=cil(),e=new Set(["dotyk:1","dotyk:2","midi:0:67"]);assert.equal(f(m,48,"dotyk:1",e),"wait");assert.equal(f(m,64,"dotyk:2",e),"wait");assert.equal(f(m,67,"midi:0:67",e),"wait");assert.equal(f(m,65,"midi:0:67",e),"wrong");
+});
+test("Trojice: skutečný vstup odpovez posune krok až při třetím tónu",()=>{
+ const a=js.indexOf("function odpovez(midi"),b=js.indexOf("\n}",a)+2,kod=js.slice(a,b);
+ const n={midi:64,druhaMidi:48,tretiMidi:67},d=new Set();
+ const ctx={volba:{mode:"bars",error:"continue"},spusteno:true,hotovo:false,rucnePozastaveno:false,bezi:true,cekamNaOpravu:false,index:0,cviceni:[n,{midi:65,druhaMidi:50,tretiMidi:69}],CELKEM:2,midiAktivni:new Set(),dotykDvojiceAktivni:d,jeLekceDvojic:()=>true,odpovedNaPar(){throw Error("starý režim");},odpovedNaTrojici:fn("odpovedNaTrojici"),nazevNoty:String,sediNota:(a,b)=>a===b,zpetnaVazba(){},zmenaStatistik(){},posunNot(){},konciCviceni(){}};
+ const f=new Function("ctx","with(ctx){return ("+kod+")}")(ctx);
+ for(const [i,m] of [48,67,64].entries()){const id="dotyk:"+i;d.add(id);f(m,false,id);assert.equal(ctx.index,i===2?1:0);}
+ assert.equal(n.stav,"ok");
+});
+test("Trojice: dvě hlavičky sdílí jeden viditelný stonek",()=>{
+ const a=js.indexOf("function kresliSouzvukPrave("),b=js.indexOf("\n}",a)+2;
+ const svg=(tag,attrs={})=>({tag,attrs,children:[],append(...a){this.children.push(...a);},setAttribute(k,v){this.attrs[k]=v;}});
+ const ctx={svg,vyskaNoty:m=>m===64?60:50,kresliJednuNotu(){const skupina=svg("g"),hlavicka=svg("ellipse"),stonek=svg("line");skupina.append(hlavicka,stonek);return {skupina,hlavicka,stonek};}};
+ const f=new Function("ctx","with(ctx){return ("+js.slice(a,b)+")}")(ctx),g=f(64,67,12,12,"#65deeb");
+ assert.equal(g.children.length,3);assert.equal(g.children[0].children[1].attrs.visibility,"hidden");assert.equal(g.children[1].children[1].attrs.visibility,"hidden");assert.equal(g.children[2].attrs.class,"chord-shared-stem");assert.equal(g.children[2].attrs.stroke,"#65deeb");
+ assert.match(js,/if\(k==="treble"&&Number.isInteger\(n.tretiMidi\)\)/);
 });

@@ -1,3 +1,8 @@
+## 0.1.8.161 – Lekce 48: tři tóny současně
+
+- Dobrovolná souhra basu a dvojzvuku pravé ruky v Pokročilém čtení not. Názorný výklad se zvukem tří tónů, pevné takty, dvacet nových souzvuků a dobrovolná zkouška.
+- Dvě hlavičky v houslovém klíči mají společný stonek. Samostatné sledování tří současných stisků dotyku či MIDI, uvolnění a pauza ruší čekající stisky. Původní dvojice a ostatní režimy zůstávají zachovány.
+
 ## 0.1.8.160 – Čitelný výklad souhry na malé obrazovce
 
 - V lekci 47 se posouvá celý obsah učitelovy karty, nikoli pouze text. Osnova, zvuková ukázka i vysvětlení jsou dostupné v obou orientacích. Na šířku kompaktnější náhled.
