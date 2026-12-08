@@ -1,3 +1,7 @@
+## 0.1.8.173 – Viditelné volby doprovodu
+
+- Čtyři režimy lekce 47 jsou pevně nahoře v kartě učitele, mimo posuvný výklad. Dlouhý obecný úvod nahrazen výkladem konkrétní zvolené možnosti. Ostatní lekce a trénink beze změny.
+
 ## 0.1.8.172 – Melodie a doprovod
 
 - V nepovinné lekci Souhra obou rukou přibyly tři způsoby doprovodu: bas, rozložený akord a celý akord. Stejná názorná melodie, dvojitá osnova a poslech; nové pěti-taktové série v C dur. Na mobilu nejvýše dva současné tóny, celý akord s melodií je prakticky dostupný jen s MIDI. Bez měření času a bez zkoušek v nových režimech. Původní souhra a její pokrok zachovány.

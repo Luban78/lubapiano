@@ -72,7 +72,7 @@ const LEKCE = [
   {nazev:"Intervaly – vzdálenost mezi notami", nepovinna:true, volnePristupna:true, krok:"interval-number-quiz", klic:"treble", noty:[], rada:"Interval je vzdálenost mezi dvěma tóny. Počítej názvy not včetně obou krajních: C–C prima (1), C–D sekunda (2), C–E tercie (3), C–F kvarta (4), C–G kvinta (5), C–A sexta (6), C–H septima (7), C–C další oktávy (8). Záleží na počtu linek a mezer, nikoli na počtu půltónů. Vybírej název intervalu ze dvou not. Při procvičování uvidíš počet stupňů, při zkoušce bez nápovědy. Dvě bezchybné zkoušky."},
   {nazev:"Malé, velké a čisté intervaly", nepovinna:true, volnePristupna:true, krok:"interval-quality-quiz", klic:"treble", noty:[], rada:"Číslo intervalu určuje počet názvů not. Jeho druh určuje počet půltónů. Malá sekunda = 1, velká sekunda = 2; malá tercie = 3, velká tercie = 4; čistá kvarta = 5, čistá kvinta = 7; malá sexta = 8, velká sexta = 9; malá septima = 10, velká septima = 11; čistá oktáva = 12. Čistá prima = 0. Například C–Es je malá tercie, C–E velká. Zvýšené a zmenšené intervaly zatím nezkoušíme. Urči druh podle notového zápisu; v tréninku pomůže počet půltónů."},
   {nazev:"Durové a mollové trojzvuky", nepovinna:true, volnePristupna:true, krok:"triad-quality-quiz", klic:"treble", noty:[], rada:"Trojzvuk jsou tři tóny. V základní poloze je to základní tón, tercie a kvinta. Durový trojzvuk má odspodu velkou tercii (4 půltóny), potom malou (3). Mollový má malou tercii (3), potom velkou (4). Oba mají od základního tónu čistou kvintu (7 půltónů). C–E–G je C dur, C–Es–G je c moll. Tři noty nad sebou znamenají souběžné hraní. V této lekci je zatím jen rozpoznáváme tlačítkem, nikoli současným stiskem kláves. V tréninku uvidíš vzdálenosti v půltónech, při zkoušce ne."},
-  {nazev:"Souhra obou rukou",nepovinna:true,volnePristupna:true,krok:"two-hands-pair",klic:"both",noty:[48,50,52,53,55,64,65,67,69,71],notyKlice:{treble:[64,65,67,69,71],bass:[48,50,52,53,55]},rada:"Noty přesně nad sebou znamenají, že je hrajeme současně. Horní osnova patří pravé ruce, dolní levé. Na mobilu hraj dvěma palci, jeden tón každou rukou. S připojeným MIDI pianem můžeš zvolit až pět tónů. Po každém souzvuku klávesy uvolni. Na mobilu potřebují obě ruce dost místa. Při spuštění se proto pokusíme automaticky otočit displej na šířku. Pokud to telefon nepovolí, otoč jej ručně. S MIDI pianem můžeš hrát v libovolné orientaci. Čas ani délku zatím neměříme. Zkouška je dobrovolná."},
+  {nazev:"Souhra obou rukou",nepovinna:true,volnePristupna:true,krok:"two-hands-pair",klic:"both",noty:[48,50,52,53,55,64,65,67,69,71],notyKlice:{treble:[64,65,67,69,71],bass:[48,50,52,53,55]},rada:"Vyber si souhru, bas, rozložený nebo celý akord. Horní osnova patří pravé ruce, dolní levé. Každý způsob má názornou ukázku a vlastní výklad."},
 ];
 // Lekce 18–21 mají od této verze pedagogické pořadí: nejprve délky v klidu,
 // až potom osminové s metronomem. Při čtení starého uložení se indexy převedou.
@@ -1082,7 +1082,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.172";
+const DEBUG_VERZE = "0.1.8.173";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -3507,16 +3507,17 @@ function vytvorVyukuStupnic(akordy=false){
 function vykresliUvodDvojic(){
   const panel=document.getElementById("pairStudy");if(!panel)return;
   panel.hidden=!jeLekceDvojic();
+  const prepinace=document.getElementById("pairModeOptions");
+  if(prepinace)prepinace.hidden=panel.hidden;
   ui.lessonPractice.disabled=false;
-  if(panel.hidden)return;
+  if(panel.hidden||!prepinace)return;
   const profil=ucitelProfil();
   zastavDoprovodUkazku();
-  const prepinace=panel.querySelector("[data-doprovod]");
   const vyberRezim=modelDoprovodu();
   prepinace.replaceChildren();
   for(const m of vyberRezim){
     const b=document.createElement("button");b.type="button";b.className="segment";b.textContent=m.nazev;b.setAttribute("aria-pressed",String(doprovodRezim===m.id));
-    b.onclick=()=>{zastavDoprovodUkazku();if(doprovodRezim==="souhra")souhraVlastniPocet=souhraPocet;doprovodRezim=m.id;if(m.id==="souhra")souhraPocet=souhraVlastniPocet;vykresliUvodDvojic();};
+    b.onclick=()=>{zastavDoprovodUkazku();if(doprovodRezim==="souhra")souhraVlastniPocet=souhraPocet;doprovodRezim=m.id;if(m.id==="souhra")souhraPocet=souhraVlastniPocet;vykresliUvodDvojic();panel.scrollTop=0;};
     prepinace.append(b);
   }
   const volny=doprovodRezim==="souhra";
@@ -3526,7 +3527,7 @@ function vykresliUvodDvojic(){
     const m=vyberRezim.find(m=>m.id===doprovodRezim),noty=serieDoprovodu(4,doprovodRezim,()=>0);
     panel.querySelector("h3").textContent="Melodie a doprovod · "+m.nazev;
     panel.querySelector("[data-souhra-device]").textContent=doprovodRezim==="akord"?(profil==="midi"?"MIDI · čtyři tóny současně":"Mobil · pouze poslech celého akordu"):"Mobil · dva palce nebo MIDI";
-    panel.querySelector("p").textContent=m.popis+" V tréninku se učíš souhru tón po tónu, bez měření rytmu a délek. Zkouška není potřeba.";
+    panel.querySelector("p").textContent=m.popis+" Hraj vlastním tempem, bez měření rytmu a délek. Zkouška není potřeba. "+(profil==="midi"?"S MIDI můžeš hrát v obou orientacích.":"Při hraní na mobilu použij zobrazení na šířku; pokud se displej neotočí automaticky, otoč jej ručně.");
     const osnova=panel.querySelector("svg");osnova.replaceChildren();osnova.setAttribute("aria-label",m.nazev+" – ukázka jednoho taktu");
     const r=10,barva="#eaf9fb";
     for(const [k,top] of [["treble",14],["bass",88]]){
@@ -3563,7 +3564,7 @@ function vykresliUvodDvojic(){
   const osnova=panel.querySelector("svg");osnova.replaceChildren();
   osnova.setAttribute("aria-label",souhraPocet+" tónů současně");
   panel.querySelector("h3").textContent="Souhra obou rukou";
-  panel.querySelector("p").textContent="Levou rukou "+leva.map(nazevNoty).join(" + ")+", pravou "+prava.map(nazevNoty).join(" + ")+". Drž všechny tóny současně a potom je uvolni. Bez metronomu.";
+  panel.querySelector("p").textContent="Levou rukou "+leva.map(nazevNoty).join(" + ")+", pravou "+prava.map(nazevNoty).join(" + ")+". Noty přesně nad sebou zahraj současně, potom klávesy uvolni. Bez metronomu a měření délek. "+(profil==="midi"?"S MIDI můžeš zvolit až pět tónů a hrát v obou orientacích.":"Na mobilu hraj dvěma palci. Při spuštění se displej pokusí otočit na šířku; pokud ne, otoč jej ručně.")+" Zkouška je dobrovolná.";
   for(const [k,top,tony] of [["treble",12,prava],["bass",94,leva]]){
     const r=12;
     for(let i=0;i<5;i++)osnova.append(svg("line",{x1:10,x2:310,y1:top+i*r,y2:top+i*r,stroke:"#abc2c8","stroke-width":1.2}));

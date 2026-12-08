@@ -45,3 +45,21 @@ test("Doprovod: poslouchá čtyři doby a stop uvolní všechny hlasy",()=>{
  assert.equal(played.length,16);assert.equal(released.length,16);assert.equal(timers.size,0);
  p(a,b);p(a,b);assert.equal(timers.size,0);assert.equal(ctx.doprovodHlasy.size,0);
 });
+
+test("Doprovod: volby jsou mimo posuvný výklad a před ním, skryté v ostatních lekcích",()=>{
+ const html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8"),css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+ const a=html.indexOf('id="pairModeOptions"'),b=html.indexOf('id="academyCoach"'),c=html.indexOf('id="pairStudy"');
+ assert.ok(a>=0&&a<b&&b<c);assert.match(html.slice(a,c),/hidden><\/div>/);
+ assert.match(js,/prepinace\.hidden=panel\.hidden/);
+ const tail=css.split("/* 0.1.8.173")[1];assert.ok(tail);
+ assert.match(tail,/#pairModeOptions\[hidden\]\{display:none!important;/);
+ assert.match(tail,/academy-guide:has\(> #pairStudy:not\(\[hidden\]\)\)\{\s*overflow:hidden/);
+ assert.match(tail,/> #academyCoach,[\s\S]*?display:none;/);
+ assert.match(tail,/> #pairModeOptions:not\(\[hidden\]\)\{\s*flex:0 0 auto/);
+ assert.match(tail,/> #pairStudy\{\s*flex:1 1 0;min-height:0;overflow-y:auto/);
+});
+test("Doprovod: volba mimo výklad se zobrazí jen v lekci souhry",()=>{
+ const panel={},bar={},ui={lessonPractice:{}};
+ const ctx={document:{getElementById:id=>id==="pairStudy"?panel:bar},jeLekceDvojic:()=>false,ui};
+ fn("vykresliUvodDvojic",ctx)();assert.equal(panel.hidden,true);assert.equal(bar.hidden,true);assert.equal(ui.lessonPractice.disabled,false);
+});
