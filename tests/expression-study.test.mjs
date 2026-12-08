@@ -15,7 +15,7 @@ test("Dynamika: šest relativních hlasitostí a dvě opačné změny",()=>{
 });
 test("Dynamika: vizuální studovna bez zkoušky a se samostatným scrollem",()=>{
  const s=fn("vytvorVyukuVyrazu").toString();assert.match(s,/noty=\[64,65,67,65\]/);
- assert.match(s,/vytvorZvukovyHlas\(noty\[i\],true,volba.sily\[i\],syntetika\)/);
+ assert.match(s,/vytvorZvukovyHlas\(zvukoveNoty\[index\],true,tema==="orientace"\?\.55:volba.sily\[i\],syntetika\)/);
  assert.match(s,/box.ukonciStudovnu/);assert.match(s,/ukonciDrzenyZvuk/);assert.doesNotMatch(s,/ulozPostupAkademie|zkousky/);
  assert.match(css,/\.expression-copy\{[^}]*overflow-y:auto/);
  assert.match(js,/zobrazObrazovku\("scales","vyraz"\)/);
@@ -30,7 +30,7 @@ test("Dynamika: běžná hlasitost vzorku se nemění, ukázka má vlastní ampl
 test("Dynamika: volba mění značku, výklad i zvuk; stop a odchod ruší čekající tón",async()=>{
  const uzel=()=>({children:[],attrs:{},textContent:"",append(...d){this.children.push(...d)},replaceChildren(...d){this.children=d},setAttribute(k,v){this.attrs[k]=v}});
  const hrane=[];let stop=0;let id=0;const casovace=new Map();
- const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:()=>uzel(),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),modelArtikulace:fn("modelArtikulace"),modelTempa:fn("modelTempa"),casTempa:fn("casTempa"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)casovace.set(++id,f);return id;},clearTimeout(i){casovace.delete(i)},vytvorZvukovyHlas:(...a)=>{hrane.push(a);return {}},ukonciDrzenyZvuk:()=>stop++};
+ const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:()=>uzel(),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),modelArtikulace:fn("modelArtikulace"),modelTempa:fn("modelTempa"),modelOrientace:fn("modelOrientace"),casTempa:fn("casTempa"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)casovace.set(++id,f);return id;},clearTimeout(i){casovace.delete(i)},vytvorZvukovyHlas:(...a)=>{hrane.push(a);return {}},ukonciDrzenyZvuk:()=>stop++};
  const box=fn("vytvorVyukuVyrazu",ctx)(),[temata,volby,demo,vyklad]=box.children[0].children;
  const [nadpis,osnova,stav,poslech]=demo.children;
  assert.match(nadpis.textContent,/Piano/);assert.equal(volby.children.length,8);
@@ -43,7 +43,7 @@ test("Dynamika: volba mění značku, výklad i zvuk; stop a odchod ruší čeka
  while(casovace.size){const [i,f]=casovace.entries().next().value;casovace.delete(i);f();}
  assert.deepEqual(hrane.slice(2).map(a=>a[0]),[64,65,67,65]);
  assert.deepEqual(hrane.slice(2).map(a=>a[2]),[.24,.40,.58,.77]);
- assert.match(stav.textContent,/dokončen/);
+ assert.equal(stav.textContent,"");assert.equal(poslech.textContent,"▶ Poslechnout");
 });
 
 test("Artikulace: pět variant, stejná doba nástupu a různé délky nebo důraz",()=>{
@@ -57,7 +57,7 @@ test("Artikulace: pět variant, stejná doba nástupu a různé délky nebo důr
 test("Artikulace: změna tématu, značky, skutečné délky ukázky a zastavení",async()=>{
  const uzel=(tag,attrs={})=>({tag,children:[],attrs,textContent:"",append(...d){this.children.push(...d)},replaceChildren(...d){this.children=d},setAttribute(k,v){this.attrs[k]=v}});
  const played=[],released=[],timers=new Map();let id=0,now=0;
- const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:(t,a)=>uzel(t,a),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),modelArtikulace:fn("modelArtikulace"),modelTempa:fn("modelTempa"),casTempa:fn("casTempa"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)timers.set(++id,{f,at:now+ms});return id;},clearTimeout(i){timers.delete(i)},vytvorZvukovyHlas:(...a)=>{played.push([now,...a]);return {}},ukonciDrzenyZvuk:(_,r)=>released.push([now,r])};
+ const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:(t,a)=>uzel(t,a),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),modelArtikulace:fn("modelArtikulace"),modelTempa:fn("modelTempa"),modelOrientace:fn("modelOrientace"),casTempa:fn("casTempa"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)timers.set(++id,{f,at:now+ms});return id;},clearTimeout(i){timers.delete(i)},vytvorZvukovyHlas:(...a)=>{played.push([now,...a]);return {}},ukonciDrzenyZvuk:(_,r)=>released.push([now,r])};
  const box=fn("vytvorVyukuVyrazu",ctx)(),[temata,volby,demo,vyklad]=box.children[0].children,[dyn,art]=temata.children[1].children,[nadpis,osnova,stav,poslech]=demo.children;
  const marks=()=>osnova.children.map(x=>x.attrs["data-articulation"]).filter(Boolean);
  art.onclick();assert.equal(volby.children.length,5);assert.match(nadpis.textContent,/Legato/);assert.deepEqual(marks(),["slur"]);
@@ -67,7 +67,7 @@ test("Artikulace: změna tématu, značky, skutečné délky ukázky a zastaven�
    while(timers.size){const [i,t]=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];timers.delete(i);now=t.at;t.f();}
    assert.deepEqual(played.map(a=>a[0]),[0,600,1200,1800]);
    assert.deepEqual(played.map(a=>a[1]),[64,65,67,65]);
-   assert.deepEqual(released.map(a=>a[0]),[hold,hold+600,hold+1200,hold+1800]);assert.match(stav.textContent,/dokončen/);
+   assert.deepEqual(released.map(a=>a[0]),[hold,hold+600,hold+1200,hold+1800]);assert.equal(stav.textContent,"");assert.equal(poslech.textContent,"▶ Poslechnout");
  }
  volby.children[1].onclick();await poslech.onclick();dyn.onclick();assert.equal(timers.size,0);assert.equal(volby.children.length,8);assert.match(nadpis.textContent,/Piano/);
  art.onclick();assert.match(nadpis.textContent,/Staccato/);await poslech.onclick();box.ukonciStudovnu();assert.equal(timers.size,0);
@@ -84,7 +84,7 @@ test("Tempo: osm značek, zrychlení, zpomalení a koruna",()=>{
 test("Tempo: skutečné časy nástupů, koruna, značky a návrat k dynamice",async()=>{
  const uzel=(tag,attrs={})=>({tag,children:[],attrs,textContent:"",append(...d){this.children.push(...d)},replaceChildren(...d){this.children=d},setAttribute(k,v){this.attrs[k]=v}});
  const played=[],released=[],timers=new Map();let id=0,now=0;
- const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:(t,a)=>uzel(t,a),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),modelArtikulace:fn("modelArtikulace"),modelTempa:fn("modelTempa"),casTempa:fn("casTempa"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)timers.set(++id,{f,at:now+ms});return id;},clearTimeout(i){timers.delete(i)},vytvorZvukovyHlas:(...a)=>{played.push([now,...a]);return {}},ukonciDrzenyZvuk:(_,r)=>released.push([now,r])};
+ const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:(t,a)=>uzel(t,a),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),modelArtikulace:fn("modelArtikulace"),modelTempa:fn("modelTempa"),modelOrientace:fn("modelOrientace"),casTempa:fn("casTempa"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)timers.set(++id,{f,at:now+ms});return id;},clearTimeout(i){timers.delete(i)},vytvorZvukovyHlas:(...a)=>{played.push([now,...a]);return {}},ukonciDrzenyZvuk:(_,r)=>released.push([now,r])};
  const box=fn("vytvorVyukuVyrazu",ctx)(),[temata,volby,demo]=box.children[0].children,[dyn,art,tempo]=temata.children[1].children,[nadpis,osnova,stav,poslech]=demo.children;
  tempo.onclick();assert.equal(volby.children.length,8);assert.match(nadpis.textContent,/Moderato/);
  const m=fn("modelTempa")(),cas=fn("casTempa");
@@ -96,8 +96,40 @@ test("Tempo: skutečné časy nástupů, koruna, značky a návrat k dynamice",a
    const starts=[0];for(let i=0;i<3;i++)starts.push(starts[i]+cas(m[index],i).doba);
    assert.deepEqual(played.map(a=>a[0]),starts);assert.deepEqual(played.map(a=>a[1]),[64,65,67,65]);assert.ok(played.every(a=>a[3]===.55));
    assert.deepEqual(released.map(a=>a[0]),starts.map((start,i)=>start+cas(m[index],i).drzeni));
-   assert.match(stav.textContent,/dokončen/);
+   assert.equal(stav.textContent,"");assert.equal(poslech.textContent,"▶ Poslechnout");
  }
  await poslech.onclick();dyn.onclick();assert.equal(timers.size,0);assert.equal(volby.children.length,8);assert.match(nadpis.textContent,/Piano/);
- tempo.onclick();assert.match(nadpis.textContent,/Fermata/);assert.match(stav.textContent,/koruna/);await poslech.onclick();box.ukonciStudovnu();assert.equal(timers.size,0);
+ tempo.onclick();assert.match(nadpis.textContent,/Fermata/);assert.equal(stav.textContent,"");await poslech.onclick();box.ukonciStudovnu();assert.equal(timers.size,0);
+});
+
+test("Orientace: správné pořadí taktů pro šest značek",()=>{
+ const a=fn("modelOrientace")();
+ assert.deepEqual(Array.from(a,x=>x.id),["repeat","endings","dc","ds","fine","coda"]);
+ assert.deepEqual(Array.from(a,x=>Array.from(x.poradi)),[[1,2,1,2,3,4],[1,2,1,3,4],[1,2,3,4,1,2,3,4],[1,2,3,4,2,3,4],[1,2,3,4,1,2],[1,2,3,1,2,4]]);
+ assert.match(css,/\.expression-tabs\{display:flex;flex-wrap:nowrap;overflow-x:auto/);
+ assert.match(css,/\.expression-status:empty\{display:none/);
+ assert.doesNotMatch(fn("vytvorVyukuVyrazu").toString(),/Poslech dokončen/);
+});
+test("Orientace: značky, skutečné přeskoky při poslechu a zrušení při přepnutí",async()=>{
+ const uzel=(tag,attrs={})=>({tag,children:[],attrs,textContent:"",append(...d){this.children.push(...d)},replaceChildren(...d){this.children=d},setAttribute(k,v){this.attrs[k]=v}});
+ const played=[],timers=new Map();let id=0,now=0,osnova;
+ const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:(t,a)=>uzel(t,a),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),modelArtikulace:fn("modelArtikulace"),modelTempa:fn("modelTempa"),modelOrientace:fn("modelOrientace"),casTempa:fn("casTempa"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)timers.set(++id,{f,at:now+ms});return id;},clearTimeout(i){timers.delete(i)},vytvorZvukovyHlas:(m)=>{played.push([now,m,Number(osnova.children.find(x=>x.attrs["data-bar-bg"]&&x.attrs.fill==="#65deeb22")?.attrs["data-bar-bg"])]);return {}},ukonciDrzenyZvuk(){}};
+ const box=fn("vytvorVyukuVyrazu",ctx)(),[temata,volby,demo,vyklad]=box.children[0].children,[dyn,art,tempo,orient]=temata.children[1].children;
+ const [nadpis,score,stav,poslech]=demo.children;osnova=score;
+ orient.onclick();assert.equal(volby.children.length,6);
+ const marks=()=>osnova.children.map(x=>x.attrs["data-nav"]).filter(Boolean);
+ const m=fn("modelOrientace")();
+ for(let index=0;index<m.length;index++){
+  now=0;played.length=0;volby.children[index].onclick();
+  assert.ok(marks().length>0);assert.equal(osnova.children.filter(x=>x.attrs["data-bar-number"]).length,4);
+  assert.match(vyklad.children[2].textContent,/Pořadí hraných taktů/);
+  await poslech.onclick();let guard=0;
+  while(timers.size&&guard++<30){const [i,t]=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];timers.delete(i);now=t.at;t.f();}
+  assert.deepEqual(played.map(a=>a[2]),Array.from(m[index].poradi));
+  assert.deepEqual(played.map(a=>a[1]),Array.from(m[index].poradi,b=>[64,65,67,64][b-1]));
+  assert.deepEqual(played.map(a=>a[0]),Array.from(m[index].poradi,(_,i)=>i*1200));
+  assert.equal(stav.textContent,"");assert.equal(poslech.textContent,"▶ Poslechnout");
+ }
+ await poslech.onclick();dyn.onclick();assert.equal(timers.size,0);assert.equal(volby.children.length,8);
+ orient.onclick();assert.match(nadpis.textContent,/Coda/);await poslech.onclick();box.ukonciStudovnu();assert.equal(timers.size,0);
 });

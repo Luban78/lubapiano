@@ -1,3 +1,8 @@
+## 0.1.8.169 – Orientace ve skladbě a kompaktní výklad
+
+- Čtvrté téma: repetice, prima/seconda volta, D.C., D.S., Fine a Coda. Čtyři očíslované takty, názorný zápis, poslech ve správném pořadí se zvýrazněním taktu a vysvětlení. Bez zkoušek.
+- Horní nabídka témat je vodorovně posuvná, běžné statusy poslechu odstraněny, chybová hlášení zůstávají. Kompaktnější osnova a tlačítko poslechu, více prostoru pro výklad.
+
 ## 0.1.8.168 – Tempo a hudební výraz
 
 - Třetí téma studovny: Adagio, Andante, Moderato, Allegro, Presto, ritardando, accelerando a fermata. Ukázky stejné melodie se skutečně měnícím tempem, koruna na poslední notě, vysvětlení a tempo. BPM jsou příklady, ne závazné definice.

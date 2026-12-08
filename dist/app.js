@@ -88,7 +88,7 @@ const KAPITOLY = [
   {id:"nauka",nazev:"Pokročilá nauka",popis:"Dobrovolně · intervaly a akordy, bez zamykání hlavní cesty",lekce:[43,44,45]},
   {id:"stupnice",nazev:"Stupnice",popis:"Uč se od C dur · osnova, klaviatura, poslech a vedené hraní",lekce:[],studovna:true},
   {id:"akordy",nazev:"Akordy",popis:"Dur a moll · obraty a rozložené akordy každou rukou zvlášť",lekce:[],studovna:true},
-  {id:"vyraz",nazev:"Hudební značky a výraz",popis:"Dynamika, artikulace a tempo · výklad a poslech",lekce:[],studovna:true},
+  {id:"vyraz",nazev:"Hudební značky a výraz",popis:"Dynamika, artikulace, tempo a orientace · výklad a poslech",lekce:[],studovna:true},
 ];
 const IKONY_KAPITOL = {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪", bonusy:"★",nauka:"♬",stupnice:"↗",akordy:"♬"};
 const AKADEMIE_KLIC = "lubapiano-akademie-01";
@@ -1026,7 +1026,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.168";
+const DEBUG_VERZE = "0.1.8.169";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2934,34 +2934,102 @@ function casTempa(volba,i){
   const doba=Math.round(60000/volba.bpm[i])*(volba.koruna&&i===3?2:1);
   return {doba,drzeni:Math.round(doba*.92),dozvuk:Math.min(.035,doba*.08/1000)};
 }
+function modelOrientace(){
+  return [
+    {id:"repeat",znak:"Repetice",nazev:"Repetice",vyznam:"Opakuj úsek",poradi:[1,2,1,2,3,4],popis:"Dvojité taktové čáry se dvěma tečkami vymezují opakovaný úsek. Zahraj takty 1 a 2, vrať se k úvodní repetici, zahraj je znovu a pokračuj dál. Bez uvedeného počtu se obvykle opakuje jednou."},
+    {id:"endings",znak:"1. / 2.",nazev:"První a druhý závěr",vyznam:"Prima a seconda volta",poradi:[1,2,1,3,4],popis:"Poprvé zahraj takt pod závorkou 1. a vrať se na začátek opakování. Podruhé tento první závěr přeskoč a hraj takt pod závorkou 2. Poté pokračuj dál."},
+    {id:"dc",znak:"D.C.",nazev:"Da capo",vyznam:"Na začátek",poradi:[1,2,3,4,1,2,3,4],popis:"D.C. znamená návrat na úplný začátek skladby. V této ukázce se po návratu hraje až do konce, bez dalšího opakování příkazu D.C."},
+    {id:"ds",znak:"D.S.",nazev:"Dal segno",vyznam:"Ke značce",poradi:[1,2,3,4,2,3,4],popis:"D.S. znamená návrat ke značce segno, ne na úplný začátek. V ukázce je segno na začátku druhého taktu. Po návratu dohraješ do konce."},
+    {id:"fine",znak:"Fine",nazev:"D.C. al Fine",vyznam:"Konec po návratu",poradi:[1,2,3,4,1,2],popis:"Při prvním průchodu kolem Fine pokračuj. Na konci čti D.C. al Fine: vrať se na začátek a tentokrát skonči tam, kde je Fine."},
+    {id:"coda",znak:"Coda",nazev:"D.C. al Coda",vyznam:"Skok do závěru",poradi:[1,2,3,1,2,4],popis:"Nejdřív zahraj takty 1–3. D.C. al Coda tě vrátí na začátek. Teprve při návratu poslechni To Coda a přeskoč na značku Coda, zde do taktu 4. Coda je samostatný závěrečný úsek."}
+  ];
+}
 function vytvorVyukuVyrazu(){
   const el=(tag,txt="",cls="")=>{const p=document.createElement(tag);p.textContent=txt;if(cls)p.className=cls;return p;};
   const btn=(txt,cls="secondary-button")=>{const b=el("button",txt,cls);b.type="button";return b;};
   const box=el("section","","scale-study scale-workspace expression-workspace");
   const karta=el("section","","expression-card"),temata=el("div","","expression-topics"),volby=el("div","","expression-options");
   const nadpisTematu=el("h2","Dynamika · hlasitost hraní"),prepinac=el("div","","expression-tabs");
-  const dynamikaBtn=btn("Dynamika","segment"),artikulaceBtn=btn("Artikulace","segment"),tempoBtn=btn("Tempo","segment");
-  prepinac.append(dynamikaBtn,artikulaceBtn,tempoBtn);
+  const dynamikaBtn=btn("Dynamika","segment"),artikulaceBtn=btn("Artikulace","segment"),tempoBtn=btn("Tempo","segment"),orientaceBtn=btn("Orientace","segment");
+  prepinac.append(dynamikaBtn,artikulaceBtn,tempoBtn,orientaceBtn);
   temata.append(el("p","TVŮJ OSOBNÍ UČITEL","eyebrow"),prepinac,nadpisTematu);
   const demo=el("div","","expression-demo"),titulek=el("h3"),osnova=svg("svg",{viewBox:"0 0 340 142",role:"img","aria-label":"Čtyři čtvrťové noty v houslovém klíči"});
   const stav=el("p","","expression-status");stav.setAttribute("aria-live","polite");
   const poslech=btn("▶ Poslechnout","primary-button");
   demo.append(titulek,osnova,stav,poslech);
   const vyklad=el("div","","expression-copy");vyklad.setAttribute("tabindex","0");vyklad.setAttribute("aria-label","Výklad učitele");
-  const model=modelDynamiky(),artikulace=modelArtikulace(),tempa=modelTempa(),noty=[64,65,67,65],kroky=[],volici=[];
-  const posledni={dynamika:model[1],artikulace:artikulace[0],tempo:tempa[2]};
+  const model=modelDynamiky(),artikulace=modelArtikulace(),tempa=modelTempa(),orientace=modelOrientace(),noty=[64,65,67,65],kroky=[],volici=[];
+  const notyOrientace=[64,65,67,64];
+  const posledni={dynamika:model[1],artikulace:artikulace[0],tempo:tempa[2],orientace:orientace[0]};
   let tema="dynamika",volba=model[1],generace=0,casovac=null,hlas=null,prehrava=false,syntetika=null;
   function zrus(){
     generace++;clearTimeout(casovac);casovac=null;
     if(hlas){ukonciDrzenyZvuk(hlas,.035);hlas=null;}
-    prehrava=false;poslech.textContent="▶ Poslechnout";kroky.forEach(n=>{n.hlavicka.setAttribute("fill","#eaf9fb");n.stonek.setAttribute("stroke","#eaf9fb");});
+    prehrava=false;poslech.textContent="▶ Poslechnout";kroky.forEach(n=>obarvi(n,false));
   }
-  function vychoziStav(){return tema!=="tempo"?"Stejná melodie · 100 BPM":volba.koruna?"100 BPM · koruna na konci":volba.bpm[0]===volba.bpm[3]?"Ukázka · "+volba.bpm[0]+" BPM":"Ukázka · "+volba.bpm[0]+" → "+volba.bpm[3]+" BPM";}
+  function obarvi(n,aktivni){
+    const c=aktivni?"#65deeb":"#eaf9fb";
+    n.hlavicka.setAttribute("fill",n.duta?"none":c);
+    n.hlavicka.setAttribute("stroke",n.duta?c:"none");n.stonek.setAttribute("stroke",c);
+    if(n.pozadi)n.pozadi.setAttribute("fill",aktivni?"#65deeb22":"transparent");
+    if(n.cislo)n.cislo.setAttribute("fill",aktivni?"#65deeb":"#abc2c8");
+  }
+  function vychoziStav(){return "";}
+  function kresliOrientaci(){
+    const top=30,r=12,barva="#65deeb",hranice=[64,130,196,262,334];
+    osnova.setAttribute("viewBox","0 0 340 120");
+    for(let i=0;i<4;i++){
+      const l=hranice[i],p=hranice[i+1];
+      const pozadi=svg("rect",{x:l+2,y:top-2,width:p-l-4,height:52,rx:3,fill:"transparent","data-bar-bg":i+1});
+      osnova.append(pozadi);
+      const n=kresliJednuNotu(notyOrientace[i],"treble",top,r,true);
+      n.duta=true;n.pozadi=pozadi;n.hlavicka.setAttribute("stroke-width",2);
+      n.skupina.setAttribute("transform","translate("+((l+p)/2)+" 0)");
+      n.cislo=svg("text",{x:(l+p)/2,y:101,"font-size":12,"text-anchor":"middle",fill:"#abc2c8","data-bar-number":i+1},String(i+1));
+      obarvi(n,false);kroky.push(n);
+    }
+    for(let i=0;i<5;i++){
+      const y=top+i*r;
+      if(volba.id==="coda"){osnova.append(svg("line",{x1:6,x2:254,y1:y,y2:y,stroke:"#abc2c8","stroke-width":1.2}),svg("line",{x1:266,x2:334,y1:y,y2:y,stroke:"#abc2c8","stroke-width":1.2}));}
+      else osnova.append(svg("line",{x1:6,x2:334,y1:y,y2:y,stroke:"#abc2c8","stroke-width":1.2}));
+    }
+    osnova.append(svg("text",{x:5,y:top+4.15*r,"font-size":r*4.5,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eaf9fb"},"𝄞"));
+    osnova.append(svg("text",{x:47,y:48,"font-size":19,fill:"#eaf9fb","text-anchor":"middle"},"2"),svg("text",{x:47,y:72,"font-size":19,fill:"#eaf9fb","text-anchor":"middle"},"4"));
+    const cara=(x,w=1.2,c="#abc2c8")=>osnova.append(svg("line",{x1:x,x2:x,y1:top,y2:top+4*r,stroke:c,"stroke-width":w}));
+    for(const x of hranice.slice(1,-1))if(!(volba.id==="coda"&&x===262))cara(x);
+    cara(330);cara(334,3);
+    const repetice=(x,zacatek)=>{
+      const smer=zacatek?1:-1;cara(x,3,barva);cara(x+smer*4,1.1,barva);
+      for(const y of [top+1.5*r,top+2.5*r])osnova.append(svg("circle",{cx:x+smer*9,cy:y,r:2.1,fill:barva,"data-nav":"repeat"}));
+    };
+    const textNad=(x,znak,id,kotva="middle",vel=12)=>osnova.append(svg("text",{x,y:17,"font-size":vel,"text-anchor":kotva,fill:barva,"font-weight":"600","data-nav":id},znak));
+    if(volba.id==="repeat"||volba.id==="endings"){repetice(64,true);repetice(196,false);}
+    if(volba.id==="endings"){
+      for(const [l,p,znak] of [[130,196,"1."],[196,262,"2."]]){
+        osnova.append(svg("path",{d:"M"+(l+3)+" 23 V8 H"+(p-3)+(znak==="1."?" V23":""),stroke:barva,"stroke-width":1.4,fill:"none","data-nav":"ending"}));
+        osnova.append(svg("text",{x:l+8,y:20,"font-size":11,fill:barva},znak));
+      }
+    }
+    if(volba.id==="dc")textNad(330,"D.C.","dc","end");
+    if(volba.id==="ds"){textNad(137,"𝄋","segno","start",20);textNad(330,"D.S.","ds","end");}
+    if(volba.id==="fine"){textNad(190,"Fine","fine","end");textNad(330,"D.C. al Fine","dc","end");}
+    if(volba.id==="coda"){
+      textNad(190,"To Coda","to-coda","end",10);
+      osnova.append(svg("text",{x:254,y:111,"font-size":10,"text-anchor":"end",fill:barva,"data-nav":"dc"},"D.C. al Coda"));
+      textNad(300,"𝄌 Coda","coda","middle",12);
+    }
+    for(const n of kroky)osnova.append(n.skupina,n.cislo);
+    osnova.setAttribute("aria-label",volba.nazev+". Pořadí taktů "+volba.poradi.join(", "));
+    vyklad.replaceChildren(el("h3",volba.nazev),el("p",volba.popis),el("p","Pořadí hraných taktů: "+volba.poradi.join(" → ")+".","expression-order"),el("p","Stiskni Poslechnout a sleduj zvýrazněný takt. Čísla pod osnovou jsou pomůcka k orientaci. Každý takt obsahuje jednu půlovou notu ve 2/4 taktu."));
+    vyklad.scrollTop=0;
+  }
   function kresli(){
     zrus();stav.textContent=vychoziStav();
     for(const [m,b] of volici)b.setAttribute("aria-pressed",String(m===volba));
     titulek.textContent=volba.nazev+" · "+volba.vyznam;
     osnova.replaceChildren();kroky.length=0;
+    if(tema==="orientace"){kresliOrientaci();return;}
+    osnova.setAttribute("viewBox",tema==="tempo"?"0 0 340 105":"0 0 340 128");
     const top=25,r=12;
     for(let i=0;i<5;i++)osnova.append(svg("line",{x1:6,x2:334,y1:top+i*r,y2:top+i*r,stroke:"#abc2c8","stroke-width":1.2}));
     osnova.append(svg("text",{x:9,y:top+4.15*r,"font-size":r*4.5,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eaf9fb"},"𝄞"));
@@ -3005,35 +3073,37 @@ function vytvorVyukuVyrazu(){
     vyklad.scrollTop=0;
   }
   async function spust(){
-    if(prehrava){zrus();stav.textContent="Poslech zastaven";return;}
+    if(prehrava){zrus();stav.textContent="";return;}
     if(!zvukZapnuty){stav.textContent="Zapni zvuk v nastavení aplikace.";return;}
-    zrus();const g=generace;prehrava=true;poslech.textContent="■ Zastavit";stav.textContent="Připravuji poslech…";
+    zrus();const g=generace;prehrava=true;poslech.textContent="■ Zastavit";stav.textContent="";
+    const trasa=tema==="orientace"?volba.poradi.map(i=>i-1):[0,1,2,3];
+    const zvukoveNoty=tema==="orientace"?notyOrientace:noty;
     try{
       const ctx=ziskejZvukovyKontext();if(!ctx)throw Error("Zvuk nedostupný");
       if(ctx.state==="suspended")await ctx.resume();
       if(g!==generace)return;
       if(syntetika===null){
-        const priprav=Promise.all([...new Set(noty)].map(m=>Promise.resolve(nactiKlavirniVzorek(m))));
+        const priprav=Promise.all([...new Set(zvukoveNoty)].map(m=>Promise.resolve(nactiKlavirniVzorek(m))));
         await Promise.race([priprav,new Promise(r=>setTimeout(r,1200))]);
         if(g!==generace)return;
-        syntetika=!noty.every(m=>klavirniVzorky.has(m));
+        syntetika=!zvukoveNoty.every(m=>klavirniVzorky.has(m));
       }
       let i=0;
       function dalsi(){
         if(g!==generace)return;
-        if(!zvukZapnuty||document.hidden){zrus();stav.textContent="Poslech zastaven";return;}
-        if(i===noty.length){zrus();stav.textContent="✓ Poslech dokončen";return;}
-        if(!syntetika&&!noty.every(m=>klavirniVzorky.has(m))){syntetika=true;zrus();stav.textContent="Zvukové vzorky nejsou dostupné. Zkus poslech znovu.";return;}
-        const n=kroky[i];n.hlavicka.setAttribute("fill","#65deeb");n.stonek.setAttribute("stroke","#65deeb");
-        hlas=vytvorZvukovyHlas(noty[i],true,volba.sily[i],syntetika);
+        if(!zvukZapnuty||document.hidden){zrus();stav.textContent="";return;}
+        if(i===trasa.length){zrus();stav.textContent="";return;}
+        if(!syntetika&&!zvukoveNoty.every(m=>klavirniVzorky.has(m))){syntetika=true;zrus();stav.textContent="Zvukové vzorky nejsou dostupné. Zkus poslech znovu.";return;}
+        const index=trasa[i],n=kroky[index];obarvi(n,true);
+        hlas=vytvorZvukovyHlas(zvukoveNoty[index],true,tema==="orientace"?.55:volba.sily[i],syntetika);
         if(!hlas){zrus();stav.textContent="Zvuk se nepodařilo přehrát.";return;}
-        const cas=tema==="tempo"?casTempa(volba,i):{doba:600,drzeni:volba.drzeni??480,dozvuk:volba.dozvuk??.08};
-        stav.textContent="Poslech "+(i+1)+" / 4"+(tema==="tempo"?" · "+volba.bpm[i]+" BPM"+(volba.koruna&&i===3?" · koruna":""):"")+(syntetika?" · syntéza":"");
+        const cas=tema==="orientace"?{doba:1200,drzeni:1100,dozvuk:.07}:tema==="tempo"?casTempa(volba,i):{doba:600,drzeni:volba.drzeni??480,dozvuk:volba.dozvuk??.08};
+        stav.textContent="";
         i++;
         casovac=setTimeout(()=>{
           if(g!==generace)return;
           if(hlas){ukonciDrzenyZvuk(hlas,cas.dozvuk);hlas=null;}
-          n.hlavicka.setAttribute("fill","#eaf9fb");n.stonek.setAttribute("stroke","#eaf9fb");
+          obarvi(n,false);
           casovac=setTimeout(dalsi,cas.doba-cas.drzeni);
         },cas.drzeni);
       }
@@ -3045,10 +3115,11 @@ function vytvorVyukuVyrazu(){
     dynamikaBtn.setAttribute("aria-pressed",String(tema==="dynamika"));
     artikulaceBtn.setAttribute("aria-pressed",String(tema==="artikulace"));
     tempoBtn.setAttribute("aria-pressed",String(tema==="tempo"));
-    nadpisTematu.textContent=tema==="dynamika"?"Dynamika · hlasitost hraní":tema==="tempo"?"Tempo · rychlost hraní":"Artikulace · způsob hraní";
+    orientaceBtn.setAttribute("aria-pressed",String(tema==="orientace"));
+    nadpisTematu.textContent=tema==="dynamika"?"Dynamika · hlasitost hraní":tema==="tempo"?"Tempo · rychlost hraní":tema==="orientace"?"Orientace ve skladbě":"Artikulace · způsob hraní";
     volby.setAttribute("data-topic",tema);
     volby.replaceChildren();volici.length=0;
-    for(const m of tema==="dynamika"?model:tema==="tempo"?tempa:artikulace){
+    for(const m of tema==="dynamika"?model:tema==="tempo"?tempa:tema==="orientace"?orientace:artikulace){
       const b=btn("","segment");b.setAttribute("aria-label",m.nazev+" – "+m.vyznam);
       const znak=el("span",tema==="artikulace"?m.nazev:m.id==="cresc"?"cresc.":m.id==="dim"?"dim.":m.znak,"expression-sign");
       b.append(znak,el("small",m.vyznam));b.onclick=()=>{volba=m;posledni[tema]=m;kresli();};
@@ -3059,6 +3130,7 @@ function vytvorVyukuVyrazu(){
   dynamikaBtn.onclick=()=>vyberTema("dynamika");
   artikulaceBtn.onclick=()=>vyberTema("artikulace");
   tempoBtn.onclick=()=>vyberTema("tempo");
+  orientaceBtn.onclick=()=>vyberTema("orientace");
   poslech.onclick=spust;
   karta.append(temata,volby,demo,vyklad);box.append(karta);vyberTema("dynamika");
   box.ukonciStudovnu=()=>{zrus();stav.textContent=vychoziStav();};

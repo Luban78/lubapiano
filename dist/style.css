@@ -3203,3 +3203,25 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .expression-tabs button{font-size:clamp(12px,2vw,15px);}
  .expression-options[data-topic="tempo"] .expression-sign{font-size:clamp(12px,1.8vw,15px);}
 }
+
+/* 0.1.8.169 – kompaktní výuka, vodorovná nabídka témat. */
+.expression-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-width:0;max-width:100%;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:3px;}
+.expression-tabs button{flex:1 0 auto;min-width:106px;white-space:nowrap;min-height:36px;}
+.expression-status:empty{display:none;}
+.expression-status{min-height:0;}
+.expression-demo{gap:2px;}
+.expression-demo svg{height:auto;max-height:142px;aspect-ratio:340/128;}
+.expression-demo svg[viewBox="0 0 340 105"]{aspect-ratio:340/105;}
+.expression-demo svg[viewBox="0 0 340 120"]{aspect-ratio:340/120;}
+.expression-options[data-topic="orientace"]{grid-template-columns:repeat(3,minmax(0,1fr));}
+.expression-options[data-topic="orientace"] .expression-sign{font-family:inherit;font-style:normal;font-size:clamp(12px,3.8vw,16px);font-weight:600;line-height:1.15;}
+.expression-copy .expression-order{color:#9ce7ed;font-weight:600;}
+@media (orientation:landscape){
+ .expression-topics{grid-template-columns:minmax(0,34fr) minmax(0,66fr);}
+ .expression-tabs button{min-width:100px;min-height:32px;}
+ .expression-options[data-topic="orientace"]{grid-template-columns:repeat(6,minmax(0,1fr));}
+ .expression-options[data-topic="orientace"] .expression-sign{font-size:clamp(12px,2vw,16px);}
+ .expression-demo{display:flex;min-height:0;justify-content:flex-start;}
+ .expression-demo svg{flex:0 1 auto;min-height:0;height:auto;max-height:calc(100% - 66px);}
+ .expression-demo .primary-button{flex:0 0 auto;}
+}
