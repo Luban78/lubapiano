@@ -80,16 +80,15 @@ test("Dvojice: automatické otočení pouze při dotykovém startu na výšku",(
  assert.equal(log.length,2);
 });
 
-test("Dvojice: celý výklad a ukázka mají společný scroll uvnitř karty učitele",()=>{
+test("Dvojice: osnova a poslech zůstávají pevné, trenér je skryt jen v souhře",()=>{
  const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8"),html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
- const p=css.split("/* 0.1.8.160")[1];
+ const p=css.split("/* 0.1.8.175")[1];
  assert.ok(p);
- assert.match(p,/#lessonPanel \.academy-guide:has\(> #pairStudy:not\(\[hidden\]\)\)\{\s*min-height:0;overflow-y:auto;overflow-x:hidden;\s*overscroll-behavior:contain;touch-action:pan-y/);
- assert.match(p,/:has\(> #pairStudy:not\(\[hidden\]\)\) > \*\{\s*flex-shrink:0/);
- assert.match(p,/> #academyCoach\{\s*flex:0 0 auto;overflow:visible;min-height:auto/);
- assert.match(p,/#pairStudy\{\s*flex:0 0 auto;align-content:start/);
- assert.match(p,/@media \(orientation:landscape\)[\s\S]*?#pairStudy svg\{\s*max-height:150px/);
- assert.doesNotMatch(p,/\.scale-training|\.virtual-keyboard|\.trainer-panel\s*\{|\.lesson-actions-row\s*\{/);
+ assert.match(p,/#lessonPanel:has\(#pairStudy:not\(\[hidden\]\)\) > \.trainer-panel\{\s*display:none/);
+ assert.match(p,/#pairStudy > p\{\s*flex:1 1 0;min-height:0;overflow-y:auto/);
+ assert.match(p,/#pairStudy > svg\{\s*flex:0 0 auto/);
+ assert.match(p,/#pairStudy > \[data-souhra-listen\]\{\s*flex:0 0 auto/);
+ assert.doesNotMatch(p,/\.scale-training|\.virtual-keyboard/);
  assert.match(html,/id="academyCoach"[\s\S]*?id="pairStudy"[\s\S]*?Poslechnout oba tóny/);
 });
 

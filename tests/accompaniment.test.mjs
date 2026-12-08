@@ -73,3 +73,17 @@ test("Doprovod: posuvný sloupec nesmršťuje osnovu, tlačítko ani text; stav 
  assert.match(css,/> \.lesson-status-chip\{display:none/);
  assert.match(css,/> #academyMastered\{display:block;flex:0 0 auto/);
 });
+
+test("Doprovod: celý prostor učiteli, pevná osnova a poslech, scroll pouze textu",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8").split("/* 0.1.8.175")[1];
+ assert.ok(css);
+ assert.match(css,/#lessonPanel:has\(#pairStudy:not\(\[hidden\]\)\) > \.trainer-panel\{\s*display:none/);
+ assert.match(css,/#pairModeOptions:not\(\[hidden\]\)\{\s*display:flex;flex-wrap:nowrap;overflow-x:auto/);
+ assert.match(css,/> #pairStudy\{\s*flex:1 1 0;min-height:0;overflow:hidden/);
+ assert.match(css,/#pairStudy > svg\{\s*flex:0 0 auto/);
+ assert.match(css,/#pairStudy > \[data-souhra-listen\]\{\s*flex:0 0 auto/);
+ assert.match(css,/#pairStudy > p\{\s*flex:1 1 0;min-height:0;overflow-y:auto/);
+ assert.match(css,/#pairStudy > svg\{grid-column:1;grid-row:1\/4/);
+ assert.match(css,/#pairStudy > p\{grid-column:2;grid-row:3\/5/);
+ assert.match(js,/prepinace\.scrollLeft=posunVoleb/);
+});

@@ -1082,7 +1082,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.174";
+const DEBUG_VERZE = "0.1.8.175";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -3514,12 +3514,15 @@ function vykresliUvodDvojic(){
   const profil=ucitelProfil();
   zastavDoprovodUkazku();
   const vyberRezim=modelDoprovodu();
+  const posunVoleb=prepinace.scrollLeft||0;
   prepinace.replaceChildren();
   for(const m of vyberRezim){
     const b=document.createElement("button");b.type="button";b.className="segment";b.textContent=m.nazev;b.setAttribute("aria-pressed",String(doprovodRezim===m.id));
     b.onclick=()=>{zastavDoprovodUkazku();if(doprovodRezim==="souhra")souhraVlastniPocet=souhraPocet;doprovodRezim=m.id;if(m.id==="souhra")souhraPocet=souhraVlastniPocet;vykresliUvodDvojic();panel.scrollTop=0;};
     prepinace.append(b);
   }
+  prepinace.scrollLeft=posunVoleb;
+  panel.querySelector("p").scrollTop=0;
   const volny=doprovodRezim==="souhra";
   panel.querySelector(".souhra-choice").hidden=!volny;
   if(!volny){
@@ -3562,6 +3565,7 @@ function vykresliUvodDvojic(){
   panel.querySelector("[data-souhra-device]").textContent=profil==="midi"?"MIDI piano připojeno · vyber obtížnost":"Mobil · dva palce. Po připojení MIDI se zpřístupní další obtížnosti.";
   const n=vzorSouhry(souhraPocet),prava=[n.midi,n.tretiMidi,n.ctvrtaMidi].filter(Number.isInteger),leva=[n.druhaMidi,n.pataMidi].filter(Number.isInteger);
   const osnova=panel.querySelector("svg");osnova.replaceChildren();
+  osnova.setAttribute("viewBox","0 0 320 157");
   osnova.setAttribute("aria-label",souhraPocet+" tónů současně");
   panel.querySelector("h3").textContent="Souhra obou rukou";
   panel.querySelector("p").textContent="Levou rukou "+leva.map(nazevNoty).join(" + ")+", pravou "+prava.map(nazevNoty).join(" + ")+". Noty přesně nad sebou zahraj současně, potom klávesy uvolni. Bez metronomu a měření délek. "+(profil==="midi"?"S MIDI můžeš zvolit až pět tónů a hrát v obou orientacích.":"Na mobilu hraj dvěma palci. Při spuštění se displej pokusí otočit na šířku; pokud ne, otoč jej ručně.")+" Zkouška je dobrovolná.";
