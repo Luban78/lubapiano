@@ -1,3 +1,8 @@
+## 0.1.8.162 – Jednotná souhra obou rukou
+
+- Lekce 47 přejmenována na Souhra obou rukou; samostatná 48 odstraněna. Bez MIDI pouze dva tóny, s připojením volitelné 2–5 tónů. Výklad a zvuk podle obtížnosti. Rozšíření vyžaduje skutečné MIDI, odpojení ukončí rozšířený pokus.
+- Základní zkoušky zachovány, rozšířené zkoušky oddělené podle počtu tónů, případný výsledek staré 48 se převede na tři tóny. Oblíbená/poslední 48 se mapuje na 47. Akordová studovna beze změny.
+
 ## 0.1.8.161 – Lekce 48: tři tóny současně
 
 - Dobrovolná souhra basu a dvojzvuku pravé ruky v Pokročilém čtení not. Názorný výklad se zvukem tří tónů, pevné takty, dvacet nových souzvuků a dobrovolná zkouška.

@@ -3134,3 +3134,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
   max-height:150px;
  }
 }
+
+/* 0.1.8.162 – volba obtížnosti souhry v učitelově kartě */
+#pairStudy .souhra-choice{display:grid;gap:4px;color:#bcecf0;font-size:13px;}
+#pairStudy select{width:100%;min-height:44px;background:#173f4c;color:#eaf9fb;border:1px solid #477f8b;border-radius:8px;padding:8px;}
+#pairStudy select:disabled{opacity:1;}
