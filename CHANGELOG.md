@@ -1,3 +1,7 @@
+## 0.1.8.172 – Melodie a doprovod
+
+- V nepovinné lekci Souhra obou rukou přibyly tři způsoby doprovodu: bas, rozložený akord a celý akord. Stejná názorná melodie, dvojitá osnova a poslech; nové pěti-taktové série v C dur. Na mobilu nejvýše dva současné tóny, celý akord s melodií je prakticky dostupný jen s MIDI. Bez měření času a bez zkoušek v nových režimech. Původní souhra a její pokrok zachovány.
+
 ## 0.1.8.171 – Další klavírní značky
 
 - K pedálu přibyly 8va, 8vb, předtakt ve 3/4, trylek, mordent a krátký příraz. Notový zápis, výklad a skutečný poslech s odpovídajícími tóny a délkami. Ozdoby mají názorné, nikoli univerzální provedení.

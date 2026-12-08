@@ -344,6 +344,62 @@ let midiObnovaZnovu = false;
 let midiAktivni = new Set();
 const dotykDvojiceAktivni=new Set();
 let souhraPocet=2;
+let doprovodRezim="souhra",souhraVlastniPocet=2;
+let doprovodCasovac=null,doprovodTlacitko=null;
+const doprovodHlasy=new Set();
+function modelDoprovodu(){
+  return [
+    {id:"souhra",nazev:"Souhra",popis:"Základní čtení souzvuků v obou osnovách."},
+    {id:"bas",nazev:"Bas",popis:"Pravá ruka hraje melodii, levá opakuje základní tón aktuálního akordu. Poslechni si, jak bas ukotví melodii."},
+    {id:"rozlozeny",nazev:"Rozložený akord",popis:"Levou rukou hraj tóny akordu postupně: základní tón, tercii, kvintu a znovu tercii. Pravou rukou hraj melodii. V této ukázce se obě ruce setkají na každé době, takže stačí dva palce."},
+    {id:"akord",nazev:"Celý akord",popis:"Pravá ruka hraje melodii a levá zahraje všechny tři tóny akordu současně. Kvůli pohodlnému rozsahu může být akord v obratu. Na mobilu si jej poslechni; pro skutečný nácvik čtyř současných tónů připoj MIDI piano."}
+  ];
+}
+function serieDoprovodu(pocet,rezim,nahoda=Math.random,predchozi=[]){
+  // Pět čtyřdobých taktů v C dur. Doprovod držíme v C3–H3,
+  // melodii v C4–H4. F, G a a moll používají blízké obraty.
+  const harmonie={
+    C:{bas:48,akord:[48,52,55],rozklad:[48,52,55,52],melodie:[[64,67,64,60],[60,62,64,67],[67,65,64,62]]},
+    F:{bas:53,akord:[48,53,57],rozklad:[53,57,48,57],melodie:[[65,69,67,65],[65,64,65,69],[69,67,65,64]]},
+    G:{bas:55,akord:[50,55,59],rozklad:[55,59,50,59],melodie:[[67,69,71,67],[62,65,67,71],[71,69,67,62]]},
+    Am:{bas:57,akord:[48,52,57],rozklad:[57,48,52,48],melodie:[[69,67,64,60],[64,65,64,69],[60,64,67,69]]}
+  };
+  const sledy=[["C","F","C","G","C"],["C","Am","F","G","C"],["C","G","Am","G","C"]];
+  const vyber=a=>a[Math.min(a.length-1,Math.floor(nahoda()*a.length))];
+  const sled=vyber(sledy),vysledek=[];let melodie=[];
+  for(let i=0;i<pocet;i++){
+    const takt=Math.floor(i/4),doba=i%4,oznaceni=sled[takt%sled.length],h=harmonie[oznaceni];
+    if(doba===0)melodie=vyber(h.melodie);
+    const m=i===pocet-1&&oznaceni==="C"?60:melodie[doba];
+    vysledek.push({midi:m,druhaMidi:rezim==="rozlozeny"?h.rozklad[doba]:rezim==="akord"?h.akord[0]:h.bas,...(rezim==="akord"?{tretiMidi:h.akord[1],ctvrtaMidi:h.akord[2]}:{}),doprovod:rezim,harmonie:oznaceni,klic:"treble",stav:null,kresba:null});
+  }
+  if(pocet&&predchozi.length===pocet&&vysledek.every((n,i)=>["midi","druhaMidi","tretiMidi","ctvrtaMidi"].every(k=>n[k]===predchozi[i][k]))){
+    const n=vysledek[0];n.midi=n.midi===64?67:64;
+  }
+  return vysledek;
+}
+function zastavDoprovodUkazku(){
+  if(doprovodCasovac!==null)clearTimeout(doprovodCasovac);
+  doprovodCasovac=null;
+  for(const h of doprovodHlasy)ukonciDrzenyZvuk(h,.08);
+  doprovodHlasy.clear();
+  if(doprovodTlacitko){doprovodTlacitko.textContent="▶ Poslechnout ukázku";doprovodTlacitko=null;}
+}
+function poslechDoprovodu(noty,tlacitko){
+  const bylo=doprovodTlacitko===tlacitko;
+  zastavDoprovodUkazku();if(bylo||!zvukZapnuty)return;
+  doprovodTlacitko=tlacitko;tlacitko.textContent="■ Zastavit";
+  let i=0;
+  const krok=()=>{
+    for(const h of doprovodHlasy)ukonciDrzenyZvuk(h,.08);doprovodHlasy.clear();
+    if(i===noty.length||aktualniObrazovka!=="lesson"){zastavDoprovodUkazku();return;}
+    const n=noty[i++];
+    for(const [m,sila] of [[n.midi,.65],[n.druhaMidi,.4],[n.tretiMidi,.27],[n.ctvrtaMidi,.27]]){
+      if(Number.isInteger(m)){const h=vytvorZvukovyHlas(m,true,sila);if(h)doprovodHlasy.add(h);}
+    }
+    doprovodCasovac=setTimeout(krok,750);
+  };krok();
+}
 let ucitelData = typeof LubaUcitel !== "undefined" ? LubaUcitel.nacti(localStorage) : null;
 let ucitelPokus = null;
 let ucitelRizeneNastaveni = null;
@@ -1026,7 +1082,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.171";
+const DEBUG_VERZE = "0.1.8.172";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1351,6 +1407,7 @@ function dokoncPokusUcitel() {
 function zmenaProfiluUcitel() {
   if(typeof jeLekceDvojic==="function"&&jeLekceDvojic()&&souhraPocet>2&&ucitelProfil()!=="midi"){
     souhraPocet=2;
+    if(typeof doprovodRezim!=="undefined"&&doprovodRezim==="akord"&&aktualniObrazovka==="play")doprovodRezim="rozlozeny";
     if(aktualniObrazovka==="play"){skryjVysledky();zobrazObrazovku("lesson");pripravCviceni();vykresliAkademii();return;}
   }
   if(typeof volneVolby!=="undefined"&&!akademieAktivni){
@@ -1378,7 +1435,7 @@ function vykresliProfilUcitel() {
   const plan=document.getElementById("lessonTeacherPlan");
   if(plan){plan.hidden=!ridi;if(ridi)plan.textContent=textPlanuCteni(planCteniUcitel());}
   const polohy=typeof ucitelRidiPolohy==="function"&&ucitelRidiPolohy();
-  ui.lessonExam.hidden=ridi||polohy;
+  ui.lessonExam.hidden=ridi||polohy||(typeof jeLekceDvojic==="function"&&jeLekceDvojic()&&typeof doprovodRezim!=="undefined"&&doprovodRezim!=="souhra");
   if(polohy){
     ui.lessonPractice.textContent=["1. První poloha 🎹","2. Druhá poloha 🎹","3. Propoj polohy 🎹"][krokMidiPoloh()];
     ui.lessonSettingsSummary.textContent="Učitel · Klid · MIDI";
@@ -3449,8 +3506,52 @@ function vytvorVyukuStupnic(akordy=false){
 }
 function vykresliUvodDvojic(){
   const panel=document.getElementById("pairStudy");if(!panel)return;
-  panel.hidden=!jeLekceDvojic();if(panel.hidden)return;
+  panel.hidden=!jeLekceDvojic();
+  ui.lessonPractice.disabled=false;
+  if(panel.hidden)return;
   const profil=ucitelProfil();
+  zastavDoprovodUkazku();
+  const prepinace=panel.querySelector("[data-doprovod]");
+  const vyberRezim=modelDoprovodu();
+  prepinace.replaceChildren();
+  for(const m of vyberRezim){
+    const b=document.createElement("button");b.type="button";b.className="segment";b.textContent=m.nazev;b.setAttribute("aria-pressed",String(doprovodRezim===m.id));
+    b.onclick=()=>{zastavDoprovodUkazku();if(doprovodRezim==="souhra")souhraVlastniPocet=souhraPocet;doprovodRezim=m.id;if(m.id==="souhra")souhraPocet=souhraVlastniPocet;vykresliUvodDvojic();};
+    prepinace.append(b);
+  }
+  const volny=doprovodRezim==="souhra";
+  panel.querySelector(".souhra-choice").hidden=!volny;
+  if(!volny){
+    souhraPocet=doprovodRezim==="akord"&&profil==="midi"?4:2;
+    const m=vyberRezim.find(m=>m.id===doprovodRezim),noty=serieDoprovodu(4,doprovodRezim,()=>0);
+    panel.querySelector("h3").textContent="Melodie a doprovod · "+m.nazev;
+    panel.querySelector("[data-souhra-device]").textContent=doprovodRezim==="akord"?(profil==="midi"?"MIDI · čtyři tóny současně":"Mobil · pouze poslech celého akordu"):"Mobil · dva palce nebo MIDI";
+    panel.querySelector("p").textContent=m.popis+" V tréninku se učíš souhru tón po tónu, bez měření rytmu a délek. Zkouška není potřeba.";
+    const osnova=panel.querySelector("svg");osnova.replaceChildren();osnova.setAttribute("aria-label",m.nazev+" – ukázka jednoho taktu");
+    const r=10,barva="#eaf9fb";
+    for(const [k,top] of [["treble",14],["bass",88]]){
+      for(let j=0;j<5;j++)osnova.append(svg("line",{x1:8,x2:312,y1:top+j*r,y2:top+j*r,stroke:"#abc2c8","stroke-width":1.2}));
+      osnova.append(svg("text",{x:10,y:top+(k==="treble"?4.15:2.9)*r,"font-size":r*4.1,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:barva},k==="treble"?"𝄞":"𝄢"));
+      for(let j=0;j<2;j++)osnova.append(svg("text",{x:49,y:top+(j?3.5:1.75)*r,"font-size":14,"text-anchor":"middle",fill:barva},"4"));
+      osnova.append(svg("line",{x1:312,x2:312,y1:top,y2:top+4*r,stroke:"#abc2c8"}));
+      for(const [i,n] of noty.entries()){
+        const x=83+i*65;
+        if(k==="bass"&&doprovodRezim==="akord"){
+          const g=kresliSouzvukPrave(n.druhaMidi,n.tretiMidi,top,r,barva,n.ctvrtaMidi,"bass");g.setAttribute("transform","translate("+x+" 0)");osnova.append(g);
+        }else{
+          const g=kresliJednuNotu(k==="treble"?n.midi:n.druhaMidi,k,top,r,true);g.skupina.setAttribute("transform","translate("+x+" 0)");g.hlavicka.setAttribute("fill",barva);g.stonek.setAttribute("stroke",barva);osnova.append(g.skupina);
+        }
+      }
+    }
+    osnova.setAttribute("viewBox","0 0 320 157");
+    const b=panel.querySelector("[data-souhra-listen]");b.textContent="▶ Poslechnout ukázku";b.onclick=()=>poslechDoprovodu(noty,b);
+    ui.lessonExam.hidden=true;ui.lessonMasteryCompact.textContent="Dobrovolný trénink";ui.academyMastered.textContent="Dobrovolný trénink";
+    ui.lessonPractice.disabled=doprovodRezim==="akord"&&profil!=="midi";
+    ui.lessonPractice.textContent=ui.lessonPractice.disabled?"Pro hraní připoj MIDI":"Procvičovat 🎹";
+    return;
+  }
+  ui.lessonExam.hidden=false;
+  ui.lessonPractice.textContent=postupAkademie.zkousky[vybranaLekce]===2?"Procvičit znovu 🎹":"Procvičovat 🎹";
   souhraPocet=nastavPocetSouhry(souhraPocet,profil);
   const volic=panel.querySelector("select"),volby=povoleneSouhry(profil);
   volic.replaceChildren();
@@ -3472,7 +3573,7 @@ function vykresliUvodDvojic(){
     osnova.append(svg("text",{x:155,y:top+30,"font-size":13,fill:"#eaf9fb"},tony.map(nazevNoty).join(" + ")));
   }
   osnova.append(svg("line",{x1:125,x2:125,y1:66,y2:90,stroke:"#65deeb","stroke-dasharray":"3 3"}));
-  const tlacitko=panel.querySelector("button");tlacitko.textContent="▶ Poslechnout souzvuk";
+  const tlacitko=panel.querySelector("[data-souhra-listen]");tlacitko.textContent="▶ Poslechnout souzvuk";
   tlacitko.onclick=()=>[...leva,...prava].forEach(zahrajZvukNoty);
   const zk=souhraPocet===2?postupAkademie.zkousky[vybranaLekce]:(postupAkademie.souhra?.[souhraPocet]??0);
   ui.lessonMasteryCompact.textContent=zk===2?"✓ Zvládnuto · "+souhraPocet+" tóny":"Zkoušky "+souhraPocet+" tónů: "+zk+" / 2";
@@ -3998,6 +4099,10 @@ function prepniVyuku(rezim) {
 function spustLekci(rezim) {
   if(typeof vizualniTrioly!=="undefined"&&vizualniTrioly)return;
   if (!akademieAktivni) return;
+  if(typeof jeLekceDvojic==="function"&&jeLekceDvojic()&&typeof doprovodRezim!=="undefined"&&doprovodRezim!=="souhra"){
+    if(doprovodRezim==="akord"&&ucitelProfil()!=="midi")return;
+    rezim="practice";
+  }
   if(typeof jeTeoretickaLekce==="function"&&jeTeoretickaLekce()){otevriVizualniTrioly();return;}
   const bonus=typeof bonusProLekci==="function"?bonusProLekci():null;
   if(bonus){spustBonus(bonus);return;}
@@ -4029,6 +4134,11 @@ function vyhodnotLekci(spravne, presnost) {
     return;
   }
   if(typeof jeLekceDvojic==="function"&&jeLekceDvojic()){
+    if(cviceni[0]?.doprovod){
+      dalsiKrokAkademie="practice";ui.resultTitle.textContent=presnost===100?"Melodie a doprovod! ✓":"Souhra krok za krokem";
+      ui.resultSummary.textContent=spravne+" z "+cviceni.length+" souzvuků na první pokus. Pokračuj vlastním tempem, bez zkoušky.";
+      ui.resultAgain.textContent="Nová melodie 🎹";ui.resultRecord.hidden=true;return;
+    }
     const zk=lekceRezim==="exam",p=souhraPocet===2?postupAkademie.zkousky:(postupAkademie.souhra??={3:0,4:0,5:0}),i=souhraPocet===2?vybranaLekce:souhraPocet;let ulozeno=true;
     if(zk&&presnost===100&&p[i]<2){p[i]++;ulozeno=ulozPostupAkademie();if(!ulozeno)p[i]--;}
     const hotova=p[i]===2;dalsiKrokAkademie=presnost===100&&!hotova?"exam":"practice";
@@ -4410,7 +4520,11 @@ function vykresliVolneTakty(){
       if(midi===null){
         const g=vytvorSymbolPomlky(x,top,p.roztec,1);g.setAttribute("opacity",".45");ui.svg.append(g);continue;
       }
+      if(n.doprovod==="akord"&&k==="bass"){
+        const g=kresliSouzvukPrave(n.druhaMidi,n.tretiMidi,top,p.roztec,barva,n.ctvrtaMidi,"bass");g.setAttribute("transform","translate("+x+" 0)");ui.svg.append(g);continue;
+      }
       if(k==="treble"&&Number.isInteger(n.tretiMidi)){
+        if(n.doprovod==="akord"){const g=kresliJednuNotu(midi,k,top,p.roztec,true);g.skupina.setAttribute("transform","translate("+x+" 0)");g.hlavicka.setAttribute("fill",barva);g.stonek.setAttribute("stroke",barva);ui.svg.append(g.skupina);continue;}
         const g=kresliSouzvukPrave(midi,n.tretiMidi,top,p.roztec,barva,n.ctvrtaMidi);g.setAttribute("transform","translate("+x+" 0)");ui.svg.append(g);continue;
       }
       if(k==="bass"&&Number.isInteger(n.pataMidi)){const g=kresliSouzvukPrave(midi,n.pataMidi,top,p.roztec,barva,null,"bass");g.setAttribute("transform","translate("+x+" 0)");ui.svg.append(g);continue;}
@@ -6406,6 +6520,11 @@ function vykresliKontextoveCteni(){
 }
 function vygenerujCviceni() {
   if(typeof jeLekceDvojic==="function"&&jeLekceDvojic()&&typeof nastavPocetSouhry==="function")souhraPocet=nastavPocetSouhry(souhraPocet,ucitelProfil());
+  if(typeof jeLekceDvojic==="function"&&jeLekceDvojic()&&typeof doprovodRezim!=="undefined"&&doprovodRezim!=="souhra"){
+    const r=doprovodRezim==="akord"&&ucitelProfil()!=="midi"?"rozlozeny":doprovodRezim;
+    souhraPocet=r==="akord"?4:2;
+    return serieDoprovodu(CELKEM,r,Math.random,typeof cviceni!=="undefined"?cviceni:[]);
+  }
   if(typeof jeLekceTrojic==="function"&&jeLekceTrojic())return serieTrojic(CELKEM,Math.random,typeof cviceni!=="undefined"?cviceni:[],souhraPocet);
   if(typeof jeLekceDvojic==="function"&&jeLekceDvojic())return serieDvojic(CELKEM,lekceRezim==="exam",Math.random,typeof cviceni!=="undefined"?cviceni:[]);
   if(typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz())return serieHarmonickehoKvizu(LEKCE[vybranaLekce].krok,lekceRezim==="exam");
@@ -7658,6 +7777,7 @@ function vykresliStatistiky(){
 }
 function zobrazObrazovku(obrazovka,studovna="stupnice") {
   if (!OBRAZOVKY.includes(obrazovka)) return;
+  if(obrazovka!=="lesson"&&typeof zastavDoprovodUkazku==="function")zastavDoprovodUkazku();
   if(aktualniObrazovka==="scales"&&obrazovka!=="scales")ui.scalesPanel?.firstElementChild?.ukonciStudovnu?.();
   if(obrazovka!=="lesson"&&typeof zavriVizualniTrioly==="function")zavriVizualniTrioly();
   if (aktualniObrazovka === "play" && obrazovka !== "play") {
@@ -8254,6 +8374,8 @@ function pripravOvladani() {
   });
   window.addEventListener("blur", uvolniVsechnyZvuky);
   window.addEventListener("blur",zastavVizualniPoslech);
+  window.addEventListener("blur",zastavDoprovodUkazku);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)zastavDoprovodUkazku();});
   // V hlavičce uvádíme skutečně spuštěný JS, ne potenciálně novější HTML.
   const znackaVerze=document.querySelector(".brand-version");
   if(znackaVerze)znackaVerze.textContent=DEBUG_VERZE;
