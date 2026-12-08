@@ -1,3 +1,8 @@
+## 0.1.8.166 – Hudební značky a výraz: dynamika
+
+- Nová volně přístupná studovna Akademie, mimo postup lekcí a bez zkoušek. pp–ff, crescendo a diminuendo: názorný notový zápis, měnící se výklad a poslech stejné melodie. Mobil i landscape, scrolluje výklad.
+- Pouze ukázky mají relativní hlasitost; normální zvukový engine používá původní hodnoty. Poslech lze zastavit, ukončí se i po opuštění studovny. Při chybějících vzorcích stejná syntetická barva pro všechny ukázky. Zvuk respektuje nastavení aplikace.
+
 ## 0.1.8.165 – Učitel vysvětluje enharmonii a obraty
 
 - V akordové studovně jsou názvy všech tří poloh vybraného akordu, nejnižší tón, vysvětlení přesunu o oktávu a praktický přechod C dur → F dur ve druhém obratu.

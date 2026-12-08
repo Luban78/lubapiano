@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {test} from "node:test";
+import vm from "node:vm";
+const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+function fn(n,ctx={}){
+ const a=js.indexOf("function "+n+"("),b=js.indexOf("\n}",a)+2;assert.ok(a>=0&&b>a);return vm.runInNewContext("("+js.slice(a,b)+")",ctx);
+}
+test("Dynamika: šest relativních hlasitostí a dvě opačné změny",()=>{
+ const a=fn("modelDynamiky")();assert.deepEqual(Array.from(a,x=>x.id),["pp","p","mp","mf","f","ff","cresc","dim"]);
+ for(let i=0;i<6;i++){assert.ok(a[i].sily.every(x=>x===a[i].sily[0]&&x>0&&x<=1));if(i)assert.ok(a[i].sily[0]>a[i-1].sily[0]);}
+ assert.ok(a[6].sily.every((x,i,l)=>!i||x>l[i-1]));assert.ok(a[7].sily.every((x,i,l)=>!i||x<l[i-1]));
+ assert.deepEqual(Array.from(a[6].sily),Array.from(a[7].sily).reverse());
+});
+test("Dynamika: vizuální studovna bez zkoušky a se samostatným scrollem",()=>{
+ const s=fn("vytvorVyukuVyrazu").toString();assert.match(s,/noty=\[64,65,67,65\]/);
+ assert.match(s,/vytvorZvukovyHlas\(noty\[i\],true,volba.sily\[i\],syntetika\)/);
+ assert.match(s,/box.ukonciStudovnu/);assert.match(s,/ukonciDrzenyZvuk/);assert.doesNotMatch(s,/ulozPostupAkademie|zkousky/);
+ assert.match(css,/\.expression-copy\{[^}]*overflow-y:auto/);
+ assert.match(js,/zobrazObrazovku\("scales","vyraz"\)/);
+});
+test("Dynamika: běžná hlasitost vzorku se nemění, ukázka má vlastní amplitudu",()=>{
+ const vrcholy=[];
+ const ctx={currentTime:1,destination:{},createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(v){vrcholy.push(v)}},connect(){},disconnect(){}}},createBufferSource(){return {connect(){},start(){},stop(){},disconnect(){}}}};
+ const f=fn("vytvorKlavirniHlas",{drzeneZvuky:new Set()});
+ f(64,true,ctx,{duration:4});f(64,true,ctx,{duration:4},.25);
+ assert.equal(vrcholy[0],.62);assert.equal(vrcholy[1],.62*.25);
+});
+test("Dynamika: volba mění značku, výklad i zvuk; stop a odchod ruší čekající tón",async()=>{
+ const uzel=()=>({children:[],attrs:{},textContent:"",append(...d){this.children.push(...d)},replaceChildren(...d){this.children=d},setAttribute(k,v){this.attrs[k]=v}});
+ const hrane=[];let stop=0;let id=0;const casovace=new Map();
+ const ctx={document:{createElement:uzel,hidden:false,addEventListener(){}},svg:()=>uzel(),kresliJednuNotu:()=>({skupina:uzel(),hlavicka:uzel(),stonek:uzel()}),modelDynamiky:fn("modelDynamiky"),zvukZapnuty:true,ziskejZvukovyKontext:()=>({state:"running"}),nactiKlavirniVzorek:()=>null,klavirniVzorky:new Map(),setTimeout:(f,ms)=>{if(ms!==1200)casovace.set(++id,f);return id;},clearTimeout(i){casovace.delete(i)},vytvorZvukovyHlas:(...a)=>{hrane.push(a);return {}},ukonciDrzenyZvuk:()=>stop++};
+ const box=fn("vytvorVyukuVyrazu",ctx)(),[temata,volby,demo,vyklad]=box.children[0].children;
+ const [nadpis,osnova,stav,poslech]=demo.children;
+ assert.match(nadpis.textContent,/Piano/);assert.equal(volby.children.length,8);
+ volby.children[4].onclick();assert.match(nadpis.textContent,/Forte/);assert.equal(volby.children[4].attrs["aria-pressed"],"true");
+ await poslech.onclick();assert.deepEqual(hrane[0],[64,true,.77,true]);
+ box.ukonciStudovnu();assert.equal(stop,1);assert.equal(poslech.textContent,"▶ Poslechnout");assert.equal(casovace.size,0);
+ volby.children[0].onclick();await poslech.onclick();assert.deepEqual(hrane[1],[64,true,.13,true]);
+ await poslech.onclick();assert.equal(stop,2);assert.equal(casovace.size,0);
+ volby.children[6].onclick();await poslech.onclick();
+ while(casovace.size){const [i,f]=casovace.entries().next().value;casovace.delete(i);f();}
+ assert.deepEqual(hrane.slice(2).map(a=>a[0]),[64,65,67,65]);
+ assert.deepEqual(hrane.slice(2).map(a=>a[2]),[.24,.40,.58,.77]);
+ assert.match(stav.textContent,/dokončen/);
+});

@@ -3148,3 +3148,32 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .chord-workspace .scale-options{grid-template-columns:repeat(4,minmax(0,1fr));}
 .chord-workspace .scale-choice .free-setting-toggle strong{font-size:clamp(10px,2.7vw,12px);}
 @media (orientation:landscape){.chord-workspace [class~="scale-training-header"]{grid-template-columns:minmax(0,7fr) minmax(0,3fr);}}
+
+/* 0.1.8.166 – Hudební výraz, samostatný pevný rám učitele. */
+.expression-workspace .expression-card{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;gap:8px;padding:10px;border:1px solid #396779;border-radius:12px;overflow:hidden;}
+.expression-topics{flex:0 0 auto;min-width:0;}
+.expression-topics h2{font-size:clamp(17px,5vw,22px);margin:3px 0;}
+.expression-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:0 0 auto;}
+.expression-options button{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:52px;min-width:0;padding:4px 2px;border:1px solid #477f8b;border-radius:9px;line-height:1.15;}
+.expression-options button[aria-pressed="true"]{border-color:#65deeb;background:#65deeb;color:#082934;}
+.expression-options small{font-size:10px;overflow-wrap:anywhere;}
+.expression-sign{font:italic bold 21px serif;}
+.expression-demo{display:flex;flex-direction:column;gap:4px;flex:0 0 auto;min-width:0;text-align:center;}
+.expression-demo h3{margin:0;font-size:16px;}
+.expression-demo svg{display:block;width:100%;height:clamp(90px,19dvh,165px);}
+.expression-demo .primary-button{min-height:44px;width:100%;}
+.expression-status{min-height:18px;margin:0;color:#9ce7ed;font-size:12px;}
+.expression-copy{flex:1 1 0;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid #396779;border-radius:10px;padding:9px;touch-action:pan-y;}
+.expression-copy h3{margin:0 0 6px;font-size:17px;}
+.expression-copy p{font-size:15px;line-height:1.4;margin:0 0 8px;}
+@media (orientation:landscape){
+ .expression-workspace .expression-card{display:grid;grid-template-columns:minmax(0,52fr) minmax(0,48fr);grid-template-rows:auto auto minmax(0,1fr);gap:5px 10px;padding:7px;}
+ .expression-topics{grid-column:1/-1;}
+ .expression-topics .eyebrow{display:none;}
+ .expression-topics h2{font-size:16px;margin:0;}
+ .expression-options{grid-column:1/-1;grid-template-columns:repeat(8,minmax(0,1fr));}
+ .expression-options button{min-height:44px;}
+ .expression-demo{grid-column:1;grid-row:3;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto 44px;}
+ .expression-demo svg{height:100%;min-height:0;}
+ .expression-copy{grid-column:2;grid-row:3;}
+}

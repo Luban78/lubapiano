@@ -328,6 +328,7 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
     vykresliDomov: () => {}, vykresliPokrok: () => {}, aktualizujShrnutiNastaveni: () => {},
     zavriVolnaPole: () => {}, zajistiVolnePole: () => {},
     vytvorVyukuStupnic: (akordy) => ({akordy,ukonciStudovnu(){this.ukonceno=true;}}),
+    vytvorVyukuVyrazu: () => ({vyraz:true,ukonciStudovnu(){this.ukonceno=true;}}),
     vykresliOsnovu: () => {}, vytvorKlaviaturu: () => {}, prepniOdpoved: () => {},
     requestAnimationFrame: (fn) => fn(), window: {scrollTo: () => {}},
   };
@@ -352,6 +353,10 @@ test("Při navigaci není vidět hra a opuštěný pohyb se zastaví", () => {
   zobraz("academy");assert.equal(akordy.ukonceno,true);
   zobraz("scales");assert.equal(ui.scalesPanel.firstElementChild,studovna);
   zobraz("scales","akordy");assert.equal(ui.scalesPanel.firstElementChild,akordy);
+  zobraz("scales","vyraz");const vyraz=ui.scalesPanel.firstElementChild;
+  assert.equal(vyraz.vyraz,true);assert.equal(akordy.ukonceno,true);assert.match(ui.pageHeading.textContent,/výraz/);
+  zobraz("academy");assert.equal(vyraz.ukonceno,true);
+  zobraz("scales","vyraz");assert.equal(ui.scalesPanel.firstElementChild,vyraz);
   zobraz("lesson");
   assert.equal(ui.lessonPanel.hidden, false);
   zobraz("play");
