@@ -321,3 +321,21 @@ test("Akordy: pravá i levá ruka, skutečná výška a doporučený prstoklad",
  assert.match(hra,/vyskaNoty\(n.zaklad,klicNot,puvodniTop,r\)/);
  assert.match(hra,/kresliJednuNotu\(n.midi,klicNot,top,r,true,zapisNotyStupnice/);
 });
+
+test("Učitel: enharmonie ukazuje skutečně stejné klávesy a obraty zvoleného akordu",()=>{
+ const gen=fn("modelAkordu"),model=fn("modelStupnice"),e=fn("vykladEnharmonie"),o=fn("vykladObratuAkordu");
+ const ces=gen("Ces","dur",0,model,"prava");
+ const h=gen("H","dur",0,model,"prava");
+ assert.deepEqual(ces.map(n=>n.midi%12),h.map(n=>n.midi%12));
+ const vyklad=e(ces);
+ assert.match(vyklad,/Ces = H/);assert.match(vyklad,/Es = Dis/);assert.match(vyklad,/Ges = Fis/);
+ for(const druh of ["dur","prirozena"])for(const t of fn("toninyStudovny")(druh!=="dur")){
+  const a=gen(t,druh,0,model,"prava");
+  for(const i of [0,1,2]){
+   const b=gen(t,druh,i,model,"prava");
+   assert.ok(o(a,i).includes("Právě hraješ: "+["Základní poloha","1. obrat","2. obrat"][i]+" "+b.map(n=>n.nazev).join(" – ")));
+  }
+ }
+ assert.match(fn("vykladStupnice").toString(),/vykladEnharmonie\(noty\)/);
+ assert.match(fn("vytvorVyukuStupnic").toString(),/vykladEnharmonie\(akord\(\)\)/);
+});

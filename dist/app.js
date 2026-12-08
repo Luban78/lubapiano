@@ -1025,7 +1025,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.164";
+const DEBUG_VERZE = "0.1.8.165";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2817,6 +2817,21 @@ function rozlozeniPopiskuStupnic(top,r,vyska,puvodniPopisek,naVysku,ys){
   const posun=Math.max(naVysku?0:3,cil-(vyska-(naVysku?20:5)));
   return {top:top-posun,popisek:cil-posun,prstoklad:cil-posun+(naVysku?14:0),posun};
 }
+function vykladEnharmonie(noty){
+  const nazvy=["C","Cis","D","Dis","E","F","Fis","G","Gis","A","B","H"];
+  const alternativy={Cis:"Des",Dis:"Es",Fis:"Ges",Gis:"As",B:"Ais"};
+  const dvojice=[...new Set(noty.map(n=>{
+    const bezny=nazvy[(n.midi%12+12)%12];
+    const jiny=n.nazev===bezny?alternativy[bezny]:bezny;
+    return jiny&&jiny!==n.nazev?n.nazev+" = "+jiny:null;
+  }).filter(Boolean))];
+  return "Enharmonická záměna: dva různě zapsané tóny mohou na pianu znít stejně a používají stejnou klávesu. Například Ces = H a Eis = F. "+(dvojice.length?"V tomto zápisu: "+dvojice.join(", ")+". ":"")+"Název tónu určuje jeho místo ve stupnici nebo akordu, ne pouze klávesa.";
+}
+function vykladObratuAkordu(zaklad,obrat){
+  const jmena=zaklad.map(n=>n.nazev);
+  const polohy=[jmena,[jmena[1],jmena[2],jmena[0]],[jmena[2],jmena[0],jmena[1]]];
+  return ["Základní poloha","1. obrat","2. obrat"].map((p,i)=>(i===Number(obrat)?"Právě hraješ: ":"")+p+" "+polohy[i].join(" – ")+". Nejnižší tón je "+polohy[i][0]+".").join(" ")+" Obraty mají stejné tóny, jen jiný nejnižší tón. Přesuneme spodní tón o oktávu výš. Obraty pomáhají navazovat akordy bez velkých skoků ruky, například C–E–G → C–F–A (F dur ve 2. obratu).";
+}
 function vykladStupnice(tonina,druh,dolu,noty,predznamenani){
   const nazev=tonina+(druh==="dur"?" dur":" moll");
   const druhNazev={dur:"durová",prirozena:"přirozená mollová",harmonicka:"harmonická mollová",melodicka:"melodická mollová"}[druh];
@@ -2836,6 +2851,7 @@ function vykladStupnice(tonina,druh,dolu,noty,predznamenani){
     nazev+" je "+druhNazev+" stupnice se základním tónem "+zaklad+". "+vysvetleni,
     "Tóny "+(dolu?"dolů":"nahoru")+": "+noty.map(n=>n.nazev).join(" – ")+".",
     pred+posuvky,
+    ...(typeof vykladEnharmonie==="function"?[vykladEnharmonie(noty)]:[]),
     "Na klaviatuře jsou barevně označené všechny tóny této stupnice; tyrkysově její základní tón v obou oktávách. "+rada+" Pak si ji poslechni a zkus zahrát podle not."
   ]};
 }
@@ -2958,7 +2974,9 @@ function vytvorVyukuStupnic(akordy=false){
     const obsah=akordy?{nazev:nazevAkordu(),odstavce:[
       "Trojzvuk tvoří tři tóny. V základní poloze má "+(nast.druh==="dur"?"4 + 3":"3 + 4")+" půltóny mezi sousedními tóny. V obratu se mění nejnižší tón, ne složení akordu.",
       nazevPolohy()+": "+akord().map(n=>n.nazev).join(" – ")+". Souzvuk zahraj najednou na pianu; na mobilu si ho poslechni.",
-      "Rozložený akord "+(nast.ruka==="leva"?"levou":"pravou")+" rukou: "+a.map(n=>n.nazev).join(" – ")+". Hraj jeden tón za druhým. Doporučené prsty: "+prstokladAkordu(nast.ruka,nast.smer).join("–")+". Na skutečném pianu se nejprve uč každou ruku zvlášť."
+      vykladObratuAkordu(modelAkordu(nast.tonina,nast.druh,0,modelStupnice,nast.ruka),nast.smer),
+      "Rozložený akord "+(nast.ruka==="leva"?"levou":"pravou")+" rukou: "+a.map(n=>n.nazev).join(" – ")+". Hraj jeden tón za druhým. Doporučené prsty: "+prstokladAkordu(nast.ruka,nast.smer).join("–")+". Na skutečném pianu se nejprve uč každou ruku zvlášť.",
+      vykladEnharmonie(akord())+" U trojzvuku zapisujeme 1., 3. a 5. stupeň: Ces dur = Ces–Es–Ges, zatímco H dur = H–Dis–Fis. Na pianu jsou to stejné klávesy, zápis je ale jiný."
     ]}:vykladStupnice(nast.tonina,nast.druh,nast.smer==="dolu",a,pred);
     textUcitel.replaceChildren(el("h3",obsah.nazev),...obsah.odstavce.map(t=>el("p",t)));
     if(akordy){

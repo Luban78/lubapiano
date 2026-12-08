@@ -1,3 +1,8 @@
+## 0.1.8.165 – Učitel vysvětluje enharmonii a obraty
+
+- V akordové studovně jsou názvy všech tří poloh vybraného akordu, nejnižší tón, vysvětlení přesunu o oktávu a praktický přechod C dur → F dur ve druhém obratu.
+- Akordy i stupnice vysvětlují enharmonickou záměnu včetně dvojic názvů ze zvoleného učiva. Příklad Ces dur a H dur. Žádné změny tréninku, ovládání ani pokroku.
+
 ## 0.1.8.164 – Akordy pro obě ruce a oprava navigace
 
 - Pravá ruka (houslový klíč) nebo levá (basový), odpovídající výška tónů a doporučený prstoklad. Výchozí pravá. Rozklad po jednom tónu na mobilu zůstává.
