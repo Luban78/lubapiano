@@ -1,3 +1,8 @@
+## 0.1.8.170 – Pedál a šipky témat
+
+- Další značky: srovnání stejného rozloženého akordu s pravým pedálem a bez něj, Ped. a značka uvolnění, výklad výměny pedálu.
+- Vodorovná nabídka má šipky podle dostupného směru. Volný trénink má přepínač P pro doznívání dotykových tónů i bez spuštěné série. Vypnutí uvolní pouze puštěné klávesy, odchod, změna rozložení a ztráta fokusu zvuky vyčistí. MIDI se nezdvojuje. Omezení na 16 doznívajících hlasů.
+
 ## 0.1.8.169 – Orientace ve skladbě a kompaktní výklad
 
 - Čtvrté téma: repetice, prima/seconda volta, D.C., D.S., Fine a Coda. Čtyři očíslované takty, názorný zápis, poslech ve správném pořadí se zvýrazněním taktu a vysvětlení. Bez zkoušek.

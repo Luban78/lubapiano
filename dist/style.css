@@ -3225,3 +3225,21 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .expression-demo svg{flex:0 1 auto;min-height:0;height:auto;max-height:calc(100% - 66px);}
  .expression-demo .primary-button{flex:0 0 auto;}
 }
+
+/* 0.1.8.170 – šipky témat, volný pedál bez změny rozměrů osnovy a klaviatury */
+.expression-tab-nav{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;align-items:center;gap:3px;min-width:0;}
+.expression-tab-arrow{min-width:0;min-height:36px;padding:0;border:1px solid #477f8b;border-radius:7px;background:#193e4b;color:#65deeb;font-size:23px;line-height:1;}
+.expression-tab-arrow:disabled{opacity:.22;}
+.expression-tabs{margin:0;}
+.expression-options[data-topic="znacky"]{grid-template-columns:repeat(2,minmax(0,1fr));}
+.expression-options[data-topic="znacky"] .expression-sign{font:600 15px/1.2 sans-serif;}
+.score-card{position:relative;}
+.free-pedal{position:absolute;top:3px;right:4px;z-index:5;min-width:34px;min-height:34px;padding:2px 6px;border:1px solid #477f8b;border-radius:8px;background:#193e4b;color:#b9dbe1;font-size:15px;font-weight:700;touch-action:manipulation;}
+.free-pedal[aria-pressed="true"]{background:#65deeb;color:#082934;border-color:#65deeb;}
+.free-pedal[hidden]{display:none;}
+.score-card:has(.free-pedal:not([hidden])) .score-topline{padding-right:44px;}
+@media (orientation:landscape){
+ .expression-topics .expression-tab-nav{grid-column:2;grid-row:1;}
+ .expression-tab-arrow{min-height:32px;}
+ .free-pedal{top:3px;right:4px;}
+}
