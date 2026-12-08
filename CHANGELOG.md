@@ -1,3 +1,8 @@
+## 0.1.8.163 – Praktické akordy v Akademii
+
+- Nová nepovinná studovna Akordy vedle Stupnic, bez zkoušek. Dur/moll, základní poloha a dva obraty, souzvuk a rozklad v basovém klíči. Poslech obou variant, trénink čtyř postupných tónů levou rukou, doporučený prstoklad a přesné MIDI tóny.
+- Stejný pevný rám učitele a tréninku jako stupnice. Dynamický rozsah klaviatury, na mobilu vždy jednotlivé stisky. Dosavadní teoretický kvíz i postup beze změny. Současné akordy se zatím přehrávají jako ukázka, nehodnotí se v této studovně.
+
 ## 0.1.8.162 – Jednotná souhra obou rukou
 
 - Lekce 47 přejmenována na Souhra obou rukou; samostatná 48 odstraněna. Bez MIDI pouze dva tóny, s připojením volitelné 2–5 tónů. Výklad a zvuk podle obtížnosti. Rozšíření vyžaduje skutečné MIDI, odpojení ukončí rozšířený pokus.

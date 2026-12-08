@@ -3139,3 +3139,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 #pairStudy .souhra-choice{display:grid;gap:4px;color:#bcecf0;font-size:13px;}
 #pairStudy select{width:100%;min-height:44px;background:#173f4c;color:#eaf9fb;border:1px solid #477f8b;border-radius:8px;padding:8px;}
 #pairStudy select:disabled{opacity:1;}
+
+/* 0.1.8.163 – praktické akordy, stejné pevné rozložení jako stupnice. */
+.chord-workspace .scale-teacher-copy .secondary-button{width:100%;min-height:44px;margin-top:5px;}
+.chord-workspace .scale-teacher-copy{min-width:0;}

@@ -276,3 +276,28 @@ test("Studovna: na šířku učitel ve dvou sloupcích, náhledy a výklad bez s
  assert.match(p,/> \.primary-button\{\s*grid-column:2;grid-row:4/);
  assert.match(z,/ucitel\.append\(volby,nahledKlaviatury,nahledOsnovy,vyklad,zacni\)/);
 });
+
+test("Akordy: všechny dur a moll trojzvuky, dva obraty a rozklad v basovém rozsahu",()=>{
+ const gen=fn("modelAkordu"),model=fn("modelStupnice"),toniny=fn("toninyStudovny"),rozklad=fn("rozkladAkordu"),range=fn("rozsahAkordoveKlaviatury");
+ for(const druh of ["dur","prirozena"])for(const t of toniny(druh!=="dur")){
+  const a=gen(t,druh,0,model);assert.deepEqual(a.slice(1).map((n,i)=>n.midi-a[i].midi),druh==="dur"?[4,3]:[3,4]);
+  for(const obrat of [0,1,2]){
+   const b=gen(t,druh,obrat,model),r=rozklad(b);
+   assert.deepEqual(b.map(n=>n.midi%12).sort((a,b)=>a-b),a.map(n=>n.midi%12).sort((a,b)=>a-b));
+   assert.equal(b[0].midi%12,a[obrat].midi%12);assert.ok(b.every(n=>n.midi>=36&&n.midi<=65&&Math.abs(n.midi-n.zaklad)<=2));
+   assert.deepEqual(r.map(n=>n.midi),[b[0].midi,b[1].midi,b[2].midi,b[1].midi]);
+   for(const [w,h] of [[375,834],[834,375]]){const k=range(w,h,r);assert.ok(r.every(n=>n.midi>=k.od&&n.midi<=k.konec));assert.ok(k.bilych>=7&&k.bilych<=14);}
+  }
+ }
+ assert.deepEqual(gen("C","dur",0,model).map(n=>n.midi),[48,52,55]);
+ assert.deepEqual(gen("c","prirozena",0,model).map(n=>n.nazev),["C","Es","G"]);
+});
+test("Akordy: stejný učitel a trénink, basový klíč, oddělený poslech a MIDI",()=>{
+ const z=fn("vytvorVyukuStupnic").toString();
+ assert.match(z,/akordy\?"bass":"treble"/);
+ assert.match(z,/rozkladAkordu\(akord\(\)\)/);
+ assert.match(z,/Poslechnout souzvuk/);assert.match(z,/Poslechnout rozklad/);
+ assert.match(z,/box.prijmiMidiStudovny/);
+ assert.match(js,/zobrazObrazovku\("scales","akordy"\)/);
+ assert.match(js,/firstElementChild\.prijmiMidiStudovny\(cislo\)/);
+});

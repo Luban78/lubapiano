@@ -26,7 +26,7 @@ const KAPITOLY = konstanta("KAPITOLY");
 
 test("Kapitoly přidávají střídání obou klíčů až po osmi původních lekcích", () => {
   assert.deepEqual(Array.from(KAPITOLY[0].lekce), [0, 1, 2, 3]);
-  assert.equal(KAPITOLY.length, 9);
+  assert.equal(KAPITOLY.length, 10);
   assert.deepEqual(Array.from(KAPITOLY[1].lekce), [4, 5, 6, 7]);
   assert.deepEqual(Array.from(KAPITOLY[2].lekce), [8, 9, 10]);
   assert.deepEqual(Array.from(KAPITOLY[3].lekce), [11,12,13,14,15,16,17,18,19,20,21,22,30,31,32,34,35,36]);
@@ -107,9 +107,11 @@ test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odem
   const stupnice=ui.academyLessons.children[8];
   assert.equal(stupnice.children.length,1,"Stupnice nemají rozbalovací obsah");
   assert.equal(stupnice.children[0].attrs["aria-expanded"],undefined);
-  prostredi.zobrazObrazovku=(obrazovka)=>otevrene.push(obrazovka);
+  prostredi.zobrazObrazovku=(obrazovka,studovna)=>otevrene.push(studovna?[obrazovka,studovna]:obrazovka);
   stupnice.children[0].events.click();
   assert.deepEqual(otevrene,["scales"]);
+  ui.academyLessons.children[9].children[0].events.click();
+  assert.deepEqual(otevrene,["scales",["scales","akordy"]]);
   otevrene.length=0;
   assert.equal(prostredi.otevrenaKapitola,null);
   assert.deepEqual(ulozeno,[]);
