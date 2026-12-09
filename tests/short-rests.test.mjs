@@ -48,7 +48,7 @@ test("Po poslední dostupné lekci není žák posílán zpět do zkoušky",()=>
  const ctx={LEKCE:[{}, {},{pripravujeme:true}],postupAkademie:{zkousky:[2,2,0]},lekceOdemcena:i=>i<2,lekceProPokracovani:()=>0};
  assert.equal(fn("dostupnaVyukaHotova",ctx)(),true);assert.equal(fn("domaciCil",ctx)(),1);
  ctx.postupAkademie.zkousky[1]=0;assert.equal(fn("dostupnaVyukaHotova",ctx)(),false);assert.equal(fn("domaciCil",ctx)(),1);
- assert.match(js,/dalsiKrokAkademie="available-done"/);assert.match(js,/ui.lessonRecent.disabled=true/);
+ assert.match(js,/dalsiKrokAkademie="available-done"/);assert.match(js,/if\(dalsiKrokAkademie==="available-done"\)\{dalsiKrokAkademie="practice";zobrazObrazovku\("academy"\);return;\}/);assert.match(js,/else if\(dostupnaVyukaHotova\(\)\)zobrazObrazovku\("academy"\)/);
 });
 
 test("Krátké pomlky: tolerovaný předčasný nástup po pomlce nezkazí ticho",()=>{

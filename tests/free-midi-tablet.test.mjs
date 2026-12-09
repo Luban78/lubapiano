@@ -54,7 +54,7 @@ test("MIDI lekce 0: Note On jde do úvodu, Note Off jen uvolní evidenci",()=>{
 });
 test("Volby a tablet: nižší tempo jen ve volném tréninku, dostupná lekce 0",()=>{
  const f=fn("omezTempo");assert.equal(f(5),20);assert.equal(f(5,5),5);assert.equal(f(0,5),5);
- assert.match(html,/id="freeBothHands"/);assert.match(html,/data-free-length="10"/);assert.match(html,/data-free-range="high"/);assert.match(js,/Zopakovat lekci 0/);
+ assert.match(html,/id="freeBothHands"/);assert.match(html,/data-free-length="10"/);assert.match(html,/data-free-range="high"/);assert.match(js,/\{id:"uvod",nazev:"Úplné základy"[^}]*intro:true/);assert.match(js,/if\(k\.intro\)\{otevriZaklady\(\);return;\}/);assert.match(js,/Zopakovat lekci 0/);
  assert.match(css,/grid-template-rows: repeat\(5, minmax\(0, 1fr\)\)/);assert.match(css,/\.app-shell\[data-screen="play"\]\.midi-ready \.sheet-holder \{flex:1;min-height:0;/);
 });
 

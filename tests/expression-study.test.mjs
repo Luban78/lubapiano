@@ -18,7 +18,8 @@ test("Dynamika: vizuální studovna bez zkoušky a se samostatným scrollem",()=
  assert.match(s,/vytvorZvukovyHlas\(zvukoveNoty\[index\],true,tema==="orientace"\?\.55:volba.sily\[i\],syntetika\)/);
  assert.match(s,/box.ukonciStudovnu/);assert.match(s,/ukonciDrzenyZvuk/);assert.doesNotMatch(s,/ulozPostupAkademie|zkousky/);
  assert.match(css,/\.expression-copy\{[^}]*overflow-y:auto/);
- assert.match(js,/zobrazObrazovku\("scales","vyraz"\)/);
+ assert.match(js,/\{id:"vyraz",nazev:"Hudební výraz"[^}]*studovna:true/);
+ assert.match(js,/if\(k\.studovna\)\{zobrazObrazovku\("scales",k\.id\);return;\}/);
 });
 test("Dynamika: běžná hlasitost vzorku se nemění, ukázka má vlastní amplitudu",()=>{
  const vrcholy=[];

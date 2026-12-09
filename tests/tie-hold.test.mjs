@@ -8,7 +8,7 @@ function fn(n,ctx={}){const i=js.indexOf("function "+n+"(");return vm.runInNewCo
 test("Ligatura: lekce 33 je samostatné držení a odemkne se po 32",()=>{
  const ctx={LEKCE,vybranaLekce:32,jeLekceDelek:()=>true,postupAkademie:{zkousky:Array(37).fill(0)}};
  assert.equal(LEKCE[32].krok,"tie-hold");assert.ok(fn("jeLekceDrzeni",ctx)());assert.ok(fn("jeSmisenaLekceDelek",ctx)());assert.equal(fn("jeLekceRytmuBezLinky",ctx)(),false);
- const f=fn("lekceOdemcena",ctx);assert.equal(f(32),false);ctx.postupAkademie.zkousky[31]=2;assert.equal(f(32),true);assert.equal(f(33),false);
+ const f=fn("lekceOdemcena",ctx);assert.equal(f(32),false);ctx.postupAkademie.zkousky[31]=2;assert.equal(f(32),true);assert.equal(f(33),true,"dobrovolné trioly jsou samostatně přístupné");assert.equal(f(34),false,"další povinná lekce čeká na ligaturu");
 });
 test("Ligatura: deset dvojic, součet délek a náhodné zkoušky",()=>{
  const ctx={LEKCE,vybranaLekce:32,jeLekceDrzeni:()=>true,lekceRezim:"practice"};

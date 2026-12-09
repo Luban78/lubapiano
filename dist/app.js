@@ -1083,7 +1083,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.176";
+const DEBUG_VERZE = "0.1.8.177";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2796,12 +2796,13 @@ function vykresliSeznamLekci() {
     const hotova=k.lekce.length>0&&hotovych===k.lekce.length;
     const sekce=prvekAkademie("section","academy-chapter"+(rozbalena?" is-open":"")+(hotova?" is-done":""));
     const nadpis=prvekAkademie("button","academy-chapter-toggle");nadpis.type="button";
+    if(k.intro)nadpis.setAttribute("aria-label",typeof zakladyPovinne==="function"&&zakladyPovinne()?"Začít lekci 0":"Zopakovat lekci 0");
     if(!k.studovna&&!k.intro){nadpis.setAttribute("aria-expanded",String(rozbalena));nadpis.setAttribute("aria-controls","academy-chapter-"+k.id);}
     const ikona=prvekAkademie("span","academy-chapter-symbol",hotova?"✓":k.intro?"♫":k.studovna?({stupnice:"↗",akordy:"♬",vyraz:"𝆑"}[k.id]||"♫"):rozbalena?"●":"○");
     const leva=prvekAkademie("span","academy-chapter-label");
     const n=k.intro?0:k.studovna?cisloAkademie(k.id):poradi;
     leva.append(prvekAkademie("strong","",(k.intro||vetev.id==="basic"||k.studovna?n+". ":"")+k.nazev),prvekAkademie("span","",k.popis));
-    const stav=k.intro?(typeof zakladyPovinne==="function"&&zakladyPovinne()?"Začít":"Úvod"):k.studovna?"Výuka":hotovych+"/"+k.lekce.length+(hotova?" ✓":"");
+    const stav=k.intro?(typeof zakladyPovinne==="function"&&zakladyPovinne()?"Začít":"Zopakovat"):k.studovna?"Výuka":hotovych+"/"+k.lekce.length+(hotova?" ✓":"");
     nadpis.append(ikona,leva,prvekAkademie("span","academy-chapter-right",stav),prvekAkademie("span","academy-chapter-chevron",k.studovna||k.intro?"›":rozbalena?"⌃":"⌄"));
     nadpis.addEventListener("click",()=>{
       if(k.intro){otevriZaklady();return;}
@@ -8190,6 +8191,7 @@ function pripravOvladani() {
   document.querySelectorAll("button[data-academy-branch]").forEach(b=>b.addEventListener("click",()=>{
     const nova=b.dataset.academyBranch;if(nova===vetevAkademie&&filtrLekci==="all")return;
     if(nova!==vetevAkademie){vetevAkademie=nova;otevrenaKapitola=null;kapitolaPredFiltrem=undefined;navigaceAkademie.otevrenaKapitola=null;ulozNavigaciAkademie();}
+    else if(filtrLekci!=="all"){zmenFiltrAkademie("all");return;}
     filtrLekci="all";ui.academyLessons.scrollTop=0;vykresliSeznamLekci();
   }));
   document.getElementById("academyFooterSettings")?.addEventListener("click",otevriNastaveni);

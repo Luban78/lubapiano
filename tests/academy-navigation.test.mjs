@@ -199,6 +199,8 @@ test("Nová Akademie: skutečný renderer odděluje větve, uložené a slabiny 
  const cards=hous.children[1].children[0].children;assert.equal(cards.length,4);cards[0].children[0].events.click();assert.deepEqual(otevrene,[0]);
  env.vetevAkademie="extra";env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children.length,7);
  ui.academyLessons.children[1].children[0].events.click();assert.deepEqual(otevrene,[0,["scales","stupnice"]]);
+ ui.academyLessons.children[2].children[0].events.click();assert.deepEqual(otevrene.at(-1),["scales","akordy"]);
+ ui.academyLessons.children[4].children[0].events.click();assert.deepEqual(otevrene.at(-1),["scales","vyraz"]);
  env.filtrLekci="favorites";env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children.length,2);
  const uloz=ui.academyLessons.children[1].children[0].children;assert.equal(uloz.length,1);uloz[0].children[0].events.click();assert.equal(otevrene.at(-1),46);
  env.filtrLekci="weak";env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children[1].children[0].children.length,1);

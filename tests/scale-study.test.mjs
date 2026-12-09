@@ -298,7 +298,8 @@ test("Akordy: stejný učitel a trénink, basový klíč, oddělený poslech a M
  assert.match(z,/rozkladAkordu\(akord\(\)\)/);
  assert.match(z,/Poslechnout souzvuk/);assert.match(z,/Poslechnout rozklad/);
  assert.match(z,/box.prijmiMidiStudovny/);
- assert.match(js,/zobrazObrazovku\("scales","akordy"\)/);
+ assert.match(js,/\{id:"akordy",nazev:"Akordy"[^}]*studovna:true/);
+ assert.match(js,/if\(k\.studovna\)\{zobrazObrazovku\("scales",k\.id\);return;\}/);
  assert.match(js,/firstElementChild\.prijmiMidiStudovny\(cislo\)/);
 });
 

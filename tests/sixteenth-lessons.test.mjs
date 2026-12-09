@@ -36,12 +36,13 @@ test("Lekce 23–25 jsou skutečné délkové lekce a navazují na ně další",
   assert.equal(jeSmes(24), true);
 });
 
-test("Náročné krátké hodnoty jsou dostupné jako samostatné bonusy po lekci 23", () => {
+test("Náročné krátké hodnoty jsou volně dostupné v rozšiřující výuce, hlavní cesta čeká", () => {
   const postupAkademie = {zkousky: Array(LEKCE.length).fill(0)};
   postupAkademie.zkousky.fill(2, 0, 22);
   const odemcena = funkce("lekceOdemcena", {LEKCE, postupAkademie});
   assert.equal(odemcena(22),true);
-  for(let i=23;i<=30;i++)assert.equal(odemcena(i),false);
+  for(let i=23;i<=29;i++)assert.equal(odemcena(i),true);
+  assert.equal(odemcena(30),false);
   postupAkademie.zkousky[22]=1;assert.equal(odemcena(30),false);
   postupAkademie.zkousky[22]=2;
   for(let i=23;i<=30;i++)assert.equal(odemcena(i),true);

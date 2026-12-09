@@ -265,7 +265,7 @@ test("Základní pomlky a další hlavní lekce nečekají na bonusový rytmus",
   assert.equal(odemcena(31),false);postupAkademie.zkousky[30]=2;
   assert.equal(odemcena(31),true);assert.equal(odemcena(32),false);
   postupAkademie.zkousky[31]=2;assert.equal(odemcena(32),true);
-  assert.equal(odemcena(33),false);postupAkademie.zkousky[32]=2;
+  assert.equal(odemcena(33),true,"trioly jsou volitelné");assert.equal(odemcena(34),false,"základní takt čeká na ligaturu");postupAkademie.zkousky[32]=2;
   assert.equal(odemcena(33),true);assert.equal(odemcena(34),true);
   assert.ok(postupAkademie.zkousky.slice(23,30).every(v=>v===0));
   assert.equal(postupAkademie.zkousky[33],0);

@@ -1,3 +1,7 @@
+## 0.1.8.177 – sladění kontrol s novou Akademií
+
+- Osm starších kontrol aktualizováno podle schválené navigace a volně přístupného rozšíření; povinné lekce nadále vyžadují postupné dokončení. Skutečné otevření všech tří studoven ověřuje i test rendereru. Úvod má výslovný popisek pro opakování. Návrat z filtru přes aktivní větev obnoví původní kapitolu.
+
 ## 0.1.8.176 – Akademie Ocean, první funkční návrh
 
 - Tři větve, samostatné číslování zobrazených lekcí, osm kapitol základní výuky, šest rozšiřujících oblastí. Všechny původní interní identifikátory a data zachovány. Rozšíření je volně přístupné. Skutečné skladby zatím bez vymyšlených počtů.

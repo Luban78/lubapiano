@@ -135,7 +135,8 @@ test("Odemykání jde přes klidné osminy a jejich míchání teprve k rytmick�
   assert.equal(LEKCE[21].krok, "eighth-only", "až na konci se zkouší rytmus");
   postupAkademie.zkousky[21] = 2;
   assert.equal(odemcena(22), true, "šestnáctiny se po osminách odemknou");
-  assert.equal(odemcena(23), false, "míchání šestnáctin čeká na dvě zkoušky z lekce 23");
+  assert.equal(odemcena(23), true, "rozšiřující lekce je dobrovolně dostupná i před dokončením základů");
+  assert.equal(odemcena(30), false, "další základní lekce stále čeká na dokončení šestnáctin");
 });
 
 test("Starý výběr lekcí a oblíbené položky následují přesunuté cvičení", () => {
