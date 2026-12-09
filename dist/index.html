@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.175 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.176 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
@@ -23,7 +23,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.175</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.176</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -79,9 +79,14 @@
           </button>
         </div>
       </section>
-      <section class="academy-panel" id="academyPanel" aria-labelledby="academyTitle" hidden>
+      <section class="academy-panel academy-redesign" id="academyPanel" aria-label="Akademie" hidden>
+        <div class="academy-branch-tabs" role="group" aria-label="Výukové větve">
+          <button type="button" data-academy-branch="basic" aria-pressed="true"><span aria-hidden="true">▱</span><strong>Základní výuka</strong><small>0 / 34 lekcí</small><progress max="34" value="0" aria-label="Pokrok základní výuky"></progress></button>
+          <button type="button" data-academy-branch="extra" aria-pressed="false"><span aria-hidden="true">▥</span><strong>Rozšiřující výuka</strong><small>0 / 13 lekcí</small><progress max="13" value="0" aria-label="Pokrok rozšíření"></progress></button>
+          <button type="button" data-academy-branch="songs" aria-pressed="false"><span aria-hidden="true">♫</span><strong>Skutečné skladby</strong><small>Připravujeme</small><progress max="1" value="0" aria-label="Pokrok skladeb"></progress></button>
+        </div>
         <div class="academy-workspace">
-          <div class="academy-main-pane">
+          <div class="academy-main-pane" hidden aria-hidden="true">
             <div class="academy-heading">
               <div>
                 <p class="eyebrow">TVŮJ OSOBNÍ UČITEL</p>
@@ -92,11 +97,7 @@
             <p class="academy-lead" id="academyLead">Půjdeme od úplných základů, krok za krokem. Žádnou lekci nepřeskakujeme; zvládnuté si můžeš kdykoli zopakovat.</p>
             <button type="button" class="secondary-button academy-intro-button" id="academyIntro">🎹 Lekce 0 · Úplné základy</button>
             <div class="academy-tools">
-              <div class="academy-filters" role="group" aria-label="Rychlé zobrazení lekcí">
-                <button type="button" data-lesson-filter="all" aria-pressed="true">Všechny</button>
-                <button type="button" data-lesson-filter="favorites" aria-pressed="false">☆ Uložené</button>
-                <button type="button" data-lesson-filter="weak" aria-pressed="false">🎯 Slabiny</button>
-              </div>
+              
               <div class="academy-shortcut">
                 <button id="lessonRecent" class="academy-recent" type="button">↗ Pokračovat v lekci</button>
               </div>
@@ -113,6 +114,12 @@
           </div>
           <div class="academy-lessons" id="academyLessons" aria-label="Kapitoly Akademie"></div>
         </div>
+        <nav class="academy-filters academy-footer" aria-label="Zobrazení Akademie">
+          <button type="button" data-lesson-filter="all" aria-pressed="true"><span aria-hidden="true">☰</span> Vše</button>
+          <button type="button" data-lesson-filter="favorites" aria-pressed="false"><span aria-hidden="true">☆</span> Uloženo</button>
+          <button type="button" data-lesson-filter="weak" aria-pressed="false"><span aria-hidden="true">◎</span> Slabiny</button>
+          <button type="button" id="academyFooterSettings"><span aria-hidden="true">⚙</span> Nastavení</button>
+        </nav>
       </section>
       <section id="scalesPanel" class="scales-panel" aria-label="Výuka stupnic" hidden></section>
       <section id="welcomePanel" class="welcome-panel" aria-label="Průvodce aplikací" hidden>
@@ -637,7 +644,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.175</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.176</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>

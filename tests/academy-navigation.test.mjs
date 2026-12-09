@@ -71,84 +71,6 @@ test("Otevřená kapitola v portrait má vlastní výšku a dostupný svislý sc
   assert.match(js, /obsah\.hidden = !rozbalena;/);
 });
 
-test("Po kliknutí na basovou kapitolu se zobrazí všechny čtyři lekce a odemkne jen navazující", () => {
-  const prvek = () => ({
-    children: [], events: {}, attrs: {}, hidden: false, className: "",
-    classList: {add() {}},
-    append(...deti) { this.children.push(...deti); },
-    replaceChildren() { this.children.length = 0; },
-    addEventListener(nazev, posluchac) { this.events[nazev] = posluchac; },
-    setAttribute(nazev, hodnota) { this.attrs[nazev] = hodnota; },
-    querySelector() { return null; },
-  });
-  const ui = {
-    academyLessons: prvek(), academyExpanded: prvek(), academyPreview: {hidden: false},
-    academyPreviewTitle: prvek(), academyPreviewAdvice: prvek(), lessonRecent: prvek(),
-  };
-  const otevrene = [];
-  const ulozeno = [];
-  const postupAkademie = {zkousky: [2, 2, 2, 2, 2, 0, 0, 0]};
-  const prostredi = {
-    ui, LEKCE, KAPITOLY,
-    postupAkademie,
-    vybranaLekce: 5,
-    navigaceAkademie: {oblibene: [], posledni: 5},
-    filtrLekci: "all", otevrenaKapitola: null,
-    slabeNotyTrenera: () => [], odpovidaFiltruLekce: () => true,
-    lekceOdemcena: funkce("lekceOdemcena", {postupAkademie}), lekceProPokracovani: () => 5,
-    vyberLekci: (cislo) => otevrene.push(cislo),
-    ulozNavigaciAkademie: () => ulozeno.push(prostredi.navigaceAkademie.otevrenaKapitola),
-    document: {createElement: prvek, querySelectorAll: () => []},
-    IKONY_KAPITOL: {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"},
-  };
-  prostredi.vytvorObsahKapitoly = funkce("vytvorObsahKapitoly", prostredi);
-  prostredi.vykresliSeznamLekci = funkce("vykresliSeznamLekci", prostredi);
-  prostredi.vykresliSeznamLekci();
-
-  const stupnice=ui.academyLessons.children[8];
-  assert.equal(stupnice.children.length,1,"Stupnice nemají rozbalovací obsah");
-  assert.equal(stupnice.children[0].attrs["aria-expanded"],undefined);
-  prostredi.zobrazObrazovku=(obrazovka,studovna)=>otevrene.push(studovna?[obrazovka,studovna]:obrazovka);
-  stupnice.children[0].events.click();
-  assert.deepEqual(otevrene,["scales"]);
-  ui.academyLessons.children[9].children[0].events.click();
-  assert.deepEqual(otevrene,["scales",["scales","akordy"]]);
-  ui.academyLessons.children[10].children[0].events.click();
-  assert.deepEqual(otevrene,["scales",["scales","akordy"],["scales","vyraz"]]);
-  otevrene.length=0;
-  assert.equal(prostredi.otevrenaKapitola,null);
-  assert.deepEqual(ulozeno,[]);
-  const rytmus=ui.academyLessons.children[3].children[0];
-  assert.equal(rytmus.children[2].textContent,"0/18 ✓");
-  const bonusy=ui.academyLessons.children[6].children[0];
-  assert.match(bonusy.children[1].children[0].textContent,/Bonusové výzvy/);
-  assert.equal(bonusy.children[2].textContent,"0/9 ✓");
-  let basovy = ui.academyLessons.children[1];
-  assert.equal(basovy.children[0].attrs["aria-expanded"], "false");
-  assert.equal(basovy.children[1].hidden, true);
-  basovy.children[0].events.click();
-
-  basovy = ui.academyLessons.children[1];
-  assert.match(basovy.className, /is-open/);
-  assert.equal(basovy.children[0].attrs["aria-expanded"], "true");
-  assert.equal(basovy.children[1].hidden, false, "Otevřená kapitola nesmí skrývat karty lekcí");
-  assert.equal(prostredi.navigaceAkademie.otevrenaKapitola, "basovy");
-  assert.deepEqual(ulozeno, ["basovy"]);
-  const karty = basovy.children[1].children[0].children;
-  assert.equal(karty.length, 4);
-  assert.equal(karty[0].children[0].disabled, false);
-  assert.equal(karty[1].children[0].disabled, false, "Po dokončení Lekce 5 je Lekce 6 dostupná");
-  assert.equal(karty[2].children[0].disabled, true, "Lekci 7 nelze přeskočit");
-  assert.equal(karty[3].children[0].disabled, true, "Lekci 8 nelze přeskočit");
-  karty[1].children[0].events.click();
-  assert.deepEqual(otevrene, [5]);
-
-  ui.academyLessons.children[1].children[0].events.click();
-  assert.equal(ui.academyLessons.children[1].children[1].hidden, true, "Druhé klepnutí kapitolu opět sbalí");
-  assert.equal(prostredi.navigaceAkademie.otevrenaKapitola, null);
-  assert.deepEqual(ulozeno, ["basovy", null]);
-});
-
 test("Výběr první lekce obou klíčů uloží správně rozbalenou třetí kapitolu", () => {
   const navigaceAkademie = {oblibene: [], posledni: 7, otevrenaKapitola: "basovy"};
   const zaznam = [];
@@ -167,86 +89,6 @@ test("Výběr první lekce obou klíčů uloží správně rozbalenou třetí ka
   assert.equal(prostredi.otevrenaKapitola, "oba");
   assert.equal(zaznam[1], "lesson");
   assert.match(ui.academyCoach.textContent, /houslovém|basovém/);
-});
-
-test("Všechny čtyři zvládnuté lekce zůstávají otevřitelné i po dokončení Akademie", () => {
-  const prvek = () => ({
-    children: [], events: {}, attrs: {}, classList: {add() {}},
-    append(...deti) { this.children.push(...deti); },
-    replaceChildren() { this.children.length = 0; },
-    addEventListener(nazev, posluchac) { this.events[nazev] = posluchac; },
-    setAttribute(nazev, hodnota) { this.attrs[nazev] = hodnota; },
-  });
-  const ui = {academyLessons: prvek(), lessonRecent: prvek()};
-  const otevrene = [];
-  const postupAkademie = {zkousky: [2, 2, 2, 2]};
-  const prostredi = {
-    ui, LEKCE, KAPITOLY, postupAkademie, vybranaLekce: 3,
-    navigaceAkademie: {oblibene: [], posledni: 3},
-    filtrLekci: "all", otevrenaKapitola: "houslovy",
-    slabeNotyTrenera: () => [], odpovidaFiltruLekce: () => true,
-    lekceOdemcena: funkce("lekceOdemcena", {postupAkademie}),
-    vyberLekci: (cislo) => otevrene.push(cislo),
-    document: {createElement: prvek, querySelectorAll: () => []},
-    IKONY_KAPITOL: {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"},
-  };
-  prostredi.vytvorObsahKapitoly = funkce("vytvorObsahKapitoly", prostredi);
-  const vykresli = funkce("vykresliSeznamLekci", prostredi);
-  vykresli();
-  const houslovy = ui.academyLessons.children[0];
-  assert.match(houslovy.className, /is-open/, "První kapitola má otevřený stav");
-  const karticky = houslovy.children[1].children[0].children;
-  assert.equal(karticky.length, 4);
-  karticky.forEach((karticka, i) => {
-    const tlacitko = karticka.children[0];
-    assert.equal(tlacitko.disabled, false, `Hotová lekce ${i + 1} nesmí být zamčená`);
-    tlacitko.events.click();
-  });
-  assert.deepEqual(otevrene, [0, 1, 2, 3]);
-  const landscape = css.split("/* 0.1.8.3: menu na šířku")[1];
-  assert.match(landscape, /\.academy-workspace \{[\s\S]*?grid-template-columns: minmax\(230px, \.37fr\) minmax\(0, \.63fr\)/);
-  assert.match(landscape, /\.academy-lessons \.academy-chapter-content \{ display: none !important; \}/);
-  assert.match(landscape, /\.academy-expanded \.academy-chapter-content \{ display: block;/);
-  assert.match(landscape, /\.academy-chapter-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-});
-
-test("Rozbalená kapitola má čtyři funkční lekce v pravém panelu, sbalená ukáže pokračování", () => {
-  const prvek = () => ({
-    children: [], events: {}, attrs: {}, classList: {add() {}},
-    append(...deti) { this.children.push(...deti); },
-    replaceChildren() { this.children.length = 0; },
-    addEventListener(nazev, fn) { this.events[nazev] = fn; },
-    setAttribute(k, v) { this.attrs[k] = v; },
-  });
-  const ui = {
-    academyLessons: prvek(), academyExpanded: prvek(), academyPreview: {hidden: true},
-    academyPreviewTitle: {textContent: ""}, academyPreviewAdvice: {textContent: ""},
-    lessonRecent: prvek(),
-  };
-  const vybrane = [];
-  const env = {
-    ui, LEKCE, KAPITOLY, postupAkademie: {zkousky: [2, 2, 2, 2]}, vybranaLekce: 3,
-    navigaceAkademie: {oblibene: [], posledni: 3}, filtrLekci: "all", otevrenaKapitola: "houslovy",
-    slabeNotyTrenera: () => [], odpovidaFiltruLekce: () => true,
-    lekceOdemcena: () => true, lekceProPokracovani: () => 3,
-    vyberLekci: (i) => vybrane.push(i),
-    document: {createElement: prvek, querySelectorAll: () => []},
-    IKONY_KAPITOL: {houslovy: "𝄞", basovy: "𝄢", oba: "𝄞𝄢", rytmus: "♫", tempo: "♩", skladby: "≡♪"},
-  };
-  env.vytvorObsahKapitoly = funkce("vytvorObsahKapitoly", env);
-  const vykresli = funkce("vykresliSeznamLekci", env);
-  vykresli();
-  assert.equal(ui.academyPreview.hidden, true);
-  assert.equal(ui.academyExpanded.hidden, false);
-  const karty = ui.academyExpanded.children[0].children[0].children;
-  assert.equal(karty.length, 4);
-  karty[3].children[0].events.click();
-  assert.deepEqual(vybrane, [3]);
-  env.otevrenaKapitola = null;
-  vykresli();
-  assert.equal(ui.academyExpanded.children.length, 0);
-  assert.equal(ui.academyPreview.hidden, false);
-  assert.equal(ui.academyPreviewTitle.textContent, "Lekce 4: Noty pod osnovou");
 });
 
 test("Uložené a slabiny se filtrují samostatně; všechny lekce zůstávají v přehledu", () => {
@@ -324,4 +166,50 @@ test("Vývojové odemčení dovolí prostudovat teorii mimo pořadí, nikoli ozn
  assert.equal(f(34,LEKCE,p,()=>true),false);
  ctx.debugVsechnyLekce=true;assert.equal(f(34,LEKCE,p,()=>true),true);
  assert.equal(p.zkousky[34],2);assert.equal(p.zkousky.filter(x=>x!==0).length,1);
+});
+
+test("Nová Akademie: všechny existující lekce právě jednou, samostatné číslování a skutečná klasifikace",()=>{
+ const model=funkce("modelAkademie")(),p=funkce("polozkyAkademie"),ctx={modelAkademie:()=>model,polozkyAkademie:p};
+ const zak=p(model[0]),roz=p(model[1]);
+ assert.equal(zak.length,35);assert.equal(zak[0].cislo,0);assert.equal(roz.length,16);
+ assert.deepEqual(Array.from(zak.filter(x=>Number.isInteger(x.id)),x=>x.cislo),Array.from({length:34},(_,i)=>i+1));
+ assert.deepEqual(Array.from(roz,x=>x.cislo),Array.from({length:16},(_,i)=>i+1));
+ assert.equal(roz[0].id,"stupnice");assert.equal(roz[2].id,46);
+ const ids=[...zak,...roz].filter(x=>Number.isInteger(x.id)).map(x=>x.id);
+ assert.deepEqual(ids.sort((a,b)=>a-b),Array.from({length:47},(_,i)=>i));
+ assert.ok(zak.filter(x=>Number.isInteger(x.id)).every(x=>!LEKCE[x.id].nepovinna));
+ assert.ok(roz.filter(x=>Number.isInteger(x.id)).every(x=>LEKCE[x.id].nepovinna));
+ assert.equal(funkce("cisloAkademie",ctx)(38),30);assert.equal(funkce("cisloAkademie",ctx)(46),3);
+ assert.equal(model[2].kapitoly.length,0);
+});
+test("Nová Akademie: fáze nevytvářejí zkoušku pro vizuální výklad",()=>{
+ const f=funkce("fazeKartyAkademie");
+ assert.deepEqual(Array.from(f(34,LEKCE[34],false,true),x=>x.nazev),["Výklad"]);
+ assert.deepEqual(Array.from(f(0,LEKCE[0],false,true,{stupen:1,rezim:"practice"},3),x=>x.stav),["done","done","active","available"]);
+ assert.ok(f(0,LEKCE[0],false,false,{stupen:0},0).every(x=>x.stav==="locked"));
+});
+test("Nová Akademie: skutečný renderer odděluje větve, uložené a slabiny a otevírá lekce",()=>{
+ const prvek=(tag="")=>({tag,children:[],events:{},attrs:{},hidden:false,className:"",scrollTop:0,
+ append(...x){this.children.push(...x)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,v){this.events[k]=v},querySelector(){return null}});
+ const ui={academyLessons:prvek()},otevrene=[];
+ const env={ui,LEKCE,postupAkademie:{zkousky:LEKCE.map((_,i)=>i<5?2:0)},vetevAkademie:"basic",filtrLekci:"all",otevrenaKapitola:"houslovy",vybranaLekce:0,navigaceAkademie:{oblibene:[46]},slabinaLekce:i=>i===14?{text:"Rytmus / délky · 90 %"}:null,lekceOdemcena:()=>true,odpovidaFiltruLekce:funkce("odpovidaFiltruLekce"),document:{createElement:prvek,querySelectorAll:()=>[]},nahledAkademie:()=>prvek("svg"),ulozNavigaciAkademie(){},vyberLekci:i=>otevrene.push(i),zobrazObrazovku:(...a)=>otevrene.push(a),otevriZaklady:()=>otevrene.push("intro")};
+ for(const n of ["modelAkademie","polozkyAkademie","cisloAkademie","prvekAkademie","fazeKartyAkademie","vytvorObsahKapitoly","vykresliSeznamLekci"])env[n]=funkce(n,env);
+ env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children.length,9);
+ const hous=ui.academyLessons.children[2];assert.match(hous.className,/is-open/);
+ const cards=hous.children[1].children[0].children;assert.equal(cards.length,4);cards[0].children[0].events.click();assert.deepEqual(otevrene,[0]);
+ env.vetevAkademie="extra";env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children.length,7);
+ ui.academyLessons.children[1].children[0].events.click();assert.deepEqual(otevrene,[0,["scales","stupnice"]]);
+ env.filtrLekci="favorites";env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children.length,2);
+ const uloz=ui.academyLessons.children[1].children[0].children;assert.equal(uloz.length,1);uloz[0].children[0].events.click();assert.equal(otevrene.at(-1),46);
+ env.filtrLekci="weak";env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children[1].children[0].children.length,1);
+ env.filtrLekci="all";env.vetevAkademie="songs";env.vykresliSeznamLekci();assert.match(ui.academyLessons.children[1].textContent,/připravujeme/);
+});
+test("Nová Akademie: čtyři spodní volby bez duplicit, kompaktní karty a pevná lišta",()=>{
+ const panel=html.slice(html.indexOf('id="academyPanel"'),html.indexOf('id="scalesPanel"'));
+ assert.equal((panel.match(/data-lesson-filter=/g)||[]).length,3);
+ assert.equal((panel.match(/data-academy-branch=/g)||[]).length,3);
+ assert.ok(panel.indexOf("academy-footer")>panel.indexOf('id="academyLessons"'));
+ assert.match(panel,/id="academyFooterSettings"/);
+ assert.match(css,/#academyPanel\.academy-redesign \.academy-path-entry\{height:94px/);
+ assert.match(css,/\.academy-footer\{\s*display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });

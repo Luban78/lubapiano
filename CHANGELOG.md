@@ -1,3 +1,8 @@
+## 0.1.8.176 – Akademie Ocean, první funkční návrh
+
+- Tři větve, samostatné číslování zobrazených lekcí, osm kapitol základní výuky, šest rozšiřujících oblastí. Všechny původní interní identifikátory a data zachovány. Rozšíření je volně přístupné. Skutečné skladby zatím bez vymyšlených počtů.
+- Dole jediná lišta Vše / Uloženo / Slabiny / Nastavení. Filtry zobrazují pouze příslušný obsah napříč výukou. Karty jednotné výšky s hudebním náhledem a skutečnými dostupnými stavy, matné odstíny Ocean.
+
 ## 0.1.8.175 – Souhra s prioritou notové ukázky
 
 - Pouze v lekci 47 skryt nadbytečný nadpis a panel trenéra (data i hodnocení zachovány). Čtyři režimy jsou v jednom vodorovně posuvném řádku. Osnova a poslech jsou pevné, posouvá se text výkladu. Na šířku je výklad vedle not, na výšku pod nimi. Ostatní lekce a trénink beze změny.
