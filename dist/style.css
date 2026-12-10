@@ -3476,3 +3476,36 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 @media (orientation:landscape) and (min-width:1100px){
  .app-shell[data-screen="academy"] #academyPanel.academy-redesign .academy-chapter-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
+
+
+/* 0.1.8.180 – Akademie: oddělený výběr kapitoly a lekcí na šířku. */
+.app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyLessons{overflow-anchor:none;}
+#academyPanel.academy-redesign #academyCards[hidden]{display:none!important;}
+@media (orientation:landscape){
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign .academy-workspace{
+   display:grid;grid-template-columns:minmax(210px, .34fr) minmax(0, .66fr);gap:8px;
+   background:transparent;border:0;border-radius:0;
+ }
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyLessons,
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyCards{
+   display:flex;flex-direction:column;min-width:0;min-height:0;width:100%;height:100%;
+   overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;
+   padding:7px;gap:6px;border:1px solid var(--ac-edge);border-radius:12px;
+   background:linear-gradient(145deg,#123b48,#092b36);
+ }
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyLessons .academy-chapter{margin-left:10px;}
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyLessons .academy-chapter-toggle{min-height:43px;padding:5px 6px;}
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyLessons .academy-chapter-label strong{font-size:12px;}
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyLessons .academy-chapter-label>span{display:none;}
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyLessons .academy-chapter.is-open .academy-chapter-toggle{background:#215663;border-color:#79bec7;}
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyCards .academy-chapter-content{display:block;flex:0 0 auto;min-height:0;padding:0;border:0;background:transparent;}
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyCards .academy-chapter-grid{grid-template-columns:minmax(0,1fr);}
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyCards .academy-path-entry{height:82px;}
+ #academyPanel.academy-redesign .academy-selected-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:0 0 auto;padding:2px 4px 5px;color:var(--ac-ink);}
+ #academyPanel.academy-redesign .academy-selected-heading strong{font-size:15px;}
+ #academyPanel.academy-redesign .academy-selected-heading span{font-size:11px;color:var(--ac-muted);white-space:nowrap;}
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign .academy-footer{width:auto;align-self:center;grid-template-columns:repeat(4,minmax(100px,1fr));}
+}
+@media (orientation:landscape) and (min-width:1100px){
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyCards .academy-chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}

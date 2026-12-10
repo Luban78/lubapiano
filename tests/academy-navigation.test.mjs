@@ -191,12 +191,25 @@ test("Nová Akademie: fáze nevytvářejí zkoušku pro vizuální výklad",()=>
 test("Nová Akademie: skutečný renderer odděluje větve, uložené a slabiny a otevírá lekce",()=>{
  const prvek=(tag="")=>({tag,children:[],events:{},attrs:{},hidden:false,className:"",scrollTop:0,
  append(...x){this.children.push(...x)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,v){this.events[k]=v},querySelector(){return null}});
- const ui={academyLessons:prvek()},otevrene=[];
+ const ui={academyLessons:prvek(),academyCards:prvek()},otevrene=[];
  const env={ui,LEKCE,postupAkademie:{zkousky:LEKCE.map((_,i)=>i<5?2:0)},vetevAkademie:"basic",filtrLekci:"all",otevrenaKapitola:"houslovy",vybranaLekce:0,navigaceAkademie:{oblibene:[46]},slabinaLekce:i=>i===14?{text:"Rytmus / délky · 90 %"}:null,lekceOdemcena:()=>true,odpovidaFiltruLekce:funkce("odpovidaFiltruLekce"),document:{createElement:prvek,querySelectorAll:()=>[]},nahledAkademie:()=>prvek("svg"),ulozNavigaciAkademie(){},vyberLekci:i=>otevrene.push(i),zobrazObrazovku:(...a)=>otevrene.push(a),otevriZaklady:()=>otevrene.push("intro")};
  for(const n of ["modelAkademie","polozkyAkademie","cisloAkademie","prvekAkademie","fazeKartyAkademie","vytvorObsahKapitoly","vykresliSeznamLekci"])env[n]=funkce(n,env);
- env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children.length,9);
+ env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children.length,9);assert.equal(ui.academyCards.hidden,true);
  const hous=ui.academyLessons.children[2];assert.match(hous.className,/is-open/);
  const cards=hous.children[1].children[0].children;assert.equal(cards.length,4);cards[0].children[0].events.click();assert.deepEqual(otevrene,[0]);
+ env.window={matchMedia:()=>({matches:true})};env.vykresliSeznamLekci();
+ assert.equal(ui.academyCards.hidden,false);
+ assert.equal(ui.academyLessons.children[2].children.length,1);
+ assert.equal(ui.academyCards.children[1].children[0].children.length,4);
+ ui.academyCards.children[1].children[0].children[0].children[0].events.click();
+ assert.deepEqual(otevrene,[0,0]);otevrene.pop();
+ ui.academyCards.scrollTop=45;
+ ui.academyLessons.children[3].children[0].events.click();
+ assert.equal(env.otevrenaKapitola,"basovy");assert.equal(ui.academyCards.scrollTop,0);
+ assert.equal(ui.academyCards.children[1].children[0].children.length,4);
+ env.window={matchMedia:()=>({matches:false})};env.vykresliSeznamLekci();
+ assert.equal(ui.academyCards.hidden,true);
+ assert.equal(ui.academyLessons.children[3].children[1].children[0].children.length,4);
  env.vetevAkademie="extra";env.vykresliSeznamLekci();assert.equal(ui.academyLessons.children.length,7);
  ui.academyLessons.children[1].children[0].events.click();assert.deepEqual(otevrene,[0,["scales","stupnice"]]);
  ui.academyLessons.children[2].children[0].events.click();assert.deepEqual(otevrene.at(-1),["scales","akordy"]);

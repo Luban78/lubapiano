@@ -1,3 +1,7 @@
+## 0.1.8.180 – Akademie ve dvou panelech
+
+- Na šířku kompaktní seznam kapitol vlevo, skutečné karty vybrané kapitoly v samostatně posuvném pravém panelu. Na výšku původní karty pod kapitolou, stabilizace scrollu podle stisknutého nadpisu. Změna orientace zachovává větev, filtr a otevřenou kapitolu. Pokrok a výuka beze změny.
+
 ## 0.1.8.179 – kompatibilita kontrol s verzovanými skripty
 
 - Čtyři starší testy nyní ověřují skutečnou přítomnost verzovaného odkazu a pořadí načítání modulů Prstoklad, Učitel, Základy a Statistiky před hlavním skriptem. Změny Akademie a PWA z 0.1.8.178 zachovány.

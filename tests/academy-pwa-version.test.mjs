@@ -30,7 +30,7 @@ test("PWA: při výpadku sítě se nevrací soubor jiné verze", async () => {
   assert.ok(matches.includes(url));
 });
 
-test("Akademie: nové větve a jediný seznam v obou orientacích", () => {
+test("Akademie: nové větve a rozložení v obou orientacích", () => {
   assert.match(html,/id="academyPanel"[^>]*hidden/);
   assert.match(html,/class="academy-panel academy-redesign"/);
   assert.match(html,/class="academy-main-pane" hidden/);
@@ -40,4 +40,8 @@ test("Akademie: nové větve a jediný seznam v obou orientacích", () => {
   assert.match(layout,/@media \(orientation:landscape\)[\s\S]*?\.academy-chapter-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);\}/);
   assert.match(layout,/\.academy-note-preview\{display:block/);
   assert.match(js,/obsah\.hidden = !rozbalena;/);
+  assert.match(html,/id="academyCards"[^>]*hidden/);
+  const split = css.split("/* 0.1.8.180 – Akademie")[1];
+  assert.match(split,/grid-template-columns:minmax\(210px, \.34fr\) minmax\(0, \.66fr\)/);
+  assert.match(split,/#academyCards[\s\S]*?overflow-y:auto/);
 });
