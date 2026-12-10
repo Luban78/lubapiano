@@ -1,3 +1,7 @@
+## 0.1.8.178 – stabilní Akademie a jednotná verze PWA
+
+- HTML odkazuje na CSS a JS s číslem vydání. Service worker instaluje novou cache rozhraní s vynuceným načtením, při offline režimu používá přesnou URL a zachovává stažené klavírní vzorky. Nové rozložení Akademie je výslovně jediným zobrazením v obou orientacích; na šířku dvě karty vedle sebe, na širokém tabletu tři. Pokrok, oblíbené, lekce i herní logika beze změny.
+
 ## 0.1.8.177 – sladění kontrol s novou Akademií
 
 - Osm starších kontrol aktualizováno podle schválené navigace a volně přístupného rozšíření; povinné lekce nadále vyžadují postupné dokončení. Skutečné otevření všech tří studoven ověřuje i test rendereru. Úvod má výslovný popisek pro opakování. Návrat z filtru přes aktivní větev obnoví původní kapitolu.
