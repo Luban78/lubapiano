@@ -74,7 +74,7 @@ test("Učitel: modul je načten před aplikací a uložen v offline cache",()=>{
   const html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8");
   const sw=readFileSync(new URL("../dist/sw.js",import.meta.url),"utf8");
   const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
-  assert.ok(html.indexOf('src="./ucitel.js"')>=0&&html.indexOf('src="./ucitel.js"')<html.indexOf('src="./app.js"'));
+  const ucitelPozice=html.search(/src="\.\/ucitel\.js\?v=[^"]+"/),aplikacePozice=html.search(/src="\.\/app\.js\?v=[^"]+"/);assert.ok(ucitelPozice>=0&&aplikacePozice>ucitelPozice);
   assert.ok(sw.includes('"./ucitel.js"'));
   assert.equal((app.match(/if\(typeof zacniPokusUcitel==="function"\)zacniPokusUcitel\(\);/g)||[]).length,4);
   // Odmítnutý vstup smí být diagnostikován, ale nesmí být vyhodnocen.

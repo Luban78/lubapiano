@@ -37,7 +37,7 @@ test("Prstoklad: pouze MIDI Akademie 1–11, přepínač se ukládá",()=>{
 test("Prstoklad: součást skupiny not, offline a nastavení",()=>{
  const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8"),html=readFileSync(new URL("../dist/index.html",import.meta.url),"utf8"),sw=readFileSync(new URL("../dist/sw.js",import.meta.url),"utf8");
  assert.ok(app.includes('class:"score-fingering"'));assert.ok(app.includes("prstoklady?.[i]"));
- assert.ok(html.includes('id="midiFingering"'));assert.ok(html.indexOf('src="./prstoklad.js"')<html.indexOf('src="./app.js"'));assert.ok(sw.includes('"./prstoklad.js"'));
+ assert.ok(html.includes('id="midiFingering"'));const prstokladPozice=html.search(/src="\.\/prstoklad\.js\?v=[^"]+"/),aplikacePozice=html.search(/src="\.\/app\.js\?v=[^"]+"/);assert.ok(prstokladPozice>=0&&aplikacePozice>prstokladPozice);assert.ok(sw.includes('"./prstoklad.js"'));
 });
 
 test("Prstoklad: samostatné polohy a řízené bloky, ne náhodné skoky",()=>{

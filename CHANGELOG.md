@@ -1,3 +1,7 @@
+## 0.1.8.179 – kompatibilita kontrol s verzovanými skripty
+
+- Čtyři starší testy nyní ověřují skutečnou přítomnost verzovaného odkazu a pořadí načítání modulů Prstoklad, Učitel, Základy a Statistiky před hlavním skriptem. Změny Akademie a PWA z 0.1.8.178 zachovány.
+
 ## 0.1.8.178 – stabilní Akademie a jednotná verze PWA
 
 - HTML odkazuje na CSS a JS s číslem vydání. Service worker instaluje novou cache rozhraní s vynuceným načtením, při offline režimu používá přesnou URL a zachovává stažené klavírní vzorky. Nové rozložení Akademie je výslovně jediným zobrazením v obou orientacích; na šířku dvě karty vedle sebe, na širokém tabletu tři. Pokrok, oblíbené, lekce i herní logika beze změny.

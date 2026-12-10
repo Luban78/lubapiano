@@ -39,7 +39,7 @@ test("Statistiky: navigace, karty Domů a offline cache",()=>{
  const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
  const sw=readFileSync(new URL("../dist/sw.js",import.meta.url),"utf8");
  assert.ok(html.includes('class="home-choices home-insights"'));assert.ok(html.includes('id="homeStats"'));assert.ok(html.includes('id="statsPanel"'));
- assert.ok(html.indexOf('src="./statistiky.js"')<html.indexOf('src="./app.js"'));
+ const statistikyPozice=html.search(/src="\.\/statistiky\.js\?v=[^"]+"/),aplikacePozice=html.search(/src="\.\/app\.js\?v=[^"]+"/);assert.ok(statistikyPozice>=0&&aplikacePozice>statistikyPozice);
  assert.ok(app.includes('stats: ui.statsPanel?[ui.statsPanel]:[]'));assert.ok(app.includes('zobrazObrazovku("stats")'));assert.ok(sw.includes('"./statistiky.js"'));
 });
 

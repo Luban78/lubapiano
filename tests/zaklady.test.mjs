@@ -48,7 +48,7 @@ test("Lekce 0: offline modul, samostatný panel a reset bez přečíslování Ak
   const app=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
   const sw=readFileSync(new URL("../dist/sw.js",import.meta.url),"utf8");
   const u=readFileSync(new URL("../dist/ucitel.js",import.meta.url),"utf8");
-  assert.ok(html.indexOf('src="./zaklady.js"')<html.indexOf('src="./app.js"'));
+  const zakladyPozice=html.search(/src="\.\/zaklady\.js\?v=[^"]+"/),aplikacePozice=html.search(/src="\.\/app\.js\?v=[^"]+"/);assert.ok(zakladyPozice>=0&&aplikacePozice>zakladyPozice);
   assert.ok(html.includes('id="introPanel"'));
   assert.ok(sw.includes('"./zaklady.js"'));
   assert.ok(u.includes('"lubapiano-lekce0-dotyk-01"'));
