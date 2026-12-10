@@ -1,3 +1,7 @@
+## 0.1.8.181 – nezávislost rukou bez metronomu
+
+- V Souhře dva dobrovolné režimy Drží levá / Drží pravá. Celá nota v jedné osnově a čtyři čtvrťové v druhé, skutečný poslech s nepřerušeným dlouhým tónem. Pět taktů v C dur, dotyk i MIDI, předčasné uvolnění vrací na začátek taktu. Bez měření času, bez zkoušek a bez zásahu do uloženého pokroku. Rytmická nezávislost zůstává další etapou.
+
 ## 0.1.8.180 – Akademie ve dvou panelech
 
 - Na šířku kompaktní seznam kapitol vlevo, skutečné karty vybrané kapitoly v samostatně posuvném pravém panelu. Na výšku původní karty pod kapitolou, stabilizace scrollu podle stisknutého nadpisu. Změna orientace zachovává větev, filtr a otevřenou kapitolu. Pokrok a výuka beze změny.

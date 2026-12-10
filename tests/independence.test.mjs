@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
+function fn(n,ctx={}){const a=js.indexOf("function "+n+"("),b=js.indexOf("\n}",a)+2;return new Function("ctx","with(ctx){return ("+js.slice(a,b)+")}")(ctx);}
+test("Nezávislost: pět taktů, obě role, jedna dlouhá nota a čtyři různé krátké",()=>{
+ const g=fn("serieNezavislosti");
+ for(const r of ["drzi-leva","drzi-prava"]){
+  const a=g(20,r,()=>0);assert.equal(a.length,20);
+  for(let i=0;i<20;i+=4){const b=a.slice(i,i+4),d=b[0].drzeni;assert.ok(b.every(n=>n.drzeni===d));assert.deepEqual(b.map(n=>n.dobaDrzeni),[0,1,2,3]);assert.equal(d.klic,r==="drzi-leva"?"bass":"treble");assert.equal(new Set(b.map(n=>d.klic==="bass"?n.midi:n.druhaMidi)).size,4);}
+  assert.notEqual(g(20,r,()=>0,a)[0].drzeni.midi,a[0].drzeni.midi);
+ }
+});
+test("Nezávislost: držení stejného tónu přes čtyři stisky, dotyk i MIDI",()=>{
+ const g=fn("serieNezavislosti"),f=fn("odpovedNaNezavislost");
+ for(const r of ["drzi-leva","drzi-prava"])for(const zdroj of ["dotyk","midi"]){
+  const a=g(4,r,()=>0),d=a[0].drzeni,dlouhy=zdroj+":long",drzene=new Set([dlouhy]);
+  assert.equal(f(a[0],d.midi,dlouhy,drzene),"wait");
+  for(let i=0;i<4;i++){const id=zdroj+":"+i,kratka=d.klic==="bass"?a[i].midi:a[i].druhaMidi;drzene.add(id);assert.equal(f(a[i],kratka,id,drzene),"ok");drzene.delete(id);}
+  drzene.clear();drzene.add(zdroj+":new");assert.equal(f(a[1],d.klic==="bass"?a[1].midi:a[1].druhaMidi,zdroj+":new",drzene),"restart");
+ }
+});
+test("Nezávislost: předčasné puštění vrací takt a zachová chybu",()=>{
+ const a=fn("serieNezavislosti")(8,"drzi-leva",()=>0);a[4].drzeni.id="dotyk:1";a[4].stav=a[5].stav="ok";
+ const ctx={cviceni:a,index:6,spusteno:true,hotovo:false,zmenaStatistik(){},posunNot(){},zpetnaVazba(){}};
+ assert.equal(fn("obnovDrzeniSouhry",ctx)("dotyk:2"),false);assert.equal(ctx.index,6);
+ assert.equal(fn("obnovDrzeniSouhry",ctx)("dotyk:1"),true);assert.equal(ctx.index,4);assert.equal(a[4].stav,"bad");assert.equal(a[5].stav,null);assert.equal(a[4].drzeni.id,null);
+});
+test("Nezávislost: poslech dlouhý tón spustí jednou a všechny hlasy uvolní",()=>{
+ const a=fn("serieNezavislosti")(4,"drzi-leva",()=>0),timers=new Map(),played=[],released=[],b={};let id=0;
+ const ctx={doprovodCasovac:null,doprovodTlacitko:null,doprovodHlasy:new Set(),aktualniObrazovka:"lesson",zvukZapnuty:true,setTimeout:(f,ms)=>{assert.equal(ms,750);timers.set(++id,f);return id},clearTimeout:id=>timers.delete(id),vytvorZvukovyHlas:m=>{played.push(m);return {m}},ukonciDrzenyZvuk:h=>released.push(h.m)};
+ ctx.zastavDoprovodUkazku=fn("zastavDoprovodUkazku",ctx);const p=fn("poslechNezavislosti",ctx);p(a,b);
+ for(let i=0;i<3;i++){const [key,cb]=timers.entries().next().value;timers.delete(key);cb();assert.ok(!released.includes(a[0].drzeni.midi));}
+ assert.equal(played.length,5);const [key,cb]=timers.entries().next().value;timers.delete(key);cb();assert.equal(released.length,5);assert.equal(ctx.doprovodHlasy.size,0);
+});
+test("Nezávislost: oddělený zápis celé noty a propojení obou vstupů",()=>{
+ assert.match(js,/if\(n\.drzeni\?\.klic===k\)/);
+ assert.match(js,/n\.hlavicka\.setAttribute\("fill","none"\)/);
+ assert.match(js,/obnovDrzeniSouhry\(`dotyk:\$\{event\.pointerId\}`\)/);
+ assert.match(js,/obnovDrzeniSouhry\(`midi:\$\{identifikator\}`\)/);
+});
+
+test("Nezávislost: Android může opakovaně použít stejné ID prstu i v dalším taktu",()=>{
+ const a=fn("serieNezavislosti")(8,"drzi-leva",()=>0),d=a[0].drzeni;
+ const ctx={cviceni:a,index:0,spusteno:true,hotovo:false,zmenaStatistik(){},posunNot(){},zpetnaVazba(){}};
+ const f=fn("odpovedNaNezavislost"),u=fn("obnovDrzeniSouhry",ctx),drzene=new Set(["dotyk:1"]);
+ assert.equal(f(a[0],d.midi,"dotyk:1",drzene),"wait");
+ for(let i=0;i<4;i++){drzene.add("dotyk:2");assert.equal(f(a[i],a[i].midi,"dotyk:2",drzene),"ok");ctx.index=i+1;drzene.delete("dotyk:2");u("dotyk:2");}
+ drzene.delete("dotyk:1");u("dotyk:1");assert.equal(d.id,null);assert.equal(d.pohyb,null);assert.equal(ctx.index,4);
+ drzene.add("dotyk:1");assert.equal(f(a[4],a[4].drzeni.midi,"dotyk:1",drzene),"wait");
+ drzene.add("dotyk:2");assert.equal(f(a[4],a[4].midi,"dotyk:2",drzene),"ok");
+});
