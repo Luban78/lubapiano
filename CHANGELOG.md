@@ -1,3 +1,7 @@
+## 0.1.8.182 – nezávislost rukou: pořadí stisku a viditelná zpětná vazba
+
+- První souzvuk taktu se uzná v obou pořadích, pokud jsou oba tóny skutečně současně držené. Uvolnění čekajícího tónu jej zruší. Dlouhá nota se při držení zvýrazní zeleně, zpětná vazba s počtem kroků je viditelná i v soustředění. Debug rozlišuje čekání a předčasné puštění. Předčasné puštění stále vrací na začátek taktu, rytmus se neměří.
+
 ## 0.1.8.181 – nezávislost rukou bez metronomu
 
 - V Souhře dva dobrovolné režimy Drží levá / Drží pravá. Celá nota v jedné osnově a čtyři čtvrťové v druhé, skutečný poslech s nepřerušeným dlouhým tónem. Pět taktů v C dur, dotyk i MIDI, předčasné uvolnění vrací na začátek taktu. Bez měření času, bez zkoušek a bez zásahu do uloženého pokroku. Rytmická nezávislost zůstává další etapou.

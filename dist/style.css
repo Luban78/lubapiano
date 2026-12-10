@@ -3509,3 +3509,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 @media (orientation:landscape) and (min-width:1100px){
  .app-shell[data-screen="academy"] #academyPanel.academy-redesign #academyCards .academy-chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+
+/* 0.1.8.182 – nezávislost rukou: viditelná zpětná vazba i při soustředění. */
+.app-shell[data-screen="play"].independent-hands-mode.focus .feedback-row{display:flex;flex:0 0 34px;min-height:34px;max-height:34px;margin:2px 0;overflow:hidden;}
+.app-shell[data-screen="play"].independent-hands-mode.focus .feedback{white-space:normal;line-height:1.2;font-size:12px;max-height:34px;overflow:hidden;}

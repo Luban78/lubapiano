@@ -50,3 +50,22 @@ test("Nezávislost: Android může opakovaně použít stejné ID prstu i v dal�
  drzene.add("dotyk:1");assert.equal(f(a[4],a[4].drzeni.midi,"dotyk:1",drzene),"wait");
  drzene.add("dotyk:2");assert.equal(f(a[4],a[4].midi,"dotyk:2",drzene),"ok");
 });
+
+test("Nezávislost: první souzvuk v obou pořadích, krátký tón nesmí být puštěn",()=>{
+ const g=fn("serieNezavislosti"),f=fn("odpovedNaNezavislost");
+ for(const r of ["drzi-leva","drzi-prava"])for(const zdroj of ["dotyk","midi"]){
+  const a=g(4,r,()=>0),n=a[0],d=n.drzeni,kratka=d.klic==="bass"?n.midi:n.druhaMidi;
+  const k=zdroj+":short",l=zdroj+":long",drzene=new Set([k]);
+  assert.equal(f(n,kratka,k,drzene),"wait");drzene.add(l);
+  assert.equal(f(n,d.midi,l,drzene),"ok");
+  const b=g(4,r,()=>0),m=b[0],s=m.drzeni;
+  drzene.clear();drzene.add(k);assert.equal(f(m,kratka,k,drzene),"wait");
+  drzene.delete(k);drzene.add(l);assert.equal(f(m,s.midi,l,drzene),"wait");
+  drzene.add(k);assert.equal(f(m,kratka,k,drzene),"ok");
+ }
+});
+test("Nezávislost: viditelná zpětná vazba i v soustředění",()=>{
+ const css=readFileSync(new URL("../dist/style.css",import.meta.url),"utf8");
+ assert.match(css,/independent-hands-mode\.focus \.feedback-row\{display:flex/);
+ assert.match(js,/DRŽENÍ PŘERUŠENO/);
+});
