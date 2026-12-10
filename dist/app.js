@@ -1172,7 +1172,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.182";
+const DEBUG_VERZE = "0.1.8.183";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -7289,10 +7289,17 @@ function dozvukDotykoveKlavesy() {
 }
 
 function vytvorKlaviaturu() {
-  // Při otočení, změně klíče nebo přepnutí režimu staré klávesy zmizí;
-  // žádný jejich tón proto nesmí zůstat viset.
-  uvolniVsechnyZvuky();
   const dvojice=typeof jeLekceDvojic==="function"&&jeLekceDvojic();
+  const nezavislost=dvojice&&typeof cviceni!=="undefined"&&Boolean(cviceni[0]?.drzeni);
+  const primyDotyk=nezavislost&&("ontouchstart" in window||typeof window.TouchEvent==="function");
+  // Drobný resize (např. systémové lišty) nesmí zničit držené klávesy.
+  const rozmery=ui.keyboard.__nezavislost;
+  if(nezavislost&&rozmery?.serie===cviceni&&rozmery.sirka===ui.keyboard.clientWidth&&
+     typeof dotykDvojiceAktivni!=="undefined"&&dotykDvojiceAktivni.size>0&&typeof bezi!=="undefined"&&bezi)return;
+  if(nezavislost&&typeof debugCteni==="function")debugCteni("KLAVIATURA OBNOVA",null,null,"šířka="+ui.keyboard.clientWidth+" · "+(primyDotyk?"Touch Events":"Pointer Events"));
+  // Při skutečné změně rozměrů nebo režimu staré klávesy zmizí.
+  uvolniVsechnyZvuky();
+  ui.keyboard.__nezavislost=nezavislost?{serie:cviceni,sirka:ui.keyboard.clientWidth}:null;
   const zacatek = dvojice?48:volba.clef === "treble" ? 60 : 36;
   ui.keyboard.replaceChildren();
   const sirka = ui.keyboard.clientWidth || 660;
@@ -7327,7 +7334,7 @@ function vytvorKlaviaturu() {
     // klávesnici a starší prohlížeče, nesmí hodnotit druhýkrát.
     const drzeneKlavesy = new Map();
     let odpovezenoPointerem = false;
-    klavesa.addEventListener("pointerdown", (event) => {
+    const stiskKlavesy = (event) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       if (drzeneKlavesy.has(event.pointerId)) return;
       const hlas = vytvorZvukovyHlas(midi, true);
@@ -7337,10 +7344,16 @@ function vytvorKlaviaturu() {
       drzeneKlavesy.set(event.pointerId, hlas);
       klavesa.classList.add("active");
       odpovezenoPointerem = true;
-      try { klavesa.setPointerCapture?.(event.pointerId); }
-      catch { /* Starší WebView může pointer capture odmítnout. */ }
+      if(event.type!=="touchstart"){
+        try { klavesa.setPointerCapture?.(event.pointerId); }
+        catch { /* Starší WebView může pointer capture odmítnout. */ }
+      }
       if(dvojice)dotykDvojiceAktivni.add(`dotyk:${event.pointerId}`);
-      odpovez(midi, !presnaOktava, `dotyk:${event.pointerId}`, casVstupu(event), "pointerdown");
+      odpovez(midi, !presnaOktava, `dotyk:${event.pointerId}`, casVstupu(event), event.type==="touchstart"?"touchstart":"pointerdown");
+    };
+    klavesa.addEventListener("pointerdown",event=>{
+      if(primyDotyk&&event.pointerType==="touch")return;
+      stiskKlavesy(event);
     });
     const uvolniKlavesu = (event) => {
       if (!drzeneKlavesy.has(event.pointerId)) return;
@@ -7350,17 +7363,34 @@ function vytvorKlaviaturu() {
       if (typeof jeLekceDelek === "function" && jeLekceDelek()) odpovezNaDelkuKonec(`dotyk:${event.pointerId}`, casVstupu(event), event.type);
       if(typeof pustDotykSPedalem==="function")pustDotykSPedalem(drzeneKlavesy.get(event.pointerId),dozvuk,event.type);
       else ukonciDrzenyZvuk(drzeneKlavesy.get(event.pointerId), dozvuk);
-      if(dvojice){dotykDvojiceAktivni.delete(`dotyk:${event.pointerId}`);if(typeof obnovDrzeniSouhry==="function")obnovDrzeniSouhry(`dotyk:${event.pointerId}`);if(typeof cviceni!=="undefined")cviceni[index]?.souzvukStisky?.delete(`dotyk:${event.pointerId}`);if(typeof cviceni!=="undefined"&&cviceni[index]?.parPrvni?.id===`dotyk:${event.pointerId}`)cviceni[index].parPrvni=null;}
+      if(dvojice){dotykDvojiceAktivni.delete(`dotyk:${event.pointerId}`);if(nezavislost&&typeof debugCteni==="function")debugCteni("DOTYK PUŠTĚN",midi,casVstupu(event),event.type+" "+event.pointerId);if(typeof obnovDrzeniSouhry==="function"){if(nezavislost&&["touchcancel","pointercancel","lostpointercapture"].includes(event.type))obnovDrzeniSouhry(`dotyk:${event.pointerId}`,false);else obnovDrzeniSouhry(`dotyk:${event.pointerId}`);}if(typeof cviceni!=="undefined")cviceni[index]?.souzvukStisky?.delete(`dotyk:${event.pointerId}`);if(typeof cviceni!=="undefined"&&cviceni[index]?.parPrvni?.id===`dotyk:${event.pointerId}`)cviceni[index].parPrvni=null;}
       drzeneKlavesy.delete(event.pointerId);
       if (!drzeneKlavesy.size) klavesa.classList.remove("active");
     };
-    klavesa.addEventListener("pointerup", uvolniKlavesu);
+    const pustPointer=event=>{if(!(primyDotyk&&event.pointerType==="touch"))uvolniKlavesu(event);};
+    klavesa.addEventListener("pointerup", pustPointer);
     klavesa.addEventListener("pointercancel", (event) => {
-      uvolniKlavesu(event);
+      pustPointer(event);
       odpovezenoPointerem = false;
     });
-    klavesa.addEventListener("lostpointercapture", uvolniKlavesu);
-    klavesa.addEventListener("click", () => {
+    klavesa.addEventListener("lostpointercapture", pustPointer);
+    if(primyDotyk){
+      // Každý prst má vlastní touch.identifier a původní klávesu.
+      // Pointer Events pro touch jsou zde vypnuté, aby se stisk nepočítal dvakrát.
+      const zpracujDotyky=(event,obsluha)=>{
+        if(event.cancelable)event.preventDefault();
+        for(const t of Array.from(event.changedTouches||[])){
+          if(t.target&&t.target!==klavesa&&!klavesa.contains?.(t.target))continue;
+          obsluha({pointerId:"t"+t.identifier,pointerType:"touch",type:event.type,timeStamp:event.timeStamp});
+        }
+      };
+      klavesa.addEventListener("touchstart",event=>zpracujDotyky(event,stiskKlavesy),{passive:false});
+      klavesa.addEventListener("touchend",event=>zpracujDotyky(event,uvolniKlavesu),{passive:false});
+      klavesa.addEventListener("touchcancel",event=>zpracujDotyky(event,uvolniKlavesu),{passive:false});
+      klavesa.addEventListener("contextmenu",event=>event.preventDefault());
+    }
+    klavesa.addEventListener("click", (event) => {
+      if(primyDotyk&&(event?.sourceCapabilities?.firesTouchEvents||event?.pointerType==="touch"))return;
       if (odpovezenoPointerem) {
         odpovezenoPointerem = false;
         return;
@@ -8575,6 +8605,15 @@ function pripravOvladani() {
     aktualizujTlacitkoOtoceni();
     if (ui.shell.classList.contains("focus")) window.scrollTo(0, 0);
   });
+  // Diagnostika skutečných touchstart událostí i při zásahu mimo klávesu.
+  document.addEventListener("touchstart",event=>{
+    if(aktualniObrazovka!=="play"||!bezi||!cviceni[index]?.drzeni)return;
+    const popis=Array.from(event.changedTouches||[]).map(t=>{
+      const k=t.target?.closest?.(".piano-key");
+      return "t"+t.identifier+"="+(k?.dataset?.midi??"mimo klaviaturu")+"@"+Math.round(t.clientX)+","+Math.round(t.clientY);
+    }).join(" ");
+    debugCteni("DOTYK RAW",null,casVstupu(event),"aktivní="+event.touches.length+" · "+popis);
+  },{capture:true,passive:true});
   document.addEventListener("visibilitychange", () => {
     if(document.hidden&&typeof zastavVizualniPoslech==="function")zastavVizualniPoslech();
     if (document.hidden) uvolniVsechnyZvuky();

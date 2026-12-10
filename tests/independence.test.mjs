@@ -69,3 +69,40 @@ test("Nezávislost: viditelná zpětná vazba i v soustředění",()=>{
  assert.match(css,/independent-hands-mode\.focus \.feedback-row\{display:flex/);
  assert.match(js,/DRŽENÍ PŘERUŠENO/);
 });
+
+test("Nezávislost: skutečná klaviatura přijme oba prsty napoprvé, neduplikuje Pointer Events",()=>{
+ const g=fn("serieNezavislosti");
+ for(const rezim of ["drzi-leva","drzi-prava"])for(const [w,h] of [[375,834],[834,375]])for(const poradi of [0,1]){
+  const a=g(20,rezim,()=>0),keys=[],drzene=new Set(),logs=[],hlasy=[];
+  const ctx={
+   ui:{keyboard:{clientWidth:w,style:{},replaceChildren(){keys.length=0;},append:k=>keys.push(k)}},
+   document:{createElement(){return {style:{},dataset:{},handlery:{},classList:{add(){},remove(){}},setAttribute(){},append(){},addEventListener(k,f){this.handlery[k]=f;},setPointerCapture(){throw Error("touch nesmí použít capture");}};}},
+   window:{innerWidth:w,innerHeight:h,ontouchstart:null},volba:{clef:"both",mode:"bars",error:"continue"},BILE:new Set([0,2,4,5,7,9,11]),
+   jeLekceDvojic:()=>true,jenJednaOktava:()=>false,presnaDotykovaOdpoved:()=>true,nazevNoty:String,jmenoBezOktavy:String,
+   uvolniVsechnyZvuky:()=>drzene.clear(),pripravVzorkyKlaviatury(){},dotykDvojiceAktivni:drzene,
+   vytvorZvukovyHlas:m=>{hlasy.push(m);return {m};},ukonciDrzenyZvuk(){},casVstupu:()=>0,jeLekceDelek:()=>false,
+   spusteno:true,hotovo:false,rucnePozastaveno:false,bezi:true,cekamNaOpravu:false,index:0,cviceni:a,CELKEM:20,midiAktivni:new Set(),
+   odpovedNaPar(){throw Error("starý režim");},odpovedNaNezavislost:fn("odpovedNaNezavislost"),sediNota:(a,b)=>a===b,zpetnaVazba:m=>logs.push(m),zmenaStatistik(){},posunNot(){},konciCviceni(){},debugCteni:(...a)=>logs.push(a)
+  };
+  ctx.odpovez=fn("odpovez",ctx);ctx.obnovDrzeniSouhry=fn("obnovDrzeniSouhry",ctx);
+  const postav=fn("vytvorKlaviaturu",ctx);postav();
+  const key=m=>keys.find(k=>Number(k.dataset.midi)===m);
+  const touch=(typ,m,id)=>{const k=key(m);k.handlery[typ]({type:typ,cancelable:true,preventDefault(){},changedTouches:[{identifier:id,target:k}]});};
+  const d=a[0].drzeni,kratka=n=>d.klic==="bass"?n.midi:n.druhaMidi;
+  const prvni=poradi?kratka(a[0]):d.midi,druhy=poradi?d.midi:kratka(a[0]),dlouheId=poradi?2:1,kratkeId=poradi?1:2;
+  for(const [m,id] of [[prvni,1],[druhy,2]]){
+   key(m).handlery.pointerdown({pointerId:100+id,pointerType:"touch"});
+   touch("touchstart",m,id);
+  }
+  assert.equal(ctx.index,1);assert.equal(hlasy.length,2);assert.equal(drzene.size,2);
+  const k=key(d.midi);postav();assert.equal(key(d.midi),k);assert.equal(drzene.size,2);
+  touch("touchend",kratka(a[0]),kratkeId);
+  for(let i=1;i<4;i++){touch("touchstart",kratka(a[i]),kratkeId);assert.equal(ctx.index,i+1);touch("touchend",kratka(a[i]),kratkeId);}
+  touch("touchend",d.midi,dlouheId);assert.equal(ctx.index,4);assert.equal(drzene.size,0);
+  assert.ok(a.slice(0,4).every(n=>n.stav==="ok"));
+  const d2=a[4].drzeni;const k2=d2.klic==="bass"?a[4].midi:a[4].druhaMidi;
+  touch("touchstart",d2.midi,1);touch("touchstart",k2,2);assert.equal(ctx.index,5);
+  touch("touchcancel",d2.midi,1);assert.equal(ctx.index,4);assert.equal(a[4].stav,null);
+  touch("touchend",k2,2);assert.equal(drzene.size,0);
+ }
+});
