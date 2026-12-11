@@ -3634,3 +3634,38 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .settings-overlay.lesson-settings-only .settings-sections{overflow-y:auto;overscroll-behavior:contain;}
  .settings-overlay.lesson-settings-only #settingsExercise > .settings-group-content{padding:10px;box-sizing:border-box;}
 }
+
+/* 0.1.8.189 – jen skutečně dostupné volby, samostatný vlastní trénink. */
+#lessonSettingsButton[hidden],#teacherChoice[hidden],#teacherManualFields[hidden],#teacherManualTempo[hidden],#teacherManualNote[hidden]{display:none!important;}
+.teacher-choice{display:grid;gap:8px;}
+.teacher-choice p{font-size:13px;color:#bce2e8;line-height:1.35;margin:0;}
+#teacherManualFields{display:grid;gap:7px;}
+#teacherManualFields .academy-tempo-control{justify-content:center;}
+.settings-overlay:has(#teacherChoice:not([hidden])) .teacher-managed-note,
+.settings-overlay.lesson-settings-only .pair-settings-note,
+.settings-overlay.lesson-settings-only .settings-panel-title,
+.settings-overlay.lesson-settings-only .settings-dialog-header .eyebrow{display:none!important;}
+.settings-overlay.lesson-settings-only[data-lesson-settings-type="rhythm"] #academySettings > .academy-motion,
+.settings-overlay.lesson-settings-only[data-lesson-settings-type="rhythm"] #academySettings > .academy-tempo,
+.settings-overlay.lesson-settings-only[data-lesson-settings-type="rhythm"] #academySettings > .academy-answer,
+.settings-overlay.lesson-settings-only[data-lesson-settings-type="keyboard-reading"] #academySettings > .academy-answer{display:none!important;}
+.settings-overlay.lesson-settings-only .settings-dialog{width:min(560px,100%);height:auto;padding:12px;border:1px solid #4c9eae;border-radius:16px;background:linear-gradient(145deg,#174957,#082c37);max-height:100%;display:flex;flex-direction:column;gap:8px;overflow:hidden;}
+.settings-overlay.lesson-settings-only .settings-dialog-header{flex:0 0 auto;padding:0;min-height:36px;}
+.settings-overlay.lesson-settings-only .settings-dialog-header h2{font-size:20px;}
+.settings-overlay.lesson-settings-only .settings-sections{flex:0 1 auto;min-height:0;overflow-y:auto;display:block;}
+.settings-overlay.lesson-settings-only #settingsExercise[open]{background:transparent;border:0;margin:0;}
+.settings-overlay.lesson-settings-only #settingsExercise > .settings-group-content{position:static;inset:auto;display:grid;gap:6px;padding:0;width:100%;height:auto;max-height:none;overflow:visible;border:0;background:transparent;}
+.settings-overlay.lesson-settings-only #academySettings{gap:7px;min-width:0;}
+.settings-overlay.lesson-settings-only .lesson-rhythm-tempo{max-width:none;padding:7px 9px;gap:5px;}
+.settings-overlay.lesson-settings-only .lesson-rhythm-tempo-options button{padding:5px 2px;font-size:16px;}
+.settings-overlay.lesson-settings-only .settings-done{flex:0 0 auto;margin:0;min-height:38px;width:100%;font-size:15px;}
+@media (orientation:landscape) and (min-width:600px){
+ .app-shell[data-screen="lesson"] #lessonPanel > .lesson-actions-row:has(#lessonSettingsButton[hidden]){grid-template-columns:repeat(2,minmax(0,1fr));}
+ .app-shell[data-screen="lesson"] #lessonPanel > .lesson-actions-row:has(#lessonSettingsButton[hidden]):has(#lessonExam[hidden]){grid-template-columns:1fr;}
+ .settings-overlay.lesson-settings-only .settings-dialog{width:min(700px,100%);max-width:700px;}
+ .settings-overlay.lesson-settings-only .segment{min-height:36px;font-size:13px;padding:5px;}
+ .settings-overlay.lesson-settings-only #academySettings:has(#lessonRhythmTempo:not([hidden])):has(#lessonMetronomeVolume:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+ .settings-overlay.lesson-settings-only #academySettings > :not(#lessonRhythmTempo):not(#lessonMetronomeVolume){grid-column:1/-1;}
+ .settings-overlay.lesson-settings-only #teacherManualFields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;}
+ .settings-overlay.lesson-settings-only #teacherManualFields > :last-child{grid-column:1/-1;}
+}

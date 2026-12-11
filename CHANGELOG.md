@@ -1,3 +1,7 @@
+## 0.1.8.189 – nastavení podle skutečných možností lekce
+
+- Vlastní trénink čtení vedle doporučení učitele: Klid/Pohyb, 20–140 not/min, klaviatura/názvy. Vlastní volby pro každou lekci zvlášť, možnost návratu k učiteli bez změny jeho postupu. Tlačítko nastavení skryto u pevných souher, teorie, kontextového čtení a vedených MIDI poloh; rytmické lekce mají skutečné ovladače. Kompaktní místní dialog, na šířku tempo a hlasitost vedle sebe; obecné nastavení zachováno.
+
 ## 0.1.8.188 – ovládání, nastavení lekce a tempo souhry
 
 - Otočení: systémové požadavky mají časový limit, tlačítko nezůstává neaktivní při nedokončeném požadavku. Nový pokus Znovu v ovládání hry. Ukončení: stejně velká kompaktní tlačítka, přímý pokus o zavření PWA a uvolnění historie; pokud systém zavření odmítne, viditelná informace a obnovení ochrany. Nastavení cvičení ukáže pouze příslušnou sekci, bez resetu pokroku. Souhra s metronomem má vlastní uložené tempo 20/30/40/50/60 BPM; kliky, nástupy, tolerance i poslech vycházejí ze stejného tempa. Původní rytmické lekce zachovány.

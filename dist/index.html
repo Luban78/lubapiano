@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.188 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.189 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./style.css?v=0.1.8.188" />
-  <script src="./ucitel.js?v=0.1.8.188" defer></script>
-  <script src="./zaklady.js?v=0.1.8.188" defer></script>
-  <script src="./statistiky.js?v=0.1.8.188" defer></script>
-  <script src="./prstoklad.js?v=0.1.8.188" defer></script>
-  <script src="./app.js?v=0.1.8.188" defer></script>
+  <link rel="stylesheet" href="./style.css?v=0.1.8.189" />
+  <script src="./ucitel.js?v=0.1.8.189" defer></script>
+  <script src="./zaklady.js?v=0.1.8.189" defer></script>
+  <script src="./statistiky.js?v=0.1.8.189" defer></script>
+  <script src="./prstoklad.js?v=0.1.8.189" defer></script>
+  <script src="./app.js?v=0.1.8.189" defer></script>
 </head>
 <body>
   <div class="app-shell" data-screen="home">
@@ -23,7 +23,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.188</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.189</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -335,7 +335,16 @@
         <p class="stats-caption stats-history-note">Pouze uložená historie Akademie (max. 40 sérií na lekci a profil). Starší záznamy bez měření nemají individuální časy. Rytmická tempa nejsou v grafu čtení.</p>
       </section>
       <div class="academy-config config-staging" id="academySettings">
-        <p class="pair-settings-note">V této lekci jsou pevné takty a klaviatura. U souhry s metronomem si můžeš nastavit tempo a hlasitost.</p><p class="teacher-managed-note">Průběh této lekce řídí učitel. Tempo, režim a další krok vybere podle výsledků.</p>
+        <div id="teacherChoice" class="teacher-choice" hidden>
+          <div class="segmented" role="group" aria-label="Řízení výuky"><button type="button" class="segment" id="teacherAuto" aria-pressed="true">Podle učitele</button><button type="button" class="segment" id="teacherManual" aria-pressed="false">Vlastní trénink</button></div>
+          <p id="teacherRecommendation"></p>
+          <div id="teacherManualFields" hidden>
+            <div class="segmented" role="group" aria-label="Režim vlastního tréninku"><button type="button" class="segment" data-manual-reading="still">Klid</button><button type="button" class="segment" data-manual-reading="moving">Pohyb</button></div>
+            <div id="teacherManualTempo" class="academy-tempo-control"><button type="button" id="teacherTempoMinus" aria-label="Zpomalit">−</button><strong id="teacherTempoValue">35</strong><span>not/min</span><button type="button" id="teacherTempoPlus" aria-label="Zrychlit">+</button></div>
+            <div class="segmented" role="group" aria-label="Způsob odpovědi"><button type="button" class="segment" data-manual-answer="keyboard">Klaviatura</button><button type="button" class="segment" data-manual-answer="names">Názvy not</button></div>
+          </div>
+          <p id="teacherManualNote" hidden>Vlastní trénink je navíc, bez změny postupu učitele.</p>
+        </div><p class="pair-settings-note">V této lekci jsou pevné takty a klaviatura. U souhry s metronomem si můžeš nastavit tempo a hlasitost.</p><p class="teacher-managed-note">Průběh této lekce řídí učitel. Tempo, režim a další krok vybere podle výsledků.</p>
         <div class="academy-motion">
           <span><span class="academy-long-label">Jak se noty pohybují:</span><span class="academy-short-label">Režim</span></span>
           <div class="segmented" role="group" aria-label="Pohyb not v Akademii">
@@ -648,7 +657,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.188</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.189</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
