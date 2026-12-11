@@ -171,15 +171,15 @@ test("Vývojové odemčení dovolí prostudovat teorii mimo pořadí, nikoli ozn
 test("Nová Akademie: všechny existující lekce právě jednou, samostatné číslování a skutečná klasifikace",()=>{
  const model=funkce("modelAkademie")(),p=funkce("polozkyAkademie"),ctx={modelAkademie:()=>model,polozkyAkademie:p};
  const zak=p(model[0]),roz=p(model[1]);
- assert.equal(zak.length,35);assert.equal(zak[0].cislo,0);assert.equal(roz.length,16);
+ assert.equal(zak.length,35);assert.equal(zak[0].cislo,0);assert.equal(roz.length,20);
  assert.deepEqual(Array.from(zak.filter(x=>Number.isInteger(x.id)),x=>x.cislo),Array.from({length:34},(_,i)=>i+1));
- assert.deepEqual(Array.from(roz,x=>x.cislo),Array.from({length:16},(_,i)=>i+1));
+ assert.deepEqual(Array.from(roz.filter(x=>Number.isInteger(x.id)),x=>x.cislo),Array.from({length:17},(_,i)=>i+1));
  assert.equal(roz[0].id,"stupnice");assert.equal(roz[2].id,46);
  const ids=[...zak,...roz].filter(x=>Number.isInteger(x.id)).map(x=>x.id);
- assert.deepEqual(ids.sort((a,b)=>a-b),Array.from({length:47},(_,i)=>i));
+ assert.deepEqual(ids.sort((a,b)=>a-b),Array.from({length:LEKCE.length},(_,i)=>i));
  assert.ok(zak.filter(x=>Number.isInteger(x.id)).every(x=>!LEKCE[x.id].nepovinna));
  assert.ok(roz.filter(x=>Number.isInteger(x.id)).every(x=>LEKCE[x.id].nepovinna));
- assert.equal(funkce("cisloAkademie",ctx)(38),30);assert.equal(funkce("cisloAkademie",ctx)(46),3);
+ assert.equal(funkce("cisloAkademie",ctx)(38),30);assert.equal(funkce("cisloAkademie",ctx)(46),1);
  assert.equal(model[2].kapitoly.length,0);
 });
 test("Nová Akademie: fáze nevytvářejí zkoušku pro vizuální výklad",()=>{

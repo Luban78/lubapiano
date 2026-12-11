@@ -1,3 +1,7 @@
+## 0.1.8.187 – Souhra jako samostatné lekce 1–5
+
+- Studovny nejsou číslované lekce. Rozšiřující výuka: Souhra, Melodie a doprovod, Nezávislost rukou, Čtvrťové a osminové, Souhra s metronomem. Původní ID zachováno; nové režimy mají vlastní tréninkový pokrok. Metronom 60 BPM, ±200 ms pro nástupy, restart doby při chybě, nový takt začíná souzvukem. Nehodnotí se přesné délky. Otočení vyhodnocuje i skutečný viewport při odmítnutí API, nová ikona telefonu. Ostatní rozložení beze změny.
+
 ## 0.1.8.186 – čtvrťové a osminové oběma rukama: příprava
 
 - Dva dobrovolné režimy Souhry: Levá ♩ / pravá ♪ a Pravá ♩ / levá ♪. Tři celé takty 4/4, poslech 60 BPM, pevná osnova. Nácvik pořadí tónů a nepřerušeného držení čtvrťové do druhé osminové bez měření času. Předčasné puštění opakuje pouze dobu. Metronom a hodnocení rytmu v další fázi. Původní režimy a rozložení zachovány.
