@@ -1,3 +1,7 @@
+## 0.1.8.188 – ovládání, nastavení lekce a tempo souhry
+
+- Otočení: systémové požadavky mají časový limit, tlačítko nezůstává neaktivní při nedokončeném požadavku. Nový pokus Znovu v ovládání hry. Ukončení: stejně velká kompaktní tlačítka, přímý pokus o zavření PWA a uvolnění historie; pokud systém zavření odmítne, viditelná informace a obnovení ochrany. Nastavení cvičení ukáže pouze příslušnou sekci, bez resetu pokroku. Souhra s metronomem má vlastní uložené tempo 20/30/40/50/60 BPM; kliky, nástupy, tolerance i poslech vycházejí ze stejného tempa. Původní rytmické lekce zachovány.
+
 ## 0.1.8.187 – Souhra jako samostatné lekce 1–5
 
 - Studovny nejsou číslované lekce. Rozšiřující výuka: Souhra, Melodie a doprovod, Nezávislost rukou, Čtvrťové a osminové, Souhra s metronomem. Původní ID zachováno; nové režimy mají vlastní tréninkový pokrok. Metronom 60 BPM, ±200 ms pro nástupy, restart doby při chybě, nový takt začíná souzvukem. Nehodnotí se přesné délky. Otočení vyhodnocuje i skutečný viewport při odmítnutí API, nová ikona telefonu. Ostatní rozložení beze změny.
