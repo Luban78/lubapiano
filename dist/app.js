@@ -359,8 +359,29 @@ function modelDoprovodu(){
     {id:"rozlozeny",nazev:"Rozložený akord",popis:"Levou rukou hraj tóny akordu postupně: základní tón, tercii, kvintu a znovu tercii. Pravou rukou hraj melodii. V této ukázce se obě ruce setkají na každé době, takže stačí dva palce."},
     {id:"akord",nazev:"Celý akord",popis:"Pravá ruka hraje melodii a levá zahraje všechny tři tóny akordu současně. Kvůli pohodlnému rozsahu může být akord v obratu. Na mobilu si jej poslechni; pro skutečný nácvik čtyř současných tónů připoj MIDI piano."},
     {id:"drzi-leva",nazev:"Drží levá",popis:"Levá ruka drží celou notu po všechny čtyři doby. Pravá hraje čtyři čtvrťové noty. Nejprve stiskni dlouhý tón a nepouštěj jej, dokud nezahraješ všechny čtyři tóny pravé ruky. Pak obě ruce uvolni."},
-    {id:"drzi-prava",nazev:"Drží pravá",popis:"Pravá ruka drží celou notu. Levá postupně hraje čtyři čtvrťové noty. Nejprve stiskni dlouhý tón pravé ruky, drž jej až do čtvrtého stisku levé ruky. Pak obě ruce uvolni."}
+    {id:"drzi-prava",nazev:"Drží pravá",popis:"Pravá ruka drží celou notu. Levá postupně hraje čtyři čtvrťové noty. Nejprve stiskni dlouhý tón pravé ruky, drž jej až do čtvrtého stisku levé ruky. Pak obě ruce uvolni."},
+    {id:"rytmus-leva",nazev:"Levá ♩ / pravá ♪",popis:"Levá hraje čtvrťové, pravá osminové. Na RAZ stiskni obě klávesy, na A zahraj druhou osminovou pravou rukou a levou stále drž. Pak obě uvolni. Opakuj na DVA–A, TŘI–A, ČTYŘI–A."},
+    {id:"rytmus-prava",nazev:"Pravá ♩ / levá ♪",popis:"Pravá hraje čtvrťové, levá osminové. Na RAZ stiskni obě klávesy, na A zahraj druhou osminovou levou rukou a pravou stále drž. Pak obě uvolni. Opakuj na DVA–A, TŘI–A, ČTYŘI–A."}
   ];
+}
+function serieRytmuRukou(pocet,rezim,nahoda=Math.random,predchozi=[]){
+  const levaDrzi=rezim==="rytmus-leva",vysledek=[];
+  const vzory=[
+    {ctvrt:[0,2,4,0],osminy:[0,2,4,5,7,5,4,2]},
+    {ctvrt:[5,4,2,0],osminy:[5,4,2,0,2,4,5,7]},
+    {ctvrt:[7,5,4,0],osminy:[7,5,4,2,0,2,4,5]}
+  ];
+  let zacatek=Math.min(vzory.length-1,Math.floor(nahoda()*vzory.length));
+  if(predchozi[0]?.doprovod===rezim&&predchozi[0].drzeni?.midi===(levaDrzi?48:60)+vzory[zacatek].ctvrt[0])zacatek=(zacatek+1)%vzory.length;
+  for(let od=0;od<pocet;od+=2){
+    const vzor=vzory[(zacatek+Math.floor(od/8))%vzory.length],doba=Math.floor((od%8)/2);
+    const drzeni={midi:(levaDrzi?48:60)+vzor.ctvrt[doba],klic:levaDrzi?"bass":"treble",od,id:null,pohyb:null,cekajici:null,pocet:2};
+    for(let d=0;d<2&&od+d<pocet;d++){
+      const m=(levaDrzi?60:48)+vzor.osminy[doba*2+d];
+      vysledek.push({midi:levaDrzi?m:drzeni.midi,druhaMidi:levaDrzi?drzeni.midi:m,klic:"treble",doprovod:rezim,drzeni,dobaDrzeni:d,rytmusRukou:true,stav:null,kresba:null});
+    }
+  }
+  return vysledek;
 }
 function serieNezavislosti(pocet,rezim,nahoda=Math.random,predchozi=[]){
   const levaDrzi=rezim==="drzi-leva";
@@ -422,15 +443,16 @@ function obnovDrzeniSouhry(id=null,chyba=true){
   if(!d||!d.id||(id!==null&&d.id!==id))return false;
   d.id=null;d.pohyb=null;d.cekajici=null;
   if(index===d.od){posunNot();return false;}
-  if(typeof debugCteni==="function")debugCteni(chyba?"DRŽENÍ PŘERUŠENO":"DRŽENÍ RESET",d.midi,null,"návrat na takt "+(d.od/4+1)+" · dokončeno "+(index-d.od)+"/4");
+  if(typeof debugCteni==="function")debugCteni(chyba?"DRŽENÍ PŘERUŠENO":"DRŽENÍ RESET",d.midi,null,n.rytmusRukou?"návrat na dobu "+(d.od/2+1):"návrat na takt "+(d.od/4+1)+" · dokončeno "+(index-d.od)+"/4");
   if(chyba)cviceni[d.od].stav="bad";
   for(let i=d.od;i<index;i++)if(cviceni[i].stav==="ok")cviceni[i].stav=null;
   index=d.od;
   zmenaStatistik();posunNot();
-  zpetnaVazba(chyba?"Dlouhý tón byl uvolněn příliš brzy. Zopakuj celý takt.":"Začni tento takt znovu.",chyba?"bad":undefined);
+  zpetnaVazba(n.rytmusRukou?(chyba?"Čtvrťovou jsi pustil příliš brzy. Zopakuj tuto dobu.":"Začni tuto dobu znovu."):(chyba?"Dlouhý tón byl uvolněn příliš brzy. Zopakuj celý takt.":"Začni tento takt znovu."),chyba?"bad":undefined);
   return true;
 }
 function serieDoprovodu(pocet,rezim,nahoda=Math.random,predchozi=[]){
+  if(rezim==="rytmus-leva"||rezim==="rytmus-prava")return serieRytmuRukou(pocet,rezim,nahoda,predchozi);
   if(rezim==="drzi-leva"||rezim==="drzi-prava")return serieNezavislosti(pocet,rezim,nahoda,predchozi);
   // Pět čtyřdobých taktů v C dur. Doprovod držíme v C3–H3,
   // melodii v C4–H4. F, G a a moll používají blízké obraty.
@@ -490,7 +512,7 @@ function poslechNezavislosti(noty,tlacitko){
     const n=noty[i++],d=n.drzeni;
     if(n.dobaDrzeni===0){pust(dlouhy);dlouhy=zahraj(d.midi,.42);}
     kratky=zahraj(d.klic==="bass"?n.midi:n.druhaMidi,.65);
-    doprovodCasovac=setTimeout(krok,750);
+    doprovodCasovac=setTimeout(krok,n.rytmusRukou?500:750);
   };krok();
 }
 let ucitelData = typeof LubaUcitel !== "undefined" ? LubaUcitel.nacti(localStorage) : null;
@@ -547,7 +569,9 @@ function volneNoty(pocet,clef,par,rozsah,naSirku,nahoda=Math.random){
   }
   return vysledek;
 }
-function pocetKrokuCviceni(){return casovyTrenink?cviceni.length:CELKEM;}
+function pocetKrokuCviceni(){
+  return casovyTrenink||(typeof cviceni!=="undefined"&&cviceni[0]?.rytmusRukou)?cviceni.length:CELKEM;
+}
 function zastavCasovyTrenink(){if(casovyInterval!==null){clearInterval(casovyInterval);casovyInterval=null;}}
 function casovyZbyva(stav,ted,aktivni){
   if(stav.posledni!==null&&aktivni)stav.zbyva=Math.max(0,stav.zbyva-Math.max(0,ted-stav.posledni));
@@ -1176,7 +1200,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.185";
+const DEBUG_VERZE = "0.1.8.186";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -3695,19 +3719,20 @@ function vykresliUvodDvojic(){
   panel.querySelector(".souhra-choice").hidden=!volny;
   if(!volny){
     souhraPocet=doprovodRezim==="akord"&&profil==="midi"?4:2;
-    const m=vyberRezim.find(m=>m.id===doprovodRezim),noty=serieDoprovodu(4,doprovodRezim,()=>0);
+    const m=vyberRezim.find(m=>m.id===doprovodRezim),noty=serieDoprovodu(doprovodRezim.startsWith("rytmus-")?8:4,doprovodRezim,()=>0);
     panel.querySelector("h3").textContent="Melodie a doprovod · "+m.nazev;
     panel.querySelector("[data-souhra-device]").textContent=doprovodRezim==="akord"?(profil==="midi"?"MIDI · čtyři tóny současně":"Mobil · pouze poslech celého akordu"):"Mobil · dva palce nebo MIDI";
-    panel.querySelector("p").textContent=m.popis+(noty[0]?.drzeni?" Hraj vlastním tempem. Délku zatím neměříme v sekundách; kontrolujeme, že dlouhý tón nepustíš před čtvrtým stiskem.":" Hraj vlastním tempem, bez měření rytmu a délek.")+" Zkouška není potřeba. "+(profil==="midi"?"S MIDI můžeš hrát v obou orientacích.":"Při hraní na mobilu použij zobrazení na šířku; pokud se displej neotočí automaticky, otoč jej ručně.");
+    panel.querySelector("p").textContent=m.popis+(noty[0]?.rytmusRukou?" Poslech je v tempu 60 BPM. Zatím hraj vlastním tempem: kontrolujeme pořadí tónů a držení čtvrťové až do druhého stisku, nikoli přesný čas.":noty[0]?.drzeni?" Hraj vlastním tempem. Délku zatím neměříme v sekundách; kontrolujeme, že dlouhý tón nepustíš před čtvrtým stiskem.":" Hraj vlastním tempem, bez měření rytmu a délek.")+" Zkouška není potřeba. "+(profil==="midi"?"S MIDI můžeš hrát v obou orientacích.":"Při hraní na mobilu použij zobrazení na šířku; pokud se displej neotočí automaticky, otoč jej ručně.");
     const osnova=panel.querySelector("svg");osnova.replaceChildren();osnova.setAttribute("aria-label",m.nazev+" – ukázka jednoho taktu");
-    const r=10,barva="#eaf9fb";
+    const r=noty[0]?.rytmusRukou?8:10,barva="#eaf9fb";
     for(const [k,top] of [["treble",14],["bass",88]]){
       for(let j=0;j<5;j++)osnova.append(svg("line",{x1:8,x2:312,y1:top+j*r,y2:top+j*r,stroke:"#abc2c8","stroke-width":1.2}));
       osnova.append(svg("text",{x:10,y:top+(k==="treble"?4.15:2.9)*r,"font-size":r*4.1,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:barva},k==="treble"?"𝄞":"𝄢"));
       for(let j=0;j<2;j++)osnova.append(svg("text",{x:49,y:top+(j?3.5:1.75)*r,"font-size":14,"text-anchor":"middle",fill:barva},"4"));
       osnova.append(svg("line",{x1:312,x2:312,y1:top,y2:top+4*r,stroke:"#abc2c8"}));
       for(const [i,n] of noty.entries()){
-        const x=83+i*65;
+        const x=n.rytmusRukou?78+i*31:83+i*65;
+        if(n.rytmusRukou){if(n.drzeni.klic!==k||n.dobaDrzeni===0)osnova.append(kresliNotuRytmuRukou(k==="treble"?n.midi:n.druhaMidi,k,top,r,x,barva,n.drzeni.klic!==k));continue;}
         if(n.drzeni?.klic===k){
           if(n.dobaDrzeni===0)osnova.append(kresliDrzenouNotu(n.drzeni.midi,k,top,r,x,barva));
           continue;
@@ -4654,8 +4679,8 @@ function usekyCteciCary(osnovy,dvojita,vyska,prstoklad){
 }
 // Volný trénink: pevná stránka jednoho nebo dvou čtyřdobých taktů.
 // Rozměry jsou nezávislé na indexu a výsledku; mění se jen barva a stránka.
-function rozlozeniVolnychTaktu(sirka,vyska,index,pocet,naSirku,dvojita){
-  const kapacita=naSirku?2:1,velikost=kapacita*4;
+function rozlozeniVolnychTaktu(sirka,vyska,index,pocet,naSirku,dvojita,rytmusRukou=false){
+  const kapacita=rytmusRukou?1:naSirku?2:1,velikost=kapacita*(rytmusRukou?8:4);
   const od=Math.min(Math.floor(index/velikost)*velikost,Math.floor(Math.max(0,pocet-1)/velikost)*velikost);
   const roztec=Math.max(8,Math.min(17,dvojita?(vyska-24)/13:(vyska-30)/8));
   const mezera=roztec*3,top=dvojita?(vyska-8*roztec-mezera)/2:(vyska-4*roztec)/2;
@@ -4677,6 +4702,15 @@ function kresliSouzvukPrave(midi,treti,top,r,barva,ctvrta=null,klic="treble"){
   g.append(svg("line",{x1:x,x2:x,y1:nahoru?max-d:min+d,y2:nahoru?min-d-delka:max+d+delka,stroke:barva,"stroke-width":1.8,"stroke-linecap":"round",class:"chord-shared-stem"}));
   return g;
 }
+function kresliNotuRytmuRukou(midi,klic,top,r,x,barva,osmina){
+  const n=kresliJednuNotu(midi,klic,top,r,true);
+  const y=Number(n.hlavicka.getAttribute("cy")),nahoru=y>=top+2*r;
+  const rx=Math.min(6.5,r*.68),ry=Math.min(4.5,r*.42),sx=(nahoru?1:-1)*rx*.94,sy=y+(nahoru?-1:1)*rx*.36,ey=sy+(nahoru?-1:1)*Math.max(20,r*2.7);
+  n.hlavicka.setAttribute("rx",rx);n.hlavicka.setAttribute("ry",ry);n.hlavicka.setAttribute("fill",barva);
+  n.stonek.setAttribute("x1",sx);n.stonek.setAttribute("x2",sx);n.stonek.setAttribute("y1",sy);n.stonek.setAttribute("y2",ey);n.stonek.setAttribute("stroke",barva);
+  if(osmina){const smer=nahoru?1:-1;n.skupina.append(svg("path",{d:"M "+sx+" "+ey+" q 10 "+(smer*8)+" 7 "+(smer*17),fill:"none",stroke:barva,"stroke-width":2,"stroke-linecap":"round"}));}
+  n.skupina.setAttribute("transform","translate("+x+" 0)");return n.skupina;
+}
 function kresliDrzenouNotu(midi,klic,top,r,x,barva){
   const n=kresliJednuNotu(midi,klic,top,r,true);
   n.skupina.setAttribute("transform","translate("+x+" 0)");
@@ -4690,7 +4724,8 @@ function vykresliVolneTakty(){
   const rect=ui.svg.getBoundingClientRect();
   const sirka=Math.round(rect.width),vyska=Math.round(rect.height);
   if(sirka<1||vyska<1)return;
-  const dvojita=volba.clef==="both",p=rozlozeniVolnychTaktu(sirka,vyska,index,cviceni.length,window.innerWidth>window.innerHeight,dvojita);
+  const rytmusRukou=Boolean(cviceni[0]?.rytmusRukou),krokuTaktu=rytmusRukou?8:4;
+  const dvojita=volba.clef==="both",p=rozlozeniVolnychTaktu(sirka,vyska,index,cviceni.length,window.innerWidth>window.innerHeight,dvojita,rytmusRukou);
   stavSvg=null;animaceKlidu=null;
   ui.svg.setAttribute("viewBox","0 0 "+sirka+" "+vyska);
   ui.svg.setAttribute("aria-label","Pevné čtyřdobé takty pro čtení not");ui.svg.replaceChildren();
@@ -4700,7 +4735,7 @@ function vykresliVolneTakty(){
     for(let i=0;i<5;i++)ui.svg.append(svg("line",{x1:12,x2:p.prava,y1:top+i*p.roztec,y2:top+i*p.roztec,stroke:"#abc2c8","stroke-width":1.35}));
     ui.svg.append(svg("text",{x:15,y:top+(k==="treble"?4.15:2.9)*p.roztec,"font-size":p.roztec*(k==="treble"?4.1:3.9),"font-family":"Noto Music, Segoe UI Symbol, serif",fill:"#eaf9fb"},k==="treble"?"𝄞":"𝄢"));
     for(let j=0;j<2;j++)ui.svg.append(svg("text",{x:p.leva-19,y:top+(j?3.5:1.75)*p.roztec,"font-size":p.roztec*1.35,"font-weight":700,"text-anchor":"middle",fill:"#eaf9fb"},"4"));
-    for(let j=1;j<=p.kapacita;j++){const x=p.leva+j*4*p.krok;ui.svg.append(svg("line",{x1:x,x2:x,y1:top,y2:top+4*p.roztec,stroke:"#abc2c8","stroke-width":1.5}));}
+    for(let j=1;j<=p.kapacita;j++){const x=p.leva+j*krokuTaktu*p.krok;ui.svg.append(svg("line",{x1:x,x2:x,y1:top,y2:top+4*p.roztec,stroke:"#abc2c8","stroke-width":1.5}));}
   }
   for(let i=od;i<doKonce;i++){
     const n=cviceni[i],x=p.leva+(i-od+.5)*p.krok;
@@ -4710,6 +4745,7 @@ function vykresliVolneTakty(){
       if(midi===null){
         const g=vytvorSymbolPomlky(x,top,p.roztec,1);g.setAttribute("opacity",".45");ui.svg.append(g);continue;
       }
+      if(n.rytmusRukou){const drzi=n.drzeni.klic===k;if(!drzi||n.dobaDrzeni===0){const b=drzi&&index>=i&&index<i+2?(n.drzeni.id?"#6ee0b4":"#65deeb"):barva;ui.svg.append(kresliNotuRytmuRukou(midi,k,top,p.roztec,x,b,!drzi));}continue;}
       if(n.drzeni?.klic===k){
         if(n.dobaDrzeni===0){const aktualni=index>=i&&index<i+4;const drzi=n.drzeni.id;ui.svg.append(kresliDrzenouNotu(n.drzeni.midi,k,top,p.roztec,x,aktualni?(drzi?"#6ee0b4":"#65deeb"):barva));}
         continue;
@@ -4732,7 +4768,7 @@ function vykresliVolneTakty(){
       }
     }
   }
-  for(let j=0;j<p.kapacita&&od+j*4<cviceni.length;j++)ui.svg.append(svg("text",{x:p.leva+(j*4+2)*p.krok,y:Math.max(11,p.top-16),"font-size":11,"text-anchor":"middle",fill:"#abc2c8"},"Takt "+(od/4+j+1)));
+  for(let j=0;j<p.kapacita&&od+j*krokuTaktu<cviceni.length;j++)ui.svg.append(svg("text",{x:p.leva+(j*krokuTaktu+krokuTaktu/2)*p.krok,y:Math.max(11,p.top-16),"font-size":11,"text-anchor":"middle",fill:"#abc2c8"},"Takt "+(od/krokuTaktu+j+1)));
 }
 function vykresliOsnovu() {
   if(typeof jeLekceDvojic==="function"&&jeLekceDvojic()){vykresliVolneTakty();return;}
@@ -6717,7 +6753,7 @@ function vygenerujCviceni() {
   if(typeof jeLekceDvojic==="function"&&jeLekceDvojic()&&typeof doprovodRezim!=="undefined"&&doprovodRezim!=="souhra"){
     const r=doprovodRezim==="akord"&&ucitelProfil()!=="midi"?"rozlozeny":doprovodRezim;
     souhraPocet=r==="akord"?4:2;
-    return serieDoprovodu(CELKEM,r,Math.random,typeof cviceni!=="undefined"?cviceni:[]);
+    return serieDoprovodu(r==="rytmus-leva"||r==="rytmus-prava"?24:CELKEM,r,Math.random,typeof cviceni!=="undefined"?cviceni:[]);
   }
   if(typeof jeLekceTrojic==="function"&&jeLekceTrojic())return serieTrojic(CELKEM,Math.random,typeof cviceni!=="undefined"?cviceni:[],souhraPocet);
   if(typeof jeLekceDvojic==="function"&&jeLekceDvojic())return serieDvojic(CELKEM,lekceRezim==="exam",Math.random,typeof cviceni!=="undefined"?cviceni:[]);
@@ -6972,6 +7008,7 @@ function pripravCviceni() {
     prepniOdpoved();zpetnaVazba("Spusť kvíz, potom vybírej odpovědi.");return;
   }
   if(typeof jeLekceDvojic==="function"&&jeLekceDvojic()){
+    if(cviceni[0]?.rytmusRukou){ui.clefCaption.textContent="𝄞 + 𝄢 Čtvrťové a osminové";ui.modeCaption.textContent="Koordinace · bez měření času";ui.instructions.textContent="Na číslo zahraj oba tóny, na A druhou osminovou. Čtvrťovou drž do druhého stisku.";ui.inputHint.textContent="Po A uvolni obě klávesy. Další doba začne novým souzvukem.";zpetnaVazba("RAZ – stiskni obě klávesy.");return;}
     if(cviceni[0]?.drzeni){ui.clefCaption.textContent="𝄞 + 𝄢 Obě ruce";ui.modeCaption.textContent="Nezávislost · bez metronomu";ui.instructions.textContent="Drž celou notu, druhou rukou zahraj čtyři krátké noty.";ui.inputHint.textContent="Dlouhý tón nesmíš pustit před posledním stiskem. Dotyk nebo MIDI.";zpetnaVazba("Nejdřív stiskni a drž celou notu.");return;}
     ui.clefCaption.textContent="𝄞 + 𝄢 Obě ruce";ui.modeCaption.textContent="Pevné takty · bez měření času";ui.instructions.textContent=typeof jeLekceTrojic==="function"&&jeLekceTrojic()?"Zahraj všechny "+souhraPocet+" tóny současně. Pak je uvolni.":"Zahraj oba tóny nad sebou současně. Pak je uvolni.";ui.inputHint.textContent="Mobil (ideálně na šířku) nebo MIDI piano. Hodnotíme přesné tóny, ne délku.";
     zpetnaVazba(typeof jeLekceTrojic==="function"&&jeLekceTrojic()?"Zahraj všechny "+souhraPocet+" tóny současně.":"Drž první tón a přidej druhý.");return;
@@ -7111,7 +7148,7 @@ function spustCviceni() {
   if(typeof ucitelPripravenaNota==="function")ucitelPripravenaNota();
   if(typeof debugCteni==="function")debugCteni("START",null,null,"tempo="+volba.tempo+" klíč="+volba.clef+" čas="+(typeof casovyTrenink!=="undefined"&&casovyTrenink?casovyTrenink.celkem/60000+" min":"pevný počet"));
   if(typeof spustCasovyTrenink==="function")spustCasovyTrenink();
-  zpetnaVazba(cviceni[0]?.drzeni?"Stiskni oba první tóny, dlouhý drž.":typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz()?"Přečti noty a vyber odpověď.":volba.mode === "moving" ? "Jedeme! Očima sleduj noty, které přicházejí. 🎹" : "Hraj první zvýrazněnou notu. 🎹");
+  zpetnaVazba(cviceni[0]?.rytmusRukou?"RAZ – stiskni oba první tóny, čtvrťovou drž.":cviceni[0]?.drzeni?"Stiskni oba první tóny, dlouhý drž.":typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz()?"Přečti noty a vyber odpověď.":volba.mode === "moving" ? "Jedeme! Očima sleduj noty, které přicházejí. 🎹" : "Hraj první zvýrazněnou notu. 🎹");
   if (volba.mode === "moving") spustAnimaci();
   if(typeof otoceniDvojicPredHrou==="function")otoceniDvojicPredHrou();
 }
@@ -7243,7 +7280,7 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
     if(trojice&&!identifikator.startsWith("midi:")){zpetnaVazba("Pro více než dva tóny použij připojené MIDI piano.");return;}
     const drzene=dvojice?new Set([...Array.from(midiAktivni,id=>"midi:"+id),...dotykDvojiceAktivni]):null;
     const predchoziDrzeni=nota.drzeni&&nota.dobaDrzeni===0?cviceni[index-1]?.drzeni:null;
-    if(predchoziDrzeni&&(drzene.has(predchoziDrzeni.id)||drzene.has(predchoziDrzeni.pohyb))){zpetnaVazba("Nejdřív uvolni oba tóny předchozího taktu.");return;}
+    if(predchoziDrzeni&&(drzene.has(predchoziDrzeni.id)||drzene.has(predchoziDrzeni.pohyb))){zpetnaVazba(nota.rytmusRukou?"Nejdřív uvolni oba tóny předchozí doby.":"Nejdřív uvolni oba tóny předchozího taktu.");return;}
     const stavParu=nota.drzeni?odpovedNaNezavislost(nota,midi,identifikator,drzene):trojice?odpovedNaTrojici(nota,midi,identifikator,drzene):dvojice?odpovedNaDvojici(nota,midi,identifikator,drzene):odpovedNaPar(nota,midi,identifikator,midiAktivni);
     if(stavParu==="restart"){obnovDrzeniSouhry();return;}
     if(nota.drzeni&&stavParu==="wait"){if(typeof debugCteni==="function")debugCteni("DRŽENÍ ČEKÁ",midi,casStisku,nota.drzeni.id?"dlouhý tón držen":"čeká dlouhý tón");zpetnaVazba(nota.drzeni.id?"Dlouhý tón drž dál. Zahraj krátkou notu.":nota.drzeni.cekajici?"Přidej dlouhý tón a drž jej.":"Stiskni a drž celou notu.");posunNot();return;}
@@ -7262,7 +7299,8 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
       posledniSnimek = 0;
       if (volba.mode === "moving") spustAnimaci();
     }
-    if(nota.drzeni)zpetnaVazba(nota.dobaDrzeni===3?"4/4 · Takt hotový. Uvolni obě ruce.":(nota.dobaDrzeni+1)+"/4 · Správně, dlouhý tón drž dál.","good");
+    if(nota.rytmusRukou)zpetnaVazba(nota.dobaDrzeni===0?["RAZ","DVA","TŘI","ČTYŘI"][Math.floor(((index-1)%8)/2)]+" · Drž čtvrťovou a zahraj A.":(index%8===0?"Takt hotový. Uvolni obě ruce.":"A · Uvolni obě ruce, následuje další doba."),"good");
+    else if(nota.drzeni)zpetnaVazba(nota.dobaDrzeni===3?"4/4 · Takt hotový. Uvolni obě ruce.":(nota.dobaDrzeni+1)+"/4 · Správně, dlouhý tón drž dál.","good");
     else zpetnaVazba(bylaChyba ? `Teď správně: ${jmenoCile}. Pokračujeme!` : `Správně! ${jmenoCile}${Number.isInteger(nota.druhaMidi)?" + "+nazevNoty(nota.druhaMidi):""}${[nota.tretiMidi,nota.ctvrtaMidi,nota.pataMidi].filter(Number.isInteger).map(m=>" + "+nazevNoty(m)).join("")} ✓`, "good");
   } else {
     if (!nota.stav) nota.stav = "bad";

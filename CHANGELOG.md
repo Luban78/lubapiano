@@ -1,3 +1,7 @@
+## 0.1.8.186 – čtvrťové a osminové oběma rukama: příprava
+
+- Dva dobrovolné režimy Souhry: Levá ♩ / pravá ♪ a Pravá ♩ / levá ♪. Tři celé takty 4/4, poslech 60 BPM, pevná osnova. Nácvik pořadí tónů a nepřerušeného držení čtvrťové do druhé osminové bez měření času. Předčasné puštění opakuje pouze dobu. Metronom a hodnocení rytmu v další fázi. Původní režimy a rozložení zachovány.
+
 ## 0.1.8.185 – Akademie na šířku podle LubaDesignu
 
 - Vše, Uloženo, Slabiny a Nastavení se přesouvají jako jediná existující navigace do horní lišty na šířku od 600 CSS px. Při otočení na výšku nebo odchodu z Akademie se vrací zpět do původního panelu. Zachovány obsluhy, aktivní filtr, nezávislé posouvání kapitol a lekcí, barvy a pokrok. Na úzkých landscape displejích pod 600 CSS px zůstává bezpečná spodní navigace; do 740 CSS px má přepínač orientace pouze ikonu. Herní logika beze změny.

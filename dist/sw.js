@@ -1,4 +1,4 @@
-const APP_VERSION = "0.1.8.185";
+const APP_VERSION = "0.1.8.186";
 const CACHE = "lubapiano-shell-" + APP_VERSION;
 // Zachováme již stažených 48 klavírních vzorků nezávisle na verzi rozhraní.
 const AUDIO_CACHE = "lubapiano-v0-1-8-119";
