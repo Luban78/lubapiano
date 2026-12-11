@@ -26,9 +26,16 @@ test("Akademie nabízí Klid i Pohyb s lokálně zapamatovaným tempem", () => {
     localStorage: {getItem: () => JSON.stringify({mode: "still", tempo: 87})},
   });
   vm.runInContext(`${zdrojFunkce("omezTempo")}\n${zdrojFunkce("nactiVolbyAkademie")}`, context);
-  assert.deepEqual(JSON.parse(JSON.stringify(context.nactiVolbyAkademie())), {mode: "still", tempo: 85, rytmusTempo: 60, metronomDelek: true, metronomHlasitost: 2, pomocnaLinkaRytmu: true});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.nactiVolbyAkademie())), {mode: "still", tempo: 85, rytmusTempo: 60, souhraTempo: 60, metronomDelek: true, metronomHlasitost: 2, pomocnaLinkaRytmu: true});
   context.localStorage.getItem = () => JSON.stringify({mode: "still", tempo: 87, rytmusTempo: 40});
   assert.equal(context.nactiVolbyAkademie().rytmusTempo, 40);
+  assert.equal(context.nactiVolbyAkademie().souhraTempo, 60, "staré nastavení nemění výchozí tempo souhry");
+  context.localStorage.getItem = () => JSON.stringify({rytmusTempo: 40, souhraTempo: 30});
+  assert.equal(context.nactiVolbyAkademie().souhraTempo, 30, "tempo souhry se obnovuje nezávisle");
+  assert.equal(context.nactiVolbyAkademie().rytmusTempo, 40);
+  context.localStorage.getItem = () => JSON.stringify({rytmusTempo: 20, souhraTempo: 99});
+  assert.equal(context.nactiVolbyAkademie().souhraTempo, 60, "neplatné tempo se vrací na výchozí hodnotu");
+  assert.equal(context.nactiVolbyAkademie().rytmusTempo, 20);
   context.localStorage.getItem = () => JSON.stringify({metronomDelek: false});
   assert.equal(context.nactiVolbyAkademie().metronomDelek, false, "vypnutí se přenese do další lekce");
   context.localStorage.getItem = () => JSON.stringify({pomocnaLinkaRytmu: false});
@@ -42,7 +49,7 @@ test("Akademie nabízí Klid i Pohyb s lokálně zapamatovaným tempem", () => {
   context.localStorage.getItem = () => JSON.stringify({metronomHlasitost: 99});
   assert.equal(context.nactiVolbyAkademie().metronomHlasitost, 2);
   context.localStorage.getItem = () => "{bad json";
-  assert.deepEqual(JSON.parse(JSON.stringify(context.nactiVolbyAkademie())), {mode: "moving", tempo: 55, rytmusTempo: 60, metronomDelek: true, metronomHlasitost: 2, pomocnaLinkaRytmu: true});
+  assert.deepEqual(JSON.parse(JSON.stringify(context.nactiVolbyAkademie())), {mode: "moving", tempo: 55, rytmusTempo: 60, souhraTempo: 60, metronomDelek: true, metronomHlasitost: 2, pomocnaLinkaRytmu: true});
 });
 
 test("V Klidu nota neodskočí: celá skupina se posune přesně o rozestup za 320 ms", () => {
