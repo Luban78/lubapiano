@@ -6,7 +6,7 @@ function fn(n,ctx={}){const a=js.indexOf((n==="nastavOrientaci"?"async ":"")+"fu
 test("Souhra: pět oddělených skupin, studovny nečíslované",()=>{
  const f=fn("rezimyLekceSouhry"),m=fn("modelDoprovodu")(),v=fn("modelAkademie")()[1],a=v.kapitoly.find(k=>k.id==="souhra");
  assert.deepEqual(a.lekce,[46,47,48,49,50]);const ids=[undefined,"doprovod","drzeni","koordinace","metronom"].flatMap(s=>f({skupinaSouhry:s}));
- assert.equal(new Set(ids).size,10);assert.deepEqual(ids.sort(),m.map(x=>x.id).sort());
+ assert.equal(new Set(ids).size,11);assert.deepEqual(ids.sort(),m.map(x=>x.id).sort());
  assert.deepEqual(fn("polozkyAkademie")(v).filter(n=>a.lekce.includes(n.id)).map(n=>n.cislo),[1,2,3,4,5]);
 });
 test("Souhra: oddělené dokončení, MIDI akord není povinný",()=>{

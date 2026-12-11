@@ -1,3 +1,7 @@
+## 0.1.8.193 – snadnější souhra s metronomem a BPM
+
+- Lekce 5 začíná dobrovolnou přípravou: obě ruce hrají čtvrťové, jeden souzvuk na každý klik. Původní osminové režimy zůstávají. Vizuální metronom počítá 1–4, tempo platí pro trénink i poslech. Opravená obsluha tlačítek BPM, která dříve odmítala souhru. Již získaný postup se nemění.
+
 ## 0.1.8.192 – plynulé MIDI přechody a vizuální metronom
 
 - V rytmické souhře MIDI nový správný souzvuk může začít i při krátkém překrytí předchozí čtvrťové, jejíž povinné držení už bylo splněno. Dřívější uvolnění před druhou osminou zůstává chybou. Čerstvé Note On obou nových tónů je stále nutné. Lekce 5 má vizuální puls doby a druhé osminy, přesné časové odchylky v Debug Hubu. Tempo a tolerance zachovány.
