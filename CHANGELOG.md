@@ -1,3 +1,7 @@
+## 0.1.8.190 – MIDI souhra a noty
+
+- Lekce nezávislosti, osmin a metronomu: nový správný MIDI tón se uzná i při legatovém překrytí předchozí krátké noty, pokud dlouhý tón stále drží. Povinné držení a opakování po předčasném puštění zůstává. Osminové a čtvrťové sdílejí běžnou kresbu hlaviček a stonků, upravený praporek a proporce celé noty. Ruční opětovné hledání MIDI skutečně zavře a otevře vstup, diagnostika eviduje stav a počet posledních zpráv. Hardwarový výpadek vyžaduje ověření na pianu.
+
 ## 0.1.8.189 – nastavení podle skutečných možností lekce
 
 - Vlastní trénink čtení vedle doporučení učitele: Klid/Pohyb, 20–140 not/min, klaviatura/názvy. Vlastní volby pro každou lekci zvlášť, možnost návratu k učiteli bez změny jeho postupu. Tlačítko nastavení skryto u pevných souher, teorie, kontextového čtení a vedených MIDI poloh; rytmické lekce mají skutečné ovladače. Kompaktní místní dialog, na šířku tempo a hlasitost vedle sebe; obecné nastavení zachováno.

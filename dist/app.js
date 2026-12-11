@@ -351,6 +351,7 @@ let midiVstup = null;
 let midiObnova = null;
 let midiObnovaZnovu = false;
 let midiAktivni = new Set();
+let midiPocetZprav=0,midiPosledniZprava=null;
 const dotykDvojiceAktivni=new Set();
 let souhraPocet=2;
 let doprovodRezim="souhra",souhraVlastniPocet=2;
@@ -476,7 +477,9 @@ function odpovedNaNezavislost(nota,midi,id,drzene){
     if(nota.dobaDrzeni===0)d.cekajici=id;
     return "wait";
   }
-  if(d.pohyb&&drzene.has(d.pohyb))return "wait";
+  // MIDI legato: nový správný Note On nesmí čekat na Note Off jiné krátké noty.
+  // Dlouhý tón musí stále znít; stejný držený tón ani dotykový překryv nepřeskakuje krok.
+  if(d.pohyb&&drzene.has(d.pohyb)&&(d.pohyb===id||!id.startsWith("midi:")))return "wait";
   d.pohyb=id;return "ok";
 }
 function obnovDrzeniSouhry(id=null,chyba=true){
@@ -1252,7 +1255,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.189";
+const DEBUG_VERZE = "0.1.8.190";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1712,6 +1715,7 @@ function obsahDebugVypisu() {
     `Prohlížeč: ${navigator.userAgent}`,
     `PWA: HTML ${pwaDiagnostika.html} · JS ${pwaDiagnostika.js} · SW ${pwaDiagnostika.worker} · ${pwaDiagnostika.duvod}`,
     `MIDI: ${midiVstup?.name || "nepřipojeno"} · ${midiVstup?.state || "—"} / ${midiVstup?.connection || "—"} · vstupy ${midiPristup?.inputs?.size ?? 0}`,
+    `MIDI provoz: ${midiPocetZprav} zpráv od startu · poslední ${midiPosledniZprava===null?"—":new Date(midiPosledniZprava).toLocaleTimeString("cs-CZ",{hour12:false})}`,
     `Metronom: ${typeof jeCasovanaSouhra==="function"&&jeCasovanaSouhra()?tempoSouhry():RYTMUS_TEMPO} dob/min · ${typeof jeCasovanaSouhra==="function"&&jeCasovanaSouhra()?`tolerance souhry ±${parametryCasovaneSouhry(tempoSouhry()).tolerance} ms`:typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()?"tolerance podle délky a sousedních nástupů":`tolerance aktuální lekce ±${toleranceDelky()} ms`} · ${lekceRezim === "exam" ? "zkouška" : "trénink"}`,
     "ČTENÍ: MIDI čísla tónů (60=C4), krok je hodnocená nota, od čáry záporně = před čárou, kladně = za čárou. START, STISK, VÝSLEDEK, PŘÍLIŠ BRZY, UJETÁ, MIDI OFF a DUPLICITA zachycují rozhodnutí.",
     "ZVUK: START, PUŠTĚNÍ, KONEC a CHYBA popisují Web Audio, nikoli měření reproduktoru; stejné = počet souběžných hlasů stejného MIDI tónu.",
@@ -4834,11 +4838,14 @@ function kresliSouzvukPrave(midi,treti,top,r,barva,ctvrta=null,klic="treble"){
 }
 function kresliNotuRytmuRukou(midi,klic,top,r,x,barva,osmina){
   const n=kresliJednuNotu(midi,klic,top,r,true);
+  // Stejná hlavička a stonek jako u ostatních not. Pouze přidáme praporek.
   const y=Number(n.hlavicka.getAttribute("cy")),nahoru=y>=top+2*r;
-  const rx=Math.min(6.5,r*.68),ry=Math.min(4.5,r*.42),sx=(nahoru?1:-1)*rx*.94,sy=y+(nahoru?-1:1)*rx*.36,ey=sy+(nahoru?-1:1)*Math.max(20,r*2.7);
-  n.hlavicka.setAttribute("rx",rx);n.hlavicka.setAttribute("ry",ry);n.hlavicka.setAttribute("fill",barva);
-  n.stonek.setAttribute("x1",sx);n.stonek.setAttribute("x2",sx);n.stonek.setAttribute("y1",sy);n.stonek.setAttribute("y2",ey);n.stonek.setAttribute("stroke",barva);
-  if(osmina){const smer=nahoru?1:-1;n.skupina.append(svg("path",{d:"M "+sx+" "+ey+" q 10 "+(smer*8)+" 7 "+(smer*17),fill:"none",stroke:barva,"stroke-width":2,"stroke-linecap":"round"}));}
+  const sx=Number(n.stonek.getAttribute("x2")),ey=Number(n.stonek.getAttribute("y2"));
+  n.hlavicka.setAttribute("fill",barva);n.stonek.setAttribute("stroke",barva);
+  if(osmina){
+    const smer=nahoru?1:-1,meritko=Math.min(1,r/12);
+    n.skupina.append(svg("path",{d:`M ${sx} ${ey} C ${sx+2*meritko} ${ey+smer*5*meritko} ${sx+18*meritko} ${ey+smer*8*meritko} ${sx+9*meritko} ${ey+smer*23*meritko}`,fill:"none",stroke:barva,"stroke-width":2.4,"stroke-linecap":"round"}));
+  }
   n.skupina.setAttribute("transform","translate("+x+" 0)");return n.skupina;
 }
 function kresliDrzenouNotu(midi,klic,top,r,x,barva){
@@ -4846,7 +4853,7 @@ function kresliDrzenouNotu(midi,klic,top,r,x,barva){
   n.skupina.setAttribute("transform","translate("+x+" 0)");
   n.hlavicka.setAttribute("fill","none");n.hlavicka.setAttribute("stroke",barva);
   n.hlavicka.setAttribute("stroke-width","2.6");n.hlavicka.removeAttribute("transform");
-  n.hlavicka.setAttribute("rx",Math.max(7,r*.83));n.hlavicka.setAttribute("ry",Math.max(4,r*.45));
+  n.hlavicka.setAttribute("rx",Math.min(11,Math.max(8,r*.83)));n.hlavicka.setAttribute("ry",Math.min(6,Math.max(4,r*.45)));
   n.stonek.setAttribute("visibility","hidden");
   return n.skupina;
 }
@@ -7421,7 +7428,7 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
     if(trojice&&!identifikator.startsWith("midi:")){zpetnaVazba("Pro více než dva tóny použij připojené MIDI piano.");return;}
     const drzene=dvojice?new Set([...Array.from(midiAktivni,id=>"midi:"+id),...dotykDvojiceAktivni]):null;
     const predchoziDrzeni=nota.drzeni&&nota.dobaDrzeni===0?cviceni[index-1]?.drzeni:null;
-    if(predchoziDrzeni&&(drzene.has(predchoziDrzeni.id)||drzene.has(predchoziDrzeni.pohyb))){zpetnaVazba(nota.rytmusRukou?"Nejdřív uvolni oba tóny předchozí doby.":"Nejdřív uvolni oba tóny předchozího taktu.");return;}
+    if(predchoziDrzeni&&(drzene.has(predchoziDrzeni.id)||(!identifikator.startsWith("midi:")&&drzene.has(predchoziDrzeni.pohyb)))){zpetnaVazba(nota.rytmusRukou?"Nejdřív uvolni oba tóny předchozí doby.":"Nejdřív uvolni oba tóny předchozího taktu.");return;}
     const stavParu=nota.drzeni?odpovedNaNezavislost(nota,midi,identifikator,drzene):trojice?odpovedNaTrojici(nota,midi,identifikator,drzene):dvojice?odpovedNaDvojici(nota,midi,identifikator,drzene):odpovedNaPar(nota,midi,identifikator,midiAktivni);
     if(stavParu==="restart"){obnovDrzeniSouhry();return;}
     if(nota.drzeni&&stavParu==="wait"){if(typeof debugCteni==="function")debugCteni("DRŽENÍ ČEKÁ",midi,casStisku,nota.drzeni.id?"dlouhý tón držen":"čeká dlouhý tón");zpetnaVazba(nota.drzeni.id?"Dlouhý tón drž dál. Zahraj krátkou notu.":nota.drzeni.cekajici?"Přidej dlouhý tón a drž jej.":"Stiskni a drž celou notu.");posunNot();return;}
@@ -7771,6 +7778,7 @@ function obarviMidiKlavesu(midi, stisknuta) {
 }
 
 function prijmiMidi(event) {
+  if(typeof midiPocetZprav!=="undefined"){midiPocetZprav++;midiPosledniZprava=Date.now();}
   if(typeof midiZapisnikPrijmi==="function"&&midiZapisnikPrijmi(event))return;
   const zprava = event.data;
   if (zprava.length < 3) return;
@@ -7799,20 +7807,24 @@ function prijmiMidi(event) {
   }
 }
 
-async function obnovMidi() {
+async function obnovMidi(vynutit=false) {
   if (!midiPristup) return;
-  if (midiObnova) { midiObnovaZnovu = true; return midiObnova; }
+  if (midiObnova) {
+    if(vynutit){await midiObnova;return obnovMidi(true);}
+    midiObnovaZnovu = true; return midiObnova;
+  }
   // open() vyvolává statechange: další pokus nesmí současně měnit vstup.
   midiObnova = Promise.resolve().then(async () => {
     do {
       midiObnovaZnovu = false;
-      await obnovMidiJednou();
+      await obnovMidiJednou(vynutit);
+      vynutit=false;
     } while (midiObnovaZnovu);
   }).finally(() => { midiObnova = null; });
   return midiObnova;
 }
 
-async function obnovMidiJednou() {
+async function obnovMidiJednou(vynutit=false) {
   if (!midiPristup) return;
   const vstupy = [...midiPristup.inputs.values()].filter((v) => v.state !== "disconnected");
   if (!vstupy.length) {
@@ -7826,14 +7838,15 @@ async function obnovMidiJednou() {
     requestAnimationFrame(vykresliOsnovu);
     return;
   }
-  const vstup = vstupy[0];
-  if (midiVstup === vstup && midiVstup.connection === "open") return;
+  const vstup = vstupy.find(v=>v===midiVstup)||vstupy[0];
+  if (!vynutit && midiVstup === vstup && midiVstup.connection === "open") return;
   if (midiVstup) midiVstup.removeEventListener("midimessage", prijmiMidi);
   midiVstup = null;
   if(typeof obnovDrzeniSouhry==="function")obnovDrzeniSouhry(null,false);
   midiAktivni.clear();
   ui.shell.classList.remove("midi-ready");
   try {
+    if(vynutit&&vstup.connection==="open"){if(typeof zapisDebug==="function")zapisDebug("MIDI OBNOVA","Ruční zavření a nové otevření vstupu");await vstup.close();}
     await vstup.open();
     if(vstup.state === "disconnected") { midiObnovaZnovu = true; return; }
     midiVstup = vstup;
@@ -7862,9 +7875,9 @@ async function pripojMidi() {
   try {
     if (!midiPristup) {
       midiPristup = await navigator.requestMIDIAccess({sysex: false});
-      midiPristup.addEventListener("statechange", (event) => { if (!event.port || event.port.type === "input") void obnovMidi(); });
+      midiPristup.addEventListener("statechange", (event) => { if (!event.port || event.port.type === "input"){if(typeof zapisDebug==="function")zapisDebug("MIDI STAV",`${event.port?.name||"USB"} · ${event.port?.state||"—"} / ${event.port?.connection||"—"}`);void obnovMidi();} });
     }
-    await obnovMidi();
+    await obnovMidi(true);
   } catch (chyba) {
     ui.midiStatus.textContent = `Nepřipojeno: ${chyba.name || chyba.message || "chyba"}. Zkontroluj oprávnění MIDI.`;
   } finally {
