@@ -1,3 +1,7 @@
+## 0.1.8.184 – obrazovka před lekcí podle LubaDesignu
+
+- V landscape od 600 CSS px je název lekce v horní liště u všech lekcí, Učitel a Trenér získají místo po původním titulku. Souhra: osnova vlevo (cca 38 %), zařízení a posuvný výklad vpravo, stav tréninku a poslech pod osnovou vedle sebe. Zachován vzhled Ocean, stávající funkce tlačítek i pravidla dostupnosti zkoušky; na výšku beze změny. Herní logika a pokrok beze změny.
+
 ## 0.1.8.183 – spolehlivější příjem více dotyků při nezávislosti rukou
 
 - V režimech Drží levá / Drží pravá na zařízeních s Touch Events zpracováváme přímo každý changedTouch podle jeho identifikátoru, bez dvojího zpracování Pointer Events. Ostatní režimy a MIDI zůstávají na původní cestě. Při drobném resize se stejnou šířkou se aktivní klávesy nepřestavují. Diagnostika zapisuje původní touchstart, uvolnění a přestavbu klaviatury; systémové zrušení dotyku není penalizováno jako chyba hráče. Skutečná zařízení vyžadují praktické ověření.

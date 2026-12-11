@@ -211,6 +211,8 @@ const ui = {
   academyOverview: document.getElementById("academyOverview"),
   academyLessonTitle: document.getElementById("academyLessonTitle"),
   lessonLandscapeTitle: document.getElementById("lessonLandscapeTitle"),
+  lessonHeaderTitle: document.getElementById("lessonHeaderTitle"),
+  pairStudyStatus: document.getElementById("pairStudyStatus"),
   academyCoach: document.getElementById("academyCoach"),
   lessonRhythmTempo: document.getElementById("lessonRhythmTempo"),
   lessonRestStep: document.getElementById("lessonRestStep"),
@@ -1172,7 +1174,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.183";
+const DEBUG_VERZE = "0.1.8.184";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2937,6 +2939,7 @@ function vykresliAkademii() {
   ui.academyOverview.title="Hlavní výuka; Bonusové výzvy mají vlastní počítadlo.";
   ui.academyLessonTitle.textContent = `Lekce ${typeof cisloAkademie==="function"?cisloAkademie(vybranaLekce):vybranaLekce+1}: ${LEKCE[vybranaLekce].nazev}`;
   ui.lessonLandscapeTitle.textContent = ui.academyLessonTitle.textContent;
+  if(ui.lessonHeaderTitle){ui.lessonHeaderTitle.textContent=ui.academyLessonTitle.textContent;ui.lessonHeaderTitle.title=ui.academyLessonTitle.textContent;}
   ui.academyMastered.textContent = postupAkademie.zkousky[vybranaLekce] === 2
     ? "✓ Lekce zvládnuta — můžeš se k ní kdykoli vrátit"
     : `Bezchybné zkoušky: ${postupAkademie.zkousky[vybranaLekce]} / 2`;
@@ -3717,6 +3720,7 @@ function vykresliUvodDvojic(){
     osnova.setAttribute("viewBox","0 0 320 157");
     const b=panel.querySelector("[data-souhra-listen]");b.textContent="▶ Poslechnout ukázku";b.onclick=()=>poslechDoprovodu(noty,b);
     ui.lessonExam.hidden=true;ui.lessonMasteryCompact.textContent="Dobrovolný trénink";ui.academyMastered.textContent="Dobrovolný trénink";
+    if(ui.pairStudyStatus)ui.pairStudyStatus.textContent=ui.lessonMasteryCompact.textContent;
     ui.lessonPractice.disabled=doprovodRezim==="akord"&&profil!=="midi";
     ui.lessonPractice.textContent=ui.lessonPractice.disabled?"Pro hraní připoj MIDI":"Procvičovat 🎹";
     return;
@@ -3750,6 +3754,7 @@ function vykresliUvodDvojic(){
   const zk=souhraPocet===2?postupAkademie.zkousky[vybranaLekce]:(postupAkademie.souhra?.[souhraPocet]??0);
   ui.lessonMasteryCompact.textContent=zk===2?"✓ Zvládnuto · "+souhraPocet+" tóny":"Zkoušky "+souhraPocet+" tónů: "+zk+" / 2";
   ui.academyMastered.textContent=ui.lessonMasteryCompact.textContent;
+  if(ui.pairStudyStatus)ui.pairStudyStatus.textContent=ui.lessonMasteryCompact.textContent;
   ui.lessonExam.textContent="Dobrovolná zkouška 🎓";
 }
 function vykresliUvodAkordu(){
@@ -4172,6 +4177,7 @@ function otevriVizualniTrioly() {
   ui.lessonPanel.classList.add("visual-teacher-preview");
   ui.lessonLandscapeTitle.textContent=`Lekce ${typeof cisloAkademie==="function"?cisloAkademie(vybranaLekce):vybranaLekce+1}: ${LEKCE[vybranaLekce].nazev}`;
   ui.academyLessonTitle.textContent=`Lekce ${typeof cisloAkademie==="function"?cisloAkademie(vybranaLekce):vybranaLekce+1}: ${LEKCE[vybranaLekce].nazev}`;
+  if(ui.lessonHeaderTitle){ui.lessonHeaderTitle.textContent=ui.academyLessonTitle.textContent;ui.lessonHeaderTitle.title=ui.academyLessonTitle.textContent;}
   ui.pageHeading.textContent="Vizuální učitel";
   panel.hidden=false;
   const obsahTaktu=panel.querySelector("#visualMeterContent");

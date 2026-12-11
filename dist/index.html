@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.183 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.184 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./style.css?v=0.1.8.183" />
-  <script src="./ucitel.js?v=0.1.8.183" defer></script>
-  <script src="./zaklady.js?v=0.1.8.183" defer></script>
-  <script src="./statistiky.js?v=0.1.8.183" defer></script>
-  <script src="./prstoklad.js?v=0.1.8.183" defer></script>
-  <script src="./app.js?v=0.1.8.183" defer></script>
+  <link rel="stylesheet" href="./style.css?v=0.1.8.184" />
+  <script src="./ucitel.js?v=0.1.8.184" defer></script>
+  <script src="./zaklady.js?v=0.1.8.184" defer></script>
+  <script src="./statistiky.js?v=0.1.8.184" defer></script>
+  <script src="./prstoklad.js?v=0.1.8.184" defer></script>
+  <script src="./app.js?v=0.1.8.184" defer></script>
 </head>
 <body>
   <div class="app-shell" data-screen="home">
@@ -23,11 +23,12 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.183</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.184</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
       <h2 id="pageHeading" class="page-heading" hidden>Akademie</h2>
+      <span id="lessonHeaderTitle" class="lesson-header-title" aria-hidden="true"></span>
       <div class="top-actions" id="topActions">
         <button id="rotateButton" type="button" class="icon-button rotate-button" aria-label="Otočit zobrazení na šířku" title="Zkusit otočit zobrazení na šířku">⤾ <span id="rotateLabel">Na šířku</span></button>
         <button id="settingsButton" type="button" class="icon-button settings-button" aria-label="Otevřít nastavení" title="Nastavení">⚙</button>
@@ -143,7 +144,7 @@
         <div class="academy-guide" aria-live="polite">
           <p class="eyebrow">CO TI ŘÍKÁ UČITEL</p>
           <h3 id="academyLessonTitle">Lekce 1</h3>
-          <div id="pairModeOptions" data-doprovod class="accompaniment-options" role="group" aria-label="Vyber způsob hraní" hidden></div><p id="academyCoach">Začínáme od nuly.</p><section id="pairStudy" class="scale-study" hidden><h3>Obě ruce současně</h3><small data-souhra-device></small><label class="souhra-choice">Počet současných tónů<select aria-label="Počet současných tónů"></select></label><svg viewBox="0 0 320 157" role="img" aria-label="E4 v houslovém a C3 v basovém klíči současně"></svg><button type="button" class="secondary-button" data-souhra-listen>▶ Poslechnout oba tóny</button><p>Nejdřív si poslechni ukázku. V tréninku drž obě klávesy zároveň, pak je uvolni. Bez metronomu.</p></section><section id="chordStudy" class="scale-study" hidden><h3>Nejdřív se naučíme akordy</h3><p>Akord tvoří několik tónů, které mohou znít současně. Začneme trojzvukem: základní tón, třetí a pátý stupeň. Na klavíru počítej každou sousední klávesu jako půltón. Dur: 4 a 3 půltóny; moll: 3 a 4. Nejprve si zahraj jednotlivé tóny, potom si poslechni celý akord. Až budeš připravený, spusť dobrovolný kvíz níže.</p><div data-chord-examples class="chord-examples"></div></section>
+          <div id="pairModeOptions" data-doprovod class="accompaniment-options" role="group" aria-label="Vyber způsob hraní" hidden></div><p id="academyCoach">Začínáme od nuly.</p><section id="pairStudy" class="scale-study" hidden><h3>Obě ruce současně</h3><small data-souhra-device></small><label class="souhra-choice">Počet současných tónů<select aria-label="Počet současných tónů"></select></label><svg viewBox="0 0 320 157" role="img" aria-label="E4 v houslovém a C3 v basovém klíči současně"></svg><span class="pair-study-status" id="pairStudyStatus" aria-hidden="true"></span><button type="button" class="secondary-button" data-souhra-listen>▶ Poslechnout oba tóny</button><p>Nejdřív si poslechni ukázku. V tréninku drž obě klávesy zároveň, pak je uvolni. Bez metronomu.</p></section><section id="chordStudy" class="scale-study" hidden><h3>Nejdřív se naučíme akordy</h3><p>Akord tvoří několik tónů, které mohou znít současně. Začneme trojzvukem: základní tón, třetí a pátý stupeň. Na klavíru počítej každou sousední klávesu jako půltón. Dur: 4 a 3 půltóny; moll: 3 a 4. Nejprve si zahraj jednotlivé tóny, potom si poslechni celý akord. Až budeš připravený, spusť dobrovolný kvíz níže.</p><div data-chord-examples class="chord-examples"></div></section>
           <button type="button" class="secondary-button lesson-visual-open" id="lessonVisualOpen" hidden>▧ Vizuální výklad</button>
           <div id="visualRhythmTeacher" class="visual-rhythm-teacher" hidden>
             <p data-triplet-content>Triola rozdělí jednu dobu na tři stejné části místo dvou. Celkový čas zůstává stejný.</p>
@@ -645,7 +646,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.183</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.184</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
