@@ -1,3 +1,7 @@
+## 0.1.8.195 – diagnostika přímého MIDI výstupu
+
+- V nastavení zvuku nový ruční test MIDI výstupu: po připojení piana odešle E4 na kanálu 1 a naplánuje uvolnění po 450 ms. Nepoužívá Web Audio ani USB audio. Uvádí dostupnost a identitu výstupu; při nejednoznačném výběru nic neodesílá. Běžné přehrávání a hodnocení beze změny.
+
 ## 0.1.8.194 – diagnostika zvukového výstupu
 
 - V nastavení zvuku lze ručně obnovit Web Audio a přehrát kontrolní klik a syntetický tón, nebo přehrát vzorek E4 samostatně přes HTMLAudio. Debug Hub uvádí stav zvuku, posun hodin kontextu a výsledky testů. Diagnostika nemaže data ani nemění běžnou MIDI logiku. Fyzický výstup ověřuje uživatel.

@@ -1275,7 +1275,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.194";
+const DEBUG_VERZE = "0.1.8.195";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -1735,6 +1735,7 @@ function obsahDebugVypisu() {
     `Prohlížeč: ${navigator.userAgent}`,
     `PWA: HTML ${pwaDiagnostika.html} · JS ${pwaDiagnostika.js} · SW ${pwaDiagnostika.worker} · ${pwaDiagnostika.duvod}`,
     `MIDI: ${midiVstup?.name || "nepřipojeno"} · ${midiVstup?.state || "—"} / ${midiVstup?.connection || "—"} · vstupy ${midiPristup?.inputs?.size ?? 0}`,
+    `MIDI výstupy: ${midiPristup?.outputs?.size??0} · ${[...(midiPristup?.outputs?.values()??[])].map(v=>(v.name||v.id)+" "+v.state+"/"+v.connection).join(", ")||"—"}`,
     `Audio: ${zvukZapnuty?"ON":"OFF"} · Web Audio ${zvukovyKontext?.state??"—"} · vzorkovací frekvence ${zvukovyKontext?.sampleRate??"—"}`,
     `MIDI provoz: ${midiPocetZprav} zpráv od startu · poslední ${midiPosledniZprava===null?"—":new Date(midiPosledniZprava).toLocaleTimeString("cs-CZ",{hour12:false})}`,
     `Metronom: ${typeof jeCasovanaSouhra==="function"&&jeCasovanaSouhra()?tempoSouhry():RYTMUS_TEMPO} dob/min · ${typeof jeCasovanaSouhra==="function"&&jeCasovanaSouhra()?`tolerance souhry ±${parametryCasovaneSouhry(tempoSouhry()).tolerance} ms`:typeof jeZaverecnyRytmus==="function"&&jeZaverecnyRytmus()?"tolerance podle délky a sousedních nástupů":`tolerance aktuální lekce ±${toleranceDelky()} ms`} · ${lekceRezim === "exam" ? "zkouška" : "trénink"}`,
@@ -1929,6 +1930,25 @@ function stavTestuZvuku(text){
 }
 function zastavTestMedia(){
   if(audioTestMedia){audioTestMedia.pause();audioTestMedia=null;}
+}
+async function testMidiVystupu(){
+  const token=++audioTestToken;
+  zastavTestMedia();
+  const report=text=>{if(token===audioTestToken)stavTestuZvuku(text);};
+  try{
+    if(!midiPristup||!midiVstup||midiVstup.state==="disconnected"){report("Nejdřív připoj MIDI piano v nastavení MIDI.");return;}
+    const vystupy=[...(midiPristup.outputs?.values()??[])].filter(v=>v.state==="connected");
+    if(!vystupy.length){report("MIDI: tablet nenabízí žádný výstup do piana.");return;}
+    const shodne=vystupy.filter(v=>v.name&&v.name===midiVstup.name);
+    const v=shodne.length===1?shodne[0]:vystupy.length===1?vystupy[0]:null;
+    if(!v){report("MIDI: více výstupů, nelze bezpečně vybrat piano: "+vystupy.map(x=>x.name||x.id).join(", "));return;}
+    await v.open();
+    if(token!==audioTestToken)return;
+    const t=performance.now();
+    v.send([0x90,64,65]);
+    try{v.send([0x80,64,0],t+450);}catch(e){try{v.send([0x80,64,0]);}catch{}throw e;}
+    report("MIDI: "+(v.name||v.id)+" · odeslán E4 na kanálu 1 (450 ms). Slyšel jsi tón z piana?");
+  }catch(e){report("MIDI výstup: "+(e.message||e));}
 }
 function testZvukuAplikace(typ){
   const token=++audioTestToken;
@@ -8695,6 +8715,7 @@ function pripravOvladani() {
   ui.sound.addEventListener("click", () => nastavZvuk(!zvukZapnuty));
   document.getElementById("audioTestWeb")?.addEventListener("click",()=>testZvukuAplikace("web"));
   document.getElementById("audioTestMedia")?.addEventListener("click",()=>testZvukuAplikace("media"));
+  document.getElementById("audioTestMidi")?.addEventListener("click",()=>void testMidiVystupu());
   document.querySelectorAll("button[data-academy-branch]").forEach(b=>b.addEventListener("click",()=>{
     const nova=b.dataset.academyBranch;if(nova===vetevAkademie&&filtrLekci==="all")return;
     if(nova!==vetevAkademie){vetevAkademie=nova;otevrenaKapitola=null;kapitolaPredFiltrem=undefined;navigaceAkademie.otevrenaKapitola=null;ulozNavigaciAkademie();}
