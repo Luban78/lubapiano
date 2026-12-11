@@ -1,3 +1,7 @@
+## 0.1.8.191 – zvuk metronomu souhry
+
+- Lekce 5 odemyká Web Audio přímo při klepnutí na Začít procvičování, stejně jako MIDI zápisník. Kontrolní klik ještě před hrou, první souzvuk nadále spouští vlastní měření. Debug Hub uvádí stav zvuku při spuštění a prvním souzvuku. Fyzické směrování zvuku do sluchátek zůstává na Androidu a připojeném zařízení.
+
 ## 0.1.8.190 – MIDI souhra a noty
 
 - Lekce nezávislosti, osmin a metronomu: nový správný MIDI tón se uzná i při legatovém překrytí předchozí krátké noty, pokud dlouhý tón stále drží. Povinné držení a opakování po předčasném puštění zůstává. Osminové a čtvrťové sdílejí běžnou kresbu hlaviček a stonků, upravený praporek a proporce celé noty. Ruční opětovné hledání MIDI skutečně zavře a otevře vstup, diagnostika eviduje stav a počet posledních zpráv. Hardwarový výpadek vyžaduje ověření na pianu.

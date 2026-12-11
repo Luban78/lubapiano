@@ -447,7 +447,9 @@ function zacniCasSouhry(poradi,cas){
   zastavCasSouhry();
   const p=typeof parametryCasovaneSouhry==="function"?parametryCasovaneSouhry(tempoSouhry()):{tempo:60,krok:500,tolerance:200};
   const stav={...p,od:poradi,zacatek:cas,konec:Math.min(cviceni.length,Math.floor(poradi/8)*8+8),dalsiTik:poradi+2,timer:null};
-  casSouhry=stav;zahrajKlikRytmu(poradi%8===0);
+  casSouhry=stav;
+  if(typeof zapisDebug==="function"&&typeof zvukovyKontext!=="undefined")zapisDebug("SOUHRA AUDIO","První souzvuk · "+(zvukovyKontext?.state||"bez kontextu")+" · zvuk "+(zvukZapnuty?"ON":"OFF"));
+  zahrajKlikRytmu(poradi%8===0);
   stav.timer=setInterval(()=>{
     if(casSouhry!==stav)return;
     if(!bezi||hotovo||aktualniObrazovka!=="play"||index>=stav.konec){zastavCasSouhry();return;}
@@ -1255,7 +1257,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.190";
+const DEBUG_VERZE = "0.1.8.191";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -7276,6 +7278,19 @@ function znovuCviceni(){
   nastavPanelSoustredeni(false,false);
   spustCviceni();
 }
+function pripravZvukSouhry(){
+  if(typeof jeCasovanaSouhra!=="function"||!jeCasovanaSouhra())return;
+  if(!zvukZapnuty){if(typeof zapisDebug==="function")zapisDebug("SOUHRA AUDIO","Zvuk vypnutý");return;}
+  try{
+    const ctx=ziskejZvukovyKontext();if(!ctx)return;
+    if(typeof zapisDebug==="function")zapisDebug("SOUHRA AUDIO","Start tlačítkem · "+ctx.state);
+    if(ctx.state!=="running"&&ctx.state!=="closed"){
+      // Resume musí být voláno přímo v uživatelském klepnutí, ne v MIDI události.
+      void Promise.resolve(ctx.resume()).then(()=>{if(typeof zapisDebug==="function")zapisDebug("SOUHRA AUDIO","Po odemčení · "+ctx.state);}).catch(e=>{if(typeof zapisDebug==="function")zapisDebug("SOUHRA AUDIO","Odemčení selhalo · "+(e.message||e));});
+    }
+    zahrajKlikRytmu(true); // kontrolní klik; časování začíná až prvním souzvukem
+  }catch(e){if(typeof zapisDebug==="function")zapisDebug("SOUHRA AUDIO","Chyba · "+(e.message||e));}
+}
 function spustCviceni() {
   if (typeof jeRytmickaLekce === "function" && jeRytmickaLekce()) { spustRytmus("run"); return; }
   if (hotovo) pripravCviceni();
@@ -7284,6 +7299,7 @@ function spustCviceni() {
     if (!bezi && rucnePozastaveno) { pauza(); return; }
     return;
   }
+  if(typeof pripravZvukSouhry==="function")pripravZvukSouhry();
   spusteno = true;
   if(typeof zacniPokusUcitel==="function")zacniPokusUcitel();
   if (jeKompaktniDisplej(window.innerWidth, window.innerHeight) && !soustredeniRucne) nastavSoustredeni(true);
@@ -7295,7 +7311,7 @@ function spustCviceni() {
   if(typeof ucitelPripravenaNota==="function")ucitelPripravenaNota();
   if(typeof debugCteni==="function")debugCteni("START",null,null,"tempo="+volba.tempo+" klíč="+volba.clef+" čas="+(typeof casovyTrenink!=="undefined"&&casovyTrenink?casovyTrenink.celkem/60000+" min":"pevný počet"));
   if(typeof spustCasovyTrenink==="function")spustCasovyTrenink();
-  zpetnaVazba(cviceni[0]?.rytmusRukou?"RAZ – stiskni oba první tóny, čtvrťovou drž.":cviceni[0]?.drzeni?"Stiskni oba první tóny, dlouhý drž.":typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz()?"Přečti noty a vyber odpověď.":volba.mode === "moving" ? "Jedeme! Očima sleduj noty, které přicházejí. 🎹" : "Hraj první zvýrazněnou notu. 🎹");
+  zpetnaVazba(cviceni[0]?.metronomRukou?(typeof zvukZapnuty!=="undefined"&&!zvukZapnuty?"Zvuk je vypnutý – zapni Piano v nastavení.":"Kontrolní klik. První souzvuk spustí metronom."):cviceni[0]?.rytmusRukou?"RAZ – stiskni oba první tóny, čtvrťovou drž.":cviceni[0]?.drzeni?"Stiskni oba první tóny, dlouhý drž.":typeof jeHarmonickyKviz==="function"&&jeHarmonickyKviz()?"Přečti noty a vyber odpověď.":volba.mode === "moving" ? "Jedeme! Očima sleduj noty, které přicházejí. 🎹" : "Hraj první zvýrazněnou notu. 🎹");
   if (volba.mode === "moving") spustAnimaci();
   if(typeof otoceniDvojicPredHrou==="function")otoceniDvojicPredHrou();
 }
