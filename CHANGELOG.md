@@ -1,3 +1,7 @@
+## 0.1.8.196 – zvuk přímo z MIDI piana
+
+- Volitelný uložený výstup MIDI piano místo Web Audio; přednastavený zůstává tablet/mobil. Ukázky, virtuální klaviatura, metronom a přehrávání zápisníku používají společné MIDI tóny s uvolněním a bezpečnostní pojistkou. Metronom hraje krátké vysoké tóny; barvu a hlasitost výsledného zvuku určuje nástroj. Zastavení uvolní pouze vlastní tóny aplikace. Při nepřipojeném či nejednoznačném portu se MIDI výstup nepoužije. Test Web Audio zůstává nezávislý na výběru výstupu.
+
 ## 0.1.8.195 – diagnostika přímého MIDI výstupu
 
 - V nastavení zvuku nový ruční test MIDI výstupu: po připojení piana odešle E4 na kanálu 1 a naplánuje uvolnění po 450 ms. Nepoužívá Web Audio ani USB audio. Uvádí dostupnost a identitu výstupu; při nejednoznačném výběru nic neodesílá. Běžné přehrávání a hodnocení beze změny.
