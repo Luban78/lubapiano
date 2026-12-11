@@ -431,11 +431,22 @@ function posudCasSouhry(cas,stav,poradi){
   const odchylka=cas-(stav.zacatek+(poradi-stav.od)*(stav.krok??500));
   return {ok:Math.abs(odchylka)<=(stav.tolerance??200),odchylka};
 }
+function zobrazPulsSouhry(stav=null,cas=0){
+  if(typeof document==="undefined")return;
+  const el=document.getElementById("souhraPulse");if(!el)return;
+  const krok=stav?Math.max(0,Math.floor((cas-stav.zacatek)/stav.krok)):0;
+  const poradi=stav?Math.min(stav.konec-1,stav.od+krok):0;
+  const text=stav?String(Math.floor((poradi%8)/2)+1)+(poradi%2?" +":""):"—";
+  if(el.textContent!==text)el.textContent=text;
+  el.style.setProperty("--souhra-pulse",stav?String(Math.max(0,Math.min(1,1-((cas-stav.zacatek)/stav.krok-krok)))):"0");
+}
 function zastavCasSouhry(){
   if(casSouhry?.timer!=null)clearInterval(casSouhry.timer);
   casSouhry=null;
+  if(typeof zobrazPulsSouhry==="function")zobrazPulsSouhry();
 }
 function chybaCasSouhry(text){
+  if(typeof debugCteni==="function")debugCteni("SOUHRA RYTMUS",null,null,text);
   zastavCasSouhry();
   const n=cviceni[index];if(!n?.metronomRukou)return;
   const d=n.drzeni;cviceni[d.od].stav="bad";
@@ -450,10 +461,12 @@ function zacniCasSouhry(poradi,cas){
   casSouhry=stav;
   if(typeof zapisDebug==="function"&&typeof zvukovyKontext!=="undefined")zapisDebug("SOUHRA AUDIO","První souzvuk · "+(zvukovyKontext?.state||"bez kontextu")+" · zvuk "+(zvukZapnuty?"ON":"OFF"));
   zahrajKlikRytmu(poradi%8===0);
+  if(typeof zobrazPulsSouhry==="function")zobrazPulsSouhry(stav,cas);
   stav.timer=setInterval(()=>{
     if(casSouhry!==stav)return;
     if(!bezi||hotovo||aktualniObrazovka!=="play"||index>=stav.konec){zastavCasSouhry();return;}
     const ted=performance.now();
+    if(typeof zobrazPulsSouhry==="function")zobrazPulsSouhry(stav,ted);
     if(stav.dalsiTik<stav.konec&&ted>=stav.zacatek+(stav.dalsiTik-stav.od)*stav.krok){zahrajKlikRytmu(false);stav.dalsiTik+=2;}
     if(ted>stav.zacatek+(index-stav.od)*stav.krok+stav.tolerance)chybaCasSouhry("Pozdě – nota nebo souzvuk chybí");
   },15);
@@ -1257,7 +1270,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.191";
+const DEBUG_VERZE = "0.1.8.192";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -7088,6 +7101,7 @@ function pripravCviceni() {
   RYTMUS_TEMPO = tempoRytmuProLekci();
   const osminy = typeof jeLekceOsminova === "function" && jeLekceOsminova();
   ui.shell.classList.toggle("independent-hands-mode",Boolean(cviceni[0]?.drzeni));
+  ui.shell.classList.toggle("timed-hands-mode",Boolean(cviceni[0]?.metronomRukou));
   ui.shell.classList.toggle("free-bars-mode",!akademieAktivni&&volba.mode==="bars"||typeof jeLekceDvojic==="function"&&jeLekceDvojic());
   if(!akademieAktivni&&volba.mode==="bars"){ui.modeCaption.textContent="Pevné takty · 4/4";ui.instructions.textContent="Čti zleva doprava. Správný tón tě posune na další notu, osnova stojí až do konce skupiny taktů.";}
   ui.shell.classList.toggle("rhythm-mode", rytmus);
@@ -7444,7 +7458,7 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
     if(trojice&&!identifikator.startsWith("midi:")){zpetnaVazba("Pro více než dva tóny použij připojené MIDI piano.");return;}
     const drzene=dvojice?new Set([...Array.from(midiAktivni,id=>"midi:"+id),...dotykDvojiceAktivni]):null;
     const predchoziDrzeni=nota.drzeni&&nota.dobaDrzeni===0?cviceni[index-1]?.drzeni:null;
-    if(predchoziDrzeni&&(drzene.has(predchoziDrzeni.id)||(!identifikator.startsWith("midi:")&&drzene.has(predchoziDrzeni.pohyb)))){zpetnaVazba(nota.rytmusRukou?"Nejdřív uvolni oba tóny předchozí doby.":"Nejdřív uvolni oba tóny předchozího taktu.");return;}
+    if(predchoziDrzeni&&!(nota.rytmusRukou&&identifikator.startsWith("midi:"))&&(drzene.has(predchoziDrzeni.id)||(!identifikator.startsWith("midi:")&&drzene.has(predchoziDrzeni.pohyb)))){zpetnaVazba(nota.rytmusRukou?"Nejdřív uvolni oba tóny předchozí doby.":"Nejdřív uvolni oba tóny předchozího taktu.");return;}
     const stavParu=nota.drzeni?odpovedNaNezavislost(nota,midi,identifikator,drzene):trojice?odpovedNaTrojici(nota,midi,identifikator,drzene):dvojice?odpovedNaDvojici(nota,midi,identifikator,drzene):odpovedNaPar(nota,midi,identifikator,midiAktivni);
     if(stavParu==="restart"){obnovDrzeniSouhry();return;}
     if(nota.drzeni&&stavParu==="wait"){if(typeof debugCteni==="function")debugCteni("DRŽENÍ ČEKÁ",midi,casStisku,nota.drzeni.id?"dlouhý tón držen":"čeká dlouhý tón");zpetnaVazba(nota.drzeni.id?"Dlouhý tón drž dál. Zahraj krátkou notu.":nota.drzeni.cekajici?"Přidej dlouhý tón a drž jej.":"Stiskni a drž celou notu.");posunNot();return;}
@@ -7453,7 +7467,8 @@ function odpovez(midi, jenNazev = false, identifikator = `klavesa:${midi}`, casS
   }
   if(spravne&&nota.metronomRukou){
     const cas=casStisku??performance.now(),v=posudCasSouhry(cas,casSouhry,index);
-    if(!v.ok){chybaCasSouhry(v.odchylka<0?"Příliš brzy":"Příliš pozdě");return;}
+    if(typeof debugCteni==="function")debugCteni("SOUHRA ČAS",midi,cas,"odchylka "+Math.round(v.odchylka)+" ms · tolerance ±"+(casSouhry?.tolerance??parametryCasovaneSouhry(tempoSouhry()).tolerance)+" ms · "+(v.ok?"OK":"MIMO"));
+    if(!v.ok){chybaCasSouhry((v.odchylka<0?"Příliš brzy":"Příliš pozdě")+" ("+Math.round(Math.abs(v.odchylka))+" ms)");return;}
     if(!casSouhry){if(nota.dobaDrzeni!==0){chybaCasSouhry("Začni znovu souzvukem");return;}zacniCasSouhry(index,cas);}
   }
   if(typeof debugCteni==="function")debugCteni("VÝSLEDEK",midi,casStisku,spravne?"OK":"CHYBA");

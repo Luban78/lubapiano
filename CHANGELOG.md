@@ -1,3 +1,7 @@
+## 0.1.8.192 – plynulé MIDI přechody a vizuální metronom
+
+- V rytmické souhře MIDI nový správný souzvuk může začít i při krátkém překrytí předchozí čtvrťové, jejíž povinné držení už bylo splněno. Dřívější uvolnění před druhou osminou zůstává chybou. Čerstvé Note On obou nových tónů je stále nutné. Lekce 5 má vizuální puls doby a druhé osminy, přesné časové odchylky v Debug Hubu. Tempo a tolerance zachovány.
+
 ## 0.1.8.191 – zvuk metronomu souhry
 
 - Lekce 5 odemyká Web Audio přímo při klepnutí na Začít procvičování, stejně jako MIDI zápisník. Kontrolní klik ještě před hrou, první souzvuk nadále spouští vlastní měření. Debug Hub uvádí stav zvuku při spuštění a prvním souzvuku. Fyzické směrování zvuku do sluchátek zůstává na Androidu a připojeném zařízení.

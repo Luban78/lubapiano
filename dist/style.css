@@ -3669,3 +3669,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .settings-overlay.lesson-settings-only #teacherManualFields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;}
  .settings-overlay.lesson-settings-only #teacherManualFields > :last-child{grid-column:1/-1;}
 }
+
+/* 0.1.8.192 – vizuální puls souhry, stálá velikost mimo osnovu */
+.souhra-pulse{display:none;}
+.app-shell[data-screen="play"].timed-hands-mode .souhra-pulse{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;flex:0 0 42px;height:30px;border:1px solid #65deeb;border-radius:8px;color:#eaf9fb;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+.souhra-pulse::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(101,222,235,.35);transform:scaleX(var(--souhra-pulse,0));transform-origin:left;}
