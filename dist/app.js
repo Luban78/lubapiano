@@ -198,6 +198,8 @@ const ui = {
   inputCard: document.getElementById("inputCard"),
   practiceTitle: document.getElementById("practiceTitle"),
   academyPanel: document.getElementById("academyPanel"),
+  academyFilterNav: document.getElementById("academyFilterNav"),
+  academyFilterHost: document.getElementById("academyFilterHost"),
   scalesPanel: document.getElementById("scalesPanel"),
   academyLessons: document.getElementById("academyLessons"),
   academyCards: document.getElementById("academyCards"),
@@ -1174,7 +1176,7 @@ let potvrdilUkonceni = false;
 let orientationToastCasovac = null;
 let zvukZapnuty = nactiZvuk();
 let zvukovyKontext = null;
-const DEBUG_VERZE = "0.1.8.184";
+const DEBUG_VERZE = "0.1.8.185";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -8008,6 +8010,16 @@ function vykresliStatistiky(){
   }
   LubaStatistiky.vykresli(ui.statsPanel,ucitelData,statistikyProfil,statistikyRezim,statistikyObdobi,nazevNoty);
 }
+function presunFiltryAkademie(obrazovka=aktualniObrazovka){
+  const nav=ui.academyFilterNav,host=ui.academyFilterHost,panel=ui.academyPanel;
+  if(!nav||!host||!panel)return;
+  const nahore=obrazovka==="academy"&&typeof window!=="undefined"&&
+    Boolean(window.matchMedia?.("(orientation: landscape) and (min-width: 600px)")?.matches);
+  const cil=nahore?host:panel;
+  if(nav.parentElement!==cil)cil.append(nav);
+  host.hidden=!nahore;
+}
+
 function zobrazObrazovku(obrazovka,studovna="stupnice") {
   if (!OBRAZOVKY.includes(obrazovka)) return;
   if(obrazovka!=="lesson"&&typeof zastavDoprovodUkazku==="function")zastavDoprovodUkazku();
@@ -8029,6 +8041,7 @@ function zobrazObrazovku(obrazovka,studovna="stupnice") {
   aktualniObrazovka = obrazovka;
   if(typeof aktualizujVolnyPedal==="function")aktualizujVolnyPedal();
   ui.shell.dataset.screen = obrazovka;
+  if(typeof presunFiltryAkademie==="function")presunFiltryAkademie(obrazovka);
   for (const [jmeno, uzly] of Object.entries({
     home: [ui.homePanel], academy: [ui.academyPanel], lesson: [ui.lessonPanel],
     free: [ui.freePanel], play: [ui.practiceArea, ui.inputCard], progress: [ui.progressPanel],
@@ -8585,6 +8598,7 @@ function pripravOvladani() {
     pozorovatelKlidu.observe(ui.svg);
   }
   window.addEventListener("resize", () => {
+    if(aktualniObrazovka==="academy")presunFiltryAkademie();
     if(aktualniObrazovka==="academy"&&ui.academyCards&&ui.academyCards.hidden===window.matchMedia("(orientation: landscape)").matches){
       vykresliSeznamLekci({resetDetail:true});
       ui.academyLessons.querySelector(".academy-chapter.is-open > .academy-chapter-toggle")?.scrollIntoView?.({block:"nearest",inline:"nearest"});

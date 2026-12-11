@@ -3565,3 +3565,40 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  }
  .app-shell[data-screen="lesson"] #lessonPanel > .lesson-actions-row #lessonExam[hidden]{display:none!important;}
 }
+
+
+/* 0.1.8.185 – LubaDesign: filtry Akademie v horní liště pouze na šířku.
+   Přesouvá se jediná existující navigace, v portrait zůstává původní patička. */
+.academy-filter-host[hidden]{display:none!important;}
+@media (orientation:landscape) and (min-width:600px){
+ .app-shell[data-screen="academy"] .topbar{gap:clamp(5px,1vw,12px);}
+ .app-shell[data-screen="academy"] .topbar > .page-heading{
+   flex:0 1 auto;min-width:0;font-size:clamp(15px,2.1vw,21px);
+ }
+ .app-shell[data-screen="academy"] .topbar > .page-back,
+ .app-shell[data-screen="academy"] .topbar > .top-actions{flex:0 0 auto;}
+ .app-shell[data-screen="academy"] .academy-filter-host:not([hidden]){
+   flex:1 1 0;min-width:0;display:flex;justify-content:center;align-items:center;
+ }
+ .app-shell[data-screen="academy"] .academy-filter-host .academy-footer{
+   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+   flex:1 1 auto;min-width:0;max-width:560px;margin:0;
+ }
+ .app-shell[data-screen="academy"] .academy-filter-host .academy-footer button{
+   min-width:0;min-height:36px;display:flex;align-items:center;justify-content:center;gap:4px;
+   padding:5px 4px;font-size:clamp(11px,1.45vw,14px);white-space:nowrap;
+   border:1px solid #406e79;border-radius:10px;background:#103643;color:#e7f2f4;
+ }
+ .app-shell[data-screen="academy"] .academy-filter-host .academy-footer button>span{font-size:16px;line-height:1;}
+ .app-shell[data-screen="academy"] .academy-filter-host .academy-footer button[aria-pressed="true"]{
+   background:#73cbd1;border-color:#97dce0;color:#092e38;
+ }
+ .app-shell[data-screen="academy"] #academyPanel.academy-redesign .academy-workspace{flex:1 1 0;min-height:0;}
+}
+@media (orientation:landscape) and (min-width:600px) and (max-width:740px){
+ .app-shell[data-screen="academy"] .academy-filter-host .academy-footer{gap:3px;}
+ .app-shell[data-screen="academy"] .academy-filter-host .academy-footer button{font-size:11px;gap:3px;padding:4px 2px;}
+ .app-shell[data-screen="academy"] .academy-filter-host .academy-footer button>span{font-size:13px;}
+ .app-shell[data-screen="academy"] #rotateLabel{display:none;}
+ .app-shell[data-screen="academy"] .topbar > .page-heading{font-size:14px;}
+}

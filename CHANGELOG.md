@@ -1,3 +1,7 @@
+## 0.1.8.185 – Akademie na šířku podle LubaDesignu
+
+- Vše, Uloženo, Slabiny a Nastavení se přesouvají jako jediná existující navigace do horní lišty na šířku od 600 CSS px. Při otočení na výšku nebo odchodu z Akademie se vrací zpět do původního panelu. Zachovány obsluhy, aktivní filtr, nezávislé posouvání kapitol a lekcí, barvy a pokrok. Na úzkých landscape displejích pod 600 CSS px zůstává bezpečná spodní navigace; do 740 CSS px má přepínač orientace pouze ikonu. Herní logika beze změny.
+
 ## 0.1.8.184 – obrazovka před lekcí podle LubaDesignu
 
 - V landscape od 600 CSS px je název lekce v horní liště u všech lekcí, Učitel a Trenér získají místo po původním titulku. Souhra: osnova vlevo (cca 38 %), zařízení a posuvný výklad vpravo, stav tréninku a poslech pod osnovou vedle sebe. Zachován vzhled Ocean, stávající funkce tlačítek i pravidla dostupnosti zkoušky; na výšku beze změny. Herní logika a pokrok beze změny.
