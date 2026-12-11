@@ -1,3 +1,7 @@
+## 0.1.8.194 – diagnostika zvukového výstupu
+
+- V nastavení zvuku lze ručně obnovit Web Audio a přehrát kontrolní klik a syntetický tón, nebo přehrát vzorek E4 samostatně přes HTMLAudio. Debug Hub uvádí stav zvuku, posun hodin kontextu a výsledky testů. Diagnostika nemaže data ani nemění běžnou MIDI logiku. Fyzický výstup ověřuje uživatel.
+
 ## 0.1.8.193 – snadnější souhra s metronomem a BPM
 
 - Lekce 5 začíná dobrovolnou přípravou: obě ruce hrají čtvrťové, jeden souzvuk na každý klik. Původní osminové režimy zůstávají. Vizuální metronom počítá 1–4, tempo platí pro trénink i poslech. Opravená obsluha tlačítek BPM, která dříve odmítala souhru. Již získaný postup se nemění.
