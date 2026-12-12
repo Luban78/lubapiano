@@ -1,3 +1,7 @@
+## 0.1.8.197 – první skutečná skladba
+
+- Akademie → Skutečné skladby → J. S. Bach, Preludium C dur BWV 846, takty 1–4. Pevná posloupnost originálních nástupů, výukový zápis v jedné osnově s označením rukou. Čtení hodnotí pouze MIDI výšku bez času a metronomu; rytmus přidává odpočet a čas nástupů, 15–60 BPM. Poslech a opakování jednotlivých taktů; původní délky souběžných hlasů se zatím nezobrazují ani nehodnotí. Samostatná studovna bez změny pokroku Akademie.
+
 ## 0.1.8.196 – zvuk přímo z MIDI piana
 
 - Volitelný uložený výstup MIDI piano místo Web Audio; přednastavený zůstává tablet/mobil. Ukázky, virtuální klaviatura, metronom a přehrávání zápisníku používají společné MIDI tóny s uvolněním a bezpečnostní pojistkou. Metronom hraje krátké vysoké tóny; barvu a hlasitost výsledného zvuku určuje nástroj. Zastavení uvolní pouze vlastní tóny aplikace. Při nepřipojeném či nejednoznačném portu se MIDI výstup nepoužije. Test Web Audio zůstává nezávislý na výběru výstupu.
