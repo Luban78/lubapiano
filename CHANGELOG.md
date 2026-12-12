@@ -1,3 +1,7 @@
+## 0.1.8.204 – Beethoven: Moonlight, I. Adagio sostenuto
+
+- Celých 69 taktů z MusicXML MuseTrainer/library, Sonate_No._14_Moonlight_1st_Movement.mxl (public domain, zdroj MuseScore ClassicMan 55352, blob 0cb13c413c31ec698607cef102a3ed9058ab1814). 1183 zapsaných tónů, ligatury sloučené pro přehrávání, 823 skupin nástupů. Stejná studovna a ovládání jako Bach, vícehlasé souzvuky, původní výšky a rytmické hodnoty, čtyři křížky, trámce, trioly, základní posuvky, pomlky a ligatury. Výukový SVG přepis, zatím ne kompletní grafická reprodukce všech výrazových značek (slury, dynamické klíny, pedál apod.) ani hodnocení držení/dynamiky. Offline data v samostatném souboru.
+
 ## 0.1.8.203 – volnější čtení v pohybu a rychlost přejezdu
 
 - Čtení v pohybu bez metronomu: přijímá očekávaný tón až dva rozestupy před čtecí čárou a jeden a půl za ní. Příliš vzdálený předčasný tón nepočítá jako chybu; po projetí toleranční zóny se nota zaznamená jako vynechaná. Přesná rytmická zkouška beze změny. Klidné čtení má uloženou volbu přejezdu 160/320/500/800/1200 ms, výchozí 500 ms. Žádné změny partitury ani rozložení obrazovky.
