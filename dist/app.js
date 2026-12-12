@@ -1280,7 +1280,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.202";
+const DEBUG_VERZE = "0.1.8.203";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -8549,7 +8549,13 @@ function vytvorStudovnuBach(){
   const motion=el("button","segment","Posuv: po notě");tabs.append(read,rhythm,motion);
   const controls=el("div","song-controls song-navigation"),prev=el("button","secondary-button","‹"),next=el("button","secondary-button","›"),number=el("strong","","Takt 1 / 35"),tempo=document.createElement("select"),tempoLabel=el("label","song-tempo","Tempo ");
   for(const bpm of [5,10,15,20,25,30,35,40,50,60,70,80,90]){const opt=el("option","",bpm+" BPM");opt.value=bpm;tempo.append(opt);}
-  tempo.value="30";tempoLabel.append(tempo);controls.append(prev,number,next,tempoLabel);
+  tempo.value="30";tempoLabel.append(tempo);
+  const prejezd=document.createElement("select"),prejezdLabel=el("label","song-tempo","Přejezd ");
+  prejezd.setAttribute("aria-label","Rychlost posuvu po notě");
+  for(const ms of [160,320,500,800,1200]){const opt=el("option","",ms+" ms");opt.value=String(ms);prejezd.append(opt);}
+  prejezd.value="500";
+  try{const ulozeno=localStorage.getItem("lubapiano-song-slide-ms");if(["160","320","500","800","1200"].includes(ulozeno))prejezd.value=ulozeno;}catch{}
+  prejezdLabel.append(prejezd);controls.append(prev,number,next,tempoLabel,prejezdLabel);
   const jump=document.createElement("select");jump.setAttribute("aria-label","Přejít na takt");
   for(let i=0;i<takty.length;i++){const o=el("option","","Takt "+(i+1));o.value=String(i);jump.append(o);}controls.append(jump);
   const scoreCard=el("div","score-card"),topline=el("div","score-topline"),caption=el("span","","Noty čekají na odpověď");
@@ -8566,8 +8572,13 @@ function vytvorStudovnuBach(){
   const celkem=takty.reduce((n,t)=>n+t.length,0);
   let spravne=0,chybne=0,vynechane=0,navic=0;
   const casovany=()=>moving||mode==="rhythm";
-  const tolerance=()=>mode==="rhythm"?Math.min(450,step()*.4):step()*.5;
-  const oknoAkordu=()=>Math.max(250,Math.min(700,step()));
+  const tolerance=()=>Math.min(450,step()*.4);
+  // Čtení v pohybu není rytmická zkouška: dva rozestupy před čárou,
+  // jeden a půl za ní. Nadále se hlídá pořadí tónů.
+  const predstih=()=>mode==="rhythm"?tolerance():step()*2;
+  const zpozdeni=()=>mode==="rhythm"?tolerance():step()*1.5;
+  const oknoAkordu=()=>mode==="rhythm"?Math.max(250,Math.min(700,step())):step()*1.5;
+  const delkaPrejezdu=()=>mode==="rhythm"?Math.min(160,step()*.7):Number(prejezd.value)||500;
   const step=()=>60000/bpm/4;
   function stop(){
     ++seq;clearInterval(timer);timer=null;active=false;demo=false;
@@ -8616,7 +8627,7 @@ function vytvorStudovnuBach(){
     raf=null;if(!geom||!box.isConnected||paused)return;
     const continuous=demo||(active&&moving);
     if(continuous){const units=Math.max(0,Math.min((34-od)*16,(now-begin)/step()));applyPos((od*16+units)*geom.gap);}
-    else{const t=Math.max(0,Math.min(1,(now-animStart)/160));applyPos(animFrom+(targetPos-animFrom)*(1-Math.pow(1-t,3)));}
+    else{const t=Math.max(0,Math.min(1,(now-animStart)/delkaPrejezdu()));applyPos(animFrom+(targetPos-animFrom)*(1-Math.pow(1-t,3)));}
     visibleBars();if(continuous||Math.abs(actualPos-targetPos)>.1)raf=requestAnimationFrame(frame);
   }
   function posun(snap=false){
@@ -8637,7 +8648,7 @@ function vytvorStudovnuBach(){
     number.textContent="Takt "+(bar+1)+" / "+takty.length;
     read.setAttribute("aria-pressed",String(mode==="read"));rhythm.setAttribute("aria-pressed",String(mode==="rhythm"));
     motion.textContent=moving?"Posuv: pohyb":"Posuv: po notě";motion.disabled=false;motion.setAttribute("aria-pressed",String(moving));
-    prev.disabled=bar===0;next.disabled=bar===takty.length-1;tempoLabel.hidden=!casovany()&&!demo;
+    prev.disabled=bar===0;next.disabled=bar===takty.length-1;tempoLabel.hidden=!casovany()&&!demo;prejezdLabel.hidden=moving||mode==="rhythm"||demo;
     caption.textContent=moving?"Noty přijíždějí zprava":mode==="read"?"Noty čekají na odpověď":"Rytmus · posuv po notě";
     const p=Math.min(celkem,bar*16+index);progress.textContent=p+" / "+celkem+" not";fill.style.width=(100*p/celkem)+"%";
   }
@@ -8658,7 +8669,7 @@ function vytvorStudovnuBach(){
   function dozenZmeskane(now){
     if(!casovany())return;
     let changed=false;
-    while(active&&now>cilNoty()+(bar===34?oknoAkordu():tolerance())){
+    while(active&&now>cilNoty()+(bar===34?oknoAkordu():zpozdeni())){
       changed=true;
       if(bar===34){
         for(let i=0;i<takty[bar].length;i++)if(!chord.has(i)){marks[bar][i]="bad";vynechane++;}
@@ -8696,11 +8707,11 @@ function vytvorStudovnuBach(){
   function receive(midi){
     if(!active||paused||demo||index>=takty[bar].length)return;
     const now=performance.now(),timed=casovany();
-    if(timed&&now<begin-tolerance())return;
+    if(timed&&now<begin-(mode==="rhythm"?tolerance():0))return;
     if(timed)dozenZmeskane(now);
     if(!active)return;
-    const cil=cilNoty(),tol=tolerance();
-    if(timed&&now<cil-tol){navic++;status.textContent="Tón mimo čtecí čáru · pokračuj.";return;}
+    const cil=cilNoty();
+    if(timed&&now<cil-predstih()){if(mode==="rhythm"){navic++;status.textContent="Tón mimo čtecí čáru · pokračuj.";}else status.textContent="Další nota je ještě příliš daleko. Počkej na ni.";return;}
     if(bar===34){
       const i=takty[bar].indexOf(midi);
       if(i<0){navic++;status.textContent="Nesprávný tón akordu · pokračuj.";return;}
@@ -8747,7 +8758,8 @@ function vytvorStudovnuBach(){
   motion.onclick=()=>{moving=!moving;reset(moving?"Plynulý pohyb · nastav tempo a začni.":"Posuv po notě.");};
   prev.onclick=()=>change(bar-1);next.onclick=()=>change(bar+1);jump.onchange=()=>change(Number(jump.value));start.onclick=beginPractice;
   pause.onclick=()=>{if(!active)return;paused=!paused;if(paused){pauseAt=performance.now();if(raf!==null){cancelAnimationFrame(raf);raf=null;}pause.textContent="Pokračovat";status.textContent="Pauza.";}else{if(casovany())begin+=performance.now()-pauseAt;pause.textContent="Pauza";status.textContent="Pokračuj.";posun();}};
-  repeat.onclick=beginPractice;listen.onclick=playDemo;tempo.onchange=()=>reset("Tempo změněno. Stiskni Zkusit.");
+  repeat.onclick=beginPractice;listen.onclick=playDemo;tempo.onchange=()=>reset("Tempo změněno. Stiskni Začít cvičení.");
+  prejezd.onchange=()=>{try{localStorage.setItem("lubapiano-song-slide-ms",prejezd.value);}catch{}if(!active&&!demo)status.textContent="Přejezd: "+prejezd.value+" ms. Nastavení uloženo.";};
   box.prijmiMidiStudovny=receive;box.ukonciStudovnu=()=>{stop();};box.zpetZeTreninku=()=>{if(!active&&!demo)return false;reset("Trénink zastaven.");return true;};
   box.obnovRozmerySkladby=()=>{layout();};
   if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>layout());observer.observe(wrap);}

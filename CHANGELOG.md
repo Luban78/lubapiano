@@ -1,3 +1,7 @@
+## 0.1.8.203 – volnější čtení v pohybu a rychlost přejezdu
+
+- Čtení v pohybu bez metronomu: přijímá očekávaný tón až dva rozestupy před čtecí čárou a jeden a půl za ní. Příliš vzdálený předčasný tón nepočítá jako chybu; po projetí toleranční zóny se nota zaznamená jako vynechaná. Přesná rytmická zkouška beze změny. Klidné čtení má uloženou volbu přejezdu 160/320/500/800/1200 ms, výchozí 500 ms. Žádné změny partitury ani rozložení obrazovky.
+
 ## 0.1.8.202 – plynulý trénink skladeb a výsledky
 
 - Klid/pohyb nezávisle na kontrole rytmu; tempo 5–90 BPM. Čtení v pohybu bez metronomu, dvě sekundy přípravy. Časované režimy nezastavují při chybě ani vynechané notě, zaznamenávají chyby a pokračují přes takty až do konce. Výsledky: správné, chybné, vynechané, nadbytečné stisky a úspěšnost. Klidné čtení stále čeká na správnou notu. Rozložení a data skladby beze změny.
