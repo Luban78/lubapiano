@@ -1280,7 +1280,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.204";
+const DEBUG_VERZE = "0.1.8.205";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -3130,6 +3130,11 @@ function vytvorObsahKapitoly(kapitola,dostupne,priprava) {
   obsah.append(mrizka);return obsah;
 }
 
+function mobilniMenuet(){
+  // Petzold BWV Anh.114, melody from jeandeaual/lilypond-piano-bwvanh114-115.
+  // Single voice, no ornaments, no repeats, original melodic pitches.
+  return [{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":74,"m":74,"id":0,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":1,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":2,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":3,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":72,"id":4,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":74,"d":4,"id":0}]},{"t":4,"notes":[{"m":67,"d":2,"id":1}]},{"t":6,"notes":[{"m":69,"d":2,"id":2}]},{"t":8,"notes":[{"m":71,"d":2,"id":3}]},{"t":10,"notes":[{"m":72,"d":2,"id":4}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":74,"m":74,"id":5,"play":4},{"t":4,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":6,"play":4},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":7,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":74,"d":4,"id":5}]},{"t":4,"notes":[{"m":67,"d":4,"id":6}]},{"t":8,"notes":[{"m":67,"d":4,"id":7}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":76,"m":76,"id":8,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":72,"id":9,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":74,"m":74,"id":10,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":76,"m":76,"id":11,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":77,"m":78,"id":12,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":76,"d":4,"id":8}]},{"t":4,"notes":[{"m":72,"d":2,"id":9}]},{"t":6,"notes":[{"m":74,"d":2,"id":10}]},{"t":8,"notes":[{"m":76,"d":2,"id":11}]},{"t":10,"notes":[{"m":78,"d":2,"id":12}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":79,"m":79,"id":13,"play":4},{"t":4,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":14,"play":4},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":15,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":79,"d":4,"id":13}]},{"t":4,"notes":[{"m":67,"d":4,"id":14}]},{"t":8,"notes":[{"m":67,"d":4,"id":15}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":72,"m":72,"id":16,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":74,"m":74,"id":17,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":72,"id":18,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":19,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":20,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":72,"d":4,"id":16}]},{"t":4,"notes":[{"m":74,"d":2,"id":17}]},{"t":6,"notes":[{"m":72,"d":2,"id":18}]},{"t":8,"notes":[{"m":71,"d":2,"id":19}]},{"t":10,"notes":[{"m":69,"d":2,"id":20}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":71,"m":71,"id":21,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":72,"id":22,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":23,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":24,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":25,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":71,"d":4,"id":21}]},{"t":4,"notes":[{"m":72,"d":2,"id":22}]},{"t":6,"notes":[{"m":71,"d":2,"id":23}]},{"t":8,"notes":[{"m":69,"d":2,"id":24}]},{"t":10,"notes":[{"m":67,"d":2,"id":25}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":65,"m":66,"id":26,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":27,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":28,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":29,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":30,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":66,"d":4,"id":26}]},{"t":4,"notes":[{"m":67,"d":2,"id":27}]},{"t":6,"notes":[{"m":69,"d":2,"id":28}]},{"t":8,"notes":[{"m":71,"d":2,"id":29}]},{"t":10,"notes":[{"m":67,"d":2,"id":30}]}]},{"notes":[{"t":0,"d":12,"s":0,"v":1,"k":"half","c":"G","u":true,"y":69,"m":69,"id":31,"play":12,"dot":1}],"dirs":[],"events":[{"t":0,"notes":[{"m":69,"d":12,"id":31}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":74,"m":74,"id":32,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":33,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":34,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":35,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":72,"id":36,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":74,"d":4,"id":32}]},{"t":4,"notes":[{"m":67,"d":2,"id":33}]},{"t":6,"notes":[{"m":69,"d":2,"id":34}]},{"t":8,"notes":[{"m":71,"d":2,"id":35}]},{"t":10,"notes":[{"m":72,"d":2,"id":36}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":74,"m":74,"id":37,"play":4},{"t":4,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":38,"play":4},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":39,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":74,"d":4,"id":37}]},{"t":4,"notes":[{"m":67,"d":4,"id":38}]},{"t":8,"notes":[{"m":67,"d":4,"id":39}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":76,"m":76,"id":40,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":72,"id":41,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":74,"m":74,"id":42,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":76,"m":76,"id":43,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":77,"m":78,"id":44,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":76,"d":4,"id":40}]},{"t":4,"notes":[{"m":72,"d":2,"id":41}]},{"t":6,"notes":[{"m":74,"d":2,"id":42}]},{"t":8,"notes":[{"m":76,"d":2,"id":43}]},{"t":10,"notes":[{"m":78,"d":2,"id":44}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":79,"m":79,"id":45,"play":4},{"t":4,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":46,"play":4},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":47,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":79,"d":4,"id":45}]},{"t":4,"notes":[{"m":67,"d":4,"id":46}]},{"t":8,"notes":[{"m":67,"d":4,"id":47}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":72,"m":72,"id":48,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":74,"m":74,"id":49,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":72,"id":50,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":51,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":52,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":72,"d":4,"id":48}]},{"t":4,"notes":[{"m":74,"d":2,"id":49}]},{"t":6,"notes":[{"m":72,"d":2,"id":50}]},{"t":8,"notes":[{"m":71,"d":2,"id":51}]},{"t":10,"notes":[{"m":69,"d":2,"id":52}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":71,"m":71,"id":53,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":72,"id":54,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":55,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":56,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":57,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":71,"d":4,"id":53}]},{"t":4,"notes":[{"m":72,"d":2,"id":54}]},{"t":6,"notes":[{"m":71,"d":2,"id":55}]},{"t":8,"notes":[{"m":69,"d":2,"id":56}]},{"t":10,"notes":[{"m":67,"d":2,"id":57}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":69,"m":69,"id":58,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":59,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":60,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":61,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":65,"m":66,"id":62,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":69,"d":4,"id":58}]},{"t":4,"notes":[{"m":71,"d":2,"id":59}]},{"t":6,"notes":[{"m":69,"d":2,"id":60}]},{"t":8,"notes":[{"m":67,"d":2,"id":61}]},{"t":10,"notes":[{"m":66,"d":2,"id":62}]}]},{"notes":[{"t":0,"d":12,"s":0,"v":1,"k":"half","c":"G","u":true,"y":67,"m":67,"id":63,"play":12,"dot":1}],"dirs":[],"events":[{"t":0,"notes":[{"m":67,"d":12,"id":63}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":83,"m":83,"id":64,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":79,"m":79,"id":65,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":81,"m":81,"id":66,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":83,"m":83,"id":67,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":79,"m":79,"id":68,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":83,"d":4,"id":64}]},{"t":4,"notes":[{"m":79,"d":2,"id":65}]},{"t":6,"notes":[{"m":81,"d":2,"id":66}]},{"t":8,"notes":[{"m":83,"d":2,"id":67}]},{"t":10,"notes":[{"m":79,"d":2,"id":68}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":81,"m":81,"id":69,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":74,"m":74,"id":70,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":76,"m":76,"id":71,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":77,"m":78,"id":72,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":74,"m":74,"id":73,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":81,"d":4,"id":69}]},{"t":4,"notes":[{"m":74,"d":2,"id":70}]},{"t":6,"notes":[{"m":76,"d":2,"id":71}]},{"t":8,"notes":[{"m":78,"d":2,"id":72}]},{"t":10,"notes":[{"m":74,"d":2,"id":73}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":79,"m":79,"id":74,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":76,"m":76,"id":75,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":77,"m":78,"id":76,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":79,"m":79,"id":77,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":74,"m":74,"id":78,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":79,"d":4,"id":74}]},{"t":4,"notes":[{"m":76,"d":2,"id":75}]},{"t":6,"notes":[{"m":78,"d":2,"id":76}]},{"t":8,"notes":[{"m":79,"d":2,"id":77}]},{"t":10,"notes":[{"m":74,"d":2,"id":78}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":72,"m":73,"id":79,"play":4,"a":"sharp"},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":80,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":73,"id":81,"play":2,"a":"sharp"},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":69,"m":69,"id":82,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":73,"d":4,"id":79}]},{"t":4,"notes":[{"m":71,"d":2,"id":80}]},{"t":6,"notes":[{"m":73,"d":2,"id":81}]},{"t":8,"notes":[{"m":69,"d":4,"id":82}]}]},{"notes":[{"t":0,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":83,"play":2},{"t":2,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":84,"play":2},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":72,"m":73,"id":85,"play":2,"a":"sharp"},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":74,"m":74,"id":86,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":76,"m":76,"id":87,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":77,"m":78,"id":88,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":69,"d":2,"id":83}]},{"t":2,"notes":[{"m":71,"d":2,"id":84}]},{"t":4,"notes":[{"m":73,"d":2,"id":85}]},{"t":6,"notes":[{"m":74,"d":2,"id":86}]},{"t":8,"notes":[{"m":76,"d":2,"id":87}]},{"t":10,"notes":[{"m":78,"d":2,"id":88}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":79,"m":79,"id":89,"play":4},{"t":4,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":77,"m":78,"id":90,"play":4},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":76,"m":76,"id":91,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":79,"d":4,"id":89}]},{"t":4,"notes":[{"m":78,"d":4,"id":90}]},{"t":8,"notes":[{"m":76,"d":4,"id":91}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":77,"m":78,"id":92,"play":4},{"t":4,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":69,"m":69,"id":93,"play":4},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":72,"m":73,"id":94,"play":4,"a":"sharp"}],"dirs":[],"events":[{"t":0,"notes":[{"m":78,"d":4,"id":92}]},{"t":4,"notes":[{"m":69,"d":4,"id":93}]},{"t":8,"notes":[{"m":73,"d":4,"id":94}]}]},{"notes":[{"t":0,"d":12,"s":0,"v":1,"k":"half","c":"G","u":false,"y":74,"m":74,"id":95,"play":12,"dot":1}],"dirs":[],"events":[{"t":0,"notes":[{"m":74,"d":12,"id":95}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":74,"m":74,"id":96,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":97,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":65,"m":66,"id":98,"play":2},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":99,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":74,"d":4,"id":96}]},{"t":4,"notes":[{"m":67,"d":2,"id":97}]},{"t":6,"notes":[{"m":66,"d":2,"id":98}]},{"t":8,"notes":[{"m":67,"d":4,"id":99}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":76,"m":76,"id":100,"play":4},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":101,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":65,"m":66,"id":102,"play":2},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":103,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":76,"d":4,"id":100}]},{"t":4,"notes":[{"m":67,"d":2,"id":101}]},{"t":6,"notes":[{"m":66,"d":2,"id":102}]},{"t":8,"notes":[{"m":67,"d":4,"id":103}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":74,"m":74,"id":104,"play":4},{"t":4,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":72,"m":72,"id":105,"play":4},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":71,"m":71,"id":106,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":74,"d":4,"id":104}]},{"t":4,"notes":[{"m":72,"d":4,"id":105}]},{"t":8,"notes":[{"m":71,"d":4,"id":106}]}]},{"notes":[{"t":0,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":107,"play":2},{"t":2,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":108,"play":2},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":65,"m":66,"id":109,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":110,"play":2},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":69,"m":69,"id":111,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":69,"d":2,"id":107}]},{"t":2,"notes":[{"m":67,"d":2,"id":108}]},{"t":4,"notes":[{"m":66,"d":2,"id":109}]},{"t":6,"notes":[{"m":67,"d":2,"id":110}]},{"t":8,"notes":[{"m":69,"d":4,"id":111}]}]},{"notes":[{"t":0,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":62,"m":62,"id":112,"play":2},{"t":2,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":64,"m":64,"id":113,"play":2},{"t":4,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":65,"m":66,"id":114,"play":2},{"t":6,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":67,"m":67,"id":115,"play":2},{"t":8,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":true,"y":69,"m":69,"id":116,"play":2},{"t":10,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":117,"play":2}],"dirs":[],"events":[{"t":0,"notes":[{"m":62,"d":2,"id":112}]},{"t":2,"notes":[{"m":64,"d":2,"id":113}]},{"t":4,"notes":[{"m":66,"d":2,"id":114}]},{"t":6,"notes":[{"m":67,"d":2,"id":115}]},{"t":8,"notes":[{"m":69,"d":2,"id":116}]},{"t":10,"notes":[{"m":71,"d":2,"id":117}]}]},{"notes":[{"t":0,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":72,"m":72,"id":118,"play":4},{"t":4,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":false,"y":71,"m":71,"id":119,"play":4},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":69,"m":69,"id":120,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":72,"d":4,"id":118}]},{"t":4,"notes":[{"m":71,"d":4,"id":119}]},{"t":8,"notes":[{"m":69,"d":4,"id":120}]}]},{"notes":[{"t":0,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":71,"m":71,"id":121,"play":2},{"t":2,"d":2,"s":0,"v":1,"k":"eighth","c":"G","u":false,"y":74,"m":74,"id":122,"play":2},{"t":4,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":67,"m":67,"id":123,"play":4},{"t":8,"d":4,"s":0,"v":1,"k":"quarter","c":"G","u":true,"y":65,"m":66,"id":124,"play":4}],"dirs":[],"events":[{"t":0,"notes":[{"m":71,"d":2,"id":121}]},{"t":2,"notes":[{"m":74,"d":2,"id":122}]},{"t":4,"notes":[{"m":67,"d":4,"id":123}]},{"t":8,"notes":[{"m":66,"d":4,"id":124}]}]},{"notes":[{"t":0,"d":12,"s":0,"v":1,"k":"half","c":"G","u":true,"y":67,"m":67,"id":125,"play":12,"dot":1}],"dirs":[],"events":[{"t":0,"notes":[{"m":67,"d":12,"id":125}]}]}];
+}
 function vykresliSeznamLekci(volby={}) {
   const seznam=ui.academyLessons, posun=seznam.scrollTop||0;
   const detail=ui.academyCards;
@@ -3144,7 +3149,7 @@ function vykresliSeznamLekci(volby={}) {
   for(const b of document.querySelectorAll("button[data-academy-branch]")){
     const v=model.find(v=>v.id===b.dataset.academyBranch),[hotovo,celkem]=pocty(v);
     b.setAttribute("aria-pressed",String(filtrLekci==="all"&&v.id===vetev.id));
-    const pocet=b.querySelector("small");if(pocet)pocet.textContent=v.id==="songs"?"2 skladby":hotovo+" / "+celkem+" lekcí"+(v.id==="extra"?" + studovny":"");
+    const pocet=b.querySelector("small");if(pocet)pocet.textContent=v.id==="songs"?((typeof midiVstup!=="undefined"&&midiVstup&&midiVstup.state!=="disconnected")?"2 skladby":"1 melodie"):hotovo+" / "+celkem+" lekcí"+(v.id==="extra"?" + studovny":"");
     const progress=b.querySelector("progress");if(progress){progress.max=celkem||1;progress.value=hotovo;}
   }
   for(const b of document.querySelectorAll("button[data-lesson-filter]"))b.setAttribute("aria-pressed",String(b.dataset.lessonFilter===filtrLekci));
@@ -3162,6 +3167,11 @@ function vykresliSeznamLekci(volby={}) {
     seznam.scrollTop=posun;if(naSirku)detail.scrollTop=volby.resetDetail?0:posunDetailu;return;
   }
   if(vetev.id==="songs"){
+    if(!(typeof midiVstup!=="undefined"&&midiVstup&&midiVstup.state!=="disconnected")){
+      const m=prvekAkademie("button","academy-chapter-toggle song-card");m.type="button";m.append(prvekAkademie("span","academy-chapter-symbol","♫"));
+      const p=prvekAkademie("span","academy-chapter-label");p.append(prvekAkademie("strong","","C. Petzold – Menuet G dur"),prvekAkademie("span","","Dotyková melodie · 2 oktávy · 32 taktů bez repetic"));m.append(p,prvekAkademie("span","academy-chapter-chevron","›"));m.addEventListener("click",()=>zobrazObrazovku("scales","mobile-minuet"));cilKaret.append(m);
+      const c=prvekAkademie("button","secondary-button","Připojit MIDI · originální skladby");c.type="button";c.addEventListener("click",()=>void pripojMidi());cilKaret.append(c);return;
+    }
     const b=prvekAkademie("button","academy-chapter-toggle song-card");
     b.type="button";b.append(prvekAkademie("span","academy-chapter-symbol","♫"));
     const popis=prvekAkademie("span","academy-chapter-label");
@@ -7992,6 +8002,11 @@ async function obnovMidi(vynutit=false) {
   return midiObnova;
 }
 
+function obnovNabidkuSkladeb(){
+  if(typeof aktualniObrazovka==="undefined"||typeof vetevAkademie==="undefined"||vetevAkademie!=="songs")return;
+  if(aktualniObrazovka==="academy")vykresliSeznamLekci();
+  else if(aktualniObrazovka==="scales"){const box=ui.scalesPanel?.firstElementChild;if(box?.classList?.contains("song-study")&&!box.classList.contains("song-touch")&&!midiVstup)zobrazObrazovku("academy");}
+}
 async function obnovMidiJednou(vynutit=false) {
   if (!midiPristup) return;
   const vstupy = [...midiPristup.inputs.values()].filter((v) => v.state !== "disconnected");
@@ -8005,6 +8020,7 @@ async function obnovMidiJednou(vynutit=false) {
     ui.shell.classList.remove("midi-ready");
     if(typeof zmenaProfiluUcitel==="function")zmenaProfiluUcitel();
     ui.midiStatus.textContent = "Piano nenalezeno. Zkontroluj USB kabel.";
+    if(typeof obnovNabidkuSkladeb==="function")obnovNabidkuSkladeb();
     requestAnimationFrame(vykresliOsnovu);
     return;
   }
@@ -8025,6 +8041,7 @@ async function obnovMidiJednou(vynutit=false) {
     ui.midiStatus.textContent = `Připojeno: ${vstup.name || "USB MIDI"}`;
     ui.midi.textContent = "Znovu hledat";
     ui.shell.classList.add("midi-ready");
+    if(typeof obnovNabidkuSkladeb==="function")obnovNabidkuSkladeb();
     zpetnaVazba("Kurzweil je připraven! 🎹 Můžeš hrát na skutečném pianu.", "good");
     if(typeof zmenaProfiluUcitel==="function")zmenaProfiluUcitel();
     requestAnimationFrame(vykresliOsnovu);
@@ -8548,9 +8565,9 @@ function kresliMoonlight(score,measure,bar,geom,marks,current){
   const line=(x1,y1,x2,y2,c=bila,w=1.6)=>svg("line",{x1,y1,x2,y2,stroke:c,"stroke-width":w,"stroke-linecap":"round"});
   const y=n=>vyskaNoty(n.y,n.c==="F"?"bass":"treble",n.s?vrch.bass:vrch.treble,r);
   const color=n=>marks.get(n.from??n.id)==="ok"?"#6ee0b4":marks.get(n.from??n.id)==="bad"?"#ff8b89":current?.notes.some(v=>v.id===n.id)?"#65deeb":bila;
-  const staveEnd=vrch.bass+4*r;
+  const staveEnd=(geom.single?vrch.treble:vrch.bass)+4*r;
   score.append(line(11.9*gap,vrch.treble,11.9*gap,staveEnd,"#abc2c8",1.3));
-  if(bar===68)score.append(line(12*gap,vrch.treble,12*gap,staveEnd,bila,3));
+  if(bar===(geom.lastBar??68))score.append(line(12*gap,vrch.treble,12*gap,staveEnd,bila,3));
   score.append(svg("text",{x:0,y:Math.max(11,vrch.treble-13),"font-size":11,fill:"#abc2c8"},String(bar+1)));
   const heads=[],beams=new Map(),stemGroups=new Map(),ties=[];
   const glyph={eighth:"𝄾","16th":"𝄿",quarter:"𝄽",half:"𝄼",whole:"𝄻"};
@@ -8566,7 +8583,15 @@ function kresliMoonlight(score,measure,bar,geom,marks,current){
     for(let j=top+5*r;j<=cy+.2;j+=r)g.append(line(cx-12,j,cx+12,j,"#abc2c8",1.1));
     const hollow=n.k==="whole"||n.k==="half";
     g.append(svg("ellipse",{cx,cy,rx:n.k==="whole"?10:8.5,ry:5.4,transform:"rotate("+(n.k==="whole"?0:-21)+" "+cx+" "+cy+")",fill:hollow?"none":c,stroke:c,"stroke-width":hollow?2:0}));
-    if(n.a)g.append(svg("text",{x:cx-13,y:cy+5,"font-size":r*1.65,"text-anchor":"end",fill:c},n.a==="sharp"?"♯":n.a==="double-sharp"?"𝄪":n.a==="natural"?"♮":n.a==="flat"?"♭":""));
+    // Courtesy accidentals survive scrolling: the player may no longer see
+    // the beginning of the measure or the alteration in the previous one.
+    const pc=n.y%12,key=(geom.single?[5]:[0,2,5,7]).includes(pc)?1:0,alt=n.m-n.y;
+    const previous=measure.notes.some(v=>!v.rest&&v.s===n.s&&v.y===n.y&&v.t<n.t&&v.m-v.y!==alt);
+    const previousBar=geom.previous?.notes.some(v=>!v.rest&&v.s===n.s&&v.y===n.y&&v.m-v.y!==alt);
+    const reminder=!n.a&&!n.tie&&(alt!==key||previous||previousBar);
+    const sign=n.a|| (reminder?({0:"natural",1:"sharp",2:"double-sharp","-1":"flat","-2":"double-flat"}[alt]):"");
+    const symbol={sharp:"♯","double-sharp":"𝄪",natural:"♮",flat:"♭","double-flat":"𝄫"}[sign];
+    if(symbol)g.append(svg("text",{x:cx-12,y:cy+5,"font-size":r*(reminder?1.12:1.55),"text-anchor":"end",fill:c,"data-courtesy":reminder?"true":"false"},reminder?"("+symbol+")":symbol));
     for(let j=0;j<(n.dot||0);j++)g.append(svg("circle",{cx:cx+13+j*5,cy:Math.abs((cy-top)/r-Math.round((cy-top)/r))<.01?cy-r*.35:cy,r:2,fill:c}));
     if(n.f)g.append(svg("text",{x:cx,y:cy-r*1.2,"font-size":r*1.6,"text-anchor":"middle",fill:c},"𝄐"));
     score.append(g);const h={n,cx,cy,sx,sy,up,c,g};heads.push(h);
@@ -8604,14 +8629,14 @@ function kresliMoonlight(score,measure,bar,geom,marks,current){
   for(const dir of measure.dirs){if(/^(ppp|pp|p|mp|mf|f|ff|fff|cresc\.|decresc\.|dim\.)$/.test(dir.text))score.append(svg("text",{x:x(dir.t)+8,y:vrch.treble+4*r+r*1.9,"font-family":"serif","font-style":"italic","font-size":r*1.05,fill:bila},dir.text));}
 }
 function vytvorStudovnuBach(){
-  const moon=arguments[0]||null,unitsPerBar=moon?12:16;
+  const moon=arguments[0]||null,mobile=arguments[1]===true,unitsPerBar=moon?12:16,beatsPerBar=mobile?3:4;
   const takty=moon?moon.map(m=>m.events.map(e=>[...new Set(e.notes.map(n=>n.m))])):bachTakty();
   const moonMarks=new Map();
   const timeAt=(bar,i)=>moon?bar*12+(moon[bar].events[Math.min(i,moon[bar].events.length-1)]?.t??0):bachCasNastupu(bar,i);
   const posAt=(bar,i,gap)=>moon?timeAt(bar,i)*gap:poziceBachNoty(bar,i,gap);
   const countBar=t=>moon?t.reduce((sum,e)=>sum+e.length,0):t.length;
   const el=(tag,trida,text="")=>{const e=document.createElement(tag);e.className=trida;e.textContent=text;return e;};
-  const box=el("section","song-study song-practice practice-area"),title=el("h2","",moon?"L. van Beethoven · Měsíční svit – I.": "J. S. Bach · Preludium C dur, BWV 846");
+  const box=el("section","song-study song-practice practice-area"+(mobile?" song-touch":"")),title=el("h2","",mobile?"C. Petzold · Menuet G dur":moon?"L. van Beethoven · Měsíční svit – I.": "J. S. Bach · Preludium C dur, BWV 846");
   const heading=el("div","practice-heading"),progress=el("div","progress-label","0 not"),trackProgress=el("div","progress-track"),fill=el("div","progress-fill");heading.append(title,progress);trackProgress.append(fill);
   const tabs=el("div","song-controls"),read=el("button","segment","1. Správné noty"),rhythm=el("button","segment","2. Noty a rytmus");
   const motion=el("button","segment","Posuv: po notě");tabs.append(read,rhythm,motion);
@@ -8627,13 +8652,24 @@ function vytvorStudovnuBach(){
   const jump=document.createElement("select");jump.setAttribute("aria-label","Přejít na takt");
   for(let i=0;i<takty.length;i++){const o=el("option","","Takt "+(i+1));o.value=String(i);jump.append(o);}controls.append(jump);
   const scoreCard=el("div","score-card"),topline=el("div","score-topline"),caption=el("span","","Noty čekají na odpověď");
-  topline.append(el("span","","𝄞 + 𝄢 Obě ruce"),caption);
-  const wrap=el("div","sheet-holder song-sheet-holder"),score=svg("svg",{class:"music-sheet song-music-sheet",viewBox:"0 0 720 215",role:"img","aria-label":moon?"Měsíční svit, Adagio sostenuto":"Souvislá notová osnova BWV 846"});wrap.append(score);
+  topline.append(el("span","",mobile?"𝄞 Melodie · C4–H5":"𝄞 + 𝄢 Obě ruce"),caption);
+  const wrap=el("div","sheet-holder song-sheet-holder"),score=svg("svg",{class:"music-sheet song-music-sheet",viewBox:"0 0 720 215",role:"img","aria-label":mobile?"Menuet G dur, melodie":moon?"Měsíční svit, Adagio sostenuto":"Souvislá notová osnova BWV 846"});wrap.append(score);
   scoreCard.append(topline,wrap,el("p","play-instruction","Zahraj notu u tyrkysové čáry."));
   const actions=el("div","play-actions"),start=el("button","primary-button","Začít cvičení"),pause=el("button","secondary-button","Pauza"),listen=el("button","secondary-button","▶ Poslechnout"),repeat=el("button","secondary-button","↻ Znovu"),status=el("div","feedback","Připraveno. Stiskni Začít cvičení.");
   const feedback=el("div","feedback-row");feedback.append(status);
   const toolbar=el("div","song-toolbar");toolbar.append(tabs,controls);
   status.setAttribute("role","status");actions.append(start,pause,listen,repeat);box.append(heading,trackProgress,toolbar,scoreCard,feedback,actions);
+  const touchVoices=new Map();
+  if(mobile){
+    const keyboard=el("div","song-touch-keyboard");keyboard.setAttribute("aria-label","Dotyková klaviatura C4 až H5");let white=0;
+    for(let midi=60;midi<=83;midi++){
+      const isWhite=[0,2,4,5,7,9,11].includes(midi%12),key=el("button","piano-key "+(isWhite?"white":"black"));key.type="button";key.setAttribute("aria-label",nazevNoty(midi));
+      const w=(isWhite?1:.63)*100/14;key.style.width=w+"%";key.style.left=(white*100/14-(isWhite?0:w/2))+"%";if(isWhite){white++;if(midi%12===0)key.append(el("span","piano-label",nazevNoty(midi)));}
+      let suppress=false;key.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;e.preventDefault();suppress=true;if(touchVoices.has(e.pointerId))return;key.setPointerCapture?.(e.pointerId);const hlas=vytvorZvukovyHlas(midi,true,1,false,true);touchVoices.set(e.pointerId,{hlas,key});key.classList.add("active");receive(midi);});
+      const up=e=>{const h=touchVoices.get(e.pointerId);if(!h)return;ukonciDrzenyZvuk(h.hlas,true);touchVoices.delete(e.pointerId);h.key.classList.remove("active");};for(const ev of ["pointerup","pointercancel","lostpointercapture"])key.addEventListener(ev,up);
+      key.addEventListener("click",()=>{if(suppress){suppress=false;return;}vytvorZvukovyHlas(midi,false,1,false,true);receive(midi);});keyboard.append(key);
+    }box.append(keyboard);
+  }
   let bar=0,mode="read",index=0,active=false,demo=false,begin=0,timer=null,seq=0,marks=takty.map(()=>[]),count=0,bpm=30,od=0,predBar=-1;
   const hlasy=new Map(),chord=new Set();
   let geom=null,notesLayer=null,groups=new Map(),raf=null,actualPos=0,targetPos=0,animFrom=0,animStart=0,moving=false,paused=false,pauseAt=0;
@@ -8647,10 +8683,11 @@ function vytvorStudovnuBach(){
   const zpozdeni=()=>mode==="rhythm"?tolerance():step()*1.5;
   const oknoAkordu=()=>mode==="rhythm"?Math.max(250,Math.min(700,step())):step()*1.5;
   const delkaPrejezdu=()=>mode==="rhythm"?Math.min(160,step()*.7):Number(prejezd.value)||500;
-  const step=()=>60000/bpm/(unitsPerBar/4);
+  const step=()=>60000/bpm/(unitsPerBar/beatsPerBar);
   function stop(){
     ++seq;clearInterval(timer);timer=null;active=false;demo=false;
     for(const h of hlasy.values())ukonciDrzenyZvuk(h.hlas,true);hlasy.clear();
+    for(const h of touchVoices.values()){ukonciDrzenyZvuk(h.hlas,true);h.key.classList.remove("active");}touchVoices.clear();
     listen.textContent="▶ Poslechnout";start.disabled=false;paused=false;pause.disabled=true;pause.textContent="Pauza";if(raf!==null){cancelAnimationFrame(raf);raf=null;}
   }
   function applyPos(pos){
@@ -8661,7 +8698,7 @@ function vytvorStudovnuBach(){
     let group=groups.get(i);
     if(!group){group=svg("g");groups.set(i,group);notesLayer.append(group);}
     group.setAttribute("transform","translate("+(i*unitsPerBar*geom.gap)+" 0)");
-    if(moon)kresliMoonlight(group,moon[i],i,geom,moonMarks,i===bar?moon[i].events[index]:null);else kresliBachPartituru(group,takty[i],marks[i],i===bar?index:-1,i,geom);
+    if(moon)kresliMoonlight(group,moon[i],i,{...geom,single:mobile,lastBar:moon.length-1,previous:moon[i-1]},moonMarks,i===bar?moon[i].events[index]:null);else kresliBachPartituru(group,takty[i],marks[i],i===bar?index:-1,i,geom);
   }
   function visibleBars(){
     if(!geom)return;
@@ -8677,16 +8714,16 @@ function vytvorStudovnuBach(){
     score.setAttribute("width",width);score.setAttribute("height",height);score.setAttribute("preserveAspectRatio","none");
     if(geom&&geom.sirka===width&&geom.vyska===height)return;
     const old=geom,units=old?actualPos/old.gap:timeAt(bar,index);
-    geom=rozvrhBachOsnovy(width,height);if(moon){geom.caraX=Math.max(138,geom.caraX);geom.gap=Math.max(geom.gap,50);}
-    const {sirka,vyska,r,vrch,caraX}=geom,low=vrch.bass+4*r,top=vrch.treble;
+    geom=rozvrhBachOsnovy(width,height);if(mobile){const r=Math.max(5,Math.min(11,(height-24)/10));geom.r=r;geom.vrch={treble:Math.max(4,(height-4*r)/2),bass:0};geom.caraX=Math.max(72,Math.min(130,width*.25));geom.gap=Math.max(15,r*2);}else if(moon){geom.caraX=Math.max(160,geom.caraX);geom.gap=Math.max(geom.gap,55);}
+    const {sirka,vyska,r,vrch,caraX}=geom,low=(mobile?vrch.treble:vrch.bass)+4*r,top=vrch.treble;
     score.setAttribute("viewBox","0 0 "+sirka+" "+vyska);score.replaceChildren();groups.clear();
     const back=svg("g");back.append(svg("rect",{x:caraX-17,y:top-9,width:34,height:low-top+18,rx:14,fill:"#55d6e6",opacity:".12"}));
-    for(const k of ["treble","bass"])for(let j=0;j<5;j++)back.append(svg("line",{x1:12,x2:sirka-12,y1:vrch[k]+j*r,y2:vrch[k]+j*r,stroke:"#abc2c8","stroke-width":1.35}));
+    for(const k of (mobile?["treble"]:["treble","bass"]))for(let j=0;j<5;j++)back.append(svg("line",{x1:12,x2:sirka-12,y1:vrch[k]+j*r,y2:vrch[k]+j*r,stroke:"#abc2c8","stroke-width":1.35}));
     score.append(back);
-    const clip=svg("clipPath",{id:"bach-notes-clip"}),left=moon?116:Math.min(72,caraX-26);clip.append(svg("rect",{x:left,y:0,width:Math.max(1,sirka-12-left),height:vyska}));score.append(clip);
+    const clip=svg("clipPath",{id:"bach-notes-clip"}),left=mobile?48:moon?116:Math.min(72,caraX-26);clip.append(svg("rect",{x:left,y:0,width:Math.max(1,sirka-12-left),height:vyska}));score.append(clip);
     const viewport=svg("g",{"clip-path":"url(#bach-notes-clip)"});notesLayer=svg("g",{class:"score-notes"});viewport.append(notesLayer);score.append(viewport);
-    for(const k of ["treble","bass"]){const treble=k==="treble",glyph=treble&&(moon||bar!==32)?"𝄞":"𝄢",node=svg("text",{x:18,y:vrch[k]+(glyph==="𝄞"?4.15:2.9)*r,"font-family":"Noto Music, Segoe UI Symbol, serif","font-size":Math.min(glyph==="𝄞"?59:47,r*(glyph==="𝄞"?4.5:3.9)),fill:"#e9f5f6"},glyph);score.append(node);if(treble)fixedTreble=node;}
-    if(moon){for(const [k,pitches] of [["treble",[77,72,79,74]],["bass",[53,48,55,50]]])for(const [i,m] of pitches.entries())score.append(svg("text",{x:52+i*12,y:vyskaNoty(m,k,vrch[k],r)+5,"font-size":r*1.45,fill:"#e9f5f6"},"♯"));}
+    for(const k of (mobile?["treble"]:["treble","bass"])){const treble=k==="treble",glyph=treble&&(moon||bar!==32)?"𝄞":"𝄢",node=svg("text",{x:18,y:vrch[k]+(glyph==="𝄞"?4.15:2.9)*r,"font-family":"Noto Music, Segoe UI Symbol, serif","font-size":Math.min(glyph==="𝄞"?59:47,r*(glyph==="𝄞"?4.5:3.9)),fill:"#e9f5f6"},glyph);score.append(node);if(treble)fixedTreble=node;}
+    if(moon){for(const [k,pitches] of (mobile?[["treble",[77]]]:[["treble",[77,72,79,74]],["bass",[53,48,55,50]]]))for(const [i,m] of pitches.entries())score.append(svg("text",{x:(mobile?46:52)+i*12,y:vyskaNoty(m,k,vrch[k],r)+5,"font-size":r*1.45,fill:"#e9f5f6"},"♯"));}
     score.append(svg("line",{class:"score-read-line",x1:caraX,x2:caraX,y1:top-9,y2:low+9,stroke:"#61dce9","stroke-width":2.8,"stroke-linecap":"round"}));
     score.append(svg("path",{d:"M "+(caraX-7)+" "+(top-13)+" L "+(caraX+7)+" "+(top-13)+" L "+caraX+" "+(top-4)+" Z",fill:"#61dce9"}));
     targetPos=posAt(bar,index,geom.gap);actualPos=active||demo?units*geom.gap:targetPos;animFrom=actualPos;animStart=performance.now();applyPos(actualPos);visibleBars();
@@ -8761,18 +8798,18 @@ function vytvorStudovnuBach(){
     status.classList.remove("good","bad");
     if(!casovany()){status.textContent="Hraj první zvýrazněnou notu. Bez metronomu a časového limitu.";return;}
     const beat=60000/bpm;begin=performance.now()+(mode==="rhythm"?4*beat:2000);count=0;
-    status.textContent=mode==="rhythm"?"Připrav se · 4":"Připrav se · 2 s";if(mode==="rhythm"){zahrajKlikRytmu(true);count=1;}posun();
+    status.textContent=mode==="rhythm"?"Připrav se · 4":"Připrav se · 2 s";if(mode==="rhythm"){zahrajKlikRytmu(true,false,false,mobile);count=1;}posun();
     let last=-1;
     timer=setInterval(()=>{
       if(!active||paused)return;
       const now=performance.now(),delta=now-begin;
       if(delta<0){
-        if(mode==="rhythm"){const tick=Math.floor((delta+4*beat)/beat);if(tick>=count){count=tick+1;zahrajKlikRytmu(false);status.textContent="Připrav se · "+(4-tick);}}
+        if(mode==="rhythm"){const tick=Math.floor((delta+4*beat)/beat);if(tick>=count){count=tick+1;zahrajKlikRytmu(false,false,false,mobile);status.textContent="Připrav se · "+(4-tick);}}
         else status.textContent="Připrav se · "+Math.ceil(-delta/1000)+" s";
         return;
       }
       const b=Math.floor(delta/beat);
-      if(b!==last&&b<(takty.length-od)*4){last=b;if(mode==="rhythm")zahrajKlikRytmu(b%4===0);if(b===0)status.textContent="Hraj u čtecí čáry.";}
+      if(b!==last&&b<(takty.length-od)*beatsPerBar){last=b;if(mode==="rhythm")zahrajKlikRytmu(b%beatsPerBar===0,false,false,mobile);if(b===0)status.textContent="Hraj u čtecí čáry.";}
       dozenZmeskane(now);
     },15);
   }
@@ -8825,7 +8862,7 @@ function vytvorStudovnuBach(){
       const now=performance.now();
       for(const [i,h] of hlasy)if(now>=h.konec){ukonciDrzenyZvuk(h.hlas,true);hlasy.delete(i);}
       while(k<events.length&&now>=t+events[k].at){
-        const e=events[k],hlas=vytvorZvukovyHlas(e.m,true,.65);
+        const e=events[k],hlas=vytvorZvukovyHlas(e.m,true,.65,false,mobile);
         if(hlas)hlasy.set(k,{hlas,konec:t+e.at+e.duration});
         bar=e.b;index=e.i;k++;draw();status.textContent="Poslech · takt "+(bar+1)+" / "+takty.length;
       }
@@ -8848,6 +8885,7 @@ function vytvorStudovnuBach(){
 }
 function zobrazObrazovku(obrazovka,studovna="stupnice") {
   if (!OBRAZOVKY.includes(obrazovka)) return;
+  if(obrazovka==="scales"&&["bach-prelude","moonlight"].includes(studovna)&&!(typeof midiVstup!=="undefined"&&midiVstup&&midiVstup.state!=="disconnected")){obrazovka="academy";}
   if(obrazovka!=="lesson"&&typeof zastavDoprovodUkazku==="function")zastavDoprovodUkazku();
   if(aktualniObrazovka==="scales"&&obrazovka!=="scales")ui.scalesPanel?.firstElementChild?.ukonciStudovnu?.();
   if(obrazovka!=="lesson"&&typeof zavriVizualniTrioly==="function")zavriVizualniTrioly();
@@ -8889,16 +8927,16 @@ function zobrazObrazovku(obrazovka,studovna="stupnice") {
   if (obrazovka === "academy" && typeof vykresliSeznamLekci === "function") vykresliSeznamLekci();
   if (obrazovka === "stats" && typeof vykresliStatistiky==="function") vykresliStatistiky();
   if(obrazovka==="scales"&&ui.scalesPanel){
-    const panel=ui.scalesPanel,akordy=studovna==="akordy",vyraz=studovna==="vyraz",bach=studovna==="bach-prelude",moon=studovna==="moonlight",cil=moon?"moonlight":bach?"bach-prelude":vyraz?"vyraz":akordy?"akordy":"stupnice";
+    const panel=ui.scalesPanel,akordy=studovna==="akordy",vyraz=studovna==="vyraz",bach=studovna==="bach-prelude",moon=studovna==="moonlight",mobile=studovna==="mobile-minuet",cil=mobile?"mobile-minuet":moon?"moonlight":bach?"bach-prelude":vyraz?"vyraz":akordy?"akordy":"stupnice";
     panel.studovny??={};
-    if(!panel.studovny[cil])panel.studovny[cil]=moon?vytvorStudovnuBach(MOONLIGHT_DATA):bach?vytvorStudovnuBach():vyraz?vytvorVyukuVyrazu():vytvorVyukuStupnic(akordy);
+    if(!panel.studovny[cil])panel.studovny[cil]=mobile?vytvorStudovnuBach(mobilniMenuet(),true):moon?vytvorStudovnuBach(MOONLIGHT_DATA):bach?vytvorStudovnuBach():vyraz?vytvorVyukuVyrazu():vytvorVyukuStupnic(akordy);
     if(panel.firstElementChild!==panel.studovny[cil]){
       panel.firstElementChild?.ukonciStudovnu?.();
       panel.replaceChildren(panel.studovny[cil]);
     }
-    panel.setAttribute("aria-label",bach||moon?"Skutečné skladby":vyraz?"Hudební značky a výraz":akordy?"Výuka akordů":"Výuka stupnic");
-    ui.pageHeading.textContent=bach||moon?"♫ Skutečné skladby":vyraz?"♫ Hudební výraz":akordy?"♫ Akordy":NAZVY_OBRAZOVEK.scales;
-    if(bach||moon){panel.firstElementChild?.obnovRozmerySkladby?.();requestAnimationFrame(()=>panel.firstElementChild?.obnovRozmerySkladby?.());}
+    panel.setAttribute("aria-label",bach||moon||mobile?"Skutečné skladby":vyraz?"Hudební značky a výraz":akordy?"Výuka akordů":"Výuka stupnic");
+    ui.pageHeading.textContent=bach||moon||mobile?"♫ Skutečné skladby":vyraz?"♫ Hudební výraz":akordy?"♫ Akordy":NAZVY_OBRAZOVEK.scales;
+    if(bach||moon||mobile){panel.firstElementChild?.obnovRozmerySkladby?.();requestAnimationFrame(()=>panel.firstElementChild?.obnovRozmerySkladby?.());}
   }
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();

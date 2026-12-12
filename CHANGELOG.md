@@ -1,3 +1,7 @@
+## 0.1.8.205 – dotykové melodie a připomínací posuvky
+
+- Bez MIDI je dostupný Petzoldův Menuet G dur (BWV Anh. 114), melodie 32 taktů bez ozdob a repetic, v pevném rozsahu C4–H5, vlastní dotyková klaviatura se stejnými třídami jako běžný trénink. MIDI katalog zachovává celé Bachovo preludium a Moonlight; po změně připojení se nabídka obnoví. V Moonlight doplněny závorkové připomínací posuvky a prostor před čtecí čárou. Výšky a rytmus originálních MIDI dat beze změny. Fyzické zobrazení a hraní vyžadují kontrolu na zařízení.
+
 ## 0.1.8.204 – Beethoven: Moonlight, I. Adagio sostenuto
 
 - Celých 69 taktů z MusicXML MuseTrainer/library, Sonate_No._14_Moonlight_1st_Movement.mxl (public domain, zdroj MuseScore ClassicMan 55352, blob 0cb13c413c31ec698607cef102a3ed9058ab1814). 1183 zapsaných tónů, ligatury sloučené pro přehrávání, 823 skupin nástupů. Stejná studovna a ovládání jako Bach, vícehlasé souzvuky, původní výšky a rytmické hodnoty, čtyři křížky, trámce, trioly, základní posuvky, pomlky a ligatury. Výukový SVG přepis, zatím ne kompletní grafická reprodukce všech výrazových značek (slury, dynamické klíny, pedál apod.) ani hodnocení držení/dynamiky. Offline data v samostatném souboru.
