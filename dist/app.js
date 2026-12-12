@@ -1280,7 +1280,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.199";
+const DEBUG_VERZE = "0.1.8.200";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -8458,13 +8458,14 @@ function bachZapisMidi(m){
   if(pc===3||pc===8||pc===10)return {zaklad:m+1,znak:"♭"};
   return {zaklad:m,znak:""};
 }
-function kresliBachPartituru(score,takt,marks,index,bar=0){
+function kresliBachPartituru(score,takt,marks,index,bar=0,layout=null){
   score.replaceChildren();
-  const r=12,vrch={treble:31,bass:161},x=i=>bar===34?360:92+i*42,bila="#eaf9fb";
+  const r=layout?.r??12,vrch=layout?.vrch??{treble:31,bass:161},x=layout?(i=>bar===34?0:i*layout.gap):(i=>bar===34?360:92+i*42),bila="#eaf9fb";
   const barva=i=>marks[i]==="ok"?"#6ee0b4":marks[i]==="bad"?"#ff8b89":i===index?"#65deeb":bila;
   const line=(x1,y1,x2,y2,stroke=bila,w=1.5)=>svg("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-linecap":"round"});
   const klicPro=k=>k==="treble"&&bar===32?"bass":k;
   const yNoty=(m,k)=>vyskaNoty(bachZapisMidi(m).zaklad,klicPro(k),vrch[k],r);
+  if(!layout){
   for(const klic of ["treble","bass"]){
     const y=vrch[klic],k=klicPro(klic);
     for(let j=0;j<5;j++)score.append(line(19,y+j*r,754,y+j*r,"#abc2c8",1.15));
@@ -8475,6 +8476,13 @@ function kresliBachPartituru(score,takt,marks,index,bar=0){
   if(bar===34)score.append(line(748,vrch.treble,748,vrch.bass+4*r,bila,3));
   score.append(svg("path",{d:"M15 31 C3 34 12 104 3 120 C12 136 3 205 15 209 C7 200 17 137 8 120 C17 103 7 40 15 31 Z",fill:bila}));
   score.append(svg("text",{x:23,y:17,"font-size":17,fill:"#abc2c8"},String(bar+1)));
+  }else{
+    const end=bar===34?layout.gap*.7:15.5*layout.gap;
+    score.append(line(end,vrch.treble,end,vrch.bass+4*r,"#abc2c8",1.3));
+    if(bar===34)score.append(line(end+5,vrch.treble,end+5,vrch.bass+4*r,bila,3));
+    score.append(svg("text",{x:0,y:Math.max(12,vrch.treble-14),"font-size":11,fill:"#abc2c8"},String(bar+1)));
+    if(bar===32||bar===33)score.append(svg("text",{x:layout.gap*.65,y:vrch.treble+(bar===32?2.9:4.15)*r,"font-size":r*3.5,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:bila},bar===32?"𝄢":"𝄞"));
+  }
   const p=bachPartitura(takt,bar),beamEnds=new Map(),posuvky=new Map();
   const noty=[...p.noty].sort((a,b)=>a.i-b.i);
   for(const n of noty){
@@ -8514,7 +8522,7 @@ function kresliBachPartituru(score,takt,marks,index,bar=0){
   }
   if(p.arpeggio){
     const top=Math.min(...p.noty.map(n=>yNoty(n.midi,n.klic))),bottom=Math.max(...p.noty.map(n=>yNoty(n.midi,n.klic)));
-    let d="M 334 "+top;for(let y=top;y<bottom;y+=8)d+=" q -5 2 0 4 q 5 2 0 4";
+    let d="M "+(layout?-25:334)+" "+top;for(let y=top;y<bottom;y+=8)d+=" q -5 2 0 4 q 5 2 0 4";
     score.append(svg("path",{d,stroke:bila,"stroke-width":2,fill:"none"}));
   }
 }
@@ -8524,49 +8532,108 @@ function posudBachNotu(ocekavana,midi,rytmus,cil,cas,bpm){
   const tolerance=Math.min(450,60000/bpm/4*.4);
   return Math.abs(cas-cil)<=tolerance?"ok":cas<cil?"brzy":"pozde";
 }
+function rozvrhBachOsnovy(sirka,vyska){
+  const r=Math.max(9,Math.min(17,(vyska-42)/12)),mezera=Math.max(25,r*3.5);
+  const treble=Math.max(8,(vyska-8*r-mezera)/2),bass=treble+4*r+mezera;
+  return {sirka,vyska,r,vrch:{treble,bass},caraX:Math.max(82,rozvrhOsnovy(sirka,4).caraX),gap:Math.max(42,r*3.4)};
+}
+function poziceBachNoty(bar,index,gap){
+  return (bar*16+(bar===34?0:Math.min(index,15)))*gap;
+}
 function vytvorStudovnuBach(){
   const takty=bachTakty();
   const el=(tag,trida,text="")=>{const e=document.createElement(tag);e.className=trida;e.textContent=text;return e;};
-  const box=el("section","song-study scale-study"),title=el("h3","","J. S. Bach · Preludium C dur, BWV 846");
+  const box=el("section","song-study song-practice practice-area"),title=el("h2","","J. S. Bach · Preludium C dur, BWV 846");
+  const heading=el("div","practice-heading"),progress=el("div","progress-label","0 not"),trackProgress=el("div","progress-track"),fill=el("div","progress-fill");heading.append(title,progress);trackProgress.append(fill);
   const tabs=el("div","song-controls"),read=el("button","segment","1. Správné noty"),rhythm=el("button","segment","2. Noty a rytmus");
-  tabs.append(read,rhythm);
+  const motion=el("button","segment","Posuv: po notě");tabs.append(read,rhythm,motion);
   const controls=el("div","song-controls song-navigation"),prev=el("button","secondary-button","‹"),next=el("button","secondary-button","›"),number=el("strong","","Takt 1 / 35"),tempo=document.createElement("select"),tempoLabel=el("label","song-tempo","Tempo ");
   for(const bpm of [15,20,30,40,50,60,70,80,90]){const opt=el("option","",bpm+" BPM");opt.value=bpm;tempo.append(opt);}
   tempo.value="30";tempoLabel.append(tempo);controls.append(prev,number,next,tempoLabel);
   const jump=document.createElement("select");jump.setAttribute("aria-label","Přejít na takt");
   for(let i=0;i<takty.length;i++){const o=el("option","","Takt "+(i+1));o.value=String(i);jump.append(o);}controls.append(jump);
-  const wrap=el("div","song-score-wrap song-scroll"),track=el("div","song-score-track");wrap.append(track);
-  const scores=takty.map((_,i)=>{const v=svg("svg",{viewBox:"0 0 760 226",role:"img","aria-label":"Bach BWV 846, takt "+(i+1)});track.append(v);return v;});
-  const actions=el("div","song-controls"),start=el("button","primary-button","Zkusit"),listen=el("button","secondary-button","▶ Poslechnout"),repeat=el("button","secondary-button","Znovu"),status=el("p","song-status","Hraj celou skladbu od vybraného taktu. Bez metronomu.");
-  status.setAttribute("role","status");actions.append(start,listen,repeat);box.append(title,tabs,controls,wrap,actions,status);
+  const scoreCard=el("div","score-card"),topline=el("div","score-topline"),caption=el("span","","Noty čekají na odpověď");
+  topline.append(el("span","","𝄞 + 𝄢 Obě ruce"),caption);
+  const wrap=el("div","sheet-holder song-sheet-holder"),score=svg("svg",{class:"music-sheet song-music-sheet",viewBox:"0 0 720 215",role:"img","aria-label":"Souvislá notová osnova BWV 846"});wrap.append(score);
+  scoreCard.append(topline,wrap,el("p","play-instruction","Zahraj notu u tyrkysové čáry."));
+  const actions=el("div","play-actions"),start=el("button","primary-button","Začít cvičení"),pause=el("button","secondary-button","Pauza"),listen=el("button","secondary-button","▶ Poslechnout"),repeat=el("button","secondary-button","↻ Znovu"),status=el("div","feedback","Připraveno. Stiskni Začít cvičení.");
+  const feedback=el("div","feedback-row");feedback.append(status);
+  status.setAttribute("role","status");actions.append(start,pause,listen,repeat);box.append(heading,trackProgress,tabs,controls,scoreCard,feedback,actions);
   let bar=0,mode="read",index=0,active=false,demo=false,begin=0,timer=null,seq=0,marks=takty.map(()=>[]),count=0,bpm=30,od=0,predBar=-1;
   const hlasy=new Map(),chord=new Set();
+  let geom=null,notesLayer=null,groups=new Map(),raf=null,actualPos=0,targetPos=0,animFrom=0,animStart=0,moving=false,paused=false,pauseAt=0;
+  const celkem=takty.reduce((n,t)=>n+t.length,0);
   const step=()=>60000/bpm/4;
   function stop(){
     ++seq;clearInterval(timer);timer=null;active=false;demo=false;
     for(const h of hlasy.values())ukonciDrzenyZvuk(h.hlas,true);hlasy.clear();
-    listen.textContent="▶ Poslechnout";start.disabled=false;
+    listen.textContent="▶ Poslechnout";start.disabled=false;paused=false;pause.disabled=true;pause.textContent="Pauza";if(raf!==null){cancelAnimationFrame(raf);raf=null;}
   }
-  function vykresli(i){if(i>=0&&i<takty.length)kresliBachPartituru(scores[i],takty[i],marks[i],i===bar?index:-1,i);}
-  function posun(vynutit=false){
-    if(!wrap.clientWidth)return;
-    const score=scores[bar],width=score.clientWidth,base=score.offsetLeft;
-    const x=base+width*(bar===34?360:92+Math.min(index,15)*42)/760;
-    if(vynutit)wrap.scrollLeft=base;
-    else if(x>wrap.scrollLeft+wrap.clientWidth*.78)wrap.scrollLeft=Math.max(0,x-wrap.clientWidth*.45);
-    else if(x<wrap.scrollLeft+15)wrap.scrollLeft=Math.max(0,x-wrap.clientWidth*.2);
+  function applyPos(pos){
+    actualPos=pos;if(notesLayer)notesLayer.setAttribute("transform","translate("+(geom.caraX-pos).toFixed(2)+" 0)");
+  }
+  function vykresli(i){
+    if(!geom||!notesLayer||i<0||i>=takty.length)return;
+    let group=groups.get(i);
+    if(!group){group=svg("g");groups.set(i,group);notesLayer.append(group);}
+    group.setAttribute("transform","translate("+(i*16*geom.gap)+" 0)");
+    kresliBachPartituru(group,takty[i],marks[i],i===bar?index:-1,i,geom);
+  }
+  function visibleBars(){
+    if(!geom)return;
+    const min=Math.max(0,Math.floor((actualPos-geom.caraX)/(16*geom.gap))-1),max=Math.min(34,Math.floor((actualPos+geom.sirka-geom.caraX)/(16*geom.gap))+1);
+    for(const [i,g] of groups)if(i<min||i>max){g.remove();groups.delete(i);}
+    for(let i=min;i<=max;i++)if(!groups.has(i))vykresli(i);
+  }
+  let fixedTreble=null;
+  function layout(){
+    const rect=wrap.getBoundingClientRect();if(rect.width<1||rect.height<1)return;
+    const old=geom,units=old?actualPos/old.gap:bar*16+index;
+    geom=rozvrhBachOsnovy(Math.round(rect.width),Math.round(rect.height));
+    const {sirka,vyska,r,vrch,caraX}=geom,low=vrch.bass+4*r,top=vrch.treble;
+    score.setAttribute("viewBox","0 0 "+sirka+" "+vyska);score.replaceChildren();groups.clear();
+    const back=svg("g");back.append(svg("rect",{x:caraX-17,y:top-9,width:34,height:low-top+18,rx:14,fill:"#55d6e6",opacity:".12"}));
+    for(const k of ["treble","bass"])for(let j=0;j<5;j++)back.append(svg("line",{x1:12,x2:sirka-12,y1:vrch[k]+j*r,y2:vrch[k]+j*r,stroke:"#abc2c8","stroke-width":1.35}));
+    score.append(back);
+    const clip=svg("clipPath",{id:"bach-notes-clip"}),left=Math.min(72,caraX-26);clip.append(svg("rect",{x:left,y:0,width:Math.max(1,sirka-12-left),height:vyska}));score.append(clip);
+    const viewport=svg("g",{"clip-path":"url(#bach-notes-clip)"});notesLayer=svg("g",{class:"score-notes"});viewport.append(notesLayer);score.append(viewport);
+    for(const k of ["treble","bass"]){const treble=k==="treble",glyph=treble&&bar!==32?"𝄞":"𝄢",node=svg("text",{x:18,y:vrch[k]+(glyph==="𝄞"?4.15:2.9)*r,"font-family":"Noto Music, Segoe UI Symbol, serif","font-size":Math.min(glyph==="𝄞"?59:47,r*(glyph==="𝄞"?4.5:3.9)),fill:"#e9f5f6"},glyph);score.append(node);if(treble)fixedTreble=node;}
+    score.append(svg("line",{class:"score-read-line",x1:caraX,x2:caraX,y1:top-9,y2:low+9,stroke:"#61dce9","stroke-width":2.8,"stroke-linecap":"round"}));
+    score.append(svg("path",{d:"M "+(caraX-7)+" "+(top-13)+" L "+(caraX+7)+" "+(top-13)+" L "+caraX+" "+(top-4)+" Z",fill:"#61dce9"}));
+    targetPos=poziceBachNoty(bar,index,geom.gap);actualPos=active||demo?units*geom.gap:targetPos;animFrom=actualPos;animStart=performance.now();applyPos(actualPos);visibleBars();
+    if((active||demo)&&!paused&&raf===null)raf=requestAnimationFrame(frame);
+  }
+  function frame(now){
+    raf=null;if(!geom||!box.isConnected||paused)return;
+    const continuous=demo||(active&&mode==="rhythm"&&moving);
+    if(continuous){const units=Math.max(0,Math.min((34-od)*16,(now-begin)/step()));applyPos((od*16+units)*geom.gap);}
+    else{const t=Math.max(0,Math.min(1,(now-animStart)/160));applyPos(animFrom+(targetPos-animFrom)*(1-Math.pow(1-t,3)));}
+    visibleBars();if(continuous||Math.abs(actualPos-targetPos)>.1)raf=requestAnimationFrame(frame);
+  }
+  function posun(snap=false){
+    if(!geom)return;
+    targetPos=poziceBachNoty(bar,index,geom.gap);
+    if(snap){if(raf!==null){cancelAnimationFrame(raf);raf=null;}applyPos(targetPos);visibleBars();return;}
+    animFrom=actualPos;animStart=performance.now();if(raf===null)raf=requestAnimationFrame(frame);
   }
   function draw(vse=false,vynutit=false){
-    if(vse)takty.forEach((_,i)=>vykresli(i));
-    else{if(predBar!==bar)vykresli(predBar);vykresli(bar);}
+    if(!geom)layout();
+    if(geom){
+      if(vse){for(const [i] of groups)vykresli(i);}
+      else{if(predBar!==bar&&groups.has(predBar))vykresli(predBar);if(groups.has(bar))vykresli(bar);}
+      if(fixedTreble){const bass=bar===32;fixedTreble.textContent=bass?"𝄢":"𝄞";fixedTreble.setAttribute("y",geom.vrch.treble+(bass?2.9:4.15)*geom.r);fixedTreble.setAttribute("font-size",Math.min(bass?47:59,geom.r*(bass?3.9:4.5)));}
+      posun(vynutit||(!active&&!demo));
+    }
     predBar=bar;
-    number.textContent="Takt "+(bar+1)+" / "+takty.length;jump.value=String(bar);
+    number.textContent="Takt "+(bar+1)+" / "+takty.length;
     read.setAttribute("aria-pressed",String(mode==="read"));rhythm.setAttribute("aria-pressed",String(mode==="rhythm"));
-    prev.disabled=bar===0;next.disabled=bar===takty.length-1;tempoLabel.hidden=false;
-    if(active||demo||vynutit)posun(vynutit);
+    motion.textContent=mode==="read"?"Posuv: po notě":moving?"Posuv: pohyb":"Posuv: po notě";motion.disabled=mode==="read";
+    prev.disabled=bar===0;next.disabled=bar===takty.length-1;tempoLabel.hidden=mode==="read"&&!demo;
+    caption.textContent=mode==="read"?"Noty čekají na odpověď":moving?"Noty přijíždějí zprava":"Rytmus · posuv po notě";
+    const p=Math.min(celkem,bar*16+index);progress.textContent=p+" / "+celkem+" not";fill.style.width=(100*p/celkem)+"%";
   }
-  function reset(text){stop();index=0;marks=takty.map(()=>[]);count=0;chord.clear();draw(true,true);status.textContent=text;}
-  function change(n){bar=Math.max(0,Math.min(takty.length-1,n));od=bar;reset("Takt "+(bar+1)+" připraven. Stiskni Zkusit.");}
+  function reset(text){stop();bar=od;index=0;marks=takty.map(()=>[]);count=0;chord.clear();draw(true,true);status.textContent=text;}
+  function change(n){od=Math.max(0,Math.min(takty.length-1,n));jump.value=String(od);reset("Připraveno od taktu "+(od+1)+".");}
   function fail(text){marks[bar][index]="bad";stop();draw();status.textContent=text+" · Znovu spustí aktuální takt.";}
   function finish(){stop();draw();status.textContent="✓ Preludium dokončeno!";}
   function advance(){
@@ -8575,13 +8642,13 @@ function vytvorStudovnuBach(){
     bar++;index=0;chord.clear();return false;
   }
   function beginPractice(){
-    od=bar;reset("");active=true;start.disabled=true;bpm=Number(tempo.value)||30;
+    reset("");active=true;start.disabled=true;pause.disabled=false;bpm=Number(tempo.value)||30;
     if(mode==="read"){status.textContent="Hraj první zvýrazněnou notu. Bez metronomu a časového limitu.";return;}
     const beat=60000/bpm;begin=performance.now()+4*beat;count=0;
-    status.textContent="Připrav se · 4";zahrajKlikRytmu(true);count=1;
+    status.textContent="Připrav se · 4";zahrajKlikRytmu(true);count=1;posun();
     let last=-1;
     timer=setInterval(()=>{
-      if(!active)return;
+      if(!active||paused)return;
       const now=performance.now(),delta=now-begin;
       if(delta<0){const tick=Math.floor((delta+4*beat)/beat);if(tick>=count){count=tick+1;zahrajKlikRytmu(false);status.textContent="Připrav se · "+(4-tick);}return;}
       const b=Math.floor(delta/beat);
@@ -8591,7 +8658,7 @@ function vytvorStudovnuBach(){
     },15);
   }
   function receive(midi){
-    if(!active||demo||index>=takty[bar].length)return;
+    if(!active||paused||demo||index>=takty[bar].length)return;
     const now=performance.now(),cil=begin+(bachCasNastupu(bar,index)-od*16)*step(),tol=Math.min(450,step()*.4);
     if(mode==="rhythm"&&now<begin-tol)return;
     if(bar===34){
@@ -8611,9 +8678,9 @@ function vytvorStudovnuBach(){
   }
   function playDemo(){
     if(demo){reset("Poslech zastaven.");return;}
-    od=bar;reset("");if(!zvukZapnuty){status.textContent="Zapni zvuk v nastavení.";return;}
+    reset("");if(!zvukZapnuty){status.textContent="Zapni zvuk v nastavení.";return;}
     bpm=Number(tempo.value)||30;demo=true;listen.textContent="■ Zastavit";start.disabled=true;draw();
-    const g=seq,t=performance.now(),d=step();
+    const g=seq,t=performance.now(),d=step();begin=t;posun();
     const events=takty.flatMap((notes,b)=>b<od?[]:notes.map((m,i)=>({b,i,m,at:(bachCasNastupu(b,i)-od*16)*d+(b===34?i*45:0),duration:bachDelkaNastupu(i,b)*d})));
     let k=0;
     function tick(){
@@ -8629,13 +8696,16 @@ function vytvorStudovnuBach(){
     }
     tick();timer=setInterval(tick,10);
   }
-  for(const b of [read,rhythm,prev,next,start,listen,repeat])b.type="button";
-  read.onclick=()=>{mode="read";reset("Čtení: bez metronomu a časového limitu.");};
-  rhythm.onclick=()=>{mode="rhythm";reset("Rytmus: po odpočtu hraj podle partitury. Držení zatím nehodnotíme.");};
+  for(const b of [read,rhythm,motion,prev,next,start,pause,listen,repeat])b.type="button";
+  read.onclick=()=>{mode="read";moving=false;reset("Čtení: bez metronomu a časového limitu.");};
+  rhythm.onclick=()=>{mode="rhythm";moving=true;reset("Rytmus: zahraj noty u čáry na metronom.");};
+  motion.onclick=()=>{if(mode==="rhythm"){moving=!moving;reset("Změněn způsob posuvu.");}};
   prev.onclick=()=>change(bar-1);next.onclick=()=>change(bar+1);jump.onchange=()=>change(Number(jump.value));start.onclick=beginPractice;
+  pause.onclick=()=>{if(!active)return;paused=!paused;if(paused){pauseAt=performance.now();if(raf!==null){cancelAnimationFrame(raf);raf=null;}pause.textContent="Pokračovat";status.textContent="Pauza.";}else{if(mode==="rhythm")begin+=performance.now()-pauseAt;pause.textContent="Pauza";status.textContent="Pokračuj.";posun();}};
   repeat.onclick=beginPractice;listen.onclick=playDemo;tempo.onchange=()=>reset("Tempo změněno. Stiskni Zkusit.");
   box.prijmiMidiStudovny=receive;box.ukonciStudovnu=()=>{stop();};box.zpetZeTreninku=()=>{if(!active&&!demo)return false;reset("Trénink zastaven.");return true;};
-  draw(true);return box;
+  if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>layout());observer.observe(wrap);}
+  pause.disabled=true;draw(true,true);return box;
 }
 function zobrazObrazovku(obrazovka,studovna="stupnice") {
   if (!OBRAZOVKY.includes(obrazovka)) return;
