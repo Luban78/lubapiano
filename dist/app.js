@@ -1280,7 +1280,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.200";
+const DEBUG_VERZE = "0.1.8.201";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -8558,7 +8558,8 @@ function vytvorStudovnuBach(){
   scoreCard.append(topline,wrap,el("p","play-instruction","Zahraj notu u tyrkysové čáry."));
   const actions=el("div","play-actions"),start=el("button","primary-button","Začít cvičení"),pause=el("button","secondary-button","Pauza"),listen=el("button","secondary-button","▶ Poslechnout"),repeat=el("button","secondary-button","↻ Znovu"),status=el("div","feedback","Připraveno. Stiskni Začít cvičení.");
   const feedback=el("div","feedback-row");feedback.append(status);
-  status.setAttribute("role","status");actions.append(start,pause,listen,repeat);box.append(heading,trackProgress,tabs,controls,scoreCard,feedback,actions);
+  const toolbar=el("div","song-toolbar");toolbar.append(tabs,controls);
+  status.setAttribute("role","status");actions.append(start,pause,listen,repeat);box.append(heading,trackProgress,toolbar,scoreCard,feedback,actions);
   let bar=0,mode="read",index=0,active=false,demo=false,begin=0,timer=null,seq=0,marks=takty.map(()=>[]),count=0,bpm=30,od=0,predBar=-1;
   const hlasy=new Map(),chord=new Set();
   let geom=null,notesLayer=null,groups=new Map(),raf=null,actualPos=0,targetPos=0,animFrom=0,animStart=0,moving=false,paused=false,pauseAt=0;
@@ -8587,9 +8588,13 @@ function vytvorStudovnuBach(){
   }
   let fixedTreble=null;
   function layout(){
-    const rect=wrap.getBoundingClientRect();if(rect.width<1||rect.height<1)return;
+    // Rozměry v CSS pixelech, bez transformací a bez implicitního poměru SVG.
+    const width=wrap.clientWidth,height=wrap.clientHeight;if(width<1||height<1)return;
+    score.style.setProperty("width",width+"px","important");score.style.setProperty("height",height+"px","important");
+    score.setAttribute("width",width);score.setAttribute("height",height);score.setAttribute("preserveAspectRatio","none");
+    if(geom&&geom.sirka===width&&geom.vyska===height)return;
     const old=geom,units=old?actualPos/old.gap:bar*16+index;
-    geom=rozvrhBachOsnovy(Math.round(rect.width),Math.round(rect.height));
+    geom=rozvrhBachOsnovy(width,height);
     const {sirka,vyska,r,vrch,caraX}=geom,low=vrch.bass+4*r,top=vrch.treble;
     score.setAttribute("viewBox","0 0 "+sirka+" "+vyska);score.replaceChildren();groups.clear();
     const back=svg("g");back.append(svg("rect",{x:caraX-17,y:top-9,width:34,height:low-top+18,rx:14,fill:"#55d6e6",opacity:".12"}));
@@ -8704,6 +8709,7 @@ function vytvorStudovnuBach(){
   pause.onclick=()=>{if(!active)return;paused=!paused;if(paused){pauseAt=performance.now();if(raf!==null){cancelAnimationFrame(raf);raf=null;}pause.textContent="Pokračovat";status.textContent="Pauza.";}else{if(mode==="rhythm")begin+=performance.now()-pauseAt;pause.textContent="Pauza";status.textContent="Pokračuj.";posun();}};
   repeat.onclick=beginPractice;listen.onclick=playDemo;tempo.onchange=()=>reset("Tempo změněno. Stiskni Zkusit.");
   box.prijmiMidiStudovny=receive;box.ukonciStudovnu=()=>{stop();};box.zpetZeTreninku=()=>{if(!active&&!demo)return false;reset("Trénink zastaven.");return true;};
+  box.obnovRozmerySkladby=()=>{layout();};
   if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>layout());observer.observe(wrap);}
   pause.disabled=true;draw(true,true);return box;
 }
@@ -8759,6 +8765,7 @@ function zobrazObrazovku(obrazovka,studovna="stupnice") {
     }
     panel.setAttribute("aria-label",bach?"Skutečné skladby":vyraz?"Hudební značky a výraz":akordy?"Výuka akordů":"Výuka stupnic");
     ui.pageHeading.textContent=bach?"♫ Skutečné skladby":vyraz?"♫ Hudební výraz":akordy?"♫ Akordy":NAZVY_OBRAZOVEK.scales;
+    if(bach){panel.firstElementChild?.obnovRozmerySkladby?.();requestAnimationFrame(()=>panel.firstElementChild?.obnovRozmerySkladby?.());}
   }
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();

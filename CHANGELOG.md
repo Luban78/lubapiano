@@ -1,3 +1,7 @@
+## 0.1.8.201 – oprava rozložení skladeb na tabletu
+
+- Samostatný grid s vyhrazeným spodním ovládáním, režimy a výběr taktu na jednom řádku na šířku. SVG má explicitní rozměry z klientské plochy bez implicitního měřítka, přeměření po otevření a změně orientace. Tlačítka se neschovají ani při přetrvávající třídě rhythm-mode. Bez zásahu do dat skladby či běžných lekcí.
+
 ## 0.1.8.200 – souvislá osnova skladeb ve stylu volného tréninku
 
 - Jedna dvojitá osnova se společnou čtecí čárou a geometrií podle rozměrů obrazovky. Taktové čáry zůstávají součástí zápisu. V klidu posun po správné notě, v rytmu volitelný plynulý pohyb či posun po notě. Zachovány všechny takty, výběr začátku, poslech, pauza a průběh. Hodnocení nástupů se nemění, délky držení se zatím nehodnotí.
