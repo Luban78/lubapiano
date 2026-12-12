@@ -3711,9 +3711,37 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 @media (orientation:landscape) and (max-height:480px){#scalesPanel > .song-practice{padding:5px;gap:3px;}#scalesPanel .song-practice .practice-heading h2{font-size:15px;}#scalesPanel .song-practice .feedback{font-size:12px;line-height:1.2;}#scalesPanel .song-practice .score-topline,#scalesPanel .song-practice .play-instruction{font-size:11px;line-height:1.2;}#scalesPanel .song-practice > .play-actions button{min-height:30px;font-size:12px;}}
 
 /* Dotykové melodie – jediná osnova, pevná 2oktávová klaviatura. */
-#scalesPanel > .song-practice.song-touch{grid-template-rows:auto 5px auto minmax(94px,1fr) auto auto clamp(72px,24dvh,155px);overflow:auto;}
+#scalesPanel > .song-practice.song-touch{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:5px;overflow:hidden;}
+#scalesPanel .song-touch > .practice-heading,#scalesPanel .song-touch > .progress-track,#scalesPanel .song-touch > .feedback-row,#scalesPanel .song-touch > .play-actions{flex:0 0 auto;}
+#scalesPanel .song-touch > .practice-heading{gap:5px;min-width:0;}
+#scalesPanel .song-touch > .practice-heading h2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;}
+#scalesPanel .song-touch .progress-label{font-size:11px;}
+#scalesPanel .song-touch .song-settings-toggle{min-height:28px;padding:4px 7px;font-size:12px;white-space:nowrap;}
+#scalesPanel .song-touch > .song-toolbar{position:absolute;z-index:8;top:36px;left:5px;right:5px;display:grid;grid-template-columns:1fr;gap:5px;padding:8px;border:1px solid #3b7685;border-radius:10px;background:#102e38;box-shadow:0 8px 20px #0008;}
+#scalesPanel .song-touch > .score-card{display:flex;flex-direction:column;flex:1 1 0;min-height:0;width:100%;height:auto;}
+#scalesPanel .song-touch .score-topline,#scalesPanel .song-touch .play-instruction{flex:0 0 auto;}
+#scalesPanel .song-touch .song-sheet-holder{flex:1 1 0;min-height:0;height:auto;width:100%;}
+#scalesPanel .song-touch > .song-touch-keyboard{height:clamp(96px,19dvh,150px);flex:0 0 clamp(96px,19dvh,150px);background:#0b2732;border:1px solid #365c67;border-radius:11px;}
+#scalesPanel .song-touch .song-navigation{flex-wrap:wrap;}
+#scalesPanel .song-touch > .feedback-row{min-height:16px;}
+#scalesPanel .song-touch .feedback{font-size:12px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;}
+#scalesPanel .song-touch > .play-actions button{min-height:30px;font-size:12px;}
+#scalesPanel .song-touch.song-running > .song-toolbar{display:none!important;}
+
 .song-touch-keyboard{position:relative;width:100%;height:100%;min-height:0;touch-action:none;user-select:none;overflow:hidden;border-radius:6px;}
 #scalesPanel .song-touch .song-touch-keyboard .piano-key.white{height:calc(100% - 2px);}
 #scalesPanel .song-touch .song-touch-keyboard .piano-key.black{height:62%;}
 #scalesPanel .song-touch .song-touch-keyboard .piano-label{font-size:11px;}
-@media (orientation:landscape) and (max-height:480px){#scalesPanel > .song-practice.song-touch{grid-template-rows:auto 4px auto minmax(64px,1fr) auto auto clamp(65px,23dvh,112px);}#scalesPanel .song-touch .score-topline,#scalesPanel .song-touch .play-instruction{display:none;}#scalesPanel .song-touch .feedback-row{min-height:16px;}}
+@media (orientation:landscape) and (max-height:650px){
+ .app-shell[data-screen="scales"]:has(#scalesPanel > .song-touch){width:100%;max-width:none;padding:3px 5px;gap:3px;}
+ .app-shell[data-screen="scales"]:has(#scalesPanel > .song-touch) .topbar{padding:0 0 3px;flex:0 0 auto;}
+ .app-shell[data-screen="scales"]:has(#scalesPanel > .song-touch.song-running) .topbar{display:none;}
+ #scalesPanel > .song-practice.song-touch{padding:3px;gap:3px;}
+ #scalesPanel .song-touch > .song-touch-keyboard{height:clamp(110px,37dvh,240px);flex-basis:clamp(110px,37dvh,240px);}
+ #scalesPanel .song-touch .score-topline,#scalesPanel .song-touch .play-instruction{display:none;}
+ #scalesPanel .song-touch .feedback{white-space:nowrap;max-height:20px;}
+ #scalesPanel .song-touch > .song-toolbar{grid-template-columns:minmax(0,1fr);top:32px;}
+ #scalesPanel .song-touch.song-running > .practice-heading h2{font-size:12px;}
+ #scalesPanel .song-touch > .play-actions button{min-height:28px;padding:3px 5px;}
+}
+

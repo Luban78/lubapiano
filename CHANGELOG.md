@@ -1,3 +1,7 @@
+## 0.1.8.207 – dotykové skladby: soustředění a obě osnovy
+
+- Mobilní Menuet používá společný rozsah C3–H4 jako trénink dvojic, 24 kláves, skutečný houslový a basový klíč. Melodie je o oktávu níže a rozdělena mezi osnovy, doplněna jednoduchým basem z prvních tónů původního doprovodu a pomlkami. Nejde o originální dvouruční partituru. Volby skladby v horním panelu, mimo kreslicí plochu; při spuštění se skryjí a na šířku zmizí i hlavní navigační lišta (pauza ji vrátí). Flex rozložení místo chybného gridu se skrytými řádky, výška klaviatury stejná jako ve focus landscape, explicitní rozměry obou osnov a přepočet při změně rozměrů. MIDI repertoár a běžné lekce beze změny.
+
 ## 0.1.8.206 – izolace dotykové klaviatury skladeb
 
 - Styly bílé a černé klávesy Menuetu jsou omezené na panel dotykových skladeb. Ochranný test rytmického rozložení výslovně povoluje pouze tyto dva izolované selektory vedle původní studovny a kontroluje i pravidla na stejném řádku. Běžné lekce, MIDI a notová data beze změny.
