@@ -1,3 +1,7 @@
+## 0.1.8.198 – původní notový zápis Bachova preludia
+
+- Takty 1–4 dle veřejně dostupného vydání Mutopia Project (https://www.mutopiaproject.org/ftp/BachJS/BWV846/wtk1-prelude1/wtk1-prelude1-let.pdf). Houslová a basová osnova, půlové basy, tečkované osminy vázané na čtvrťové, pomlky a šestnáctinové trámce. Odstraněny pomocné značky rukou. Poslech respektuje souběžné délky hlasů. Kontrola tónů a nástupů zůstává samostatná; držení není zatím hodnoceno.
+
 ## 0.1.8.197 – první skutečná skladba
 
 - Akademie → Skutečné skladby → J. S. Bach, Preludium C dur BWV 846, takty 1–4. Pevná posloupnost originálních nástupů, výukový zápis v jedné osnově s označením rukou. Čtení hodnotí pouze MIDI výšku bez času a metronomu; rytmus přidává odpočet a čas nástupů, 15–60 BPM. Poslech a opakování jednotlivých taktů; původní délky souběžných hlasů se zatím nezobrazují ani nehodnotí. Samostatná studovna bez změny pokroku Akademie.

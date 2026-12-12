@@ -3678,3 +3678,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 /* Skutečné skladby – samostatný klidný trénink */
 .song-study{display:flex;flex-direction:column;gap:7px;min-width:0;width:100%;box-sizing:border-box;overflow:auto;align-self:start;}.song-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;}.song-controls button{flex:1 1 auto;min-height:34px;padding:6px 10px;}.song-controls strong{white-space:nowrap;}.song-tempo select{font:inherit;background:#17323a;color:#eaf9fb;border:1px solid #396779;border-radius:6px;padding:5px;}.song-tempo[hidden]{display:none!important;}.song-score-wrap{overflow-x:auto;min-width:0;width:100%;}.song-score-wrap svg{width:100%;min-width:650px;max-height:180px;display:block;}.song-status{min-height:2.6em;color:#bcecf0;text-align:center;}.song-description{font-size:12px;color:#abc2c8;}.song-card{width:100%;text-align:left;}
 @media (orientation:landscape) and (max-height:480px){.song-study{padding:6px;gap:4px;}.song-study h3{font-size:15px;}.song-controls button{min-height:30px;padding:4px 8px;}.song-score-wrap svg{max-height:132px;}.song-status{min-height:1.5em;font-size:12px;}}
+
+/* Dvojitá osnova v originálním zápisu BWV 846. */
+.song-score-wrap svg{max-height:none;min-width:650px;aspect-ratio:760/226;height:auto;}
+@media (orientation:landscape) and (max-height:480px){.song-score-wrap svg{max-height:206px;min-width:650px;}.song-description{display:none;}.song-study{gap:4px;}}
