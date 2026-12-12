@@ -19,15 +19,18 @@ test('Klaviatura se v rytmu řídí stejným focus rozložením jako v lekcích 
   assert.match(css, /\.app-shell\.focus \.virtual-keyboard \{ width: 100%; height: clamp\(110px, 37dvh, 240px\); \}/);
   const opravaRytmu = css.split('/* Rytmus používá již schválenou pevnou hrací plochu')[1];
   assert.ok(opravaRytmu);
-  // Nová studovna má vlastní klaviaturu. Povolené jsou výhradně selektory
-  // pod .scale-training; ostatní selektory zůstávají pod původní ochranou.
-  const klavesoveSelektory = [...opravaRytmu.matchAll(/^[ \t]*([^{}\n]+)\s*\{/gm)]
+  // Studovna stupnic a dotykové skladby mají oddělené klaviatury.
+  // Běžné lekce nadále nesmějí měnit klaviaturu mimo schválené focus rozložení.
+  const klavesoveSelektory = [...opravaRytmu.matchAll(/(?:^|[{}])[ \t\r\n]*([^{}\n]+?)\s*(?=\{)/gm)]
     .flatMap(m => m[1].split(",").map(x => x.trim()))
     .filter(x => /\.virtual-keyboard|\.piano-key/.test(x));
   assert.ok(klavesoveSelektory.length > 0, "Studovna má oddělené styly klaviatury");
+  const dotykove = ["#scalesPanel .song-touch .song-touch-keyboard .piano-key.white", "#scalesPanel .song-touch .song-touch-keyboard .piano-key.black"];
   for (const selector of klavesoveSelektory) {
+    if (dotykove.includes(selector)) continue;
     assert.match(selector, /^\.scale-training\s+\.(?:virtual-keyboard|piano-key)(?:[.\s:]|$)/, "Změna klaviatury mimo studovnu: " + selector);
   }
+  for (const selector of dotykove) assert.ok(klavesoveSelektory.includes(selector), "Chybí izolovaný styl: " + selector);
   assert.match(css, /\.app-shell\.rhythm-mode \.input-hint \{ display: none; \}/);
 });
 

@@ -1,3 +1,7 @@
+## 0.1.8.206 – izolace dotykové klaviatury skladeb
+
+- Styly bílé a černé klávesy Menuetu jsou omezené na panel dotykových skladeb. Ochranný test rytmického rozložení výslovně povoluje pouze tyto dva izolované selektory vedle původní studovny a kontroluje i pravidla na stejném řádku. Běžné lekce, MIDI a notová data beze změny.
+
 ## 0.1.8.205 – dotykové melodie a připomínací posuvky
 
 - Bez MIDI je dostupný Petzoldův Menuet G dur (BWV Anh. 114), melodie 32 taktů bez ozdob a repetic, v pevném rozsahu C4–H5, vlastní dotyková klaviatura se stejnými třídami jako běžný trénink. MIDI katalog zachovává celé Bachovo preludium a Moonlight; po změně připojení se nabídka obnoví. V Moonlight doplněny závorkové připomínací posuvky a prostor před čtecí čárou. Výšky a rytmus originálních MIDI dat beze změny. Fyzické zobrazení a hraní vyžadují kontrolu na zařízení.
