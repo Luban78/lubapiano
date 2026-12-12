@@ -1,3 +1,7 @@
+## 0.1.8.202 – plynulý trénink skladeb a výsledky
+
+- Klid/pohyb nezávisle na kontrole rytmu; tempo 5–90 BPM. Čtení v pohybu bez metronomu, dvě sekundy přípravy. Časované režimy nezastavují při chybě ani vynechané notě, zaznamenávají chyby a pokračují přes takty až do konce. Výsledky: správné, chybné, vynechané, nadbytečné stisky a úspěšnost. Klidné čtení stále čeká na správnou notu. Rozložení a data skladby beze změny.
+
 ## 0.1.8.201 – oprava rozložení skladeb na tabletu
 
 - Samostatný grid s vyhrazeným spodním ovládáním, režimy a výběr taktu na jednom řádku na šířku. SVG má explicitní rozměry z klientské plochy bez implicitního měřítka, přeměření po otevření a změně orientace. Tlačítka se neschovají ani při přetrvávající třídě rhythm-mode. Bez zásahu do dat skladby či běžných lekcí.
