@@ -1,3 +1,7 @@
+## 0.1.8.199 – celé Bachovo preludium a posuv partitury
+
+- Všech 35 taktů BWV 846 z CC0 zdroje Mutopia-2011/09/12-5. Zachovány posuvky, basové hlasy, změna klíče a závěrečný arpeggiovaný akord. Pevná velikost not, vodorovný posuv za aktuální notou, automatické pokračování přes takty, výběr libovolného taktu a poslech až do konce. Režim čtení bez času, rytmus hodnotí nástupy, nikoli délku držení.
+
 ## 0.1.8.198 – původní notový zápis Bachova preludia
 
 - Takty 1–4 dle veřejně dostupného vydání Mutopia Project (https://www.mutopiaproject.org/ftp/BachJS/BWV846/wtk1-prelude1/wtk1-prelude1-let.pdf). Houslová a basová osnova, půlové basy, tečkované osminy vázané na čtvrťové, pomlky a šestnáctinové trámce. Odstraněny pomocné značky rukou. Poslech respektuje souběžné délky hlasů. Kontrola tónů a nástupů zůstává samostatná; držení není zatím hodnoceno.

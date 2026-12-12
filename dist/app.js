@@ -1280,7 +1280,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.198";
+const DEBUG_VERZE = "0.1.8.199";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -3165,7 +3165,7 @@ function vykresliSeznamLekci(volby={}) {
     const b=prvekAkademie("button","academy-chapter-toggle song-card");
     b.type="button";b.append(prvekAkademie("span","academy-chapter-symbol","♫"));
     const popis=prvekAkademie("span","academy-chapter-label");
-    popis.append(prvekAkademie("strong","","J. S. Bach – Preludium C dur"),prvekAkademie("span","","BWV 846 · takty 1–4 · čtení a rytmus"));
+    popis.append(prvekAkademie("strong","","J. S. Bach – Preludium C dur"),prvekAkademie("span","","BWV 846 · celá skladba · 35 taktů"));
     b.append(popis,prvekAkademie("span","academy-chapter-chevron","›"));
     b.addEventListener("click",()=>zobrazObrazovku("scales","bach-prelude"));
     cilKaret.append(b);return;
@@ -8401,13 +8401,39 @@ function presunFiltryAkademie(obrazovka=aktualniObrazovka){
 }
 
 function bachTakty(){
-  // Nástupy původních tónů BWV 846, takty 1–4; dvakrát stejný osmitónový vzor.
-  // C4=60. Zdroj: Mutopia Project, BWV 846, veřejná doména, takty 1–4.
-  return [[60,64,67,72,76,67,72,76],[60,62,69,74,77,69,74,77],[59,62,67,74,77,67,74,77],[60,64,67,72,76,67,72,76]].map(v=>[...v,...v]);
+  // Mutopia-2011/09/12-5, CC0, wtk1-prelude1.ly. C4=60.
+  // Každý vzor obsahuje dolní bas, horní bas a tři tóny pravé ruky.
+  const vzory=[
+    [60,64,67,72,76],[60,62,69,74,77],[59,62,67,74,77],[60,64,67,72,76],
+    [60,64,69,76,81],[60,62,66,69,74],[59,62,67,74,79],[59,60,64,67,72],
+    [57,60,64,67,72],[50,57,62,66,72],[55,59,62,67,71],[55,58,64,67,73],
+    [53,57,62,69,74],[53,56,62,65,71],[52,55,60,67,72],[52,53,57,60,65],
+    [50,53,57,60,65],[43,50,55,59,65],[48,52,55,60,64],[48,55,58,60,64],
+    [41,53,57,60,64],[42,48,57,60,63],[44,53,59,60,62],[43,53,55,59,62],
+    [43,52,55,60,64],[43,50,55,60,65],[43,50,55,59,65],[43,51,57,60,66],
+    [43,52,55,60,67],[43,50,55,60,65],[43,50,55,59,65],[36,48,55,58,64]
+  ];
+  return [...vzory.map(([a,b,c,d,e])=>[a,b,c,d,e,c,d,e,a,b,c,d,e,c,d,e]),
+    [36,48,53,57,60,65,60,57,60,57,53,57,53,50,53,50],
+    [36,47,67,71,74,77,74,71,74,71,67,71,62,65,64,62],
+    [36,48,64,67,72]];
 }
-function bachPartitura(takt){
+function bachPartitura(takt,bar=0){
   const noty=[],pomlky=[],vazby=[],tramy=[];
-  for(const z of [0,8]){
+  if(bar===34){
+    takt.forEach((midi,i)=>noty.push({i,midi,klic:i<2?"bass":"treble",doba:16,cas:0,fermata:i===0||i===4}));
+    return {noty,pomlky,vazby,tramy,arpeggio:true};
+  }
+  if(bar===32||bar===33){
+    noty.push({i:0,midi:takt[0],klic:"bass",doba:16,stonek:"down"});
+    noty.push({i:1,midi:takt[1],klic:"bass",doba:3,stonek:"up",tecka:true,praporek:true});
+    noty.push({i:4,midi:takt[1],klic:"bass",doba:4,stonek:"up",vazano:1});
+    noty.push({i:8,midi:takt[1],klic:"bass",doba:8,stonek:"up",vazano:1});
+    vazby.push({od:1,do:4,midi:takt[1],zdroj:1},{od:4,do:8,midi:takt[1],zdroj:1});
+    pomlky.push({i:0,klic:"treble",doba:2},{i:0,klic:"bass",doba:1});
+    for(let i=2;i<16;i++)noty.push({i,midi:takt[i],klic:"treble",doba:1,stonek:"up"});
+    tramy.push([2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15]);
+  }else for(const z of [0,8]){
     noty.push({i:z,midi:takt[z],klic:"bass",doba:8,stonek:"down"});
     noty.push({i:z+1,midi:takt[z+1],klic:"bass",doba:3,stonek:"up",tecka:true,praporek:true});
     noty.push({i:z+4,midi:takt[z+1],klic:"bass",doba:4,stonek:"up",vazano:z+1});
@@ -8418,31 +8444,52 @@ function bachPartitura(takt){
   }
   return {noty,pomlky,vazby,tramy};
 }
-function bachDelkaNastupu(i){
+function bachDelkaNastupu(i,bar=0){
+  if(bar===34)return 16;
+  if(bar===32||bar===33)return i===0?16:i===1?15:1;
   return i%8===0?8:i%8===1?7:1;
 }
-function kresliBachPartituru(score,takt,marks,index){
-  // Dvě osnovy, původní hodnoty, pomlky, ligatury a trámce podle vydání Mutopia.
+function bachCasNastupu(bar,i){
+  return bar*16+(bar===34?0:i);
+}
+function bachZapisMidi(m){
+  const pc=m%12;
+  if(pc===1||pc===6)return {zaklad:m-1,znak:"♯"};
+  if(pc===3||pc===8||pc===10)return {zaklad:m+1,znak:"♭"};
+  return {zaklad:m,znak:""};
+}
+function kresliBachPartituru(score,takt,marks,index,bar=0){
   score.replaceChildren();
-  const r=12,vrch={treble:31,bass:161},x=i=>92+i*42,bila="#eaf9fb";
+  const r=12,vrch={treble:31,bass:161},x=i=>bar===34?360:92+i*42,bila="#eaf9fb";
   const barva=i=>marks[i]==="ok"?"#6ee0b4":marks[i]==="bad"?"#ff8b89":i===index?"#65deeb":bila;
   const line=(x1,y1,x2,y2,stroke=bila,w=1.5)=>svg("line",{x1,y1,x2,y2,stroke,"stroke-width":w,"stroke-linecap":"round"});
+  const klicPro=k=>k==="treble"&&bar===32?"bass":k;
+  const yNoty=(m,k)=>vyskaNoty(bachZapisMidi(m).zaklad,klicPro(k),vrch[k],r);
   for(const klic of ["treble","bass"]){
-    const y=vrch[klic];
+    const y=vrch[klic],k=klicPro(klic);
     for(let j=0;j<5;j++)score.append(line(19,y+j*r,754,y+j*r,"#abc2c8",1.15));
-    score.append(svg("text",{x:23,y:y+(klic==="treble"?4.1:2.9)*r,"font-size":r*4.3,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:bila},klic==="treble"?"𝄞":"𝄢"));
-    score.append(svg("text",{x:64,y:y+3*r,"font-size":28,"font-family":"serif","text-anchor":"middle",fill:bila},"C"));
+    score.append(svg("text",{x:23,y:y+(k==="treble"?4.1:2.9)*r,"font-size":r*4.3,"font-family":"Noto Music, Segoe UI Symbol, serif",fill:bila},k==="treble"?"𝄞":"𝄢"));
+    if(bar===0)score.append(svg("text",{x:64,y:y+3*r,"font-size":28,"font-family":"serif","text-anchor":"middle",fill:bila},"C"));
   }
   score.append(line(19,vrch.treble,19,vrch.bass+4*r),line(754,vrch.treble,754,vrch.bass+4*r));
+  if(bar===34)score.append(line(748,vrch.treble,748,vrch.bass+4*r,bila,3));
   score.append(svg("path",{d:"M15 31 C3 34 12 104 3 120 C12 136 3 205 15 209 C7 200 17 137 8 120 C17 103 7 40 15 31 Z",fill:bila}));
-  const p=bachPartitura(takt),beamEnds=new Map();
-  for(const n of p.noty){
-    const y=vyskaNoty(n.midi,n.klic,vrch[n.klic],r),g=svg("g",{"data-bach-onset":n.vazano??n.i,"data-midi":n.midi,"data-duration":n.doba,"data-clef":n.klic});
+  score.append(svg("text",{x:23,y:17,"font-size":17,fill:"#abc2c8"},String(bar+1)));
+  const p=bachPartitura(takt,bar),beamEnds=new Map(),posuvky=new Map();
+  const noty=[...p.noty].sort((a,b)=>a.i-b.i);
+  for(const n of noty){
+    const y=yNoty(n.midi,n.klic),g=svg("g",{"data-bach-onset":n.vazano??n.i,"data-midi":n.midi,"data-duration":n.doba,"data-clef":n.klic});
     const cx=x(n.i),c=barva(n.vazano??n.i),up=n.stonek==="up",sx=cx+(up?8:-8),sy=y+(up?-2:2);
+    const zapis=bachZapisMidi(n.midi),pk=n.klic+":"+zapis.zaklad,drive=posuvky.get(pk)||"";
+    if(n.vazano===undefined&&(zapis.znak!==drive||(bar===28&&n.i===1&&n.klic==="bass"))){
+      g.append(svg("text",{x:cx-13,y:y+6,"font-size":23,"text-anchor":"end","font-family":"Noto Music, Segoe UI Symbol, serif",fill:c},zapis.znak||"♮"));posuvky.set(pk,zapis.znak);
+    }
     for(let q=vrch[n.klic]-r;q>=y-.2;q-=r)g.append(line(cx-12,q,cx+12,q,"#abc2c8",1.2));
     for(let q=vrch[n.klic]+5*r;q<=y+.2;q+=r)g.append(line(cx-12,q,cx+12,q,"#abc2c8",1.2));
-    g.append(svg("ellipse",{cx,cy:y,rx:9,ry:5.6,transform:"rotate(-21 "+cx+" "+y+")",fill:n.doba===8?"none":c,stroke:c,"stroke-width":n.doba===8?2.3:0}));
-    if(n.klic==="treble")beamEnds.set(n.i,{sx,sy,y,up,c,g});
+    g.append(svg("ellipse",{cx,cy:y,rx:n.doba===16?10:9,ry:5.6,transform:"rotate("+(n.doba===16?0:-21)+" "+cx+" "+y+")",fill:n.doba>=8?"none":c,stroke:c,"stroke-width":n.doba>=8?2.3:0}));
+    if(n.doba===16){
+      if(n.fermata)g.append(svg("text",{x:cx,y:n.klic==="bass"?y+28:y-21,"font-size":23,"text-anchor":"middle","font-family":"Noto Music, Segoe UI Symbol, serif",fill:c},n.klic==="bass"?"𝄐":"𝄐"));
+    }else if(n.klic==="treble")beamEnds.set(n.i,{sx,sy,y,up,c,g});
     else{
       const ey=sy+(up?-34:34);g.append(line(sx,sy,sx,ey,c,1.8));
       if(n.praporek)g.append(svg("path",{d:"M "+sx+" "+ey+" C "+(sx+4)+" "+(ey+9)+" "+(sx+18)+" "+(ey+11)+" "+(sx+9)+" "+(ey+26),stroke:c,fill:"none","stroke-width":2.4,"stroke-linecap":"round"}));
@@ -8462,8 +8509,13 @@ function kresliBachPartituru(score,takt,marks,index){
     score.append(svg("text",{x:cx,y:cy+8,"font-size":30,"text-anchor":"middle","font-family":"Noto Music, Segoe UI Symbol, serif",fill:bila,"data-rest-duration":rest.doba},rest.doba===2?"𝄾":"𝄿"));
   }
   for(const v of p.vazby){
-    const y=vyskaNoty(v.midi,"bass",vrch.bass,r)-9,a=x(v.od)+14,b=x(v.do)-12;
-    score.append(svg("path",{d:"M "+a+" "+y+" Q "+((a+b)/2)+" "+(y-14)+" "+b+" "+y,fill:"none",stroke:barva(v.od),"stroke-width":1.5,"data-tie":v.od}));
+    const y=yNoty(v.midi,"bass")-9,a=x(v.od)+14,b=x(v.do)-12;
+    score.append(svg("path",{d:"M "+a+" "+y+" Q "+((a+b)/2)+" "+(y-14)+" "+b+" "+y,fill:"none",stroke:barva(v.zdroj??v.od),"stroke-width":1.5,"data-tie":v.od}));
+  }
+  if(p.arpeggio){
+    const top=Math.min(...p.noty.map(n=>yNoty(n.midi,n.klic))),bottom=Math.max(...p.noty.map(n=>yNoty(n.midi,n.klic)));
+    let d="M 334 "+top;for(let y=top;y<bottom;y+=8)d+=" q -5 2 0 4 q 5 2 0 4";
+    score.append(svg("path",{d,stroke:bila,"stroke-width":2,fill:"none"}));
   }
 }
 function posudBachNotu(ocekavana,midi,rytmus,cil,cas,bpm){
@@ -8476,38 +8528,55 @@ function vytvorStudovnuBach(){
   const takty=bachTakty();
   const el=(tag,trida,text="")=>{const e=document.createElement(tag);e.className=trida;e.textContent=text;return e;};
   const box=el("section","song-study scale-study"),title=el("h3","","J. S. Bach · Preludium C dur, BWV 846");
-  const pod=el("p","song-description","První čtyři takty · původní notový zápis. V tréninku rytmu hodnotíme nástupy, délky držení zatím ne.");
   const tabs=el("div","song-controls"),read=el("button","segment","1. Správné noty"),rhythm=el("button","segment","2. Noty a rytmus");
   tabs.append(read,rhythm);
-  const controls=el("div","song-controls"),prev=el("button","secondary-button","‹ Takt"),next=el("button","secondary-button","Takt ›"),number=el("strong","","Takt 1 / 4"),tempo=document.createElement("select"),tempoLabel=el("label","song-tempo","Tempo ");
-  for(const bpm of [15,20,30,40,50,60]){const opt=el("option","",bpm+" BPM");opt.value=bpm;tempo.append(opt);}
-  tempo.value="20";tempoLabel.append(tempo);controls.append(prev,number,next,tempoLabel);
-  const wrap=el("div","song-score-wrap"),score=svg("svg",{viewBox:"0 0 760 226",role:"img","aria-label":"Bach BWV 846: houslová a basová osnova"});wrap.append(score);
-  const actions=el("div","song-controls"),start=el("button","primary-button","Zkusit"),listen=el("button","secondary-button","▶ Poslechnout"),repeat=el("button","secondary-button","Znovu"),status=el("p","song-status","Vyber takt a stiskni Zkusit. Hraj na připojeném MIDI pianu.");
-  status.setAttribute("role","status");actions.append(start,listen,repeat);box.append(title,pod,tabs,controls,wrap,actions,status);
-  let bar=0,mode="read",index=0,active=false,demo=false,begin=0,timer=null,seq=0,marks=[],count=0;
-  const hlasy=new Map();
-  let bpm=20;
+  const controls=el("div","song-controls song-navigation"),prev=el("button","secondary-button","‹"),next=el("button","secondary-button","›"),number=el("strong","","Takt 1 / 35"),tempo=document.createElement("select"),tempoLabel=el("label","song-tempo","Tempo ");
+  for(const bpm of [15,20,30,40,50,60,70,80,90]){const opt=el("option","",bpm+" BPM");opt.value=bpm;tempo.append(opt);}
+  tempo.value="30";tempoLabel.append(tempo);controls.append(prev,number,next,tempoLabel);
+  const jump=document.createElement("select");jump.setAttribute("aria-label","Přejít na takt");
+  for(let i=0;i<takty.length;i++){const o=el("option","","Takt "+(i+1));o.value=String(i);jump.append(o);}controls.append(jump);
+  const wrap=el("div","song-score-wrap song-scroll"),track=el("div","song-score-track");wrap.append(track);
+  const scores=takty.map((_,i)=>{const v=svg("svg",{viewBox:"0 0 760 226",role:"img","aria-label":"Bach BWV 846, takt "+(i+1)});track.append(v);return v;});
+  const actions=el("div","song-controls"),start=el("button","primary-button","Zkusit"),listen=el("button","secondary-button","▶ Poslechnout"),repeat=el("button","secondary-button","Znovu"),status=el("p","song-status","Hraj celou skladbu od vybraného taktu. Bez metronomu.");
+  status.setAttribute("role","status");actions.append(start,listen,repeat);box.append(title,tabs,controls,wrap,actions,status);
+  let bar=0,mode="read",index=0,active=false,demo=false,begin=0,timer=null,seq=0,marks=takty.map(()=>[]),count=0,bpm=30,od=0,predBar=-1;
+  const hlasy=new Map(),chord=new Set();
   const step=()=>60000/bpm/4;
   function stop(){
     ++seq;clearInterval(timer);timer=null;active=false;demo=false;
     for(const h of hlasy.values())ukonciDrzenyZvuk(h.hlas,true);hlasy.clear();
     listen.textContent="▶ Poslechnout";start.disabled=false;
   }
-  function draw(){
-    kresliBachPartituru(score,takty[bar],marks,index);
-    number.textContent="Takt "+(bar+1)+" / "+takty.length;
-    read.setAttribute("aria-pressed",String(mode==="read"));rhythm.setAttribute("aria-pressed",String(mode==="rhythm"));
-    prev.disabled=bar===0;next.disabled=bar===takty.length-1;
-    tempoLabel.hidden=mode==="read"&&!demo;
+  function vykresli(i){if(i>=0&&i<takty.length)kresliBachPartituru(scores[i],takty[i],marks[i],i===bar?index:-1,i);}
+  function posun(vynutit=false){
+    if(!wrap.clientWidth)return;
+    const score=scores[bar],width=score.clientWidth,base=score.offsetLeft;
+    const x=base+width*(bar===34?360:92+Math.min(index,15)*42)/760;
+    if(vynutit)wrap.scrollLeft=base;
+    else if(x>wrap.scrollLeft+wrap.clientWidth*.78)wrap.scrollLeft=Math.max(0,x-wrap.clientWidth*.45);
+    else if(x<wrap.scrollLeft+15)wrap.scrollLeft=Math.max(0,x-wrap.clientWidth*.2);
   }
-  function reset(text){stop();index=0;marks=[];count=0;draw();status.textContent=text;}
-  function change(n){bar=Math.max(0,Math.min(takty.length-1,n));reset("Takt "+(bar+1)+" připraven. Stiskni Zkusit.");}
-  function fail(text){marks[index]="bad";stop();draw();status.textContent=text+" · Zkus stejný takt znovu.";}
-  function finish(){stop();draw();status.textContent="✓ Takt "+(bar+1)+" zvládnut"+(bar===takty.length-1?" · Úryvek dokončen!":". Pokračuj dalším taktem.");}
+  function draw(vse=false,vynutit=false){
+    if(vse)takty.forEach((_,i)=>vykresli(i));
+    else{if(predBar!==bar)vykresli(predBar);vykresli(bar);}
+    predBar=bar;
+    number.textContent="Takt "+(bar+1)+" / "+takty.length;jump.value=String(bar);
+    read.setAttribute("aria-pressed",String(mode==="read"));rhythm.setAttribute("aria-pressed",String(mode==="rhythm"));
+    prev.disabled=bar===0;next.disabled=bar===takty.length-1;tempoLabel.hidden=false;
+    if(active||demo||vynutit)posun(vynutit);
+  }
+  function reset(text){stop();index=0;marks=takty.map(()=>[]);count=0;chord.clear();draw(true,true);status.textContent=text;}
+  function change(n){bar=Math.max(0,Math.min(takty.length-1,n));od=bar;reset("Takt "+(bar+1)+" připraven. Stiskni Zkusit.");}
+  function fail(text){marks[bar][index]="bad";stop();draw();status.textContent=text+" · Znovu spustí aktuální takt.";}
+  function finish(){stop();draw();status.textContent="✓ Preludium dokončeno!";}
+  function advance(){
+    if(index<takty[bar].length)return false;
+    if(bar===takty.length-1){finish();return true;}
+    bar++;index=0;chord.clear();return false;
+  }
   function beginPractice(){
-    reset("");active=true;start.disabled=true;bpm=Number(tempo.value)||20;
-    if(mode==="read"){status.textContent="Hraj první zvýrazněnou notu. Bez metronomu, bez časového limitu.";return;}
+    od=bar;reset("");active=true;start.disabled=true;bpm=Number(tempo.value)||30;
+    if(mode==="read"){status.textContent="Hraj první zvýrazněnou notu. Bez metronomu a časového limitu.";return;}
     const beat=60000/bpm;begin=performance.now()+4*beat;count=0;
     status.textContent="Připrav se · 4";zahrajKlikRytmu(true);count=1;
     let last=-1;
@@ -8516,48 +8585,57 @@ function vytvorStudovnuBach(){
       const now=performance.now(),delta=now-begin;
       if(delta<0){const tick=Math.floor((delta+4*beat)/beat);if(tick>=count){count=tick+1;zahrajKlikRytmu(false);status.textContent="Připrav se · "+(4-tick);}return;}
       const b=Math.floor(delta/beat);
-      if(b!==last&&b<4){last=b;zahrajKlikRytmu(b===0);status.textContent="Hraj · doba "+(b+1);}
-      if(now>begin+index*step()+Math.min(450,step()*.4))fail("Pozdě – nota chybí");
+      if(b!==last&&b<(takty.length-od)*4){last=b;zahrajKlikRytmu(b%4===0);status.textContent="Hraj · doba "+(b%4+1);}
+      const cil=begin+(bachCasNastupu(bar,index)-od*16)*step();
+      if(now>cil+(bar===34?Math.max(250,Math.min(700,step())):Math.min(450,step()*.4)))fail("Pozdě – nota chybí");
     },15);
   }
   function receive(midi){
     if(!active||demo||index>=takty[bar].length)return;
-    const now=performance.now();
-    if(mode==="rhythm"&&now<begin-Math.min(450,step()*.4))return;
-    const result=posudBachNotu(takty[bar][index],midi,mode==="rhythm",begin+index*step(),now,bpm);
+    const now=performance.now(),cil=begin+(bachCasNastupu(bar,index)-od*16)*step(),tol=Math.min(450,step()*.4);
+    if(mode==="rhythm"&&now<begin-tol)return;
+    if(bar===34){
+      const i=takty[bar].indexOf(midi);
+      if(i<0){if(mode==="rhythm")fail("Nesprávný tón akordu");else status.textContent="Jiný tón. Zkus závěrečný akord znovu.";return;}
+      if(mode==="rhythm"&&(now<cil-tol||now>cil+Math.max(250,Math.min(700,step())))){fail("Akord mimo rytmus");return;}
+      chord.add(i);marks[bar][i]="ok";index=chord.size;
+      if(!advance())draw();return;
+    }
+    const result=posudBachNotu(takty[bar][index],midi,mode==="rhythm",cil,now,bpm);
     if(result!=="ok"){
       if(mode==="rhythm"){fail(result==="nota"?"Nesprávný tón":result==="brzy"?"Příliš brzy":"Příliš pozdě");return;}
-      marks[index]="bad";draw();status.textContent="Jiný tón. Zkus stejnou notu znovu.";return;
+      marks[bar][index]="bad";draw();status.textContent="Jiný tón. Zkus stejnou notu znovu.";return;
     }
-    marks[index++]="ok";draw();
-    if(index===takty[bar].length){finish();return;}
-    if(mode==="read")status.textContent="✓ "+index+" / "+takty[bar].length+" · další nota";
+    marks[bar][index++]="ok";if(advance())return;draw();
+    if(mode==="read")status.textContent="✓ Takt "+(bar+1)+" · další nota";
   }
   function playDemo(){
     if(demo){reset("Poslech zastaven.");return;}
-    reset("");if(!zvukZapnuty){status.textContent="Zapni zvuk v nastavení.";return;}
-    bpm=Number(tempo.value)||20;demo=true;listen.textContent="■ Zastavit";start.disabled=true;draw();
-    const g=seq,t=performance.now(),d=step();let k=0;
+    od=bar;reset("");if(!zvukZapnuty){status.textContent="Zapni zvuk v nastavení.";return;}
+    bpm=Number(tempo.value)||30;demo=true;listen.textContent="■ Zastavit";start.disabled=true;draw();
+    const g=seq,t=performance.now(),d=step();
+    const events=takty.flatMap((notes,b)=>b<od?[]:notes.map((m,i)=>({b,i,m,at:(bachCasNastupu(b,i)-od*16)*d+(b===34?i*45:0),duration:bachDelkaNastupu(i,b)*d})));
+    let k=0;
     function tick(){
       if(g!==seq||!demo)return;
       const now=performance.now();
       for(const [i,h] of hlasy)if(now>=h.konec){ukonciDrzenyZvuk(h.hlas,true);hlasy.delete(i);}
-      while(k<takty[bar].length&&now>=t+k*d){
-        const hlas=vytvorZvukovyHlas(takty[bar][k],true,k%8<2?.53:.7);
-        if(hlas)hlasy.set(k,{hlas,konec:t+(k+bachDelkaNastupu(k))*d});
-        index=k++;draw();status.textContent="Poslech · "+k+" / 16";
+      while(k<events.length&&now>=t+events[k].at){
+        const e=events[k],hlas=vytvorZvukovyHlas(e.m,true,.65);
+        if(hlas)hlasy.set(k,{hlas,konec:t+e.at+e.duration});
+        bar=e.b;index=e.i;k++;draw();status.textContent="Poslech · takt "+(bar+1)+" / "+takty.length;
       }
-      if(k===16&&now>=t+16*d)reset("Poslech hotový. Teď zkus zahrát takt.");
+      if(k===events.length&&now>=t+(takty.length-od)*16*d+180){stop();draw();status.textContent="Poslech dokončen.";}
     }
     tick();timer=setInterval(tick,10);
   }
   for(const b of [read,rhythm,prev,next,start,listen,repeat])b.type="button";
   read.onclick=()=>{mode="read";reset("Čtení: bez metronomu a časového limitu.");};
   rhythm.onclick=()=>{mode="rhythm";reset("Rytmus: po odpočtu hraj podle partitury. Držení zatím nehodnotíme.");};
-  prev.onclick=()=>change(bar-1);next.onclick=()=>change(bar+1);start.onclick=beginPractice;
+  prev.onclick=()=>change(bar-1);next.onclick=()=>change(bar+1);jump.onchange=()=>change(Number(jump.value));start.onclick=beginPractice;
   repeat.onclick=beginPractice;listen.onclick=playDemo;tempo.onchange=()=>reset("Tempo změněno. Stiskni Zkusit.");
-  box.prijmiMidiStudovny=receive;box.ukonciStudovnu=()=>reset("Trénink připraven.");box.zpetZeTreninku=()=>{if(!active&&!demo)return false;reset("Trénink zastaven.");return true;};
-  draw();return box;
+  box.prijmiMidiStudovny=receive;box.ukonciStudovnu=()=>{stop();};box.zpetZeTreninku=()=>{if(!active&&!demo)return false;reset("Trénink zastaven.");return true;};
+  draw(true);return box;
 }
 function zobrazObrazovku(obrazovka,studovna="stupnice") {
   if (!OBRAZOVKY.includes(obrazovka)) return;

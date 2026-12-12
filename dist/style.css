@@ -3682,3 +3682,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 /* Dvojitá osnova v originálním zápisu BWV 846. */
 .song-score-wrap svg{max-height:none;min-width:650px;aspect-ratio:760/226;height:auto;}
 @media (orientation:landscape) and (max-height:480px){.song-score-wrap svg{max-height:206px;min-width:650px;}.song-description{display:none;}.song-study{gap:4px;}}
+
+/* Skladby – pevná velikost not, horizontální pás celé partitury */
+.song-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x;}.song-score-track{display:flex;position:relative;width:max-content;align-items:center;gap:0;}.song-scroll .song-score-track svg{width:410px;min-width:410px;max-width:none;flex:0 0 410px;max-height:none;height:auto;aspect-ratio:760/226;}.song-navigation button{flex:0 0 42px;}.song-navigation select{font:inherit;background:#17323a;color:#eaf9fb;border:1px solid #396779;border-radius:6px;padding:5px;}.song-study .song-status{min-height:1.6em;}.song-study .song-controls{flex-wrap:wrap;}.song-study .song-controls .segment{font-size:13px;}
+@media (min-width:700px){.song-scroll .song-score-track svg{width:450px;min-width:450px;flex-basis:450px;}}
