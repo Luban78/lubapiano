@@ -61,10 +61,22 @@ test("Tvorba: otevření, dotykový zápis, souzvuk, přehrání a návrat do ar
  // Vodorovny pohyb nemeni skladbu ani nezahraje ton; posune rozsah.
  const beforeSwipe=store.get(ui.KLIC),voiceCount=voices.length;
  const move=(type,x)=>kb.events[type]({changedTouches:[{identifier:0,target:key(48),clientX:x,clientY:300}],preventDefault(){},cancelable:true});
- move("touchstart",200);move("touchmove",110);move("touchend",80);
+ const track=kb.children[0],initial=track.style.transform;
+ assert.equal(track.children.length,88);assert.equal(kb.dataset.rangeStart,"48");
+ move("touchstart",200);move("touchmove",110);
+ assert.equal(track.style.transform===initial,false);assert.equal(track.style.transition,"none");
+ move("touchend",80);
  assert.equal(store.get(ui.KLIC),beforeSwipe);assert.equal(voices.length,voiceCount);
- assert.equal(kb.children[0].dataset.midi,"60");
- find("‹8").onclick();assert.equal(kb.children[0].dataset.midi,"48");
+ assert.equal(kb.dataset.rangeStart,"60");assert.match(track.style.transition,/180ms/);
+ move("touchstart",80);move("touchmove",170);move("touchend",200);
+ assert.equal(kb.dataset.rangeStart,"48");
+ assert.equal(find("‹8"),undefined);assert.equal(find("8›"),undefined);
+ const pauseBefore=store.get(ui.KLIC),countBeforePause=voices.length;
+ const pause=find("⏸ Pauza");pause.onclick();assert.equal(pause.textContent,"▶ Zapisovat");
+ press(65,0);press(67,0);assert.equal(store.get(ui.KLIC),pauseBefore);assert.deepEqual(voices.slice(countBeforePause).map(v=>v.m),[65,67]);
+ sheet.events.pointerdown({button:0,clientX:130,clientY:55,preventDefault(){}});assert.equal(store.get(ui.KLIC),pauseBefore);
+ pause.onclick();assert.equal(pause.textContent,"⏸ Pauza");press(65,0);
+ assert.equal(JSON.parse(store.get(ui.KLIC))[0].takty[0][0][1].tony[0].y,65);
  find("Moje skladby").onclick();assert.equal(host.children[0].className,"tvorba-library");assert.match(host.children[0].children[1].children[0].textContent,/Moje skladba/);ui.zastav();
 });
 

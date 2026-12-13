@@ -1,3 +1,7 @@
+## 0.1.8.219 – plynulé posouvání klaviatury a pauza zápisu
+
+- Všech 88 kláves v jednom vodorovném pásu: při tahu sledují prst, po puštění se animovaně ustálí v dalším rozsahu. Bez samostatných tlačítek oktáv, bez zápisu při posunu. Větší tlačítka ve druhé posuvné řadě. Pauza zápisu dovolí zkoušet tóny i souzvuky bez změny skladby a zachová vybranou notu; rychlé klepnutí zazní krátce, při podržení po rozlišení gesta drží tón. Obě řady a původní osnova zachovány. Hudební diktát zatím neimplementován.
+
 ## 0.1.8.218 – kontrola výběru a dotykového posunu editoru
 
 - Krátké potvrzené klepnutí na klávesu přehraje normální vzorek, nikoli hlas uvolněný bezprostředně po startu. Vodorovné gesto nezapíše ani nezahraje notu. Regresní test skutečných obsluh dotykových událostí ověřuje výběr noty, délku, změnu výšky klávesou, přesun v taktu i posun oktávy. Rezerva pro předznamenání a takt i na úzké osnově.

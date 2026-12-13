@@ -107,7 +107,7 @@ const LubaTvorba=(()=>{
   }
   function editor(s){
     zastav();pozorovatel?.disconnect();pozorovatel=null;host.replaceChildren();stav=s;
-    let bar=0,staff=0,i=0,d=4,dot=false,acc="auto",chord=false,pedal=false,playing=false,playTick=null,playBar=0,undo=[],timer=null,played=new Map(),sustained=new Set(),touch=new Map(),lastTime=0,vybrany=null,oktava=48;
+    let bar=0,staff=0,i=0,d=4,dot=false,acc="auto",chord=false,pedal=false,playing=false,playTick=null,playBar=0,undo=[],timer=null,played=new Map(),sustained=new Set(),touch=new Map(),lastTime=0,vybrany=null,oktava=48,zapisPozastaven=false;
     const root=el("div","tvorba-editor"),top=el("div","tvorba-row tvorba-head"),tools=el("div","tvorba-row tvorba-tools"),nav=el("div","tvorba-row tvorba-nav"),status=el("div","tvorba-status"),scoreBox=el("div","tvorba-score"),keyboard=el("div","tvorba-keyboard");
     const score=svg("svg",{viewBox:"0 0 800 220",role:"img","aria-label":"Houslová a basová osnova"});scoreBox.append(score);
     const title=el("input","tvorba-name");title.value=s.nazev;title.maxLength=80;title.setAttribute("aria-label","Název skladby");
@@ -141,19 +141,23 @@ const LubaTvorba=(()=>{
     const pedalBtn=btn("P",()=>{pedal=!pedal;if(!pedal)releaseSustain();refresh();});pedalBtn.title="Pedál při přehrávání – uvolní se na hranici taktu";
     const leftNote=btn("←",()=>presun(-1)),rightNote=btn("→",()=>presun(1)),upNote=btn("↑",()=>transponuj(1)),downNote=btn("↓",()=>transponuj(-1));
     for(const [b,t] of [[leftNote,"Posun noty dříve"],[rightNote,"Posun noty později"],[upNote,"Zvýšit o půltón"],[downNote,"Snížit o půltón"]]){b.title=t;b.setAttribute("aria-label",t);}
-    const octaveDown=btn("‹8",()=>shiftOctave(-1)),octaveUp=btn("8›",()=>shiftOctave(1)),rangeLabel=el("span","tvorba-range");
-    octaveDown.title="Nižší rozsah klaviatury";octaveUp.title="Vyšší rozsah klaviatury";
-    nav.append(optionsBtn,prev,measure,next,add,trebleBtn,bassBtn,cursorBtn,leftNote,rightNote,upNote,downNote,octaveDown,rangeLabel,octaveUp,meter,keySig,tempo,pedalBtn);
+    const pauseWrite=btn("⏸ Pauza",()=>{
+      if(playing)return;cancelPending();for(const id of [...touch.keys()])releaseKey(id);
+      zapisPozastaven=!zapisPozastaven;refresh();
+    },"tvorba-write-pause");
+    pauseWrite.title="Hraj na klaviaturu bez zápisu do skladby";
+    nav.append(optionsBtn,pauseWrite,prev,measure,next,add,trebleBtn,bassBtn,cursorBtn,leftNote,rightNote,upNote,downNote,meter,keySig,tempo,pedalBtn);
     scoreBox.append(status);root.append(top,tools,nav,scoreBox,keyboard);host.append(root);
     function choose(st){staff=st;i=s.takty[bar][staff].length;vybrany=null;refresh();}
     function go(b){if(playing||b<0||b>=s.takty.length)return;bar=b;i=s.takty[bar][staff].length;vybrany=null;refresh();}
     function currentDuration(){return dot?d*1.5:d;}
     function zvolDelku(val,tecka){
-      if(playing)return;
+      if(playing||zapisPozastaven)return;
       if(vybrany!==null){remember();if(!upravDelku(s,bar,staff,i,tecka?val*1.5:val)){undo.pop();message("Učitel: nová délka by překročila počet dob v taktu.");return;}}
       d=val;dot=tecka;refresh();if(vybrany!==null)save();
     }
     function zmenTon(ton){
+      if(playing||zapisPozastaven)return false;
       remember();if(!upravTon(s,bar,staff,i,vybrany,ton)){undo.pop();message("Tón nelze změnit – mimo rozsah nebo duplicitní tón akordu.");return false;}
       refresh();save();return true;
     }
@@ -163,14 +167,14 @@ const LubaTvorba=(()=>{
       if(ton&&zmenTon(ton))preview(ton.y+ton.a);
     }
     function presun(delta){
-      if(vybrany===null||playing)return;remember();const j=posunNotu(s,bar,staff,i,delta);
+      if(vybrany===null||playing||zapisPozastaven)return;remember();const j=posunNotu(s,bar,staff,i,delta);
       if(j===i){undo.pop();return;}i=j;refresh();save();
     }
     function vyber(st,j,k){
       staff=st;i=j;vybrany=k;chord=false;acc="auto";const n=s.takty[bar][st][j];dot=[3,6,12].includes(n.d);d=dot?n.d/1.5:n.d;refresh();
     }
     function insert(ton){
-      if(playing)return;
+      if(playing||zapisPozastaven)return;
       if(vybrany!==null&&!chord&&ton&&s.takty[bar][staff][i]?.tony[vybrany]){zmenTon(ton);return;}
       remember();const res=vloz(s,bar,staff,i,currentDuration(),ton,chord);if(!res.ok){undo.pop();message(res.text);return;}i=res.index;vybrany=null;refresh();save();
     }
@@ -218,19 +222,21 @@ const LubaTvorba=(()=>{
       if(playing&&playTick!==null){const x=xAt(playTick-b*limit(s));score.append(line(x,8,x,height-8,"#65deeb",2));}
     }
     function refresh(){
+      signButton(pauseWrite,zapisPozastaven);pauseWrite.textContent=zapisPozastaven?"▶ Zapisovat":"⏸ Pauza";pauseWrite.disabled=playing;
       signButton(dotBtn,dot);signButton(chordBtn,chord);signButton(trebleBtn,staff===0);signButton(bassBtn,staff===1);signButton(pedalBtn,pedal);
       for(const [b,v] of db)signButton(b,d===v);for(const [b,v] of accButtons)signButton(b,acc===v);
-      dotBtn.disabled=playing||!DELKY.includes(d*1.5);
-      for(const b of [title,undoBtn,meter,keySig,tempo,prev,next,add,trebleBtn,bassBtn,cursorBtn,chordBtn,restBtn,deleteBtn,...db.map(x=>x[0]),...accButtons.map(x=>x[0])])b.disabled=playing;
-      prev.disabled=playing||bar===0;next.disabled=playing||bar===s.takty.length-1;undoBtn.disabled=playing||!undo.length;
-      leftNote.disabled=playing||vybrany===null||i===0;rightNote.disabled=playing||vybrany===null||i>=s.takty[bar][staff].length-1;
-      upNote.disabled=downNote.disabled=playing||vybrany===null||!s.takty[bar][staff][i]?.tony[vybrany];
+      const locked=playing||zapisPozastaven;
+      dotBtn.disabled=locked||!DELKY.includes(d*1.5);
+      for(const b of [title,undoBtn,meter,keySig,tempo,prev,next,add,trebleBtn,bassBtn,cursorBtn,chordBtn,restBtn,deleteBtn,...db.map(x=>x[0]),...accButtons.map(x=>x[0])])b.disabled=locked;
+      prev.disabled=locked||bar===0;next.disabled=locked||bar===s.takty.length-1;undoBtn.disabled=locked||!undo.length;
+      leftNote.disabled=locked||vybrany===null||i===0;rightNote.disabled=locked||vybrany===null||i>=s.takty[bar][staff].length-1;
+      upNote.disabled=downNote.disabled=locked||vybrany===null||!s.takty[bar][staff][i]?.tony[vybrany];
       measure.textContent="Takt "+((playing?playBar:bar)+1)+" / "+s.takty.length;
-      if(!playing){const h=s.takty[bar];message("Houslový "+soucet(h[0])/4+"/"+s.doby+" · Basový "+soucet(h[1])/4+"/"+s.doby+" doby · "+(staff?"basový":"houslový")+" klíč"+(vybrany!==null?" · Vybraná nota: uprav hodnotu, klávesu nebo šipky":chord?" · Akord: přidej tóny, pak Další nota":""));}
+      if(!playing){const h=s.takty[bar];message(zapisPozastaven?"⏸ Zápis pozastaven – můžeš volně hrát. Pokračuj tlačítkem Zapisovat.":"Houslový "+soucet(h[0])/4+"/"+s.doby+" · Basový "+soucet(h[1])/4+"/"+s.doby+" doby · "+(staff?"basový":"houslový")+" klíč"+(vybrany!==null?" · Vybraná nota: uprav hodnotu, klávesu nebo šipky":chord?" · Akord: přidej tóny, pak Další nota":""));}
       paint();
     }
     score.addEventListener("pointerdown",e=>{
-      if(playing||e.button>0)return;e.preventDefault();
+      if(playing||zapisPozastaven||e.button>0)return;e.preventDefault();
       const p=score.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const matrix=score.getScreenCTM();if(!matrix)return;const pos=p.matrixTransform(matrix.inverse());
       const found=hit.filter(p=>Math.abs(p.x-pos.x)<=13&&Math.abs(p.y-pos.y)<=10).sort((a,b)=>Math.hypot(a.x-pos.x,a.y-pos.y)-Math.hypot(b.x-pos.x,b.y-pos.y))[0];
       if(found){vyber(found.st,found.j,found.k);return;}
@@ -247,25 +253,44 @@ const LubaTvorba=(()=>{
     function releaseSustain(){for(const h of sustained)ukonciDrzenyZvuk(h,.16);sustained.clear();}
     function playKey(id,m,k){if(playing||touch.has(id))return;const h=vytvorZvukovyHlas(m,true,.85,false,true,true);touch.set(id,{h,k});k.classList.add("active");const p=zapisKlavesy(m,s.fifths,acc);if(p)insert(p);}
     function releaseKey(id){const v=touch.get(id);if(!v)return;touch.delete(id);ukonciDrzenyZvuk(v.h,false);if(![...touch.values()].some(t=>t.k===v.k))v.k.classList.remove("active");}
-    const keys=new Map(),pending=new Map();const hasTouch="ontouchstart" in window||typeof window.TouchEvent==="function";
+    const keys=new Map(),pending=new Map(),track=el("div","tvorba-key-track");keyboard.append(track);
+    const hasTouch="ontouchstart" in window||typeof window.TouchEvent==="function";
+    const bileKlavesy=Array.from({length:88},(_,i)=>21+i).filter(m=>PC.includes(m%12));
+    let swipeId=null;
     function labelMidi(m){return ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","B","H"][m%12]+(Math.floor(m/12)-1);}
+    function positionTrack(dx=0,animate=false){
+      const range=rozsahKlaviatury(oktava),before=bileKlavesy.filter(m=>m<range.od).length,count=bileKlavesy.filter(m=>m>=range.od&&m<=range.do).length;
+      const total=bileKlavesy.length,w=keyboard.clientWidth||700,base=-before*w/count,min=-(total-count)*w/count,offset=Math.max(min,Math.min(0,base+dx))-base;
+      track.style.width=(total/count*100)+"%";track.style.transition=animate?"transform 180ms ease-out":"none";
+      track.style.transform="translate3d(calc("+(-before/total*100)+"% + "+offset+"px),0,0)";
+      keyboard.dataset.rangeStart=String(range.od);keyboard.dataset.rangeEnd=String(range.do);
+      keyboard.setAttribute("aria-label","Klaviatura "+labelMidi(range.od)+"–"+labelMidi(range.do)+", posuň prstem pro jiné oktávy");
+      for(const [k,m] of keys)k.tabIndex=m>=range.od&&m<=range.do?0:-1;
+    }
+    function warmKeys(){
+      const range=rozsahKlaviatury(oktava);
+      if(typeof pripravVzorkyKlaviatury==="function")pripravVzorkyKlaviatury(Math.max(36,Math.min(60,range.od)),Math.min(83,Math.max(59,range.do)));
+    }
     function shiftOctave(delta){
-      if(playing)return;const range=rozsahKlaviatury(oktava,delta);if(range.od===oktava)return;
-      for(const id of [...touch.keys()])releaseKey(id);pending.clear();oktava=range.od;buildKeys();
+      if(playing)return;const range=rozsahKlaviatury(oktava,delta);
+      if(range.od===oktava){positionTrack(0,true);return;}
+      oktava=range.od;positionTrack(0,true);warmKeys();
+    }
+    function cancelPending(){
+      for(const [id,p] of pending){if(p.timer!=null)clearTimeout(p.timer);releaseKey(id);}
+      pending.clear();swipeId=null;positionTrack(0,true);
     }
     function buildKeys(){
-      keyboard.replaceChildren();keys.clear();const range=rozsahKlaviatury(oktava);let white=0;
-      const count=Array.from({length:range.do-range.od+1},(_,i)=>range.od+i).filter(m=>PC.includes(m%12)).length;
-      rangeLabel.textContent=labelMidi(range.od)+"–"+labelMidi(range.do);octaveDown.disabled=range.od===21;octaveUp.disabled=range.od===84;
-      for(let m=range.od;m<=range.do;m++){
+      const count=bileKlavesy.length;let white=0;
+      for(let m=21;m<=108;m++){
         const isWhite=PC.includes(m%12),k=el("button","tvorba-key "+(isWhite?"white":"black"));k.type="button";k.setAttribute("aria-label",nazevNoty(m));k.dataset.midi=String(m);
-        const w=(isWhite?1:.63)*100/count;k.style.width=w+"%";k.style.left=(white*100/count-(isWhite?0:w/2))+"%";if(isWhite){white++;if(m%12===0||m===range.od)k.textContent=labelMidi(m);}
-        keys.set(k,m);keyboard.append(k);
+        const w=(isWhite?1:.63)*100/count;k.style.width=w+"%";k.style.left=(white*100/count-(isWhite?0:w/2))+"%";if(isWhite){white++;if(m%12===0||m===21)k.textContent=labelMidi(m);}
+        keys.set(k,m);track.append(k);
         k.addEventListener("pointerdown",e=>{if(hasTouch&&e.pointerType==="touch"||e.button>0)return;e.preventDefault();try{k.setPointerCapture(e.pointerId);}catch{}playKey("p"+e.pointerId,m,k);});
         for(const type of ["pointerup","pointercancel","lostpointercapture"])k.addEventListener(type,e=>releaseKey("p"+e.pointerId));
-        k.addEventListener("click",e=>{if(e.detail||e.pointerType==="touch"||e.sourceCapabilities?.firesTouchEvents)return;preview(m);insert(zapisKlavesy(m,s.fifths,acc));});
+        k.addEventListener("click",e=>{if(playing||e.detail||e.pointerType==="touch"||e.sourceCapabilities?.firesTouchEvents)return;preview(m);insert(zapisKlavesy(m,s.fifths,acc));});
       }
-      if(typeof pripravVzorkyKlaviatury==="function")pripravVzorkyKlaviatury(Math.max(36,Math.min(60,range.od)),Math.min(83,Math.max(59,range.do)));
+      positionTrack();warmKeys();
     }
     if(hasTouch)for(const type of ["touchstart","touchmove","touchend","touchcancel"])keyboard.addEventListener(type,e=>{
       if(e.cancelable)e.preventDefault();
@@ -273,29 +298,45 @@ const LubaTvorba=(()=>{
         const id="t"+t.identifier,x=t.clientX??0,y=t.clientY??0;
         if(type==="touchstart"){
           const k=keys.has(t.target)?t.target:t.target?.closest?.(".tvorba-key");
-          if(!playing&&keys.has(k))pending.set(id,{k,m:keys.get(k),x,y,swipe:false});
+          if(!playing&&swipeId===null&&keys.has(k)){
+            const p={k,m:keys.get(k),x,y,swipe:false,timer:null,started:false};pending.set(id,p);
+            // Volná hra: krátké rozlišení klepnutí od posunu, potom držení tónu až do puštění.
+            if(zapisPozastaven)p.timer=setTimeout(()=>{
+              if(pending.get(id)===p&&!p.swipe&&swipeId===null&&!playing&&zapisPozastaven){p.started=true;playKey(id,p.m,p.k);}
+            },55);
+          }
           continue;
         }
         const p=pending.get(id);if(!p)continue;
         const dx=x-p.x,dy=y-p.y;
-        if(type==="touchmove"){if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy))p.swipe=true;continue;}
-        pending.delete(id);
-        if(type==="touchcancel")continue;
-        if(p.swipe||Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){if(Math.abs(dx)>24&&pending.size===0)shiftOctave(dx<0?1:-1);continue;}
-        if(Math.abs(dy)>30)continue;
+        if(type==="touchmove"){
+          if(swipeId===id||swipeId===null&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)&&!p.started&&pending.size===1){
+            swipeId=id;p.swipe=true;if(p.timer!=null){clearTimeout(p.timer);p.timer=null;}positionTrack(dx);
+          }
+          continue;
+        }
+        pending.delete(id);if(p.timer!=null)clearTimeout(p.timer);if(p.started)releaseKey(id);
+        if(type==="touchcancel"){if(swipeId===id){swipeId=null;positionTrack(0,true);}continue;}
+        if(p.swipe||!p.started&&Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)&&pending.size===0){
+          if(swipeId===id)swipeId=null;
+          if(Math.abs(dx)>30)shiftOctave(dx<0?1:-1);else positionTrack(0,true);
+          continue;
+        }
+        if(p.started||Math.abs(dy)>30||playing)continue;
         // Zápis až po potvrzeném klepnutí, nikdy při posunu rozsahu.
         preview(p.m);const ton=zapisKlavesy(p.m,s.fifths,acc);if(ton)insert(ton);
       }
     },{passive:false});
+    keyboard.addEventListener("wheel",e=>{if(playing||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();shiftOctave(e.deltaX>0?1:-1);},{passive:false});
     buildKeys();
     function stop(quiet=false){
       if(timer!==null)clearInterval(timer);timer=null;
-      for(const {h} of played.values())ukonciDrzenyZvuk(h,.16);played.clear();releaseSustain();pending.clear();for(const id of [...touch.keys()])releaseKey(id);
+      for(const {h} of played.values())ukonciDrzenyZvuk(h,.16);played.clear();releaseSustain();cancelPending();for(const id of [...touch.keys()])releaseKey(id);
       playing=false;playTick=null;playBtn.textContent="▶ Přehrát";refresh();if(!quiet)message("Přehrávání zastaveno.");
     }
     function play(){
       const events=plan(s);if(!events.length){message("Nejprve zapiš alespoň jednu notu.");return;}
-      for(const id of [...touch.keys()])releaseKey(id);
+      cancelPending();for(const id of [...touch.keys()])releaseKey(id);
       playing=true;playBar=0;playTick=0;playBtn.textContent="■ Zastavit";refresh();
       const ms=60000/s.bpm/4,start=performance.now(),end=s.takty.length*limit(s);let cursor=0,lastBar=0;lastTime=-1;
       const tick=()=>{
