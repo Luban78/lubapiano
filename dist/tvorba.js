@@ -69,7 +69,7 @@ const LubaTvorba=(()=>{
     const aspect=w>0&&h>0?w/h:800/baseH;
     const width=Math.max(360,baseH*aspect),height=Math.max(baseH,width/aspect),offset=(height-baseH)/2;
     const tops=[offset+6-bounds[0][0],0];tops[1]=tops[0]+bounds[0][1]+14-bounds[1][0];
-    return {width,height,r,tops,split:(tops[0]+bounds[0][1]+tops[1]+bounds[1][0])/2,start:Math.min(130,width*.29),end:width-18};
+    return {width,height,r,tops,split:(tops[0]+bounds[0][1]+tops[1]+bounds[1][0])/2,start:130,end:width-18};
   }
   function zmenTakt(s,doby){if(![2,3,4].includes(doby)||s.takty.some(t=>t.some(h=>soucet(h)>doby*4)))return false;s.doby=doby;return true;}
   function plan(s){
@@ -150,8 +150,8 @@ const LubaTvorba=(()=>{
     function currentDuration(){return dot?d*1.5:d;}
     function zvolDelku(val,tecka){
       if(playing)return;
-      if(vybrany!==null){remember();if(!upravDelku(s,bar,staff,i,tecka?val*1.5:val)){undo.pop();message("Učitel: nová délka by překročila počet dob v taktu.");return;}save();}
-      d=val;dot=tecka;refresh();
+      if(vybrany!==null){remember();if(!upravDelku(s,bar,staff,i,tecka?val*1.5:val)){undo.pop();message("Učitel: nová délka by překročila počet dob v taktu.");return;}}
+      d=val;dot=tecka;refresh();if(vybrany!==null)save();
     }
     function zmenTon(ton){
       remember();if(!upravTon(s,bar,staff,i,vybrany,ton)){undo.pop();message("Tón nelze změnit – mimo rozsah nebo duplicitní tón akordu.");return false;}
@@ -284,7 +284,7 @@ const LubaTvorba=(()=>{
         if(p.swipe||Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)){if(Math.abs(dx)>24&&pending.size===0)shiftOctave(dx<0?1:-1);continue;}
         if(Math.abs(dy)>30)continue;
         // Zápis až po potvrzeném klepnutí, nikdy při posunu rozsahu.
-        playKey(id,p.m,p.k);releaseKey(id);
+        preview(p.m);const ton=zapisKlavesy(p.m,s.fifths,acc);if(ton)insert(ton);
       }
     },{passive:false});
     buildKeys();

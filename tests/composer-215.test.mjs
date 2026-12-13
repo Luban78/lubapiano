@@ -49,7 +49,22 @@ test("Tvorba: otevření, dotykový zápis, souzvuk, přehrání a návrat do ar
  press(60,0);press(64,0);find("𝄢").onclick();press(48,0);find("Akord").onclick();press(55,0);press(59,0);find("Další nota ›").onclick();find("𝄽 Pomlka").onclick();
  const saved=JSON.parse(store.get(ui.KLIC))[0];assert.equal(ui.platnaSkladba(saved),true);assert.deepEqual(saved.takty[0][1][1].tony.map(p=>p.y),[55,59]);assert.equal(saved.takty[0][1][2].tony.length,0);
  find("▶ Přehrát").onclick();for(now=0;now<4000;now+=50)for(const f of [...timers.values()])f();
- assert.equal(timers.size,0);assert.deepEqual(voices.slice(5).map(v=>v.m),[60,48,64,55,59]);assert.equal(stopped.length,10);
+ assert.equal(timers.size,0);assert.deepEqual(voices.slice(5).map(v=>v.m),[60,48,64,55,59]);assert.equal(stopped.length,5);
+ assert.equal(voices.slice(0,5).every(v=>v.d===false),true,"dotykovy zapis spousti plny kratky zvuk, nikoli okamzite uvolneny hlas");
+ const sheet=nodes.find(n=>n.tag==="svg"&&n.attrs["aria-label"]==="Houslová a basová osnova");
+ // Klepnuti na prvni notu bez zmeny ulozenych dat.
+ const before=store.get(ui.KLIC);sheet.events.pointerdown({button:0,clientX:130,clientY:55,preventDefault(){}});
+ assert.equal(store.get(ui.KLIC),before);
+ find("𝅗𝅥").onclick();assert.equal(JSON.parse(store.get(ui.KLIC))[0].takty[0][0][0].d,8);
+ press(62,0);assert.equal(JSON.parse(store.get(ui.KLIC))[0].takty[0][0][0].tony[0].y,62);
+ find("→").onclick();assert.deepEqual(JSON.parse(store.get(ui.KLIC))[0].takty[0][0].map(n=>n.tony[0].y),[64,62]);
+ // Vodorovny pohyb nemeni skladbu ani nezahraje ton; posune rozsah.
+ const beforeSwipe=store.get(ui.KLIC),voiceCount=voices.length;
+ const move=(type,x)=>kb.events[type]({changedTouches:[{identifier:0,target:key(48),clientX:x,clientY:300}],preventDefault(){},cancelable:true});
+ move("touchstart",200);move("touchmove",110);move("touchend",80);
+ assert.equal(store.get(ui.KLIC),beforeSwipe);assert.equal(voices.length,voiceCount);
+ assert.equal(kb.children[0].dataset.midi,"60");
+ find("‹8").onclick();assert.equal(kb.children[0].dataset.midi,"48");
  find("Moje skladby").onclick();assert.equal(host.children[0].className,"tvorba-library");assert.match(host.children[0].children[1].children[0].textContent,/Moje skladba/);ui.zastav();
 });
 

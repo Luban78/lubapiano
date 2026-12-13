@@ -1,3 +1,7 @@
+## 0.1.8.218 – kontrola výběru a dotykového posunu editoru
+
+- Krátké potvrzené klepnutí na klávesu přehraje normální vzorek, nikoli hlas uvolněný bezprostředně po startu. Vodorovné gesto nezapíše ani nezahraje notu. Regresní test skutečných obsluh dotykových událostí ověřuje výběr noty, délku, změnu výšky klávesou, přesun v taktu i posun oktávy. Rezerva pro předznamenání a takt i na úzké osnově.
+
 ## 0.1.8.217 – velká osnova, výběr a úprava not, rozsah 88 kláves
 
 - Na šířku pouze dvě vodorovně posuvné řady nástrojů, osnova a klaviatura. Název, uložení, archiv, otočení a návrat pod ozubeným kolečkem. Osnova se přepočítává podle skutečné velikosti SVG a využívá dostupnou šířku; na výšku větší prostor. Klepnutí na existující hlavičku/pomlku vybere položku bez přepsání; délka a tečka se upravují se zachováním akordu a kontrolou dob, klávesa mění vybraný tón, šipky mění výšku po půltónech nebo pořadí v taktu. Další nota ukončí výběr. Klaviatura po vodorovném gestu či tlačítkách mění oktávy až v rozsahu A0–C8, posun nezapisuje notu. Editor používá na krajích transponované vzorky, při nedostupném vzorku původní syntézu. Formát uložených dat zachován.
