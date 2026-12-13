@@ -1281,7 +1281,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.216";
+const DEBUG_VERZE = "0.1.8.217";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2103,6 +2103,7 @@ function vytvorKlavirniHlas(midi, drzet, ctx, vzorek, sila=1) {
   obalka.connect(ctx.destination);
   const zdroj = ctx.createBufferSource();
   zdroj.buffer = vzorek;
+  if(arguments[5]&&arguments[5]!==1)zdroj.playbackRate.value=arguments[5];
   zdroj.connect(obalka);
   const hlas = {ctx, obalka, oscilatory: [zdroj], vzorek: true, hotovo: false};
   if (drzet) drzeneZvuky.add(hlas);
@@ -2130,16 +2131,19 @@ function vytvorZvukovyHlas(midi, drzet = false, sila=1, pouzeSyntetika=false) {
     // skončí až uvolněním prstu; krátké tóny slouží názvům not.
     const ctx = ziskejZvukovyKontext();
     if (ctx.state === "suspended") void Promise.resolve(ctx.resume()).catch(() => {});
-    const vzorek = pouzeSyntetika?null:klavirniVzorky.get(midi);
+    // Jen editor: krajní tóny využijí nejbližší nahranou oktávu.
+    let vzorekMidi=midi;
+    if(arguments[5]===true){while(vzorekMidi<ZVUK_VZOREK_OD)vzorekMidi+=12;while(vzorekMidi>ZVUK_VZOREK_DO)vzorekMidi-=12;}
+    const vzorek = pouzeSyntetika?null:klavirniVzorky.get(vzorekMidi);
     if (vzorek) {
       // Dotyk má prioritu před dalším přednačítáním. LRU aktualizujeme
       // bez změny bufferu používaného rozehraným tónem.
-      klavirniVzorky.delete(midi);
-      klavirniVzorky.set(midi, vzorek);
-      return vytvorKlavirniHlas(midi, drzet, ctx, vzorek,sila);
+      klavirniVzorky.delete(vzorekMidi);
+      klavirniVzorky.set(vzorekMidi, vzorek);
+      return vytvorKlavirniHlas(midi, drzet, ctx, vzorek,sila,Math.pow(2,(midi-vzorekMidi)/12));
     }
     // První stisk před stažením vzorku stále okamžitě zazní.
-    if (cestaKlavirnihoVzorku(midi)) void nactiKlavirniVzorek(midi);
+    if (cestaKlavirnihoVzorku(vzorekMidi)) void nactiKlavirniVzorek(vzorekMidi);
     const ted = ctx.currentTime;
     const obalka = ctx.createGain();
     obalka.gain.setValueAtTime(0.0001, ted);

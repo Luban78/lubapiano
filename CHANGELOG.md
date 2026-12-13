@@ -1,3 +1,7 @@
+## 0.1.8.217 – velká osnova, výběr a úprava not, rozsah 88 kláves
+
+- Na šířku pouze dvě vodorovně posuvné řady nástrojů, osnova a klaviatura. Název, uložení, archiv, otočení a návrat pod ozubeným kolečkem. Osnova se přepočítává podle skutečné velikosti SVG a využívá dostupnou šířku; na výšku větší prostor. Klepnutí na existující hlavičku/pomlku vybere položku bez přepsání; délka a tečka se upravují se zachováním akordu a kontrolou dob, klávesa mění vybraný tón, šipky mění výšku po půltónech nebo pořadí v taktu. Další nota ukončí výběr. Klaviatura po vodorovném gestu či tlačítkách mění oktávy až v rozsahu A0–C8, posun nezapisuje notu. Editor používá na krajích transponované vzorky, při nedostupném vzorku původní syntézu. Formát uložených dat zachován.
+
 ## 0.1.8.216 – opravy notového editoru před prvním nasazením
 
 - Bílá klávesa používá přirozené jméno tónu a případnou odrážku, správný symbol tečkované osminové pomlky, dynamické rozměry obou osnov pro pomocné linky, otočení také při otevření z archivu. Regrese zápisu, akordů, přehrávání a návratu do archivu přes simulované dotykové události.

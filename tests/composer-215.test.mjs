@@ -52,3 +52,20 @@ test("Tvorba: otevření, dotykový zápis, souzvuk, přehrání a návrat do ar
  assert.equal(timers.size,0);assert.deepEqual(voices.slice(5).map(v=>v.m),[60,48,64,55,59]);assert.equal(stopped.length,10);
  find("Moje skladby").onclick();assert.equal(host.children[0].className,"tvorba-library");assert.match(host.children[0].children[1].children[0].textContent,/Moje skladba/);ui.zastav();
 });
+
+test("Tvorba: uprava delky zachova akord, nepripustne zmeny nemeni data",()=>{
+ const s=api.nova("edit");api.vloz(s,0,0,0,4,{y:60,a:0},true);api.vloz(s,0,0,0,4,{y:64,a:0},true);api.vloz(s,0,0,1,4,{y:67,a:0});
+ assert.equal(api.upravDelku(s,0,0,0,8),true);assert.equal(api.upravDelku(s,0,0,0,16),false);
+ assert.deepEqual(s.takty[0][0][0],{d:8,tony:[{y:60,a:0},{y:64,a:0}]});
+ assert.equal(api.upravTon(s,0,0,0,0,{y:64,a:0}),false);assert.equal(api.upravTon(s,0,0,0,0,{y:62,a:0}),true);
+ assert.equal(api.posunNotu(s,0,0,0,1),1);assert.deepEqual(api.plan(s).map(n=>[n.tick,n.m]),[[0,67],[4,62],[4,64]]);
+});
+test("Tvorba: 88 klaves a krajni rozsahy, stara data zustavaji platna",()=>{
+ assert.deepEqual(api.rozsahKlaviatury(48,-1),{od:36,do:59});assert.deepEqual(api.rozsahKlaviatury(21,-1),{od:21,do:47});assert.deepEqual(api.rozsahKlaviatury(84,1),{od:84,do:108});
+ const s=api.nova("range");for(const [i,m] of [21,108].entries())assert.equal(api.vloz(s,0,0,i,4,api.zapisKlavesy(m,0)).ok,true);
+ assert.equal(api.platnaSkladba(s),true);assert.deepEqual(api.plan(s).map(n=>n.m),[21,108]);
+});
+test("Tvorba: osnova podle skutecne plochy bez stlaceni do maleho stredu",()=>{
+ const bounds=[[-25,73],[-25,73]];
+ for(const [w,h] of [[790,220],[350,340],[810,170]]){const g=api.geometrieTvorby(w,h,bounds);assert.ok(Math.abs(g.width/g.height-w/h)<.00001);assert.ok(g.tops[1]>g.tops[0]+4*g.r);assert.ok(g.end<g.width);}
+});
