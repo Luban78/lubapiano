@@ -1,9 +1,9 @@
-const APP_VERSION = "0.1.8.214";
+const APP_VERSION = "0.1.8.215";
 const CACHE = "lubapiano-shell-" + APP_VERSION;
 // Zachováme již stažených 48 klavírních vzorků nezávisle na verzi rozhraní.
 const AUDIO_CACHE = "lubapiano-v0-1-8-119";
 const CACHE_PREFIX = "lubapiano-";
-const SHELL_FILES = ["./", "./index.html", "./style.css", "./ucitel.js", "./zaklady.js", "./statistiky.js", "./prstoklad.js", "./moonlight-data.js", "./app.js", "./manifest.webmanifest", "./icons/lubapiano.svg", "./icons/lubapiano-192.png", "./icons/lubapiano-512.png"];
+const SHELL_FILES = ["./", "./index.html", "./style.css", "./ucitel.js", "./zaklady.js", "./statistiky.js", "./prstoklad.js", "./moonlight-data.js", "./tvorba.js", "./app.js", "./manifest.webmanifest", "./icons/lubapiano.svg", "./icons/lubapiano-192.png", "./icons/lubapiano-512.png"];
 const ASSETS = SHELL_FILES.map(path => /\.(css|js)$/.test(path) ? `${path}?v=${APP_VERSION}` : path);
 // 48 samostatných tónů od C2 (MIDI 36) do H5 (MIDI 83).
 const NAZVY_VZORKU = ["C", "Cs", "D", "Ds", "E", "F", "Fs", "G", "Gs", "A", "As", "B"];

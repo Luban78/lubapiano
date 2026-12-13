@@ -205,6 +205,7 @@ const ui = {
   academyFilterNav: document.getElementById("academyFilterNav"),
   academyFilterHost: document.getElementById("academyFilterHost"),
   scalesPanel: document.getElementById("scalesPanel"),
+  composerPanel: document.getElementById("composerPanel"),
   academyLessons: document.getElementById("academyLessons"),
   academyCards: document.getElementById("academyCards"),
   academyLead: document.getElementById("academyLead"),
@@ -1280,7 +1281,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.214";
+const DEBUG_VERZE = "0.1.8.215";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2200,6 +2201,7 @@ function ukonciDrzenyZvuk(hlas, presneUkonceni = false) {
 }
 
 function uvolniVsechnyZvuky() {
+  if(typeof aktualniObrazovka!=="undefined"&&aktualniObrazovka==="composer"&&typeof LubaTvorba!=="undefined")LubaTvorba.zastav();
   if(typeof ui!=="undefined")ui.scalesPanel?.firstElementChild?.uvolniPedalSkladby?.();
   if(typeof nastavVolnyPedal==="function")nastavVolnyPedal(false);
   if(typeof obnovDrzeniSouhry==="function"&&typeof cviceni!=="undefined"&&typeof index!=="undefined"&&cviceni[index]?.drzeni?.id?.startsWith("dotyk:"))obnovDrzeniSouhry(null,false);
@@ -8283,10 +8285,10 @@ function nastavNahled(pocet) {
 
 // Navigace je pouze prezentační vrstva. Lekce, MIDI, generátor a
 // localStorage zůstávají stejné jako před rozdělením dlouhé stránky.
-const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress", "intro", "welcome", "stats", "scales"];
+const OBRAZOVKY = ["home", "academy", "lesson", "free", "play", "progress", "intro", "welcome", "stats", "scales", "composer"];
 const NAZVY_OBRAZOVEK = {
   home: "", academy: "🎓 Akademie", lesson: "🎓 Tvoje lekce", intro: "🎹 Lekce 0", welcome: "Vítej",
-  free: "🎹 Volný trénink", play: "🎼 Cvičení", progress: "📊 Můj pokrok", stats: "📈 Statistiky", scales: "♫ Stupnice",
+  free: "🎹 Volný trénink", play: "🎼 Cvičení", progress: "📊 Můj pokrok", stats: "📈 Statistiky", scales: "♫ Stupnice", composer:"♫ Tvorba skladeb",
 };
 
 function pripravRozlozeni() {
@@ -9095,6 +9097,7 @@ function zobrazObrazovku(obrazovka,studovna="stupnice") {
   if (!OBRAZOVKY.includes(obrazovka)) return;
   if(obrazovka==="scales"&&["bach-prelude","moonlight"].includes(studovna)&&!(typeof midiVstup!=="undefined"&&midiVstup&&midiVstup.state!=="disconnected")){obrazovka="academy";}
   if(obrazovka!=="lesson"&&typeof zastavDoprovodUkazku==="function")zastavDoprovodUkazku();
+  if(aktualniObrazovka==="composer"&&obrazovka!=="composer"&&typeof LubaTvorba!=="undefined")LubaTvorba.zastav();
   if(aktualniObrazovka==="scales"&&obrazovka!=="scales")ui.scalesPanel?.firstElementChild?.ukonciStudovnu?.();
   if(obrazovka!=="lesson"&&typeof zavriVizualniTrioly==="function")zavriVizualniTrioly();
   if (aktualniObrazovka === "play" && obrazovka !== "play") {
@@ -9122,6 +9125,7 @@ function zobrazObrazovku(obrazovka,studovna="stupnice") {
     welcome: ui.welcomePanel?[ui.welcomePanel]:[],
     stats: ui.statsPanel?[ui.statsPanel]:[],
     scales: ui.scalesPanel?[ui.scalesPanel]:[],
+    composer: ui.composerPanel?[ui.composerPanel]:[],
   })) for (const uzel of uzly) uzel.hidden = jmeno !== obrazovka;
   const doma = obrazovka === "home";
   const hra = obrazovka === "play";
@@ -9147,6 +9151,7 @@ function zobrazObrazovku(obrazovka,studovna="stupnice") {
     if(bach||moon||mobile){panel.firstElementChild?.pripravZvukSkladby?.();panel.firstElementChild?.obnovRozmerySkladby?.();requestAnimationFrame(()=>panel.firstElementChild?.obnovRozmerySkladby?.());}
     if(mobile&&typeof otocDotykovouSkladbu==="function")otocDotykovouSkladbu();
   }
+  if(obrazovka==="composer"&&ui.composerPanel&&typeof LubaTvorba!=="undefined"){const lib=studovna==="library";ui.pageHeading.textContent=lib?"♫ Moje skladby":"♫ Tvorba skladeb";LubaTvorba.otevri(ui.composerPanel,lib?"library":"new");if(!lib&&typeof otocDotykovouSkladbu==="function")otocDotykovouSkladbu();}
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
   if(obrazovka==="lesson"&&typeof aktualizujNastaveniLekce==="function")aktualizujNastaveniLekce();
@@ -9408,6 +9413,8 @@ function pripravOvladani() {
   document.getElementById("homeFree").addEventListener("click", () => { prepniVyuku("free"); zobrazObrazovku("free"); });
   document.getElementById("homeProgress").addEventListener("click", () => zobrazObrazovku("progress"));
   document.getElementById("homeStats")?.addEventListener("click",()=>{statistikyProfil=ucitelProfil();zobrazObrazovku("stats");});
+  document.getElementById("homeComposer")?.addEventListener("click",()=>zobrazObrazovku("composer","new"));
+  document.getElementById("homeCompositions")?.addEventListener("click",()=>zobrazObrazovku("composer","library"));
   ui.statsPanel?.querySelectorAll("button[data-stats-profile],button[data-stats-mode],button[data-stats-period]").forEach(b=>b.addEventListener("click",()=>{
     if(b.dataset.statsProfile)statistikyProfil=b.dataset.statsProfile;
     if(b.dataset.statsMode)statistikyRezim=b.dataset.statsMode;

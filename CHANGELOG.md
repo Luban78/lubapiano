@@ -1,3 +1,7 @@
+## 0.1.8.215 – první verze tvorby vlastních skladeb
+
+- Dvě dlaždice na Domů: Tvorba skladeb a Moje skladby. Samostatný offline editor s oběma osnovami, zápisem klepnutím na osnovu nebo dvouoktávovou klaviaturou, výběrem délky, tečkou, pomlkou, posuvkami, akordy, undo, takty 2/4–4/4, pěti předznamenáními, tempem a kontrolou dob. Přehrávání obou hlasů společnými klavírními vzorky, volitelný pedál při poslechu uvolňovaný po taktech. Automatické lokální uložení s odděleným klíčem, archiv a mazání s potvrzením. Neúplný takt přehraje zbývající čas jako ticho; export, ligatury a pokročilá sazba zatím nejsou součástí V1. Vstup na displeji, bez záznamu MIDI v editoru.
+
 ## 0.1.8.214 – sustain pedál v dotykových skladbách
 
 - Malé tlačítko P v pravém horním rohu osnovy při hraní i poslechu, stejný styl a společná funkce sustainu jako ve volném tréninku. Uvolněné klávesy mohou doznívat, bez vlivu na hodnocení. Druhý stisk P uvolní pouze pedálové hlasy, nikoli právě držené klávesy. Zrušený dotyk se nesustenuje. Pedál se vypne při pauze, restartu, dokončení, odchodu a globálním uvolnění zvuku. Původní zvuk bez pedálu, MIDI a rozložení beze změny.

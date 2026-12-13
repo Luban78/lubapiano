@@ -3794,3 +3794,45 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 /* Sustain mobilních skladeb: stejný překryv P jako ve volném tréninku. */
 #scalesPanel .song-touch .song-pedal{z-index:5;}
 #scalesPanel .song-touch .song-pedal[hidden]{display:none!important;}
+
+/* 0.1.8.215 – samostatný notový editor */
+#composerPanel[hidden]{display:none!important;}
+#composerPanel{width:100%;min-width:0;min-height:0;}
+#composerPanel .tvorba-editor{display:flex;flex-direction:column;gap:4px;padding:4px;min-height:0;width:100%;color:#eaf9fb;}
+#composerPanel .tvorba-row{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap;}
+#composerPanel .tvorba-btn,#composerPanel .tvorba-select,#composerPanel .tvorba-name{min-width:0;min-height:33px;padding:5px 8px;border:1px solid #386875;border-radius:8px;color:#eaf9fb;background:#143d49;font-size:13px;font-weight:600;}
+#composerPanel .tvorba-btn[aria-pressed="true"],#composerPanel .tvorba-primary{background:#65d6e3;color:#082934;border-color:#65d6e3;}
+#composerPanel .tvorba-btn:disabled{opacity:.45;}
+#composerPanel .tvorba-name{flex:1 1 125px;width:0;}
+#composerPanel .tvorba-tools .tvorba-btn{flex:1 0 auto;font-size:17px;padding:2px 6px;}
+#composerPanel .tvorba-nav strong{font-size:12px;white-space:nowrap;}
+#composerPanel .tvorba-score{border:1px solid #39616d;border-radius:12px;background:#0b2934;min-height:145px;overflow:hidden;}
+#composerPanel .tvorba-score svg{display:block;width:100%;height:100%;min-height:0;touch-action:none;}
+#composerPanel .tvorba-status{font-size:12px;line-height:1.2;color:#b9dbe0;min-height:16px;}
+#composerPanel .tvorba-keyboard{position:relative;flex:0 0 118px;min-height:0;width:100%;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-touch-callout:none;}
+#composerPanel .tvorba-key{position:absolute;top:0;min-width:0;min-height:0;padding:0;touch-action:none;user-select:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;box-shadow:none;}
+#composerPanel .tvorba-key.white{height:100%;background:linear-gradient(#fff,#e0edef);border:1px solid #819ca5;border-radius:5px;color:#33505a;font-size:11px;}
+#composerPanel .tvorba-key.black{height:62%;background:linear-gradient(#35464e,#101c22);border:1px solid #0a161c;border-radius:0 0 5px 5px;z-index:2;box-shadow:0 3px 4px #0005;}
+#composerPanel .tvorba-key.active{background:#65d6e3;color:#092934;}
+#composerPanel .tvorba-library{display:grid;gap:10px;padding:10px;max-width:760px;margin:auto;}
+#composerPanel .tvorba-library-item{display:flex;gap:8px;}
+#composerPanel .tvorba-library-item>:first-child{flex:1;text-align:left;}
+#composerPanel .tvorba-warning{color:#ffd184;font-size:13px;}
+@media (orientation:landscape){
+ .app-shell[data-screen="home"] .home-panel:has(.home-creation){grid-template-rows:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"choices continue" "progress continue" "creation continue";gap:6px 10px;}
+ .app-shell[data-screen="home"] .home-choices.home-creation{grid-area:creation;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:6px;}
+ .app-shell[data-screen="home"] .home-creation .home-choice{grid-template-columns:auto minmax(0,1fr);padding:4px 6px;gap:4px;}
+ .app-shell[data-screen="home"] .home-creation .home-choice strong{font-size:clamp(11px,1.6vw,16px);overflow-wrap:anywhere;}
+ .app-shell[data-screen="home"] .home-creation .home-choice small,.app-shell[data-screen="home"] .home-creation .home-choice-chevron{display:none;}
+ .app-shell[data-screen="composer"]:has(.tvorba-editor){height:100dvh;min-height:0;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;max-width:none;padding:3px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left));gap:2px;}
+ .app-shell[data-screen="composer"]:has(.tvorba-editor) main{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;}
+ .app-shell[data-screen="composer"]:has(.tvorba-editor) .topbar{flex:0 0 auto;padding:0;gap:3px;}
+ .app-shell[data-screen="composer"]:has(.tvorba-editor) #composerPanel{display:flex;flex:1 1 0;}
+ #composerPanel .tvorba-editor{flex:1 1 0;gap:3px;padding:2px;}
+ #composerPanel .tvorba-row{flex:0 0 auto;gap:3px;}
+ #composerPanel .tvorba-btn,#composerPanel .tvorba-select,#composerPanel .tvorba-name{min-height:27px;font-size:11px;padding:3px 5px;}
+ #composerPanel .tvorba-tools .tvorba-btn{font-size:15px;}
+ #composerPanel .tvorba-score{flex:1 1 0;min-height:0;}
+ #composerPanel .tvorba-keyboard{flex:0 0 clamp(80px,26dvh,180px);}
+ #composerPanel .tvorba-status{min-height:13px;font-size:11px;}
+}

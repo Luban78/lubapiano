@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#082630" />
   <meta name="description" content="LubaPiano – uč se poznávat noty, číst dopředu a hrát na skutečném pianu." />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>LubaPiano 0.1.8.214 · Čti noty. Hraj hudbu.</title>
+  <title>LubaPiano 0.1.8.215 · Čti noty. Hraj hudbu.</title>
   <link rel="icon" href="./icons/lubapiano.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./style.css?v=0.1.8.214" />
-  <script src="./ucitel.js?v=0.1.8.214" defer></script>
-  <script src="./zaklady.js?v=0.1.8.214" defer></script>
-  <script src="./statistiky.js?v=0.1.8.214" defer></script>
-  <script src="./prstoklad.js?v=0.1.8.214" defer></script>
-  <script src="./moonlight-data.js?v=0.1.8.214" defer></script>
-  <script src="./app.js?v=0.1.8.214" defer></script>
+  <link rel="stylesheet" href="./style.css?v=0.1.8.215" />
+  <script src="./ucitel.js?v=0.1.8.215" defer></script>
+  <script src="./zaklady.js?v=0.1.8.215" defer></script>
+  <script src="./statistiky.js?v=0.1.8.215" defer></script>
+  <script src="./prstoklad.js?v=0.1.8.215" defer></script>
+  <script src="./moonlight-data.js?v=0.1.8.215" defer></script>
+  <script src="./tvorba.js?v=0.1.8.215" defer></script>
+  <script src="./app.js?v=0.1.8.215" defer></script>
 </head>
 <body>
   <div class="app-shell" data-screen="home">
@@ -24,7 +25,7 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♫</div>
         <div>
-          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.214</small></h1>
+          <h1>Luba<span>Piano</span><small class="brand-version">0.1.8.215</small></h1>
           <p>Čti noty. Hraj hudbu.</p>
         </div>
       </div>
@@ -81,6 +82,10 @@
             <span class="home-choice-caption">Rychlost, jistota a vývoj</span><small>Moje výsledky</small><span class="home-choice-chevron" aria-hidden="true">›</span>
           </button>
         </div>
+        <div class="home-choices home-creation">
+          <button class="home-choice" id="homeComposer" type="button"><span class="home-choice-icon" aria-hidden="true">🎼</span><strong>Tvorba skladeb</strong><span class="home-choice-caption">Zapisuj noty a tvoř hudbu</span><small>Notový editor</small><span class="home-choice-chevron" aria-hidden="true">›</span></button>
+          <button class="home-choice" id="homeCompositions" type="button"><span class="home-choice-icon" aria-hidden="true">♫</span><strong>Moje skladby</strong><span class="home-choice-caption">Tvůj vlastní hudební archiv</span><small>Uložené skladby</small><span class="home-choice-chevron" aria-hidden="true">›</span></button>
+        </div>
       </section>
       <section class="academy-panel academy-redesign" id="academyPanel" aria-label="Akademie" hidden>
         <div class="academy-branch-tabs" role="group" aria-label="Výukové větve">
@@ -125,6 +130,7 @@
           <button type="button" id="academyFooterSettings"><span aria-hidden="true">⚙</span> Nastavení</button>
         </nav>
       </section>
+      <section id="composerPanel" aria-label="Tvorba skladeb" hidden></section>
       <section id="scalesPanel" class="scales-panel" aria-label="Výuka stupnic" hidden></section>
       <section id="welcomePanel" class="welcome-panel" aria-label="Průvodce aplikací" hidden>
         <div class="welcome-card">
@@ -666,7 +672,7 @@
   <div class="debug-overlay" id="debugOverlay" hidden>
     <section class="debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debugTitle" aria-describedby="debugHelp">
       <header class="debug-header">
-        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.214</small></h2></div>
+        <div><p class="eyebrow">LUBAPIANO · DIAGNOSTIKA</p><h2 id="debugTitle">🛠 Debug Hub <small>0.1.8.215</small></h2></div>
         <button id="debugClose" class="icon-button" type="button" aria-label="Zavřít Debug Hub">✕</button>
       </header>
       <p id="debugHelp" class="debug-help">Měříme skutečný stisk a uvolnění klávesy. Při 60 dobách/min má půlová přesně 2 000 ms. Výpis zůstává jen v tomto zařízení.</p>
