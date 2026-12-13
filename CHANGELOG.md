@@ -1,3 +1,7 @@
+## 0.1.8.212 – bezpečný výpočet výsledků bez otevření modalu
+
+- Původní výpočet výsledků může proběhnout bez přítomnosti výsledkového modalu. Vyčištění callbacku skladby se provede jen pokud modal existuje. Regresní test ověřuje výpočet 16 položek bez modalu i vyčištění callbacku při návratu k běžné lekci. Hodnocení skladeb, zvuk, noty a rozložení beze změny.
+
 ## 0.1.8.211 – výsledky skladeb a rozšíření dotykového repertoáru
 
 - Chybné pokusy v režimu oprav se oddělují od stisků mimo čas. Správně dokončené noty včetně oprav se neztrácejí; procento počítá všechny chybné pokusy a vynechání bez dvojitého započítání terminálních chyb. Společný výsledkový modal, opakování skladby a doporučení učitele podle nejobtížnějšího taktu. Dotykové aranže Menuetu g moll BWV Anh. 115 a tradiční melodie Greensleeves (modální varianta), obě osnovy C3–H4, redukované akordy a zjednodušený bas. G moll má dvě béčka; Greensleeves bez předznamenání. Nastavení, zvuk a MIDI data beze změny.

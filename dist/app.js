@@ -1280,7 +1280,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.211";
+const DEBUG_VERZE = "0.1.8.212";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -7252,7 +7252,7 @@ function zobrazVysledekSkladby(v,znovu){
   ui.resultOverlay.hidden=false;ui.resultAgain.focus({preventScroll:true});
 }
 function zobrazVysledky(spravne, presnost, rekord, nejlepsi, otevrit = true) {
-  ui.resultOverlay.songAgain=null;
+  if(ui.resultOverlay)ui.resultOverlay.songAgain=null;
   if(ui.resultWrong.nextElementSibling)ui.resultWrong.nextElementSibling.textContent="Chybně";
   if (ui.resultRepeatMelody) ui.resultRepeatMelody.hidden = !(akademieAktivni && vybranaLekce === 28 && lekceRezim === "practice");
   const pocet=typeof kratkePomlkyHodnocene==="function"?kratkePomlkyHodnocene(cviceni).length:cviceni.length;

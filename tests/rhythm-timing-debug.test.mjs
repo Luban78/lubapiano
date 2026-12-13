@@ -460,6 +460,11 @@ test("Výsledek používá skutečný počet položek, ne pevně dvacet",()=>{
   const ctx={cviceni:Array(16),ui:{resultAccuracy:{},resultCorrect:{},resultCorrectLabel:{},resultWrong:{},resultTitle:{},resultSummary:{},resultRecord:{}}};
   funkce("zobrazVysledky",ctx)(16,100,false,null,false);
   assert.equal(ctx.ui.resultCorrectLabel.textContent,"Správně z 16");
+  ctx.ui.resultOverlay={songAgain:()=>{},hidden:true};
+  funkce("zobrazVysledky",ctx)(12,75,false,null,false);
+  assert.equal(ctx.ui.resultOverlay.songAgain,null);
+  assert.equal(ctx.ui.resultOverlay.hidden,true);
+  assert.equal(ctx.ui.resultWrong.textContent,"4");
 });
 
 test("Pomlky: každý takt má 4 doby a všechny hodnoty se objeví ve smíšené výuce",()=>{
