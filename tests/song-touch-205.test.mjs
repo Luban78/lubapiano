@@ -83,11 +83,22 @@ test("Výsledek skladby: chybné pokusy nejsou navíc a opakování resetuje chy
 });
 test("Nové skladby: celé takty, obě osnovy, rozsah a unikátní nástupy",()=>{
  const aranz=fn("mobilniAranz"),songs=fn("mobilniRepertoar",{mobilniAranz:aranz,mobilniMenuetDveOsnovy:fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})})();
- assert.equal(songs.length,3);assert.equal(songs[1].fifths,-2);assert.equal(songs[2].fifths,0);
- for(const song of songs){const data=song.data();assert.ok(data.length>=32);let chords=0;for(const m of data){for(const staff of [0,1]){let end=0;for(const n of m.notes.filter(n=>n.s===staff)){assert.equal(n.t,end);end+=n.d;if(!n.rest){assert.ok(n.m>=48&&n.m<=71);assert.ok(n.k);}}assert.equal(end,12);}for(const e of m.events){assert.equal(e.notes.length,new Set(e.notes.map(n=>n.m)).size);if(e.notes.length>1)chords++;}}assert.ok(chords>0);}
+ assert.equal(songs.length,5);assert.equal(songs[1].fifths,-2);assert.equal(songs[2].fifths,0);
+ for(const song of songs){const data=song.data();assert.ok(data.length>=16);let chords=0;for(const m of data){for(const staff of [0,1]){let end=0;for(const n of m.notes.filter(n=>n.s===staff)){assert.equal(n.t,end);end+=n.d;if(!n.rest){assert.ok(n.m>=48&&n.m<=71);assert.ok(n.k);}}assert.equal(end,12);}for(const e of m.events){assert.equal(e.notes.length,new Set(e.notes.map(n=>n.m)).size);if(e.notes.length>1)chords++;}}assert.ok(chords>0);}
 });
 test("Výsledkový modal používá společné metriky a konkrétní takt učitele",()=>{
  const ui=Object.fromEntries(["resultOverlay","resultTitle","resultSummary","resultAccuracy","resultCorrect","resultCorrectLabel","resultWrong","resultRecord","resultAgain","resultRepeatMelody"].map(k=>[k,{focus(){}}]));ui.resultWrong.nextElementSibling={};
  const again=()=>{};fn("zobrazVysledekSkladby",{ui})({nazev:"Menuet",uspesnost:84,spravne:147,total:147,chyby:29,vynechane:0,navic:0,takt:29,mode:"read"},again);
  assert.equal(ui.resultOverlay.hidden,false);assert.equal(ui.resultOverlay.songAgain,again);assert.equal(ui.resultWrong.textContent,"29");assert.match(ui.resultRecord.textContent,/taktu 29/);assert.match(ui.resultSummary.textContent,/včetně oprav/);
+});
+
+test("Dotykový repertoár: obtížnost a nové tradiční melodie",()=>{
+ const songs=fn("mobilniRepertoar",{mobilniAranz:fn("mobilniAranz"),mobilniMenuetDveOsnovy:fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})})();
+ assert.deepEqual(songs.map(s=>s.obtiznost),[2,3,2,1,2]);
+ assert.deepEqual(songs.slice(3).map(s=>s.id),["mobile-amazing-grace","mobile-scarborough"]);
+ assert.deepEqual(songs.slice(3).map(s=>s.data().length),[16,18]);
+});
+test("Dotyková skladba: otočení na šířku jen při portrétu",()=>{
+ const calls=[],window={innerWidth:375,innerHeight:834},f=fn("otocDotykovouSkladbu",{window,nastavOrientaci:(...a)=>calls.push(a)});
+ assert.equal(f(),true);assert.deepEqual(calls,[["landscape",true]]);window.innerWidth=834;window.innerHeight=375;assert.equal(f(),false);assert.equal(calls.length,1);
 });

@@ -1,3 +1,7 @@
+## 0.1.8.213 – pět dotykových skladeb, obtížnost a automatické otočení
+
+- Otevření dotykové skladby využije stávající funkci otočení na šířku. Pokud prohlížeč nepovolí zámek, start a poslech na výšku zobrazí pokyn k ručnímu otočení, bez spuštění. Velké tlačítko připojení MIDI v katalogu odstraněno; přepínání repertoáru podle připojení zachováno. Obtížnost všech skladeb v katalogu. Amazing Grace a Scarborough Fair – tradiční melodie podle ABC kolekce John Chambers, transponované do C dur / a moll, zjednodušené ligatury, rytmické detaily a vlastní basový doprovod pro C3–H4. Stávající skladby, zvuk, hodnocení a rozložení tréninku beze změny.
+
 ## 0.1.8.212 – bezpečný výpočet výsledků bez otevření modalu
 
 - Původní výpočet výsledků může proběhnout bez přítomnosti výsledkového modalu. Vyčištění callbacku skladby se provede jen pokud modal existuje. Regresní test ověřuje výpočet 16 položek bez modalu i vyčištění callbacku při návratu k běžné lekci. Hodnocení skladeb, zvuk, noty a rozložení beze změny.

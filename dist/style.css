@@ -3786,3 +3786,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  .app-shell[data-screen="scales"]:has(#scalesPanel > .song-touch){padding-inline:max(32px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));padding-bottom:max(8px,env(safe-area-inset-bottom));}
 }
 #scalesPanel .song-touch > .song-touch-keyboard{overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+
+/* Katalog skladeb: kompaktní karty se zřetelnou obtížností. */
+#academyPanel .song-card{flex:0 0 auto;min-height:54px;height:auto;}
+#academyPanel .song-card .song-difficulty{display:inline-flex;align-items:center;flex-shrink:0;}
