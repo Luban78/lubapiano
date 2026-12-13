@@ -3872,3 +3872,10 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  #composerPanel .tvorba-nav strong{padding:0 3px;font-size:13px;}
 }
 @media (prefers-reduced-motion:reduce){#composerPanel .tvorba-key-track{transition:none!important;}}
+
+/* 0.1.8.220 – hudební diktát */
+#composerPanel .tvorba-diktat-card{display:grid;gap:4px;padding:8px;border:1px solid #386875;border-radius:10px;}
+#composerPanel .tvorba-diktat-level{text-align:left;min-height:44px;}
+#composerPanel .tvorba-diktat-card p{margin:0;color:#b9dbe0;font-size:13px;}
+#composerPanel .diktat-hint{white-space:nowrap;font-size:12px;}
+#academyLessons .diktat-academy-card{flex:0 0 auto;min-height:54px;}

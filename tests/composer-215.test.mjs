@@ -96,3 +96,21 @@ test("Tvorba: osnova podle skutecne plochy bez stlaceni do maleho stredu",()=>{
  const bounds=[[-25,73],[-25,73]];
  for(const [w,h] of [[790,220],[350,340],[810,170]]){const g=api.geometrieTvorby(w,h,bounds);assert.ok(Math.abs(g.width/g.height-w/h)<.00001);assert.ok(g.tops[1]>g.tops[0]+4*g.r);assert.ok(g.end<g.width);}
 });
+
+test("Diktát: patnáct melodických taktů, postupná obtížnost a platný zápis",()=>{
+ for(let l=0;l<3;l++)for(let i=0;i<5;i++){
+  const x=api.zadaniDiktatu(l,i);assert.equal(api.platnaSkladba(x),true);assert.equal(api.soucet(x.takty[0][0]),16);
+  assert.ok(x.takty[0][0][0].tony.length===1);assert.ok(api.plan(x).every(n=>n.m>=60&&n.m<=69));
+  assert.ok(x.takty[0][0].every(n=>(l===0?[4]:l===1?[4,8]:[2,4,8]).includes(n.d)));
+  assert.equal(api.vyhodnotDiktat(x,x).ok,true);
+ }
+});
+test("Diktát: rozlišení výšky, délky, chybějících not a pomlk",()=>{
+ const x=api.zadaniDiktatu(0,0),y=JSON.parse(JSON.stringify(x));
+ y.takty[0][0][1].tony[0].y=65;
+ let v=api.vyhodnotDiktat(x,y);assert.equal(v.vyska,3);assert.equal(v.rytmus,4);assert.equal(v.prvni.i,2);assert.equal(v.ok,false);
+ y.takty[0][0][1].d=2;v=api.vyhodnotDiktat(x,y);assert.equal(v.rytmus,3);
+ y.takty[0][0].pop();v=api.vyhodnotDiktat(x,y);assert.equal(v.n,4);assert.equal(v.ok,false);
+ const z=api.zadaniDiktatu(2,2),w=JSON.parse(JSON.stringify(z));w.takty[0][0][1].tony=[{y:60,a:0}];assert.equal(api.vyhodnotDiktat(z,w).ok,false);
+ assert.ok(api.DIKTAT_KLIC!==api.KLIC);
+});

@@ -1281,7 +1281,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.219";
+const DEBUG_VERZE = "0.1.8.220";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -3264,6 +3264,9 @@ function vykresliSeznamLekci(volby={}) {
     cilKaret.append(b);
     const moon=prvekAkademie("button","academy-chapter-toggle song-card");moon.type="button";moon.append(prvekAkademie("span","academy-chapter-symbol","♫"));
     const mp=prvekAkademie("span","academy-chapter-label");mp.append(prvekAkademie("strong","","L. van Beethoven – Měsíční svit"),prvekAkademie("span","","Op. 27 č. 2 · I. Adagio sostenuto · 69 taktů"));moon.append(mp,prvekAkademie("span","academy-chapter-right song-difficulty","Těžší"),prvekAkademie("span","academy-chapter-chevron","›"));moon.addEventListener("click",()=>zobrazObrazovku("scales","moonlight"));cilKaret.append(moon);return;
+  }
+  if(vetev.id==="extra"&&typeof LubaTvorba!=="undefined"){
+    const card=prvekAkademie("button","academy-chapter-toggle diktat-academy-card");card.type="button";const label=prvekAkademie("span","academy-chapter-label");label.append(prvekAkademie("strong","","Hudební diktát"),prvekAkademie("span","","Poslech a zápis melodie · 3 úrovně"));card.append(prvekAkademie("span","academy-chapter-symbol","♫"),label,prvekAkademie("span","academy-chapter-right",[0,1,2].reduce((n,i)=>n+LubaTvorba.hotovoDiktat(i),0)+"/15"),prvekAkademie("span","academy-chapter-chevron","›"));card.addEventListener("click",()=>zobrazObrazovku("composer","diktat"));seznam.append(card);
   }
   if(otevrenaKapitola&&!vetev.kapitoly.some(k=>k.id===otevrenaKapitola)){
     otevrenaKapitola=vetev.kapitoly.find(k=>k.lekce.includes(vybranaLekce))?.id||null;
@@ -9155,7 +9158,7 @@ function zobrazObrazovku(obrazovka,studovna="stupnice") {
     if(bach||moon||mobile){panel.firstElementChild?.pripravZvukSkladby?.();panel.firstElementChild?.obnovRozmerySkladby?.();requestAnimationFrame(()=>panel.firstElementChild?.obnovRozmerySkladby?.());}
     if(mobile&&typeof otocDotykovouSkladbu==="function")otocDotykovouSkladbu();
   }
-  if(obrazovka==="composer"&&ui.composerPanel&&typeof LubaTvorba!=="undefined"){const lib=studovna==="library";ui.pageHeading.textContent=lib?"♫ Moje skladby":"♫ Tvorba skladeb";LubaTvorba.otevri(ui.composerPanel,lib?"library":"new");}
+  if(obrazovka==="composer"&&ui.composerPanel&&typeof LubaTvorba!=="undefined"){const lib=studovna==="library",diktat=studovna==="diktat";ui.pageHeading.textContent=diktat?"♫ Hudební diktát":lib?"♫ Moje skladby":"♫ Tvorba skladeb";LubaTvorba.otevri(ui.composerPanel,diktat?"diktat":lib?"library":"new");}
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
   if(obrazovka==="lesson"&&typeof aktualizujNastaveniLekce==="function")aktualizujNastaveniLekce();
@@ -9180,6 +9183,7 @@ function jdiZpet() {
   else if (aktualniObrazovka === "lesson" && typeof vizualniTrioly!=="undefined"&&vizualniTrioly)zavriVizualniTrioly();
   else if (aktualniObrazovka === "lesson") zobrazObrazovku("academy");
   else if (aktualniObrazovka === "scales") {if(!ui.scalesPanel?.firstElementChild?.zpetZeTreninku?.())zobrazObrazovku("academy");}
+  else if(aktualniObrazovka==="composer"&&typeof LubaTvorba!=="undefined"&&LubaTvorba.jeDiktat())zobrazObrazovku("academy");
   else if (aktualniObrazovka === "intro") zobrazObrazovku("home");
   else if (aktualniObrazovka === "welcome") ukonciPruvodce();
   else if (aktualniObrazovka !== "home") zobrazObrazovku("home");

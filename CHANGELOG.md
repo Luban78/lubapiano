@@ -1,3 +1,7 @@
+## 0.1.8.220 – hudební diktát, první tři úrovně
+
+- Rozšiřující výuka: Hudební diktát. Patnáct původních melodických taktů v C dur, 4/4 a 60 BPM (nastavitelné tempo); čtvrťové, půlové, osminové a pomlky. Referenční tón, opakovaný poslech bez zobrazení zadání, vlastní zápis, kontrola tónů a délek, volitelný náhled řešení až po kontrole. Postupné odemykání po pěti správně zapsaných taktech. Samostatný lokální pokrok, bez ukládání výukových pokusů do archivu. Zatím trénink v houslovém klíči, bez samostatných zkoušek.
+
 ## 0.1.8.219 – plynulé posouvání klaviatury a pauza zápisu
 
 - Všech 88 kláves v jednom vodorovném pásu: při tahu sledují prst, po puštění se animovaně ustálí v dalším rozsahu. Bez samostatných tlačítek oktáv, bez zápisu při posunu. Větší tlačítka ve druhé posuvné řadě. Pauza zápisu dovolí zkoušet tóny i souzvuky bez změny skladby a zachová vybranou notu; rychlé klepnutí zazní krátce, při podržení po rozlišení gesta drží tón. Obě řady a původní osnova zachovány. Hudební diktát zatím neimplementován.
