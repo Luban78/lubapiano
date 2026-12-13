@@ -1,3 +1,7 @@
+## 0.1.8.210 – přirozený zvuk mobilních skladeb a diagnostika souhry
+
+- Přirozený dozvuk klavírních vzorků jako ve volném tréninku (0,8 s místo 0,1 s), přednačtení C3–H4 a doznění závěrečného souzvuku až po uvolnění. Jeden posluchač klaviatury zpracuje všechny prsty v changedTouches, včetně společné události; uvolnění je podle ID bez závislosti na cílovém prvku. Částečný souzvuk zbytečně nerestartuje animaci. Odstup od levého okraje a spodku na šířku jako prevence systémových gest. Debug zapisuje typ dotyku, ID, MIDI, délku držení, očekávaný souzvuk a rozhodnutí. MIDI a běžné lekce beze změny.
+
 ## 0.1.8.209 – sjednocené noty, nastavení před hraním a multitouch
 
 - Dotykové skladby používají stejný renderer hlaviček, stonků a pomocných linek jako běžné lekce. Zachovány délky, praporky a posuvky. Před startem a při pauze místo miniaturní osnovy přímo volby skladby, při hraní pouze osnova a klaviatura. Přímé Touch Events s identifikátory prstů jako v souhře, oddělené hlasy, potlačení dvojitého hodnocení z pointer/click. MIDI partitury a běžné lekce beze změny.

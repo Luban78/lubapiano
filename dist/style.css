@@ -3780,3 +3780,9 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  #scalesPanel .song-touch > .song-toolbar .song-tempo,#scalesPanel .song-touch > .song-toolbar .song-navigation strong{font-size:11px;}
  #scalesPanel .song-touch > .song-toolbar .song-navigation select{padding:3px 4px;min-height:25px;}
 }
+
+/* Dotykové skladby: odstup od zón systémových gest Androidu, bez změny výšky kláves. */
+@media (orientation:landscape) and (max-height:650px){
+ .app-shell[data-screen="scales"]:has(#scalesPanel > .song-touch){padding-inline:max(32px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));padding-bottom:max(8px,env(safe-area-inset-bottom));}
+}
+#scalesPanel .song-touch > .song-touch-keyboard{overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none;}

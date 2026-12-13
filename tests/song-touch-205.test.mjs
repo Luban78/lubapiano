@@ -28,21 +28,21 @@ test("Dotykové skladby: nastavení místo náhledu; pauza a pokračování bez 
  box.prijmiMidiStudovny(62);tap.onclick();assert.equal(actions.hidden,false);assert.equal(tap.hidden,true);assert.equal(toolbar.hidden,false);assert.equal(card.hidden,true);box.prijmiMidiStudovny(55);get("Pokračovat").onclick();assert.equal(actions.hidden,true);box.prijmiMidiStudovny(55);assert.match(t.status.textContent,/Správně/);box.ukonciStudovnu();assert.equal(toolbar.hidden,false);assert.equal(card.hidden,true);
 });
 function touchFixture(){
- const nodes=[],voices=[],stopped=[];
+ const nodes=[],voices=[],stopped=[],releases=[],logs=[],warm=[];let now=0;
  const node=tag=>({tag,children:[],textContent:"",style:{},hidden:false,attrs:{},events:{},active:new Set(),classList:{remove(){},toggle(){},add(){}},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this.events[k]=f},clientWidth:0,clientHeight:0});
- const ctx={window:{TouchEvent:function(){}},document:{createElement:t=>{const n=node(t);nodes.push(n);n.classList.add=k=>n.active.add(k);n.classList.remove=k=>n.active.delete(k);return n;}},svg:node,performance:{now:()=>0},clearInterval(){},setInterval(){return 1},nazevNoty:m=>String(m),zahrajKlikRytmu(){},vytvorZvukovyHlas:m=>{const v={m};voices.push(v);return v;},ukonciDrzenyZvuk:v=>stopped.push(v)};
+ const ctx={window:{TouchEvent:function(){}},document:{createElement:t=>{const n=node(t);nodes.push(n);n.classList.add=k=>n.active.add(k);n.classList.remove=k=>n.active.delete(k);return n;}},svg:node,performance:{now:()=>now},clearInterval(){},setInterval(){return 1},nazevNoty:m=>String(m),zahrajKlikRytmu(){},vytvorZvukovyHlas:m=>{const v={m};voices.push(v);return v;},ukonciDrzenyZvuk:(v,exact)=>{stopped.push(v);releases.push(exact)},zapisDebug:(type,msg)=>logs.push(type+" "+msg),pripravVzorkyKlaviatury:(a,b)=>warm.push([a,b])};
  const box=fn("vytvorStudovnuBach",ctx)(fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})(),true);
- return {box,nodes,voices,stopped,get:t=>nodes.find(n=>n.textContent===t),status:nodes.find(n=>n.className==="feedback"),key:m=>nodes.find(n=>n.attrs["data-midi"]===String(m))};
+ return {box,nodes,voices,stopped,releases,logs,warm,time:t=>{now=t},keyboard:nodes.find(n=>n.className==="song-touch-keyboard"),get:t=>nodes.find(n=>n.textContent===t),status:nodes.find(n=>n.className==="feedback"),key:m=>nodes.find(n=>n.attrs["data-midi"]===String(m))};
 }
 test("Dotykové souzvuky: dva současné prsty, nezávislé uvolnění, žádný duplicitní pointer/click",()=>{
  for(const order of [[62,55],[55,62]]){
   const t=touchFixture();t.get("Začít cvičení").onclick();const a=t.key(order[0]),b=t.key(order[1]);
-  const event=(id,key)=>({cancelable:true,preventDefault(){},changedTouches:[{identifier:id,target:key}]});
-  a.events.pointerdown({pointerType:"touch",pointerId:1,preventDefault(){}});a.events.touchstart(event(1,a));assert.match(t.status.textContent,/zbývá 1/);
-  b.events.pointerdown({pointerType:"touch",pointerId:2,preventDefault(){}});b.events.touchstart(event(2,b));assert.match(t.status.textContent,/Správně/);
+  const event=(id,key,type="touchstart")=>({type,cancelable:true,preventDefault(){},changedTouches:[{identifier:id,target:key}]});
+  a.events.pointerdown({pointerType:"touch",pointerId:1,preventDefault(){}});t.keyboard.events.touchstart(event(1,a));assert.match(t.status.textContent,/zbývá 1/);
+  b.events.pointerdown({pointerType:"touch",pointerId:2,preventDefault(){}});t.keyboard.events.touchstart(event(2,b));assert.match(t.status.textContent,/Správně/);
   assert.equal(t.voices.length,2);assert.ok(a.active.has("active")&&b.active.has("active"));
-  a.events.touchend(event(1,a));assert.equal(t.stopped.length,1);assert.equal(t.stopped[0].m,order[0]);assert.ok(!a.active.has("active")&&b.active.has("active"));
-  b.events.touchcancel(event(2,b));assert.equal(t.stopped.length,2);assert.ok(!b.active.has("active"));
+  t.keyboard.events.touchend(event(1,a,"touchend"));assert.equal(t.stopped.length,1);assert.equal(t.stopped[0].m,order[0]);assert.ok(!a.active.has("active")&&b.active.has("active"));
+  t.keyboard.events.touchcancel(event(2,b,"touchcancel"));assert.equal(t.stopped.length,2);assert.ok(!b.active.has("active"));
   a.events.click({detail:1,sourceCapabilities:{firesTouchEvents:true}});b.events.click({detail:1});assert.equal(t.voices.length,2);assert.match(t.status.textContent,/Správně/);
   t.box.prijmiMidiStudovny(55);assert.match(t.status.textContent,/Správně/);
  }
@@ -58,3 +58,19 @@ test("Dotykové noty používají skutečnou společnou kresbu z lekcí",()=>{
 });
 
 test("Dotykové skladby: čistá plocha uvolní místo pro větší noty",()=>{const f=fn("rozvrhDotykoveSkladby");assert.ok(f(810,220).r>f(810,135).r);assert.ok(f(810,250).r>14);});
+
+test("Skladba: oba prsty v jedné události, uvolnění i mimo původní klávesu, přirozený dozvuk",()=>{
+ const t=touchFixture();assert.deepEqual(t.warm[0],[48,71]);t.get("Začít cvičení").onclick();
+ const a=t.key(55),b=t.key(62),k=t.keyboard;
+ k.events.touchstart({type:"touchstart",cancelable:true,preventDefault(){},changedTouches:[{identifier:1,target:a,clientX:35,clientY:280},{identifier:2,target:b,clientX:420,clientY:280}]});
+ assert.match(t.status.textContent,/Správně/);assert.equal(t.voices.length,2);
+ t.time(9);k.events.touchcancel({type:"touchcancel",changedTouches:[{identifier:1,target:k}]});
+ assert.equal(t.stopped.length,1);assert.equal(t.releases[0],false);assert.ok(b.active.has("active"));
+ t.time(150);k.events.touchend({type:"touchend",changedTouches:[{identifier:2,target:k}]});
+ assert.deepEqual(t.releases,[false,false]);assert.ok(t.logs.some(x=>x.includes("touchcancel")&&x.includes("držení=9 ms")));assert.ok(t.logs.some(x=>x.includes("OK 62+55")));
+});
+test("Skladba: opakovaný stisk basového C a krátké zrušení se evidují samostatně",()=>{
+ const t=touchFixture(),k=t.keyboard,c=t.key(48);
+ for(let i=0;i<3;i++){t.time(i*100);k.events.touchstart({type:"touchstart",changedTouches:[{identifier:1,target:c}]});t.time(i*100+1);k.events.touchcancel({type:"touchcancel",changedTouches:[{identifier:1,target:c}]});}
+ assert.equal(t.voices.length,3);assert.deepEqual(t.releases,[false,false,false]);assert.equal(t.logs.filter(x=>x.includes("touchcancel")&&x.includes("midi=48")).length,3);
+});
