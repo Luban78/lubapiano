@@ -1281,7 +1281,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.215";
+const DEBUG_VERZE = "0.1.8.216";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -9151,7 +9151,7 @@ function zobrazObrazovku(obrazovka,studovna="stupnice") {
     if(bach||moon||mobile){panel.firstElementChild?.pripravZvukSkladby?.();panel.firstElementChild?.obnovRozmerySkladby?.();requestAnimationFrame(()=>panel.firstElementChild?.obnovRozmerySkladby?.());}
     if(mobile&&typeof otocDotykovouSkladbu==="function")otocDotykovouSkladbu();
   }
-  if(obrazovka==="composer"&&ui.composerPanel&&typeof LubaTvorba!=="undefined"){const lib=studovna==="library";ui.pageHeading.textContent=lib?"♫ Moje skladby":"♫ Tvorba skladeb";LubaTvorba.otevri(ui.composerPanel,lib?"library":"new");if(!lib&&typeof otocDotykovouSkladbu==="function")otocDotykovouSkladbu();}
+  if(obrazovka==="composer"&&ui.composerPanel&&typeof LubaTvorba!=="undefined"){const lib=studovna==="library";ui.pageHeading.textContent=lib?"♫ Moje skladby":"♫ Tvorba skladeb";LubaTvorba.otevri(ui.composerPanel,lib?"library":"new");}
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();
   if (obrazovka === "lesson" && typeof vykresliProfilUcitel === "function") vykresliProfilUcitel();
   if(obrazovka==="lesson"&&typeof aktualizujNastaveniLekce==="function")aktualizujNastaveniLekce();

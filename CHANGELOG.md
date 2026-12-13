@@ -1,3 +1,7 @@
+## 0.1.8.216 – opravy notového editoru před prvním nasazením
+
+- Bílá klávesa používá přirozené jméno tónu a případnou odrážku, správný symbol tečkované osminové pomlky, dynamické rozměry obou osnov pro pomocné linky, otočení také při otevření z archivu. Regrese zápisu, akordů, přehrávání a návratu do archivu přes simulované dotykové události.
+
 ## 0.1.8.215 – první verze tvorby vlastních skladeb
 
 - Dvě dlaždice na Domů: Tvorba skladeb a Moje skladby. Samostatný offline editor s oběma osnovami, zápisem klepnutím na osnovu nebo dvouoktávovou klaviaturou, výběrem délky, tečkou, pomlkou, posuvkami, akordy, undo, takty 2/4–4/4, pěti předznamenáními, tempem a kontrolou dob. Přehrávání obou hlasů společnými klavírními vzorky, volitelný pedál při poslechu uvolňovaný po taktech. Automatické lokální uložení s odděleným klíčem, archiv a mazání s potvrzením. Neúplný takt přehraje zbývající čas jako ticho; export, ligatury a pokročilá sazba zatím nejsou součástí V1. Vstup na displeji, bez záznamu MIDI v editoru.

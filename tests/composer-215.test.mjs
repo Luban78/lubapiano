@@ -34,3 +34,21 @@ test("Tvorba: obě vstupní dlaždice, samostatná navigace a offline skript",()
  assert.match(html,/id="homeComposer"/);assert.match(html,/id="homeCompositions"/);assert.match(html,/tvorba\.js\?v=/);
  assert.match(app,/LubaTvorba\.otevri/);assert.match(sw,/"\.\/tvorba\.js"/);
 });
+test("Tvorba: bílé klávesy s odrážkou se nezapisují jako enharmonický křížek nebo béčko",()=>{
+ assert.deepEqual(api.zapisKlavesy(65,1),{y:65,a:0});
+ assert.deepEqual(api.zapisKlavesy(71,-2),{y:71,a:0});
+ assert.deepEqual(api.zapisKlavesy(66,1),{y:65,a:1});
+});
+test("Tvorba: otevření, dotykový zápis, souzvuk, přehrání a návrat do archivu",()=>{
+ const store=new Map(),nodes=[],voices=[],stopped=[],timers=new Map();let now=0,id=0,rotations=0;
+ function node(tag,attrs={},str=""){const n={tag,attrs:{...attrs},textContent:str,children:[],style:{},dataset:{},events:{},classList:{add(){},remove(){}},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},addEventListener(k,f){this.events[k]=f},createSVGPoint(){return {x:0,y:0,matrixTransform(){return this}}},getScreenCTM(){return {inverse(){return {}}}},setPointerCapture(){},closest(){return this}};nodes.push(n);return n;}
+ const ctx={document:{createElement:t=>node(t)},window:{TouchEvent:function(){},confirm:()=>true},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},svg:node,kresliJednuNotu:(m,k,y,r)=>{const skupina=node("g"),hlavicka=node("ellipse",{cy:y}),stonek=node("line",{x2:8,y2:y-35});skupina.append(hlavicka,stonek);return {skupina,hlavicka,stonek}},vyskaNoty:(m,k,y,r)=>y+2*r,nazevNoty:String,vytvorZvukovyHlas:(m,d)=>{const h={m,d};voices.push(h);return h},ukonciDrzenyZvuk:(h,d)=>stopped.push([h?.m,d]),podrzPedalovyHlas:(set,h)=>set.add(h),pripravVzorkyKlaviatury(){},otocDotykovouSkladbu(){rotations++},performance:{now:()=>now},setInterval:f=>{timers.set(++id,f);return id},clearInterval:i=>timers.delete(i)};
+ const ui=new Function("ctx","with(ctx){"+js+";return LubaTvorba;}")(ctx),host=node("section");ui.otevri(host);assert.equal(rotations,1);
+ const find=t=>nodes.find(n=>n.textContent===t&&n.onclick),key=m=>nodes.find(n=>n.dataset.midi===String(m)),kb=nodes.find(n=>n.className==="tvorba-keyboard");
+ const press=(m,id)=>{kb.events.touchstart({changedTouches:[{identifier:id,target:key(m)}]});kb.events.touchend({changedTouches:[{identifier:id,target:key(m)}]});};
+ press(60,0);press(64,0);find("𝄢").onclick();press(48,0);find("Akord").onclick();press(55,0);press(59,0);find("Další nota ›").onclick();find("𝄽 Pomlka").onclick();
+ const saved=JSON.parse(store.get(ui.KLIC))[0];assert.equal(ui.platnaSkladba(saved),true);assert.deepEqual(saved.takty[0][1][1].tony.map(p=>p.y),[55,59]);assert.equal(saved.takty[0][1][2].tony.length,0);
+ find("▶ Přehrát").onclick();for(now=0;now<4000;now+=50)for(const f of [...timers.values()])f();
+ assert.equal(timers.size,0);assert.deepEqual(voices.slice(5).map(v=>v.m),[60,48,64,55,59]);assert.equal(stopped.length,10);
+ find("Moje skladby").onclick();assert.equal(host.children[0].className,"tvorba-library");assert.match(host.children[0].children[1].children[0].textContent,/Moje skladba/);ui.zastav();
+});
