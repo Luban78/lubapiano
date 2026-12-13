@@ -1,3 +1,7 @@
+## 0.1.8.211 – výsledky skladeb a rozšíření dotykového repertoáru
+
+- Chybné pokusy v režimu oprav se oddělují od stisků mimo čas. Správně dokončené noty včetně oprav se neztrácejí; procento počítá všechny chybné pokusy a vynechání bez dvojitého započítání terminálních chyb. Společný výsledkový modal, opakování skladby a doporučení učitele podle nejobtížnějšího taktu. Dotykové aranže Menuetu g moll BWV Anh. 115 a tradiční melodie Greensleeves (modální varianta), obě osnovy C3–H4, redukované akordy a zjednodušený bas. G moll má dvě béčka; Greensleeves bez předznamenání. Nastavení, zvuk a MIDI data beze změny.
+
 ## 0.1.8.210 – přirozený zvuk mobilních skladeb a diagnostika souhry
 
 - Přirozený dozvuk klavírních vzorků jako ve volném tréninku (0,8 s místo 0,1 s), přednačtení C3–H4 a doznění závěrečného souzvuku až po uvolnění. Jeden posluchač klaviatury zpracuje všechny prsty v changedTouches, včetně společné události; uvolnění je podle ID bez závislosti na cílovém prvku. Částečný souzvuk zbytečně nerestartuje animaci. Odstup od levého okraje a spodku na šířku jako prevence systémových gest. Debug zapisuje typ dotyku, ID, MIDI, délku držení, očekávaný souzvuk a rozhodnutí. MIDI a běžné lekce beze změny.

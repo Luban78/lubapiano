@@ -74,3 +74,20 @@ test("Skladba: opakovaný stisk basového C a krátké zrušení se evidují sam
  for(let i=0;i<3;i++){t.time(i*100);k.events.touchstart({type:"touchstart",changedTouches:[{identifier:1,target:c}]});t.time(i*100+1);k.events.touchcancel({type:"touchcancel",changedTouches:[{identifier:1,target:c}]});}
  assert.equal(t.voices.length,3);assert.deepEqual(t.releases,[false,false,false]);assert.equal(t.logs.filter(x=>x.includes("touchcancel")&&x.includes("midi=48")).length,3);
 });
+
+test("Výsledek skladby: chybné pokusy nejsou navíc a opakování resetuje chyby",()=>{
+ const t=touchFixture();t.get("Začít cvičení").onclick();t.box.prijmiMidiStudovny(48);t.box.prijmiMidiStudovny(49);
+ const data=fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})();for(const m of data)for(const e of m.events)for(const n of e.notes)t.box.prijmiMidiStudovny(n.m);
+ assert.match(t.status.textContent,/Hotovo.*99 %.*Správně 147 \/ 147.*Chybné 2.*Vynechané 0.*Navíc 0/);
+ t.get("Začít cvičení").onclick();for(const m of data)for(const e of m.events)for(const n of e.notes)t.box.prijmiMidiStudovny(n.m);assert.match(t.status.textContent,/100 %.*Chybné 0/);
+});
+test("Nové skladby: celé takty, obě osnovy, rozsah a unikátní nástupy",()=>{
+ const aranz=fn("mobilniAranz"),songs=fn("mobilniRepertoar",{mobilniAranz:aranz,mobilniMenuetDveOsnovy:fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})})();
+ assert.equal(songs.length,3);assert.equal(songs[1].fifths,-2);assert.equal(songs[2].fifths,0);
+ for(const song of songs){const data=song.data();assert.ok(data.length>=32);let chords=0;for(const m of data){for(const staff of [0,1]){let end=0;for(const n of m.notes.filter(n=>n.s===staff)){assert.equal(n.t,end);end+=n.d;if(!n.rest){assert.ok(n.m>=48&&n.m<=71);assert.ok(n.k);}}assert.equal(end,12);}for(const e of m.events){assert.equal(e.notes.length,new Set(e.notes.map(n=>n.m)).size);if(e.notes.length>1)chords++;}}assert.ok(chords>0);}
+});
+test("Výsledkový modal používá společné metriky a konkrétní takt učitele",()=>{
+ const ui=Object.fromEntries(["resultOverlay","resultTitle","resultSummary","resultAccuracy","resultCorrect","resultCorrectLabel","resultWrong","resultRecord","resultAgain","resultRepeatMelody"].map(k=>[k,{focus(){}}]));ui.resultWrong.nextElementSibling={};
+ const again=()=>{};fn("zobrazVysledekSkladby",{ui})({nazev:"Menuet",uspesnost:84,spravne:147,total:147,chyby:29,vynechane:0,navic:0,takt:29,mode:"read"},again);
+ assert.equal(ui.resultOverlay.hidden,false);assert.equal(ui.resultOverlay.songAgain,again);assert.equal(ui.resultWrong.textContent,"29");assert.match(ui.resultRecord.textContent,/taktu 29/);assert.match(ui.resultSummary.textContent,/včetně oprav/);
+});
