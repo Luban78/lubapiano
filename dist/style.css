@@ -3745,3 +3745,20 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  #scalesPanel .song-touch > .play-actions button{min-height:28px;padding:3px 5px;}
 }
 
+
+/* Dotyková skladba: při hře pouze noty, tenký průběh a klaviatura. */
+#scalesPanel .song-touch > .practice-heading{order:0;}
+#scalesPanel .song-touch > .progress-track{order:1;}
+#scalesPanel .song-touch > .play-actions{order:2;}
+#scalesPanel .song-touch > .score-card{order:3;}
+#scalesPanel .song-touch > .feedback-row{order:4;}
+#scalesPanel .song-touch > .song-touch-keyboard{order:5;}
+#scalesPanel .song-touch > .song-toolbar{top:36px;z-index:9;}
+#scalesPanel .song-touch .song-score-tap{position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:inherit;background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation;}
+#scalesPanel .song-touch .song-score-tap:focus-visible{outline:2px solid #65deeb;outline-offset:-3px;}
+#scalesPanel .song-touch.song-running > .practice-heading,#scalesPanel .song-touch.song-running > .play-actions,#scalesPanel .song-touch.song-running > .feedback-row{display:none!important;}
+#scalesPanel .song-touch.song-running > .progress-track{height:3px;flex-basis:3px;}
+#scalesPanel .song-touch.song-running .score-topline,#scalesPanel .song-touch.song-running .play-instruction{display:none;}
+#scalesPanel .song-touch.song-running.song-countdown > .feedback-row{display:flex!important;position:absolute;top:8px;left:8px;right:8px;z-index:4;pointer-events:none;justify-content:center;min-height:0;}
+#scalesPanel .song-touch.song-running.song-countdown .feedback{background:#102e38e8;border-radius:8px;padding:4px 12px;color:#72e7f0;white-space:normal;max-height:none;}
+.app-shell[data-screen="scales"]:has(#scalesPanel > .song-touch.song-running) .topbar{display:none;}

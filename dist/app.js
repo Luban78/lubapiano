@@ -1280,7 +1280,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.207";
+const DEBUG_VERZE = "0.1.8.208";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -8592,7 +8592,7 @@ function poziceBachNoty(bar,index,gap){
   return (bar*16+(bar===34?0:Math.min(index,15)))*gap;
 }
 function rozvrhDotykoveSkladby(sirka,vyska){
-  const r=Math.max(3,Math.min(14,(vyska-12)/12)),treble=Math.max(5,(vyska-11*r)/2),bass=treble+7*r;
+  const r=Math.max(3,Math.min(17,(vyska-18)/13)),treble=Math.max(5,(vyska-11*r)/2),bass=treble+7*r;
   return {sirka,vyska,r,vrch:{treble,bass},caraX:Math.max(76,Math.min(150,sirka*.25)),gap:Math.max(13,r*1.65)};
 }
 function kresliMoonlight(score,measure,bar,geom,marks,current){
@@ -8694,6 +8694,8 @@ function vytvorStudovnuBach(){
   scoreCard.append(topline,wrap,el("p","play-instruction","Zahraj notu u tyrkysové čáry."));
   const actions=el("div","play-actions"),start=el("button","primary-button","Začít cvičení"),pause=el("button","secondary-button","Pauza"),listen=el("button","secondary-button","▶ Poslechnout"),repeat=el("button","secondary-button","↻ Znovu"),status=el("div","feedback","Připraveno. Stiskni Začít cvičení.");
   const feedback=el("div","feedback-row");feedback.append(status);
+  const songTap=mobile?el("button","song-score-tap",""):null;
+  if(songTap){songTap.type="button";songTap.hidden=true;songTap.setAttribute("aria-label","Pozastavit a zobrazit ovládání skladby");scoreCard.append(songTap);songTap.onclick=()=>{if(demo){reset("Poslech zastaven.");return;}if(active)pause.onclick();};}
   const toolbar=el("div","song-toolbar");toolbar.append(tabs,controls);
   const volbySkladby=mobile?el("button","secondary-button song-settings-toggle","⚙ Volby skladby"):null;
   if(volbySkladby){volbySkladby.type="button";volbySkladby.setAttribute("aria-expanded","false");heading.append(volbySkladby);toolbar.hidden=true;volbySkladby.onclick=()=>{toolbar.hidden=!toolbar.hidden;volbySkladby.setAttribute("aria-expanded",String(!toolbar.hidden));};}
@@ -8727,6 +8729,9 @@ function vytvorStudovnuBach(){
     if(!mobile)return;
     const running=(active||demo)&&!paused;
     box.classList.toggle("song-running",running);
+    if(!running&&!paused)box.classList.toggle("song-countdown",false);
+    actions.hidden=running;heading.hidden=running;songTap.hidden=!running;
+    songTap.setAttribute("aria-label",demo?"Zastavit poslech":"Pozastavit a zobrazit ovládání skladby");
     volbySkladby.hidden=active||demo;toolbar.hidden=true;volbySkladby.setAttribute("aria-expanded","false");
     if(box.isConnected&&typeof requestAnimationFrame==="function")requestAnimationFrame(()=>layout());
   }
@@ -8844,7 +8849,7 @@ function vytvorStudovnuBach(){
     status.classList.remove("good","bad");
     if(!casovany()){status.textContent="Hraj první zvýrazněnou notu. Bez metronomu a časového limitu.";return;}
     const beat=60000/bpm;begin=performance.now()+(mode==="rhythm"?4*beat:2000);count=0;
-    status.textContent=mode==="rhythm"?"Připrav se · 4":"Připrav se · 2 s";if(mode==="rhythm"){zahrajKlikRytmu(true,false,false,mobile);count=1;}posun();
+    status.textContent=mode==="rhythm"?"Připrav se · 4":"Připrav se · 2 s";if(mobile)box.classList.toggle("song-countdown",true);if(mode==="rhythm"){zahrajKlikRytmu(true,false,false,mobile);count=1;}posun();
     let last=-1;
     timer=setInterval(()=>{
       if(!active||paused)return;
@@ -8854,6 +8859,7 @@ function vytvorStudovnuBach(){
         else status.textContent="Připrav se · "+Math.ceil(-delta/1000)+" s";
         return;
       }
+      if(mobile)box.classList.toggle("song-countdown",false);
       const b=Math.floor(delta/beat);
       if(b!==last&&b<(takty.length-od)*beatsPerBar){last=b;if(mode==="rhythm")zahrajKlikRytmu(b%beatsPerBar===0,false,false,mobile);if(b===0)status.textContent="Hraj u čtecí čáry.";}
       dozenZmeskane(now);

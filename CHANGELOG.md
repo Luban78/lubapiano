@@ -1,3 +1,7 @@
+## 0.1.8.208 – čistá hrací plocha dotykových skladeb
+
+- Při hraní i poslechu jsou skryté všechny ovládací prvky, nadpis a běžný stavový text. Zůstává dvojitá osnova, tenký ukazatel průběhu a stejně velká klaviatura. Odpočet je dočasně překrytý bez změny rozložení. Klepnutí na osnovu pozastaví hru a vrátí ovládací tlačítka nad osnovu; při poslechu zastaví přehrávání. Pokračování zachová pozici a hodnocení. Větší limit rozteče osnovy, bez změny dat skladeb nebo MIDI.
+
 ## 0.1.8.207 – dotykové skladby: soustředění a obě osnovy
 
 - Mobilní Menuet používá společný rozsah C3–H4 jako trénink dvojic, 24 kláves, skutečný houslový a basový klíč. Melodie je o oktávu níže a rozdělena mezi osnovy, doplněna jednoduchým basem z prvních tónů původního doprovodu a pomlkami. Nejde o originální dvouruční partituru. Volby skladby v horním panelu, mimo kreslicí plochu; při spuštění se skryjí a na šířku zmizí i hlavní navigační lišta (pauza ji vrátí). Flex rozložení místo chybného gridu se skrytými řádky, výška klaviatury stejná jako ve focus landscape, explicitní rozměry obou osnov a přepočet při změně rozměrů. MIDI repertoár a běžné lekce beze změny.
