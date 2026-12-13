@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
 function fn(n,ctx={}){const a=js.indexOf("function "+n+"("),b=js.indexOf("\n}",a)+2;return new Function("ctx","with(ctx){return ("+js.slice(a,b)+")}")(ctx);}
 test("Menuet: 32 taktů, jedna melodie, každá nota v C4–H5",()=>{const t=fn("mobilniMenuet")();assert.equal(t.length,32);for(const m of t){assert.equal(m.notes.reduce((s,n)=>s+n.d,0),12);assert.ok(m.notes.every(n=>n.m>=60&&n.m<=83&&n.s===0));assert.ok(m.events.every(e=>e.notes.length===1));}assert.deepEqual(t[0].notes.map(n=>n.m),[74,67,69,71,72]);});
-test("Dotykový Menuet: 24 kláves a průchod kompletní melodií",()=>{const nodes=[],node=tag=>({tag,children:[],textContent:"",style:{},classList:{remove(){},toggle(){},add(){}},append(...a){this.children.push(...a)},setAttribute(){},addEventListener(){},clientWidth:0,clientHeight:0});const ctx={document:{createElement:t=>{const n=node(t);nodes.push(n);return n;}},svg:node,performance:{now:()=>0},clearInterval(){},setInterval(){return 1},nazevNoty:m=>String(m),zahrajKlikRytmu(){}};const data=fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})();const box=fn("vytvorStudovnuBach",ctx)(data,true);assert.equal(nodes.filter(n=>n.className?.startsWith("piano-key ")).length,24);nodes.find(n=>n.textContent==="Začít cvičení").onclick();for(const m of data)for(const e of m.events)for(const n of e.notes)box.prijmiMidiStudovny(n.m);assert.match(nodes.find(n=>n.className==="feedback").textContent,/Hotovo.*100 %/);});
+test("Dotykový Menuet: 24 kláves a průchod kompletní melodií",()=>{const nodes=[],node=tag=>({tag,children:[],textContent:"",style:{},classList:{remove(){},toggle(){},add(){}},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},setAttribute(){},addEventListener(){},clientWidth:0,clientHeight:0});const ctx={document:{createElement:t=>{const n=node(t);nodes.push(n);return n;}},svg:node,performance:{now:()=>0},clearInterval(){},setInterval(){return 1},nazevNoty:m=>String(m),zahrajKlikRytmu(){}};const data=fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})();const box=fn("vytvorStudovnuBach",ctx)(data,true);assert.equal(nodes.filter(n=>n.className?.startsWith("piano-key ")).length,24);nodes.find(n=>n.textContent==="Začít cvičení").onclick();for(const m of data)for(const e of m.events)for(const n of e.notes)box.prijmiMidiStudovny(n.m);assert.match(nodes.find(n=>n.className==="feedback").textContent,/Hotovo.*100 %/);});
 test("Moonlight: neviditelná posuvka má připomínku i v dalším taktu",()=>{const node=(tag,attr={},text="")=>({tag,attr,text,children:[],append(...v){this.children.push(...v)},replaceChildren(){this.children=[]}});const render=fn("kresliMoonlight",{svg:node,vyskaNoty:(m,k,y,r)=>y+2*r}),score=node("g"),note={id:1,t:0,d:1,s:0,v:1,k:"quarter",c:"G",y:60,m:60};const m={notes:[note],dirs:[]};render(score,m,0,{r:12,vrch:{treble:30,bass:150},gap:55},new Map(),null);assert.ok(score.children.some(n=>n.children.some(v=>v.text==="(♮)")));render(score,{notes:[{...note,m:61}],dirs:[]},1,{r:12,vrch:{treble:30,bass:150},gap:55,previous:m},new Map(),null);assert.ok(score.children.some(n=>n.children.some(v=>v.text==="(♯)")));});
 
 test("Menuet na dvě osnovy: zachovává melodii o oktávu níž, basy, pomlky a hratelné souzvuky",()=>{
@@ -22,12 +22,39 @@ test("Dotykové skladby: dvě osnovy se vejdou i do malé výšky",()=>{
  const f=fn("rozvrhDotykoveSkladby");
  for(const [w,h] of [[810,120],[810,170],[350,340]]){const g=f(w,h);assert.ok(g.vrch.treble>0);assert.ok(g.vrch.bass>g.vrch.treble+4*g.r);assert.ok(g.vrch.bass+4*g.r<h);assert.ok(g.caraX<w);}
 });
-test("Dotykové skladby: volby jsou mimo osnovu a při hraní se skryjí",()=>{
- const nodes=[],node=tag=>({tag,children:[],textContent:"",style:{},hidden:false,classList:{remove(){},toggle(){},add(){}},append(...a){this.children.push(...a)},setAttribute(){},addEventListener(){},clientWidth:0,clientHeight:0});
- const ctx={document:{createElement:t=>{const n=node(t);nodes.push(n);return n;}},svg:node,performance:{now:()=>0},clearInterval(){},setInterval(){return 1},nazevNoty:m=>String(m),zahrajKlikRytmu(){}};
+test("Dotykové skladby: nastavení místo náhledu; pauza a pokračování bez ztráty souzvuku",()=>{
+ const t=touchFixture(),{box,get,nodes}=t,toolbar=nodes.find(n=>n.className==="song-toolbar"),card=nodes.find(n=>n.className==="score-card"),actions=nodes.find(n=>n.className==="play-actions"),heading=nodes.find(n=>n.className==="practice-heading"),tap=nodes.find(n=>n.className==="song-score-tap");
+ assert.equal(toolbar.hidden,false);assert.equal(card.hidden,true);get("Začít cvičení").onclick();assert.equal(toolbar.hidden,true);assert.equal(card.hidden,false);assert.equal(actions.hidden,true);assert.equal(heading.hidden,true);assert.equal(tap.hidden,false);
+ box.prijmiMidiStudovny(62);tap.onclick();assert.equal(actions.hidden,false);assert.equal(tap.hidden,true);assert.equal(toolbar.hidden,false);assert.equal(card.hidden,true);box.prijmiMidiStudovny(55);get("Pokračovat").onclick();assert.equal(actions.hidden,true);box.prijmiMidiStudovny(55);assert.match(t.status.textContent,/Správně/);box.ukonciStudovnu();assert.equal(toolbar.hidden,false);assert.equal(card.hidden,true);
+});
+function touchFixture(){
+ const nodes=[],voices=[],stopped=[];
+ const node=tag=>({tag,children:[],textContent:"",style:{},hidden:false,attrs:{},events:{},active:new Set(),classList:{remove(){},toggle(){},add(){}},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this.events[k]=f},clientWidth:0,clientHeight:0});
+ const ctx={window:{TouchEvent:function(){}},document:{createElement:t=>{const n=node(t);nodes.push(n);n.classList.add=k=>n.active.add(k);n.classList.remove=k=>n.active.delete(k);return n;}},svg:node,performance:{now:()=>0},clearInterval(){},setInterval(){return 1},nazevNoty:m=>String(m),zahrajKlikRytmu(){},vytvorZvukovyHlas:m=>{const v={m};voices.push(v);return v;},ukonciDrzenyZvuk:v=>stopped.push(v)};
  const box=fn("vytvorStudovnuBach",ctx)(fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})(),true);
- const get=t=>nodes.find(n=>n.textContent===t),toolbar=nodes.find(n=>n.className==="song-toolbar"),settings=get("⚙ Volby skladby");
- assert.equal(toolbar.hidden,true);settings.onclick();assert.equal(toolbar.hidden,false);get("Začít cvičení").onclick();assert.equal(toolbar.hidden,true);assert.equal(settings.hidden,true);const actions=nodes.find(n=>n.className==="play-actions"),heading=nodes.find(n=>n.className==="practice-heading"),tap=nodes.find(n=>n.className==="song-score-tap");assert.equal(actions.hidden,true);assert.equal(heading.hidden,true);assert.equal(tap.hidden,false);box.prijmiMidiStudovny(62);tap.onclick();assert.equal(actions.hidden,false);assert.equal(tap.hidden,true);box.prijmiMidiStudovny(55);get("Pokračovat").onclick();assert.equal(actions.hidden,true);box.prijmiMidiStudovny(55);assert.match(nodes.find(n=>n.className==="feedback").textContent,/Správně/);box.ukonciStudovnu();assert.equal(settings.hidden,false);assert.equal(actions.hidden,false);
+ return {box,nodes,voices,stopped,get:t=>nodes.find(n=>n.textContent===t),status:nodes.find(n=>n.className==="feedback"),key:m=>nodes.find(n=>n.attrs["data-midi"]===String(m))};
+}
+test("Dotykové souzvuky: dva současné prsty, nezávislé uvolnění, žádný duplicitní pointer/click",()=>{
+ for(const order of [[62,55],[55,62]]){
+  const t=touchFixture();t.get("Začít cvičení").onclick();const a=t.key(order[0]),b=t.key(order[1]);
+  const event=(id,key)=>({cancelable:true,preventDefault(){},changedTouches:[{identifier:id,target:key}]});
+  a.events.pointerdown({pointerType:"touch",pointerId:1,preventDefault(){}});a.events.touchstart(event(1,a));assert.match(t.status.textContent,/zbývá 1/);
+  b.events.pointerdown({pointerType:"touch",pointerId:2,preventDefault(){}});b.events.touchstart(event(2,b));assert.match(t.status.textContent,/Správně/);
+  assert.equal(t.voices.length,2);assert.ok(a.active.has("active")&&b.active.has("active"));
+  a.events.touchend(event(1,a));assert.equal(t.stopped.length,1);assert.equal(t.stopped[0].m,order[0]);assert.ok(!a.active.has("active")&&b.active.has("active"));
+  b.events.touchcancel(event(2,b));assert.equal(t.stopped.length,2);assert.ok(!b.active.has("active"));
+  a.events.click({detail:1,sourceCapabilities:{firesTouchEvents:true}});b.events.click({detail:1});assert.equal(t.voices.length,2);assert.match(t.status.textContent,/Správně/);
+  t.box.prijmiMidiStudovny(55);assert.match(t.status.textContent,/Správně/);
+ }
+});
+test("Dotykové noty používají skutečnou společnou kresbu z lekcí",()=>{
+ const node=(tag,attrs={},text="")=>({tag,attrs:{...attrs},text,children:[],append(...v){this.children.push(...v)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]}});
+ const ctx={svg:node,vyskaNoty:(m,k,y,r)=>y+2*r};const shared=fn("kresliJednuNotu",ctx);
+ let calls=0;const render=fn("kresliMoonlight",{...ctx,kresliJednuNotu:(...a)=>{calls++;return shared(...a)}});
+ const data=fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})();const score=node("g");
+ render(score,data[0],0,{r:14,vrch:{treble:25,bass:120},gap:25,mobile:true,lastBar:31},new Map(),data[0].events[0]);
+ assert.equal(calls,data[0].notes.filter(n=>!n.rest).length);
+ const g=score.children.find(n=>n.attrs["data-midi"]===62),head=g.children[0].children.find(n=>n.tag==="ellipse");assert.equal(head.attrs.rx,9);assert.equal(head.attrs.ry,5.8);
 });
 
 test("Dotykové skladby: čistá plocha uvolní místo pro větší noty",()=>{const f=fn("rozvrhDotykoveSkladby");assert.ok(f(810,220).r>f(810,135).r);assert.ok(f(810,250).r>14);});

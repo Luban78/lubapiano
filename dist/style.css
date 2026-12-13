@@ -3762,3 +3762,21 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 #scalesPanel .song-touch.song-running.song-countdown > .feedback-row{display:flex!important;position:absolute;top:8px;left:8px;right:8px;z-index:4;pointer-events:none;justify-content:center;min-height:0;}
 #scalesPanel .song-touch.song-running.song-countdown .feedback{background:#102e38e8;border-radius:8px;padding:4px 12px;color:#72e7f0;white-space:normal;max-height:none;}
 .app-shell[data-screen="scales"]:has(#scalesPanel > .song-touch.song-running) .topbar{display:none;}
+
+/* Dotykové skladby – samostatný přehled voleb před hraním, žádná miniatura. */
+#scalesPanel .song-touch > .song-toolbar[hidden],#scalesPanel .song-touch > .score-card[hidden],#scalesPanel .song-touch .song-score-tap[hidden]{display:none!important;}
+#scalesPanel .song-touch > .song-toolbar:not([hidden]){position:static;order:3;flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:8px;overflow:auto;box-shadow:none;background:transparent;padding:6px;border:0;}
+#scalesPanel .song-touch > .song-toolbar .song-controls{display:flex;gap:6px;justify-content:center;align-items:center;}
+#scalesPanel .song-touch > .song-toolbar .song-navigation{flex-wrap:wrap;}
+#scalesPanel .song-touch > .song-toolbar .song-tempo{display:inline-flex;align-items:center;gap:4px;}
+#scalesPanel .song-touch > .song-toolbar .song-navigation select{max-width:125px;}
+#scalesPanel .song-touch > .song-toolbar .segment{min-height:32px;}
+#scalesPanel .song-touch > .score-card{position:relative;}
+#scalesPanel .song-touch .song-score-tap{appearance:none;-webkit-appearance:none;background:transparent!important;opacity:1;}
+#scalesPanel .song-touch .song-score-tap:active{transform:none;box-shadow:none;}
+@media (orientation:landscape) and (max-height:650px){
+ #scalesPanel .song-touch > .song-toolbar:not([hidden]){gap:4px;padding:2px;align-content:start;}
+ #scalesPanel .song-touch > .song-toolbar .segment{min-height:26px;padding:3px 5px;}
+ #scalesPanel .song-touch > .song-toolbar .song-tempo,#scalesPanel .song-touch > .song-toolbar .song-navigation strong{font-size:11px;}
+ #scalesPanel .song-touch > .song-toolbar .song-navigation select{padding:3px 4px;min-height:25px;}
+}

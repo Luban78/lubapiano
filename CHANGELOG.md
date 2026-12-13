@@ -1,3 +1,7 @@
+## 0.1.8.209 – sjednocené noty, nastavení před hraním a multitouch
+
+- Dotykové skladby používají stejný renderer hlaviček, stonků a pomocných linek jako běžné lekce. Zachovány délky, praporky a posuvky. Před startem a při pauze místo miniaturní osnovy přímo volby skladby, při hraní pouze osnova a klaviatura. Přímé Touch Events s identifikátory prstů jako v souhře, oddělené hlasy, potlačení dvojitého hodnocení z pointer/click. MIDI partitury a běžné lekce beze změny.
+
 ## 0.1.8.208 – čistá hrací plocha dotykových skladeb
 
 - Při hraní i poslechu jsou skryté všechny ovládací prvky, nadpis a běžný stavový text. Zůstává dvojitá osnova, tenký ukazatel průběhu a stejně velká klaviatura. Odpočet je dočasně překrytý bez změny rozložení. Klepnutí na osnovu pozastaví hru a vrátí ovládací tlačítka nad osnovu; při poslechu zastaví přehrávání. Pokračování zachová pozici a hodnocení. Větší limit rozteče osnovy, bez změny dat skladeb nebo MIDI.
