@@ -1,3 +1,7 @@
+## 0.1.8.214 – sustain pedál v dotykových skladbách
+
+- Malé tlačítko P v pravém horním rohu osnovy při hraní i poslechu, stejný styl a společná funkce sustainu jako ve volném tréninku. Uvolněné klávesy mohou doznívat, bez vlivu na hodnocení. Druhý stisk P uvolní pouze pedálové hlasy, nikoli právě držené klávesy. Zrušený dotyk se nesustenuje. Pedál se vypne při pauze, restartu, dokončení, odchodu a globálním uvolnění zvuku. Původní zvuk bez pedálu, MIDI a rozložení beze změny.
+
 ## 0.1.8.213 – pět dotykových skladeb, obtížnost a automatické otočení
 
 - Otevření dotykové skladby využije stávající funkci otočení na šířku. Pokud prohlížeč nepovolí zámek, start a poslech na výšku zobrazí pokyn k ručnímu otočení, bez spuštění. Velké tlačítko připojení MIDI v katalogu odstraněno; přepínání repertoáru podle připojení zachováno. Obtížnost všech skladeb v katalogu. Amazing Grace a Scarborough Fair – tradiční melodie podle ABC kolekce John Chambers, transponované do C dur / a moll, zjednodušené ligatury, rytmické detaily a vlastní basový doprovod pro C3–H4. Stávající skladby, zvuk, hodnocení a rozložení tréninku beze změny.

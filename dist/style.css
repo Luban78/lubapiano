@@ -3790,3 +3790,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 /* Katalog skladeb: kompaktní karty se zřetelnou obtížností. */
 #academyPanel .song-card{flex:0 0 auto;min-height:54px;height:auto;}
 #academyPanel .song-card .song-difficulty{display:inline-flex;align-items:center;flex-shrink:0;}
+
+/* Sustain mobilních skladeb: stejný překryv P jako ve volném tréninku. */
+#scalesPanel .song-touch .song-pedal{z-index:5;}
+#scalesPanel .song-touch .song-pedal[hidden]{display:none!important;}

@@ -1280,7 +1280,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.213";
+const DEBUG_VERZE = "0.1.8.214";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -2200,6 +2200,7 @@ function ukonciDrzenyZvuk(hlas, presneUkonceni = false) {
 }
 
 function uvolniVsechnyZvuky() {
+  if(typeof ui!=="undefined")ui.scalesPanel?.firstElementChild?.uvolniPedalSkladby?.();
   if(typeof nastavVolnyPedal==="function")nastavVolnyPedal(false);
   if(typeof obnovDrzeniSouhry==="function"&&typeof cviceni!=="undefined"&&typeof index!=="undefined"&&cviceni[index]?.drzeni?.id?.startsWith("dotyk:"))obnovDrzeniSouhry(null,false);
   if(typeof dotykDvojiceAktivni!=="undefined")dotykDvojiceAktivni.clear();
@@ -8778,6 +8779,27 @@ function vytvorStudovnuBach(){
   const feedback=el("div","feedback-row");feedback.append(status);
   const songTap=mobile?el("button","song-score-tap",""):null;
   if(songTap){songTap.type="button";songTap.hidden=true;songTap.setAttribute("aria-label","Pozastavit a zobrazit ovládání skladby");scoreCard.append(songTap);songTap.onclick=()=>{if(demo){reset("Poslech zastaven.");return;}if(active)pause.onclick();};}
+  const pedalButton=mobile?el("button","free-pedal song-pedal","P"):null;
+  let pedalSkladby=false;
+  const pedalHlasySkladby=new Set();
+  function nastavPedalSkladby(zapnout){
+    if(!pedalButton)return;
+    pedalSkladby=Boolean(zapnout&&(active||demo)&&!paused&&(typeof zvukZapnuty==="undefined"||zvukZapnuty));
+    if(!pedalSkladby){for(const h of pedalHlasySkladby)ukonciDrzenyZvuk(h,.16);pedalHlasySkladby.clear();}
+    pedalButton.setAttribute("aria-pressed",String(pedalSkladby));
+    pedalButton.setAttribute("aria-label",pedalSkladby?"Pedál zapnutý – uvolnit":"Pedál vypnutý – sešlápnout");
+    pedalButton.title=pedalSkladby?"Pedál zapnutý":"Pedál vypnutý";
+  }
+  function pustHlasSkladby(hlas,typ,dozvuk=false){
+    if(pedalSkladby&&typ!=="touchcancel"&&typ!=="pointercancel"&&typ!=="lostpointercapture"){
+      podrzPedalovyHlas(pedalHlasySkladby,hlas);
+    }else ukonciDrzenyZvuk(hlas,dozvuk);
+  }
+  if(pedalButton){
+    pedalButton.type="button";pedalButton.hidden=true;pedalButton.setAttribute("aria-pressed","false");
+    pedalButton.setAttribute("aria-label","Pedál vypnutý – sešlápnout");pedalButton.title="Pedál vypnutý";
+    pedalButton.onclick=()=>nastavPedalSkladby(!pedalSkladby);scoreCard.append(pedalButton);
+  }
   const toolbar=el("div","song-toolbar");toolbar.append(tabs,controls);
   if(mobile){
     toolbar.hidden=false;scoreCard.hidden=true;
@@ -8801,8 +8823,8 @@ function vytvorStudovnuBach(){
     };
     const up=(id,type)=>{
       const h=touchVoices.get(id);if(!h)return;touchVoices.delete(id);
-      // Stejný přirozený dozvuk vzorku jako ve volném tréninku.
-      ukonciDrzenyZvuk(h.hlas,false);
+      // Stejný přirozený dozvuk i sustain jako ve volném tréninku.
+      pustHlasSkladby(h.hlas,type);
       if(![...touchVoices.values()].some(v=>v.key===h.key))h.key.classList.remove("active");
       songLog("DOTYK",type+" id="+id+" midi="+h.midi+" držení="+Math.round(performance.now()-h.at)+" ms prsty="+touchVoices.size);
     };
@@ -8854,6 +8876,7 @@ function vytvorStudovnuBach(){
     box.classList.toggle("song-running",running);
     if(!running&&!paused)box.classList.toggle("song-countdown",false);
     actions.hidden=running;heading.hidden=running;songTap.hidden=!running;
+    pedalButton.hidden=!running;
     songTap.setAttribute("aria-label",demo?"Zastavit poslech":"Pozastavit a zobrazit ovládání skladby");
     toolbar.hidden=running;scoreCard.hidden=!running;
     for(const control of [read,rhythm,motion,prev,next,jump,tempo,prejezd])control.disabled=active&&!running;
@@ -8861,6 +8884,7 @@ function vytvorStudovnuBach(){
   }
   function stop(nechatDotyky=false){
     ++seq;clearInterval(timer);timer=null;active=false;demo=false;
+    nastavPedalSkladby(false);
     for(const h of hlasy.values())ukonciDrzenyZvuk(h.hlas,true);hlasy.clear();
     if(!nechatDotyky){for(const [id,h] of touchVoices){ukonciDrzenyZvuk(h.hlas,true);h.key.classList.remove("active");songLog("DOTYK","stop id="+id+" midi="+h.midi);}touchVoices.clear();}
     listen.textContent="▶ Poslechnout";start.disabled=false;paused=false;pause.disabled=true;pause.textContent="Pauza";if(raf!==null){cancelAnimationFrame(raf);raf=null;}mobilniHrani();
@@ -9042,7 +9066,7 @@ function vytvorStudovnuBach(){
     function tick(){
       if(g!==seq||!demo)return;
       const now=performance.now();
-      for(const [i,h] of hlasy)if(now>=h.konec){ukonciDrzenyZvuk(h.hlas,true);hlasy.delete(i);}
+      for(const [i,h] of hlasy)if(now>=h.konec){pustHlasSkladby(h.hlas,"demo",true);hlasy.delete(i);}
       while(k<events.length&&now>=t+events[k].at){
         const e=events[k],hlas=vytvorZvukovyHlas(e.m,true,.65,false,mobile);
         if(hlas)hlasy.set(k,{hlas,konec:t+e.at+e.duration});
@@ -9057,12 +9081,13 @@ function vytvorStudovnuBach(){
   rhythm.onclick=()=>{mode="rhythm";reset("Rytmus: zahraj noty u čáry na metronom.");};
   motion.onclick=()=>{moving=!moving;reset(moving?"Plynulý pohyb · nastav tempo a začni.":"Posuv po notě.");};
   prev.onclick=()=>change(bar-1);next.onclick=()=>change(bar+1);jump.onchange=()=>change(Number(jump.value));start.onclick=beginPractice;
-  pause.onclick=()=>{if(!active)return;paused=!paused;if(paused){pauseAt=performance.now();if(raf!==null){cancelAnimationFrame(raf);raf=null;}pause.textContent="Pokračovat";status.textContent="Pauza.";}else{if(casovany())begin+=performance.now()-pauseAt;pause.textContent="Pauza";status.textContent="Pokračuj.";posun();}mobilniHrani();};
+  pause.onclick=()=>{if(!active)return;paused=!paused;if(paused){nastavPedalSkladby(false);pauseAt=performance.now();if(raf!==null){cancelAnimationFrame(raf);raf=null;}pause.textContent="Pokračovat";status.textContent="Pauza.";}else{if(casovany())begin+=performance.now()-pauseAt;pause.textContent="Pauza";status.textContent="Pokračuj.";posun();}mobilniHrani();};
   repeat.onclick=beginPractice;listen.onclick=playDemo;tempo.onchange=()=>reset("Tempo změněno. Stiskni Začít cvičení.");
   prejezd.onchange=()=>{try{localStorage.setItem("lubapiano-song-slide-ms",prejezd.value);}catch{}if(!active&&!demo)status.textContent="Přejezd: "+prejezd.value+" ms. Nastavení uloženo.";};
   box.prijmiMidiStudovny=receive;box.ukonciStudovnu=()=>{stop();};box.zpetZeTreninku=()=>{if(!active&&!demo)return false;reset("Trénink zastaven.");return true;};
   box.obnovRozmerySkladby=()=>{layout();};
   box.pripravZvukSkladby=warm;
+  if(mobile)box.uvolniPedalSkladby=()=>nastavPedalSkladby(false);
   if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(()=>layout());observer.observe(wrap);}
   pause.disabled=true;draw(true,true);return box;
 }

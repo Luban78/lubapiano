@@ -30,7 +30,8 @@ test("Dotykové skladby: nastavení místo náhledu; pauza a pokračování bez 
 function touchFixture(){
  const nodes=[],voices=[],stopped=[],releases=[],logs=[],warm=[];let now=0;
  const node=tag=>({tag,children:[],textContent:"",style:{},hidden:false,attrs:{},events:{},active:new Set(),classList:{remove(){},toggle(){},add(){}},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this.events[k]=f},clientWidth:0,clientHeight:0});
- const ctx={window:{TouchEvent:function(){}},document:{createElement:t=>{const n=node(t);nodes.push(n);n.classList.add=k=>n.active.add(k);n.classList.remove=k=>n.active.delete(k);return n;}},svg:node,performance:{now:()=>now},clearInterval(){},setInterval(){return 1},nazevNoty:m=>String(m),zahrajKlikRytmu(){},vytvorZvukovyHlas:m=>{const v={m};voices.push(v);return v;},ukonciDrzenyZvuk:(v,exact)=>{stopped.push(v);releases.push(exact)},zapisDebug:(type,msg)=>logs.push(type+" "+msg),pripravVzorkyKlaviatury:(a,b)=>warm.push([a,b])};
+ const ctx={window:{TouchEvent:function(){}},document:{createElement:t=>{const n=node(t);nodes.push(n);n.classList.add=k=>n.active.add(k);n.classList.remove=k=>n.active.delete(k);return n;}},svg:node,performance:{now:()=>now},clearInterval(){},setInterval(){return 1},nazevNoty:m=>String(m),zahrajKlikRytmu(){},vytvorZvukovyHlas:m=>{const v={m,vzorek:true};voices.push(v);return v;},ukonciDrzenyZvuk:(v,exact)=>{stopped.push(v);releases.push(exact)},zapisDebug:(type,msg)=>logs.push(type+" "+msg),pripravVzorkyKlaviatury:(a,b)=>warm.push([a,b])};
+ ctx.podrzPedalovyHlas=fn("podrzPedalovyHlas",ctx);
  const box=fn("vytvorStudovnuBach",ctx)(fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})(),true);
  return {box,nodes,voices,stopped,releases,logs,warm,time:t=>{now=t},keyboard:nodes.find(n=>n.className==="song-touch-keyboard"),get:t=>nodes.find(n=>n.textContent===t),status:nodes.find(n=>n.className==="feedback"),key:m=>nodes.find(n=>n.attrs["data-midi"]===String(m))};
 }
@@ -101,4 +102,37 @@ test("Dotykový repertoár: obtížnost a nové tradiční melodie",()=>{
 test("Dotyková skladba: otočení na šířku jen při portrétu",()=>{
  const calls=[],window={innerWidth:375,innerHeight:834},f=fn("otocDotykovouSkladbu",{window,nastavOrientaci:(...a)=>calls.push(a)});
  assert.equal(f(),true);assert.deepEqual(calls,[["landscape",true]]);window.innerWidth=834;window.innerHeight=375;assert.equal(f(),false);assert.equal(calls.length,1);
+});
+
+test("Pedál skladby: drží puštěné tóny, P je uvolní bez ukončení držených kláves",()=>{
+ const t=touchFixture(),p=t.get("P"),k=t.keyboard;
+ const ev=(type,id,m)=>({type,changedTouches:[{identifier:id,target:t.key(m)}]});
+ assert.equal(p.hidden,true);t.get("Začít cvičení").onclick();assert.equal(p.hidden,false);assert.equal(p.attrs["aria-pressed"],"false");
+ p.onclick();assert.equal(p.attrs["aria-pressed"],"true");
+ k.events.touchstart(ev("touchstart",0,62));k.events.touchend(ev("touchend",0,62));
+ assert.equal(t.stopped.length,0);
+ k.events.touchstart(ev("touchstart",1,55));assert.match(t.status.textContent,/Správně/);
+ p.onclick();assert.equal(p.attrs["aria-pressed"],"false");assert.deepEqual(t.stopped.map(v=>v.m),[62]);assert.deepEqual(t.releases,[.16]);assert.ok(t.key(55).active.has("active"));
+ k.events.touchend(ev("touchend",1,55));assert.deepEqual(t.releases,[.16,false]);
+});
+test("Pedál skladby: zrušené dotyky nezůstávají pod pedálem, pauza a ukončení ho vypnou",()=>{
+ const t=touchFixture(),p=t.get("P"),k=t.keyboard;
+ const ev=(type,id,m)=>({type,changedTouches:[{identifier:id,target:t.key(m)}]});
+ t.get("Začít cvičení").onclick();p.onclick();
+ k.events.touchstart(ev("touchstart",0,62));k.events.touchcancel(ev("touchcancel",0,62));assert.deepEqual(t.releases,[false]);
+ k.events.touchstart(ev("touchstart",1,55));k.events.touchend(ev("touchend",1,55));assert.equal(t.stopped.length,1);
+ t.nodes.find(n=>n.className==="song-score-tap").onclick();assert.equal(p.hidden,true);assert.equal(p.attrs["aria-pressed"],"false");assert.deepEqual(t.releases,[false,.16]);
+ t.get("Pokračovat").onclick();p.onclick();k.events.touchstart(ev("touchstart",2,55));k.events.touchend(ev("touchend",2,55));
+ t.box.uvolniPedalSkladby();assert.equal(p.attrs["aria-pressed"],"false");assert.deepEqual(t.releases,[false,.16,.16]);
+ p.onclick();k.events.touchstart(ev("touchstart",3,57));k.events.touchend(ev("touchend",3,57));t.box.ukonciStudovnu();
+ assert.equal(p.hidden,true);assert.equal(p.attrs["aria-pressed"],"false");assert.deepEqual(t.releases,[false,.16,.16,.16]);
+});
+test("Pedál skladby: dokončení nenechá pedálové hlasy viset ani nezmění výsledek",()=>{
+ const t=touchFixture(),p=t.get("P"),k=t.keyboard;t.get("Začít cvičení").onclick();p.onclick();
+ const ev=(type,id,m)=>({type,changedTouches:[{identifier:id,target:t.key(m)}]});
+ k.events.touchstart(ev("touchstart",0,62));k.events.touchend(ev("touchend",0,62));assert.equal(t.stopped.length,0);
+ t.box.prijmiMidiStudovny(55);
+ const data=fn("mobilniMenuetDveOsnovy",{mobilniMenuet:fn("mobilniMenuet")})();
+ for(const [i,m] of data.entries())for(const [j,e] of m.events.entries()){if(i===0&&j===0)continue;for(const n of e.notes)t.box.prijmiMidiStudovny(n.m);}
+ assert.match(t.status.textContent,/Hotovo.*100 %/);assert.equal(p.hidden,true);assert.equal(p.attrs["aria-pressed"],"false");assert.deepEqual(t.releases,[.16]);
 });
