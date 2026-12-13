@@ -1281,7 +1281,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.220";
+const DEBUG_VERZE = "0.1.8.221";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -3266,7 +3266,7 @@ function vykresliSeznamLekci(volby={}) {
     const mp=prvekAkademie("span","academy-chapter-label");mp.append(prvekAkademie("strong","","L. van Beethoven – Měsíční svit"),prvekAkademie("span","","Op. 27 č. 2 · I. Adagio sostenuto · 69 taktů"));moon.append(mp,prvekAkademie("span","academy-chapter-right song-difficulty","Těžší"),prvekAkademie("span","academy-chapter-chevron","›"));moon.addEventListener("click",()=>zobrazObrazovku("scales","moonlight"));cilKaret.append(moon);return;
   }
   if(vetev.id==="extra"&&typeof LubaTvorba!=="undefined"){
-    const card=prvekAkademie("button","academy-chapter-toggle diktat-academy-card");card.type="button";const label=prvekAkademie("span","academy-chapter-label");label.append(prvekAkademie("strong","","Hudební diktát"),prvekAkademie("span","","Poslech a zápis melodie · 3 úrovně"));card.append(prvekAkademie("span","academy-chapter-symbol","♫"),label,prvekAkademie("span","academy-chapter-right",[0,1,2].reduce((n,i)=>n+LubaTvorba.hotovoDiktat(i),0)+"/15"),prvekAkademie("span","academy-chapter-chevron","›"));card.addEventListener("click",()=>zobrazObrazovku("composer","diktat"));seznam.append(card);
+    const card=prvekAkademie("button","academy-chapter-toggle diktat-academy-card");card.type="button";const label=prvekAkademie("span","academy-chapter-label");const souhrn=LubaTvorba.souhrnDiktatu();label.append(prvekAkademie("strong","","Hudební diktát"),prvekAkademie("span","","Poslech a zápis melodie · "+souhrn.urovne+" úrovní"));card.append(prvekAkademie("span","academy-chapter-symbol","♫"),label,prvekAkademie("span","academy-chapter-right",souhrn.hotovo+"/"+souhrn.celkem),prvekAkademie("span","academy-chapter-chevron","›"));card.addEventListener("click",()=>zobrazObrazovku("composer","diktat"));seznam.append(card);
   }
   if(otevrenaKapitola&&!vetev.kapitoly.some(k=>k.id===otevrenaKapitola)){
     otevrenaKapitola=vetev.kapitoly.find(k=>k.lekce.includes(vybranaLekce))?.id||null;

@@ -114,3 +114,37 @@ test("Diktát: rozlišení výšky, délky, chybějících not a pomlk",()=>{
  const z=api.zadaniDiktatu(2,2),w=JSON.parse(JSON.stringify(z));w.takty[0][0][1].tony=[{y:60,a:0}];assert.equal(api.vyhodnotDiktat(z,w).ok,false);
  assert.ok(api.DIKTAT_KLIC!==api.KLIC);
 });
+
+test("Diktát: dalších 15 úloh, basový klíč, dva takty a souhra",()=>{
+ for(let l=3;l<6;l++)for(let i=0;i<5;i++){
+  const x=api.zadaniDiktatu(l,i);assert.equal(api.platnaSkladba(x),true);
+  assert.equal(x.takty.length,l===4?2:1);
+  for(const bar of x.takty)for(let st=0;st<2;st++)assert.equal(api.soucet(bar[st]),l===5||st===(l===3?1:0)?16:0);
+  assert.equal(api.vyhodnotDiktat(x,x).ok,true);
+  const wrong=JSON.parse(JSON.stringify(x));wrong.takty.at(-1)[l===4?0:1].pop();const v=api.vyhodnotDiktat(x,wrong);
+  assert.equal(v.ok,false);assert.equal(v.prvni.bar,l===4?2:1);assert.equal(v.prvni.staff,l===4?0:1);
+ }
+});
+test("Diktát: obě ruce skutečně znějí současně a druhý takt navazuje",()=>{
+ const two=api.plan(api.zadaniDiktatu(4,0));assert.equal(two[4].tick,16);
+ const both=api.plan(api.zadaniDiktatu(5,0));assert.deepEqual(both.filter(n=>n.tick===0).map(n=>n.m),[60,48]);
+ assert.equal(both.find(n=>n.m===48).d,16);
+});
+
+test("Diktát: zachování pokroku a průchod basem, dvěma takty a oběma hlasy",()=>{
+ const store=new Map(),nodes=[],voices=[],stopped=[],timers=new Map();let now=0,id=0,rotations=0;
+ function node(tag,attrs={},str=""){const n={tag,attrs:{...attrs},textContent:str,children:[],style:{},dataset:{},events:{},classList:{add(){},remove(){}},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},addEventListener(k,f){this.events[k]=f},createSVGPoint(){return {x:0,y:0,matrixTransform(){return this}}},getScreenCTM(){return {inverse(){return {}}}},setPointerCapture(){},closest(){return this}};nodes.push(n);return n;}
+ const ctx={document:{createElement:t=>node(t)},window:{TouchEvent:function(){},confirm:()=>true},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},svg:node,kresliJednuNotu:(m,k,y,r)=>{const skupina=node("g"),hlavicka=node("ellipse",{cy:y}),stonek=node("line",{x2:8,y2:y-35});skupina.append(hlavicka,stonek);return {skupina,hlavicka,stonek}},vyskaNoty:(m,k,y,r)=>y+2*r,nazevNoty:String,vytvorZvukovyHlas:(m,d)=>{const h={m,d};voices.push(h);return h},ukonciDrzenyZvuk:(h,d)=>stopped.push([h?.m,d]),podrzPedalovyHlas:(set,h)=>set.add(h),pripravVzorkyKlaviatury(){},otocDotykovouSkladbu(){rotations++},performance:{now:()=>now},setInterval:f=>{timers.set(++id,f);return id},clearInterval:i=>timers.delete(i)};
+ const ui=new Function("ctx","with(ctx){"+js+";return LubaTvorba;}")(ctx),host=node("section");for(let l=0;l<3;l++)for(let i=0;i<5;i++){const p=JSON.parse(store.get("lubapiano-hudebni-diktat-v1")||"[]");p.push(l+"-"+i);store.set("lubapiano-hudebni-diktat-v1",JSON.stringify(p));}ui.otevri(host,"diktat");assert.deepEqual(ui.souhrnDiktatu(),{urovne:6,celkem:30,hotovo:15});assert.equal(ui.odemcenyDiktat(3),true);assert.equal(ui.odemcenyDiktat(4),false);const level=n=>host.children[0].children.filter(x=>x.className==="tvorba-diktat-card")[n].children[0];level(3).onclick();assert.equal(rotations,1);
+ const find=t=>nodes.find(n=>n.textContent===t&&n.onclick),key=m=>nodes.find(n=>n.dataset.midi===String(m)),kb=nodes.find(n=>n.className==="tvorba-keyboard");
+ const press=(m,id)=>{kb.events.touchstart({changedTouches:[{identifier:id,target:key(m)}]});kb.events.touchend({changedTouches:[{identifier:id,target:key(m)}]});};
+
+ const buttons=()=>host.children[0].children.flatMap(n=>n.children||[]);const click=t=>{const b=buttons().find(n=>n.textContent===t&&n.onclick);assert.ok(b,t);assert.equal(!!b.disabled,false,t);b.onclick();};
+ function write(m,d){const k=nodes.findLast(n=>n.dataset.midi===String(m));const kb=nodes.findLast(n=>n.className==="tvorba-keyboard");click(({4:"♩",8:"𝅗𝅥",16:"𝅝",2:"♪"})[d]);kb.events.touchstart({changedTouches:[{identifier:0,target:k}]});kb.events.touchend({changedTouches:[{identifier:0,target:k}]});}
+ function fill(levelIndex,task){const x=ui.zadaniDiktatu(levelIndex,task);for(const [bar,voices] of x.takty.entries()){if(bar)click("›");for(const [st,h] of voices.entries()){if(!h.length)continue;if(levelIndex===5)click(st?"𝄢":"𝄞");for(const n of h){if(n.tony.length)write(n.tony[0].y+n.tony[0].a,n.d);else{click(({4:"♩",8:"𝅗𝅥",2:"♪"})[n.d]);click("𝄽 Pomlka");}}}}click("✓ Kontrola");click("Další takt ›");}
+ const bassStart=voices.length;click("♪ Poslechnout");for(now=0;now<4300;now+=50)for(const f of [...timers.values()])f();assert.deepEqual(voices.slice(bassStart).map(v=>v.m),[48,50,52,55]);
+ for(let j=0;j<5;j++)fill(3,j);assert.equal(ui.hotovoDiktat(3),5);level(4).onclick();
+ const twoStart=voices.length;click("♪ Poslechnout");const end=now+8300;for(;now<end;now+=50)for(const f of [...timers.values()])f();assert.deepEqual(voices.slice(twoStart).map(v=>v.m),[60,62,64,67,65,64,62,60]);
+ for(let j=0;j<5;j++)fill(4,j);level(5).onclick();
+ for(let j=0;j<5;j++)fill(5,j);assert.equal(ui.souhrnDiktatu().hotovo,30);assert.equal(store.has(ui.KLIC),false);ui.zastav();
+});
