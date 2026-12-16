@@ -1,3 +1,7 @@
+## 0.1.8.223 – vánoční zpěvník i bez MIDI
+
+- Pět koled dostupných v Akademii. Přidány Jak jsi krásné, neviňátko, Nesem vám noviny a Půjdem spolu do Betléma podle fotografií; melodie, vlastní rozložené basy, 2/4 nebo 3/4, předznamenání, šestnáctiny, pomlky a rozepsané repetice v tréninku. Předloha s akordovými značkami a textem po taktech (Tichá noc zatím bez textu), přepnutí obou rukou, zvětšení, celá obrazovka, pokus o udržení displeje zapnutého. Hra s MIDI oběma rukama, bez MIDI melodie na dotykové klaviatuře. Štědrý večer nastal zatím chybí.
+
 ## 0.1.8.222 – vánoční koledy, první část
 
 - V MIDI repertoáru Skutečných skladeb samostatná vánoční skupina: Pásli ovce Valaši (2/4) podle dodané předlohy a Tichá noc (3/4) podle tradiční melodie, s vlastním rozloženým basovým doprovodem. Přehrávač bere počet dob a jednotek z metadat skladby, včetně taktových čar, časování, poslechu a zobrazení taktu. Dosavadní repertoár, dotyková klaviatura a pokrok beze změny. Další koledy vyžadují čitelnou melodickou předlohu.

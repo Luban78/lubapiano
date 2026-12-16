@@ -3879,3 +3879,16 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 #composerPanel .tvorba-diktat-card p{margin:0;color:#b9dbe0;font-size:13px;}
 #composerPanel .diktat-hint{white-space:nowrap;font-size:12px;}
 #academyLessons .diktat-academy-card{flex:0 0 auto;min-height:54px;}
+
+/* 0.1.8.223 – samostatný offline zpěvník */
+#scalesPanel .vanocni-predloha{display:flex;flex-direction:column;gap:8px;min-width:0;width:100%;padding:6px;color:#eaf9fb;}
+#scalesPanel .vanocni-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+#scalesPanel .vanocni-toolbar h2{flex:1 1 200px;margin:0;font-size:clamp(16px,3vw,24px);}
+#scalesPanel .vanocni-toolbar button{min-height:36px;padding:5px 10px;}
+#scalesPanel .vanocni-pages{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0;}
+#scalesPanel .vanocni-pages svg{display:block;width:100%;height:auto;flex-shrink:0;background:#0b2934;border-radius:8px;}
+#scalesPanel .vanocni-full{position:fixed;inset:0;z-index:90;background:#0b2934;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));height:100dvh;}
+#scalesPanel .vanocni-full .vanocni-pages{flex:1;overflow:auto;}
+#scalesPanel .vanocni-repeat{font-size:14px;color:#b9dbe0;}
+.app-shell[data-screen="scales"]:has(.vanocni-predloha) #scalesPanel{overflow:auto;min-height:0;}
+@media (orientation:landscape){#scalesPanel .vanocni-pages svg{max-width:100%;} }

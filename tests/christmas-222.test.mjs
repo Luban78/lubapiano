@@ -2,19 +2,30 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
-function fn(n,ctx={}){const a=js.indexOf("function "+n+"("),b=js.indexOf("\n}",a)+2;return new Function("ctx","with(ctx){return ("+js.slice(a,b)+")}")(ctx);}
-test("Koledy: úplné takty, obě osnovy, unikátní nástupy a správné délky",()=>{
- const songs=fn("vanocniRepertoar",{vanocniAranz:fn("vanocniAranz")})();assert.equal(songs.length,2);
- for(const song of songs){const bars=song.data();assert.equal(bars.length,song.beats===2?8:23);
-  for(const bar of bars){for(const staff of [0,1]){let t=0;for(const n of bar.notes.filter(n=>n.s===staff)){assert.equal(n.t,t);t+=n.d;}assert.equal(t,song.beats*4);}
-   for(const e of bar.events){assert.equal(e.notes.length,new Set(e.notes.map(n=>n.m)).size);assert.ok(e.notes.every(n=>n.m>=36&&n.m<=83));}
-  }
- }
+const source=js.slice(js.indexOf("function vanocniRepertoar(){"),js.indexOf("function vytvorVanocniPredlohu("));
+const api=new Function(source+";return {vanocniRepertoar,vanocniMelodie};")();
+test("Koledy: pět skladeb, úplné takty, obě osnovy a správné délky",()=>{
+ const songs=api.vanocniRepertoar();assert.equal(songs.length,5);
+ assert.deepEqual(songs.map(s=>s.data().length),[8,23,8,14,12]);
+ for(const song of songs){for(const bar of song.data()){
+  for(const staff of [0,1]){let t=0;for(const n of bar.notes.filter(n=>n.s===staff)){assert.equal(n.t,t);t+=n.d;}assert.equal(t,song.beats*4);}
+  for(const e of bar.events){assert.equal(e.notes.length,new Set(e.notes.map(n=>n.m)).size);assert.ok(e.notes.every(n=>n.m>=36&&n.m<=83));}
+ }}
  assert.deepEqual(songs[0].data()[0].notes.filter(n=>n.s===0).map(n=>n.m),[72,67,67,65]);
 });
-test("Koledy: dvě čtvrťové doby se používají pro poslech i pohyb osnovy",()=>{
+test("Koledy: melodie bez MIDI, pomlky bez zvukových událostí a předznamenání",()=>{
+ const songs=api.vanocniRepertoar();for(const song of songs){
+  const low=song.id==="vanoce-nesem"?48:60;
+  for(const bar of api.vanocniMelodie(song)){assert.ok(bar.notes.every(n=>n.s===0));assert.ok(bar.events.every(e=>e.notes.every(n=>n.m>=low&&n.m<=83)));}
+ }
+ assert.equal(songs[3].data()[0].notes.find(n=>n.m===66).y,65);
+ assert.equal(songs[4].data()[2].notes.find(n=>n.m===71).a,"natural");
+ assert.ok(songs[4].data()[2].notes.some(n=>n.k==="16th"));
+ assert.ok(songs[4].data().at(-1).notes.some(n=>n.rest));
+});
+test("Koledy: přístup k předloze bez MIDI, hra a délka taktu",()=>{
  assert.match(js,/moon\?bar\*unitsPerBar\+/);assert.match(js,/\(\(b-od\)\*unitsPerBar\+event\.t\)/);
  assert.match(js,/unitsPerBar=moon\?\(meta\.beats\?meta\.beats\*4:12\)/);
- assert.match(js,/line\(\(units-\.1\)\*gap/);
- assert.match(js,/vanocni\?vytvorStudovnuBach\(vanocni\.data\(\),false,vanocni\)/);
+ assert.match(js,/vytvorVanocniPredlohu\(vanocni\)/);assert.match(js,/vanocniDotyk\?vanocniMelodie\(vanocni\):vanocni\.data\(\)/);
+ assert.equal((js.match(/pridejVanocniKarty\(cilKaret\)/g)||[]).length,2);
 });
