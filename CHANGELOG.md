@@ -1,3 +1,7 @@
+## 0.1.8.222 – vánoční koledy, první část
+
+- V MIDI repertoáru Skutečných skladeb samostatná vánoční skupina: Pásli ovce Valaši (2/4) podle dodané předlohy a Tichá noc (3/4) podle tradiční melodie, s vlastním rozloženým basovým doprovodem. Přehrávač bere počet dob a jednotek z metadat skladby, včetně taktových čar, časování, poslechu a zobrazení taktu. Dosavadní repertoár, dotyková klaviatura a pokrok beze změny. Další koledy vyžadují čitelnou melodickou předlohu.
+
 ## 0.1.8.221 – hudební diktát: basový klíč, dva takty a obě ruce
 
 - Úrovně 4–6, po pěti původních melodických úlohách, celkem 30. Basový klíč, dvoutaktové melodie a jednoduchá melodie s basem. Výběr osnovy, navigace taktů, reference pro každý hlas, poslech celého zadání bez kreslení jeho not. Kontrola všech taktů a hlasů, učitel označí první chybnou položku i takt a klíč. Zachován původní klíč pokroku a ID prvních 15 úloh; přehled Akademie počítá úrovně dynamicky. Tempo diktátu nemění hodnocení. Vlastní skladby beze změny.
