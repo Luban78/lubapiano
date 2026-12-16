@@ -3925,3 +3925,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 #scalesPanel .vanocni-sloky{padding-top:10px;font-size:clamp(14px,3.8vw,22px);line-height:1.45;}
 #scalesPanel .vanocni-sloky p{margin:0 0 10px;color:#161616;}
 @media (orientation:landscape){#scalesPanel .vanocni-list{padding-left:max(12px,calc((100vw - 760px)/2));padding-right:max(12px,calc((100vw - 760px)/2));}}
+
+/* 0.1.8.226 – rozestupy zpěvníku podle skutečných not */
+#scalesPanel .vanocni-list h2{margin:5px 0 12px;}
+#scalesPanel .vanocni-list svg{margin:0 0 3px;}
+#scalesPanel .vanocni-neuplna{font-size:clamp(13px,3vw,18px);color:#555;border-top:1px solid #ccc;padding-top:12px;}

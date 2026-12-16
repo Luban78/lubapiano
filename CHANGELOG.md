@@ -1,3 +1,7 @@
+## 0.1.8.226 – rozšířený vánoční zpěvník
+
+- Deset koled, přidány Rolničky, Narodil se Kristus Pán, Štědrej večer nastal, Veselé Vánoce a první strana Purpury (označena jako neúplná, pouze melodická linka). Dynamické svislé rozestupy akordů, not a textů, odstraněny údaje o autorech z obrazovky. Podpora celých not, celých a půlových pomlk, 4/4, změny předznamenání po řádcích a značek první/druhé repetice. Zachováno listování bez MIDI. Přepis podle dodaných fotografií.
+
 ## 0.1.8.225 – vánoční zpěvník bez tréninku
 
 - Jedna karta Vánoční koledy, pět čtecích stran na výšku, vodorovné listování a svislý posuv delších textů. Odstraněn vánoční trénink i generovaný doprovod; ostatní skutečné skladby beze změny. Melodie a akordové značky podle fotografií, Tichá noc v B dur, noty na bílém papíru. Další sloky jen z čitelných částí fotografií. Bez MIDI, offline; pokus o zámek orientace a udržení displeje.
