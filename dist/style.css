@@ -3909,3 +3909,19 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
  #scalesPanel .vanocni-pages.vanocni-compact svg{max-height:calc((100dvh - 106px)/2);width:100%;height:auto;}
  #scalesPanel .vanocni-full .vanocni-pages.vanocni-compact svg{max-height:calc((100dvh - 46px)/2);}
 }
+
+/* 0.1.8.225 – zpěvník jako listy papíru, vodorovné listování */
+.app-shell[data-screen="scales"]:has(.vanocni-zpevnik) .topbar{display:none;}
+#scalesPanel .vanocni-zpevnik{padding:0;gap:4px;}
+#scalesPanel .vanocni-zpevnik .vanocni-toolbar{display:flex;flex-wrap:nowrap;overflow:hidden;padding:2px;gap:5px;}
+#scalesPanel .vanocni-zpevnik .vanocni-toolbar button{min-width:42px;min-height:42px;flex-shrink:0;}
+#scalesPanel .vanocni-counter{flex:1;min-width:0;text-align:center;font-size:clamp(11px,3vw,16px);line-height:1.2;}
+#scalesPanel .vanocni-karusel{display:flex;flex:1 1 0;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;}
+#scalesPanel .vanocni-karusel::-webkit-scrollbar{display:none;}
+#scalesPanel .vanocni-list{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;background:#fff;color:#161616;padding:clamp(7px,2vw,24px);font-family:Georgia,serif;overscroll-behavior-y:contain;}
+#scalesPanel .vanocni-list h2{color:#161616;text-align:center;font-size:clamp(19px,5vw,36px);line-height:1.15;margin:6px 0;}
+#scalesPanel .vanocni-autor{text-align:right;font-size:clamp(11px,2.7vw,18px);margin:3px 0 8px;color:#444;}
+#scalesPanel .vanocni-list svg{display:block;width:100%;height:auto;overflow:visible;margin:1px 0 4px;}
+#scalesPanel .vanocni-sloky{padding-top:10px;font-size:clamp(14px,3.8vw,22px);line-height:1.45;}
+#scalesPanel .vanocni-sloky p{margin:0 0 10px;color:#161616;}
+@media (orientation:landscape){#scalesPanel .vanocni-list{padding-left:max(12px,calc((100vw - 760px)/2));padding-right:max(12px,calc((100vw - 760px)/2));}}

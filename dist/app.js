@@ -1281,7 +1281,7 @@ let zvukovyKontext = null;
 let zvukovyVystup="web";
 try{if(localStorage.getItem("lubapiano-audio-output-01")==="midi")zvukovyVystup="midi";}catch{}
 const midiZvukHlasy=new Map();
-const DEBUG_VERZE = "0.1.8.224";
+const DEBUG_VERZE = "0.1.8.225";
 const pwaDiagnostika = {html: document.querySelector(".brand-version")?.textContent?.trim() || "?", js: DEBUG_VERZE, worker: "?", duvod: "čekám na odpověď"};
 // Bonusy mají vlastní úložiště, nikdy neodemykají běžnou Akademii.
 function nactiBonusy() {
@@ -3182,181 +3182,201 @@ function mobilniMenuetDveOsnovy(){
 // Sezonní repertoár: tradiční melodie a vlastní jednoduchý rozložený doprovod.
 // Pásli ovce Valaši: předloha uživatele (Sušil 1860).
 // Tichá noc: Gruber 1818, tradiční melodie v C, 3/4; srov. ABC pghardy 19504.
+// Čtecí zpěvník: melodie, tóniny a akordové značky z dodaných fotografií.
 function vanocniRepertoar(){
-  const C=[48,55,52,48],G=[43,50,48,52],F=[41,48,45,48];
-  const pasli=[
-    [[[72,2],[67,2],[67,2],[65,2]],C],
-    [[[64,2],[65,2],[67,4]],G],
-    [[[72,2],[67,2],[67,2],[65,2]],C],
-    [[[64,2],[62,2],[60,4]],[43,50,48,55]],
-    [[[60,2],[64,2],[64,2],[65,2]],C],
-    [[[64,2],[62,2],[64,4]],[43,50,48,55]],
-    [[[60,2],[64,2],[64,2],[65,2]],C],
-    [[[64,2],[62,2],[60,4]],[43,50,48,48]]
-  ];
-  const c=[48,55,52,55,48,55],g=[43,50,53,50,47,50],f=[41,48,45,48,41,48];
-  const ticha=[
-    [[[67,6],[69,2],[67,4]],c],[[[64,12]],c],
-    [[[67,6],[69,2],[67,4]],c],[[[64,12]],c],
-    [[[74,8],[74,4]],g],[[[71,12]],g],
-    [[[72,8],[72,4]],c],[[[67,12]],c],
-    [[[69,8],[69,4]],f],[[[72,6],[71,2],[69,4]],f],
-    [[[67,6],[69,2],[67,4]],c],[[[64,12]],c],
-    [[[69,8],[69,4]],f],[[[72,6],[71,2],[69,4]],f],
-    [[[67,6],[69,2],[67,4]],c],[[[64,12]],c],
-    [[[74,8],[74,4]],g],[[[77,6],[74,2],[71,4]],g],
-    [[[72,12]],c],[[[76,12]],c],
-    [[[72,6],[67,2],[64,4]],c],[[[67,6],[65,2],[62,4]],g],
-    [[[60,12]],[48,55,52,55,48,48]]
-  ];
-
-  const jak=[
-    [[[64,2],[64,2],[67,2],[67,2]],["C","C"],"Jak jsi krás-né,"],
-    [[[65,2],[65,1],[69,1],[67,2],[67,2]],["G7","C"],"ne-vi-ňát-ko,"],
-    [[[64,2],[64,2],[67,2],[67,2]],["C","C"],"vpro-střed bí-dy,"],
-    [[[62,2],[62,1],[65,1],[64,2],[64,2]],["G","C"],"ne-bo-žát-ko,"],
-    [[[72,4],[67,2],[64,2]],["C","C"],"před te-bou"],
-    [[[65,2],[65,1],[69,1],[67,4]],["F","C"],"pa-dá-me,"],
-    [[[72,4],[67,2],[64,2]],["C","C"],"da-ry své"],
-    [[[65,2],[62,2],[60,4]],["G7","C"],"sklá-dá-me."]
-  ];
-  const nesem=[
-    [[[69,4],[69,2],[66,2],[71,2],[67,2]],["D","D","G"],"Ne-sem vám"],
-    [[[69,4],[69,2],[66,2],[71,2],[67,2]],["D","D","G"],"no-vi-ny,"],
-    [[[69,4],[66,2],[69,2],[64,2],[66,2]],["D","D","A"],"po-slou-chej-"],
-    [[[62,8],[null,4]],["D","D","D"],"te,"],
-    [[[62,4],[66,2],[62,2],[66,2],[69,2]],["D","D","D"],"Slyš-te je pil-ně"],
-    [[[62,4],[66,2],[62,2],[64,2],[59,2]],["D","E7","A7"],"a ne-o-myl-ně,"],
-    [[[69,4],[66,2],[69,2],[64,2],[66,2]],["D","D","A7"],"roz-jí-mej-"],
-    [[[62,12]],["D","D","D"],"te."]
-  ];
-  const pujdem=[
-    [[[65,2],[65,2],[60,2],[60,2]],["F","F"],"Půj-dem spo-lu"],
-    [[[69,2],[69,2],[65,2],[65,2]],["F","F"],"do Bet-lé-ma,"],
-    [[[71,1],[72,1],[74,1],[72,1],[71,1],[72,1],[74,1],[72,1]],["G7","Dm"],"du-daj, du-daj,"],
-    [[[71,1],[72,1],[74,1],[71,1],[72,4]],["G7","C"],"du-daj dá,"],
-    [[[70,2],[70,1],[74,1],[67,4]],["Gm","C7"],"Je-žíš-ku,"],
-    [[[69,2],[69,1],[72,1],[65,4]],["F","Dm"],"pa-náč-ku,"],
-    [[[67,2],[67,2],[65,1],[64,1],[62,1],[60,1]],["B","C7"],"já Tě bu-du"],
-    [[[65,2],[69,2],[65,2],[69,2]],["F","Dm"],"ko-lí-ba-ti,"],
-    [[[70,2],[70,1],[74,1],[67,4]],["Gm","C7"],"Je-žíš-ku,"],
-    [[[69,2],[69,1],[72,1],[65,4]],["F","Dm"],"pa-náč-ku,"],
-    [[[67,2],[67,2],[65,1],[64,1],[62,1],[60,1]],["G7","C7"],"já Tě bu-du"],
-    [[[65,2],[69,2],[65,2],[null,2]],["F","F"],"ko-lí-bat."]
-  ];
-  const pasliText=["Pásli ovce","Valaši","při betlémské","salaši:","hajdom, hajdom,","tydlidom,","hajdom, hajdom,","tydlidom."];
-  const pasliChords=[["C","C"],["G7","C"],["C","C"],["G7","C"],["C","C"],["G7","C"],["C","C"],["G7","C"]];
-  const names={C:[48,55,52],G:[43,50,47],G7:[43,50,47,53],F:[41,48,45],D:[50,57,54],A:[45,52,49],A7:[45,52,55,49],E7:[40,47,50,44],Dm:[50,57,53],Gm:[43,50,46],B:[46,53,50],C7:[48,55,52,58]};
-  function aranz(rows){
-    return rows.map(([melody,chords,lyric])=>[melody,chords.flatMap((name,i)=>{const a=names[name];return i>0&&name===chords[i-1]?[a[2],a[1]]:[a[0],a[1]];}),chords,lyric]);
-  }
-  const definice=(id,nazev,beats,fifths,obtiznost,rows,repeat=null)=>({id,title:nazev,nazev,beats,fifths,obtiznost,repeat,rows,data:(oktavy=false)=>{const src=oktavy?vanocniOktavovyDoprovod(rows):rows;return vanocniAranz(repeat?repeat.flatMap(([a,b])=>src.slice(a,b)):src,beats,fifths);}});
+  const m=(notes,chords,lyric="",extra={})=>({notes,chords,lyric,...extra});
+  const song=(id,nazev,beats,fifths,tonina,autor,systems,rows,sloky)=>({id,nazev,beats,fifths,tonina,autor,systems,rows,sloky});
   return [
-    definice("vanoce-pasli","Pásli ovce Valaši",2,0,1,aranz(pasli.map(([m],i)=>[m,pasliChords[i],pasliText[i]]))),
-    definice("vanoce-ticha","Tichá noc",3,0,2,ticha.map(([m,b])=>[m,b,Array(3).fill(b[0]===43?"G7":b[0]===41?"F":"C"),""])),
-    definice("vanoce-jak","Jak jsi krásné, neviňátko",2,0,1,aranz(jak)),
-    definice("vanoce-nesem","Nesem vám noviny",3,2,2,aranz(nesem),[[0,4],[0,4],[4,6],[4,6],[6,8]]),
-    definice("vanoce-pujdem","Půjdem spolu do Betléma",2,-1,3,aranz(pujdem))
+    song("vanoce-jak","Jak jsi krásné, neviňátko",2,0,"C dur","Valašská lidová · Nový Hrozenkov",[2,2,4],[
+      m([[64,2],[64,2],[67,2],[67,2]],[[0,"C"]],"Jak|jsi|krá-|sné,"),
+      m([[65,2],[65,1],[69,1],[67,2],[67,2]],[[0,"G7"],[4,"C"]],"ne-|vi-||ňát-|ko,"),
+      m([[64,2],[64,2],[67,2],[67,2]],[],"vpro-|střed|bí-|dy,"),
+      m([[62,2],[62,1],[65,1],[64,2],[64,2]],[[0,"G"],[4,"C"]],"ne-|bo-||žát-|ko,"),
+      m([[72,4],[67,2],[64,2]],[],"před|te-|bou"),
+      m([[65,2],[65,1],[69,1],[67,4]],[[0,"F"],[4,"C"]],"pa-|dá-||me,"),
+      m([[72,4],[67,2],[64,2]],[],"da-|ry|své"),
+      m([[65,2],[62,2],[60,4]],[[0,"G7"],[4,"C"]],"sklá-|dá-|me.")
+    ],[
+      "Já Ti nesu dvě kožičky, by zahřály tvé nožičky, já zas trochu mlíčka, by kvetla tvá líčka.",
+      "Já Ti nesu veselého beránka ze stáda svého, s ním si můžeš hráti, libě žertovati.",
+      "A co my Ti nuzní dáme? Darovati co nemáme, my Ti zadudáme, písně zazpíváme."
+    ]),
+    song("vanoce-nesem","Nesem vám noviny",3,2,"D dur","Text T. Bečák 1847 · nápěv lidový",[2,3,3],[
+      m([[69,4],[69,2],[66,2],[71,2],[67,2]],[[0,"D"],[8,"G"]],"Ne-|sem||vám|",{lyric2:"z bet-|lém||ské|",beams:[[1,2],[3,4]]}),
+      m([[69,4],[69,2],[66,2],[71,2],[67,2]],[[0,"D"],[8,"G"]],"no-|vi||ny,|",{lyric2:"kra-|ji||ny,|",beams:[[1,2],[3,4]]}),
+      m([[69,4],[66,2],[69,2],[64,2],[66,2]],[[0,"D"],[8,"A"]],"po-|slou||chej-|",{lyric2:"po-|zor||dej-|",beams:[[1,2],[3,4]]}),
+      m([[62,8],[null,4]],[[0,"D"]],"te,|",{lyric2:"te.|",repeatEnd:true}),
+      m([[62,4],[66,2],[62,2],[66,2],[69,2]],[[0,"D"]],"Slyš-|te|je|pil-|ně",{repeatStart:true}),
+      m([[62,4],[66,2],[62,2],[64,2],[57,2]],[[4,"(E7)"],[8,"A7"]],"a|ne-|o-|myl-|ně,",{repeatEnd:true}),
+      m([[69,4],[66,2],[69,2],[64,2],[66,2]],[[0,"D"],[8,"A7"]],"roz-|jí||mej-|",{beams:[[1,2],[3,4]]}),
+      m([[62,12]],[[0,"D"]],"te.")
+    ],[
+      "Syna porodila čistá Panna, v jesličky vložila Krista Pána. [: Jej ovinula a zavinula :] plenčičkama.",
+      "K němu andělé z nebe přišli, i také pastýři jsou se sešli. [: Jeho vítali, jeho chválili, :] dary nesli."
+    ]),
+    song("vanoce-pasli","Pásli ovce Valaši",2,0,"C dur","Moravská lidová · F. Sušil 1860",[3,3,2],[
+      m([[72,2],[67,2],[67,2],[65,2]],[[0,"C"]],"Pá-|sli|ov-|ce"),
+      m([[64,2],[65,2],[67,4]],[[0,"G7"],[4,"C"]],"Va-|la-|ši"),
+      m([[72,2],[67,2],[67,2],[65,2]],[],"při|bet-|lém-|ské"),
+      m([[64,2],[62,2],[60,4]],[[0,"G7"],[4,"C"]],"sa-|la-|ši:"),
+      m([[60,2],[64,2],[64,2],[65,2]],[[0,"C"]],"haj-|dom,|haj-|dom,"),
+      m([[64,2],[62,2],[64,4]],[[0,"G7"],[4,"C"]],"ty-|dli-|dom,"),
+      m([[60,2],[64,2],[64,2],[65,2]],[],"haj-|dom,|haj-|dom,"),
+      m([[64,2],[62,2],[60,4]],[[0,"G7"],[4,"C"]],"ty-|dli-|dom.")
+    ],[
+      "Anděl se jim ukázal, do Betléma jít kázal: hajdom…",
+      "Jděte, jděte, pospěšte, Ježíška tam najdete: hajdom…",
+      "On tam leží v jesličkách, zavinutý v pleničkách: hajdom…",
+      "Anděl zpívá písničku, pozdravuje matičku: hajdom…",
+      "Zdrávas, Panno Maria, Matko Boží spanilá!: hajdom…",
+      "Maria se starala, kde by plének nabrala: hajdom…",
+      "Utrhneme z růže květ, obvineme celý svět: hajdom…"
+    ]),
+    song("vanoce-pujdem","Půjdem spolu do Betléma",2,-1,"F dur","Česká lidová",[3,3,3,3],[
+      m([[65,2],[65,2],[60,2],[60,2]],[[0,"F"]],"Půj-|dem|spo-|lu"),
+      m([[69,2],[69,2],[65,2],[65,2]],[],"do|Bet-|lé-|ma,"),
+      m([[71,1],[72,1],[74,1],[72,1],[71,1],[72,1],[74,1],[72,1]],[[4,"Dmi"]],"du-||daj,||du-||daj,|",{beams:[[0,1],[2,3],[4,5],[6,7]]}),
+      m([[71,1],[72,1],[74,1],[71,1],[72,4]],[[0,"G7"],[4,"C"],[6,"F"]],"du-||daj||dá,",{beams:[[0,1],[2,3]]}),
+      m([[70,2],[70,1],[74,1],[67,4]],[[0,"Gmi"],[4,"C7"]],"Je-|žíš-||ku,",{beams:[[1,2]]}),
+      m([[69,2],[69,1],[72,1],[65,4]],[[0,"F"],[4,"Dmi"]],"pa-|náč-||ku,",{beams:[[1,2]]}),
+      m([[67,2],[67,2],[65,1],[64,1],[62,1],[60,1]],[[0,"B"],[4,"C7"]],"já|Tě|bu-||du|",{beams:[[2,3],[4,5]]}),
+      m([[65,2],[69,2],[65,2],[69,2]],[[0,"F"],[4,"Dmi"]],"ko-|lí-|ba-|ti,"),
+      m([[70,2],[70,1],[74,1],[67,4]],[[0,"Gmi"],[4,"C7"]],"Je-|žíš-||ku,",{beams:[[1,2]]}),
+      m([[69,2],[69,1],[72,1],[65,4]],[[0,"F"],[4,"Dmi"]],"pa-|náč-||ku,",{beams:[[1,2]]}),
+      m([[67,2],[67,2],[65,1],[64,1],[62,1],[60,1]],[[0,"(C) G7"],[4,"C7"]],"já|Tě|bu-||du|",{beams:[[2,3],[4,5]]}),
+      m([[65,2],[69,2],[65,2],[null,2]],[[0,"F"]],"ko-|lí-|bat.|")
+    ],[
+      "Začni, Kubo, na ty dudy: dudaj, dudaj, dudaj dá! Ježíšku…",
+      "A ty, Janku, na píšťalku, dudli, tudli, dudli dá! Ježíšku…",
+      "A ty, Mikši, na housličky: hudli, tydli, hudli dá! Ježíšku…",
+      "A ty, Vávro, na tu basu: rum, rum, rum, rum…"
+    ]),
+    song("vanoce-ticha","Tichá noc",3,-2,"B dur","Nápěv F. Gruber 1818 · text V. Renč 1968",[4,5,3,4,4],[
+      m([[65,6],[67,2],[65,4]],[[0,"B"]],"Ti||chá",{slur:[0,1]}),
+      m([[62,12]],[],"noc,"),
+      m([[65,6],[67,2],[65,4]],[],"pře-|sva-|tá"),
+      m([[62,12]],[],"noc."),
+      m([[72,8],[72,4]],[[0,"F7"]],"V spán-|ku"),
+      m([[69,12]],[],"svém"),
+      m([[70,8],[70,4]],[[0,"B"]],"dý-|chá"),
+      m([[65,12]],[],"zem,"),
+      m([[67,8],[67,4]],[[0,"Es"]],"půl-|noc",{lyric2:"zdřím-|li",repeatStart:true}),
+      m([[70,6],[69,2],[67,4]],[],"od-|bi-|la,",{lyric2:"dáv-|no|i"}),
+      m([[65,6],[67,2],[65,4]],[[0,"B"]],"mě-|sto|šlo",{lyric2:"pas-|tý-|ři"}),
+      m([[62,12]],[],"spát,",{lyric2:"stád;",repeatEnd:true}),
+      m([[72,4],[72,4],[72,4]],[[0,"F7"]],"jen|Bo-|ží"),
+      m([[75,6],[72,2],[69,4]],[[0,"Cmi"],[8,"F"]],"lás-|ka,|ta"),
+      m([[70,12]],[[0,"B"]],"bdí,",{slurNext:true}),
+      m([[74,12]],[],"",{slurEnd:true}),
+      m([[70,4],[65,4],[62,4]],[],"jen|Bo-|ží"),
+      m([[65,6],[63,2],[60,4]],[[0,"F7"]],"lás-|ka,|ta"),
+      m([[58,12]],[[0,"B"]],"bdí.",{slurNext:true}),
+      m([[58,4],[null,4],[null,4]],[],"",{slurEnd:true})
+    ],[
+      "Tichá noc, přesvatá noc, náhle v ní jásot zní, vstávej, lide můj, tmu z očí střes, v městě Betlémě Bůh zrozen dnes, [: z lásky se člověkem stal. :]",
+      "Tichá noc, přesvatá noc, stín a mráz vůkol nás, v hloubi srdce však Gloria hřmí, dík, že hříšník se s důvěrou smí [: u svaté rodiny hřát. :]"
+    ])
   ];
 }
-// Čtyři šestnáctiny na dobu: základ, kvinta, oktáva, kvinta.
-// U moll/7 zachováme charakter akordu tercií nebo septimou.
-function vanocniOktavovyDoprovod(rows){
-  const roots={C:48,G:43,G7:43,F:41,D:50,A:45,A7:45,E7:40,Dm:50,Gm:43,B:46,C7:48};
-  return rows.map(([melody,bass,chords,lyric])=>{
-    let t=0;const zni=melody.map(([m,d])=>{const n={m,t,end:t+d};t+=d;return n;});
-    const pattern=chords.flatMap((name,i)=>{
-      const root=roots[name];if(root===undefined)throw Error("Neznámý akord "+name);
-      const middle=name.endsWith("m")?3:name.endsWith("7")?10:12;
-      let p=[root,root+7,root+middle,root+7];
-      // Nesmíme chtít druhý úhoz do klávesy, kterou právě drží pravá ruka.
-      if(p.some((m,k)=>zni.some(n=>n.m===m&&n.t<=i*4+k&&n.end>i*4+k)))p=p.map(m=>m-12);
-      return p;
-    });
-    return [melody,pattern,chords,lyric];
+function vanocniNoty(skladba,row){
+  let t=0;const key=(skladba.fifths<0?[11,4,9,2,7,0,5].slice(0,-skladba.fifths):[5,0,7,2,9,4,11].slice(0,skladba.fifths));
+  const accidentals=new Map();
+  return row.notes.map(([m,d],id)=>{
+    const k=({1:"16th",2:"eighth",4:"quarter",6:"quarter",8:"half",12:"half"})[d];
+    const n={m,t,d,s:0,v:1,c:"G",k,id,...([6,12].includes(d)?{dot:1}:{})};t+=d;
+    if(m===null)return {...n,rest:true};
+    const pc=m%12,y=[1,3,6,8,10].includes(pc)?(skladba.fifths<0?m+1:m-1):m;
+    const alt=m-y,prev=accidentals.get(y)??(key.includes(y%12)?Math.sign(skladba.fifths):0);
+    accidentals.set(y,alt);return {...n,y,u:y<71,sign:alt===prev?"":({0:"♮",1:"♯","-1":"♭"}[alt]||"")};
   });
 }
-function vanocniAranz(bars,beats,fifths=0){
-  let id=0;const units=beats*4,typ=d=>({1:"16th",2:"eighth",4:"quarter",6:"quarter",8:"half",12:"half"})[d];
-  return bars.map(([melody,bass,chords=[],lyric=""])=>{
-    if(melody.reduce((a,n)=>a+n[1],0)!==units||![units/2,units].includes(bass.length))throw Error("Neplatný takt koledy");
-    const bassDuration=units/bass.length;
-    const notes=[];let t=0;
-    function note(m,t,d,s){
-      if(m===null)return {t,d,s,v:s+1,c:s?"F":"G",k:typ(d),rest:true};
-      const pc=m%12,y=[1,3,6,8,10].includes(pc)?(fifths<0?m+1:m-1):m;
-      const base=(fifths<0?[11,4,9,2,7,0,5].slice(0,-fifths):[5,0,7,2,9,4,11].slice(0,fifths)).includes(y%12)?Math.sign(fifths):0;
-      const alt=m-y,a=alt===base?undefined:alt===1?"sharp":alt===-1?"flat":"natural";
-      return {y,m,t,d,s,v:s+1,c:s?"F":"G",k:typ(d),u:s?y<50:y<71,id:id++,play:d,...(a?{a}:{}),...([6,12].includes(d)?{dot:1}:{})};
-    }
-    for(const [m,d] of melody){notes.push(note(m,t,d,0));t+=d;}
-    for(const [i,m] of bass.entries())notes.push(note(m,i*bassDuration,bassDuration,1));
-    notes.sort((a,b)=>a.t-b.t||a.s-b.s);
-    const events=[];for(const n of notes){if(n.rest)continue;let e=events.at(-1);if(!e||e.t!==n.t){e={t:n.t,notes:[]};events.push(e);}e.notes.push({m:n.m,d:n.play,id:n.id});}
-    return {notes,events,dirs:[],fifths,chords,lyric};
-  });
-}
-function vanocniMelodie(skladba){
-  return skladba.data().map(bar=>{const notes=bar.notes.filter(n=>n.s===0),ids=new Set(notes.map(n=>n.id));return {...bar,notes,events:bar.events.map(e=>({...e,notes:e.notes.filter(n=>ids.has(n.id))})).filter(e=>e.notes.length)};});
-}
-function vanocniTaktyNaRadek(beats,wide,large){return wide?(large?2:beats===2?4:3):(large?1:2);}
-function vytvorVanocniPredlohu(skladba){
-  const el=(tag,cls="",t="")=>{const n=document.createElement(tag);n.className=cls;n.textContent=t;return n;};
-  const box=el("section","vanocni-predloha"),toolbar=el("div","vanocni-toolbar"),sheet=el("div","vanocni-pages"),title=el("h2","",skladba.nazev);
-  let both=false,large=false,oktavy=true,lock=null,token=0,lastLayout="";
+function vytvorVanocniPredlohu(){
+  const songs=vanocniRepertoar(),el=(tag,cls="",t="")=>{const n=document.createElement(tag);n.className=cls;n.textContent=t;return n;};
+  const box=el("section","vanocni-predloha vanocni-zpevnik"),toolbar=el("div","vanocni-toolbar"),rail=el("div","vanocni-karusel"),count=el("span","vanocni-counter");
+  let index=0,lock=null,token=0;
   const btn=(t,fn)=>{const n=el("button","secondary-button",t);n.type="button";n.onclick=fn;return n;};
-  const toggle=btn("Obě ruce",()=>{both=!both;toggle.textContent=both?"Jen melodie":"Obě ruce";paint();});
-  const zoom=btn("Větší noty",()=>{large=!large;zoom.textContent=large?"Menší noty":"Větší noty";paint();});
-  const fullscreen=btn("Celá obrazovka",()=>{box.classList.toggle("vanocni-full");fullscreen.textContent=box.classList.contains("vanocni-full")?"Ukončit celou obrazovku":"Celá obrazovka";});
-  const accompaniment=btn("Doprovod: oktávy",()=>{oktavy=!oktavy;accompaniment.textContent=oktavy?"Doprovod: oktávy":"Doprovod: jednoduchý";paint();});
-  const game=btn("▶ Hra",()=>zobrazObrazovku("scales",skladba.id+(oktavy?"-hra-oktavy":"-hra")));
-  toolbar.append(title,toggle,accompaniment,zoom,fullscreen,game);box.append(toolbar,sheet);
-  function paint(){
-    const wide=typeof window!=="undefined"&&window.innerWidth>window.innerHeight;
-    lastLayout=String(wide);
-    const oldScroll=sheet.scrollTop||0;sheet.replaceChildren();
-    const bars=vanocniAranz(oktavy?vanocniOktavovyDoprovod(skladba.rows):skladba.rows,skladba.beats,skladba.fifths),
-      per=vanocniTaktyNaRadek(skladba.beats,wide,large),units=skladba.beats*4,r=12,gap=wide&&!large?22:32,margin=112,top=40,bass=132,end=both?180:88,height=both?213:122;
-    sheet.classList.toggle("vanocni-compact",wide&&!large&&!both);
-    for(let i=0;i<bars.length;i+=per){
-      const count=Math.min(per,bars.length-i),w=margin+per*units*gap+12;
-      const score=svg("svg",{viewBox:"0 0 "+w+" "+height,role:"img","aria-label":skladba.nazev+" · takty "+(i+1)+" až "+(i+count)});
-      const line=(x1,y1,x2,y2)=>svg("line",{x1,y1,x2,y2,stroke:"#abc2c8","stroke-width":1.2});
-      const txt=(x,y,t,size=20)=>svg("text",{x,y,"font-size":size,fill:"#eaf9fb","text-anchor":"middle"},t);
-      for(const [st,y] of (both?[[0,top],[1,bass]]:[[0,top]])){
-        for(let l=0;l<5;l++)score.append(line(9,y+l*r,w-10,y+l*r));
-        score.append(txt(27,y+(st?36:49),st?"𝄢":"𝄞",st?51:62));
-        const pitches=skladba.fifths<0?(st?[47]:[71]):(st?[53,48]:[77,72]);
-        for(let k=0;k<Math.abs(skladba.fifths);k++)score.append(txt(51+k*12,vyskaNoty(pitches[k],st?"bass":"treble",y,r)+5,skladba.fifths<0?"♭":"♯",19));
-        score.append(txt(83,y+20,String(skladba.beats),20),txt(83,y+43,"4",20));
+  const prev=btn("‹",()=>jdi(index-1)),next=btn("›",()=>jdi(index+1)),back=btn("← Zpět",()=>zobrazObrazovku("academy"));
+  prev.setAttribute("aria-label","Předchozí koleda");next.setAttribute("aria-label","Další koleda");
+  toolbar.append(back,prev,count,next);box.append(toolbar,rail);
+  function aktualizuj(){count.textContent=(index+1)+" / "+songs.length+" · "+songs[index].nazev;prev.disabled=index===0;next.disabled=index===songs.length-1;}
+  function jdi(i,instant=false){index=Math.max(0,Math.min(songs.length-1,i));rail.scrollTo({left:rail.clientWidth*index,behavior:instant?"instant":"smooth"});aktualizuj();}
+  rail.addEventListener("scroll",()=>{if(!rail.clientWidth)return;index=Math.max(0,Math.min(songs.length-1,Math.round(rail.scrollLeft/rail.clientWidth)));aktualizuj();},{passive:true});
+  for(const song of songs){
+    const page=el("article","vanocni-list"),h=el("h2","",song.nazev),sub=el("p","vanocni-autor",song.autor+" · "+song.tonina);
+    page.append(h,sub);let offset=0;
+    for(const size of song.systems){
+      const rows=song.rows.slice(offset,offset+size),width=760,r=13,top=55,margin=95,units=song.beats*4;
+      const second=rows.some(b=>b.lyric2),height=second?169:145;
+      const score=svg("svg",{viewBox:"0 0 "+width+" "+height,role:"img","aria-label":song.nazev+" · takty "+(offset+1)+" až "+(offset+size)});
+      const line=(x1,y1,x2,y2,w=1.1)=>svg("line",{x1,y1,x2,y2,stroke:"#202020","stroke-width":w,"stroke-linecap":"round"});
+      const txt=(x,y,t,fs=20,anchor="middle")=>svg("text",{x,y,"font-family":"Georgia, serif","font-size":fs,fill:"#171717","text-anchor":anchor},t);
+      const noteY=m=>vyskaNoty(m,"treble",top,r);
+      for(let l=0;l<5;l++)score.append(line(4,top+l*r,width-6,top+l*r));
+      score.append(txt(23,top+51,"𝄞",63));
+      const keyP=song.fifths<0?[71,76]:[77,72];
+      for(let k=0;k<Math.abs(song.fifths);k++)score.append(txt(45+k*13,noteY(keyP[k])+5,song.fifths<0?"♭":"♯",23));
+      if(offset===0)score.append(txt(78,top+19,String(song.beats),22),txt(78,top+43,"4",22));
+      // Přidělit více prostoru hustým taktům, text nepřekrývá osnovu.
+      const weights=rows.map(b=>Math.max(3.2,b.notes.length*.85)),sum=weights.reduce((a,b)=>a+b,0);let start=margin;
+      const slurs=[];
+      for(let j=0;j<rows.length;j++){
+        const row=rows[j],bw=(width-margin-10)*weights[j]/sum,notes=vanocniNoty(song,row);
+        const left=start+13+(row.repeatStart?10:0),right=start+bw-11,step=(right-left)/Math.max(units,1),x=t=>left+t*step;
+        const heads=[],beamed=new Set((row.beams||[]).flat());
+        const words=row.lyric.split("|"),words2=(row.lyric2||"").split("|");
+        for(const [k,n] of notes.entries()){
+          const cx=x(n.t),cy=n.rest?top+2*r:noteY(n.y),up=n.u!==false,stem=up?cx+7:cx-7,ey=cy+(up?-34:34);
+          if(n.rest){score.append(txt(cx,cy+8,({eighth:"𝄾","16th":"𝄿",quarter:"𝄽",half:"𝄼"})[n.k]||"𝄽",29));}
+          else{
+            for(let yy=top-r;yy>=cy-.2;yy-=r)score.append(line(cx-11,yy,cx+11,yy));
+            for(let yy=top+5*r;yy<=cy+.2;yy+=r)score.append(line(cx-11,yy,cx+11,yy));
+            const hollow=n.k==="half";
+            score.append(svg("ellipse",{cx,cy,rx:7.7,ry:4.7,transform:"rotate(-20 "+cx+" "+cy+")",fill:hollow?"white":"#171717",stroke:"#171717","stroke-width":hollow?1.8:0}));
+            if(n.sign)score.append(txt(cx-13,cy+6,n.sign,23));
+            if(n.dot)score.append(svg("circle",{cx:cx+13,cy:cy-3,r:2.1,fill:"#171717"}));
+            if(!beamed.has(k)){
+              score.append(line(stem,cy,stem,ey,1.8));
+              for(let f=0;f<(n.k==="16th"?2:n.k==="eighth"?1:0);f++){const yy=ey+(up?1:-1)*f*6;score.append(svg("path",{d:"M "+stem+" "+yy+" q 14 "+(up?8:-8)+" 7 "+(up?19:-19),fill:"none",stroke:"#171717","stroke-width":2}));}
+            }
+          }
+          heads.push({cx,cy,stem,ey,up,n});
+          if(words[k])score.append(txt(cx,130,words[k],19));
+          if(words2[k])score.append(txt(cx,153,words2[k],19));
+        }
+        // Tradiční skupiny osmin a šestnáctin.
+        for(const group of row.beams||[]){
+          const hs=group.map(k=>heads[k]),up=hs[0].up,ey=up?Math.min(...hs.map(h=>h.cy))-32:Math.max(...hs.map(h=>h.cy))+32,stems=hs.map(h=>h.cx+(up?7:-7));
+          hs.forEach((h,k)=>score.append(line(stems[k],h.cy,stems[k],ey,1.8)));
+          score.append(line(stems[0],ey,stems.at(-1),ey,4));
+          if(hs.every(h=>h.n.k==="16th"))score.append(line(stems[0],ey+(up?6:-6),stems.at(-1),ey+(up?6:-6),4));
+        }
+        for(const [tick,ch] of row.chords)score.append(txt(x(tick),23,ch,21));
+        if(row.slur){const [a,b]=row.slur.map(k=>heads[k]);score.append(svg("path",{d:"M "+a.cx+" "+(a.cy+9)+" Q "+((a.cx+b.cx)/2)+" "+(Math.max(a.cy,b.cy)+25)+" "+b.cx+" "+(b.cy+9),fill:"none",stroke:"#171717","stroke-width":1.5}));}
+        if(row.slurNext)slurs.push({a:heads[0],end:j+1});
+        for(const q of slurs.filter(q=>q.end===j)){const a=q.a,b=heads[0],dy=Math.abs(a.cy-b.cy)<2?12:-12;score.append(svg("path",{d:"M "+(a.cx+7)+" "+(a.cy+dy)+" Q "+((a.cx+b.cx)/2)+" "+((a.cy+b.cy)/2+dy*2.7)+" "+(b.cx-7)+" "+(b.cy+dy),fill:"none",stroke:"#171717","stroke-width":1.5}));}
+        const end=start+bw;score.append(line(end,top,end,top+4*r,1.3));
+        if(row.repeatStart){score.append(line(start,top,start,top+4*r,3),line(start+5,top,start+5,top+4*r));for(const yy of [top+1.5*r,top+2.5*r])score.append(svg("circle",{cx:start+10,cy:yy,r:2,fill:"#171717"}));}
+        if(row.repeatEnd){score.append(line(end-5,top,end-5,top+4*r,1.2),line(end,top,end,top+4*r,3));for(const yy of [top+1.5*r,top+2.5*r])score.append(svg("circle",{cx:end-10,cy:yy,r:2,fill:"#171717"}));}
+        if(offset+j===song.rows.length-1)score.append(line(end-5,top,end-5,top+4*r),line(end,top,end,top+4*r,4));
+        start=end;
       }
-      score.append(line(9,top,9,end));
-      for(let j=0;j<count;j++){
-        const bar=bars[i+j],x=margin+j*units*gap,g=svg("g",{transform:"translate("+x+" 0)"});
-        kresliMoonlight(g,both?bar:{...bar,notes:bar.notes.filter(n=>n.s===0)},i+j,{r,vrch:{treble:top,bass},gap,fifths:skladba.fifths,unitsPerBar:units,lastBar:bars.length-1,single:!both},new Map(),null);
-        score.append(g);
-        for(const [k,ch] of bar.chords.entries())if(k===0||ch!==bar.chords[k-1])score.append(txt(x+k*4*gap,20,ch,20));
-        if(bar.lyric)score.append(txt(x+(units-1)*gap/2,height-10,bar.lyric,17));
-      }
-      sheet.append(score);
+      page.append(score);offset+=size;
     }
-    if(skladba.repeat)sheet.append(el("p","vanocni-repeat","Repetice: takty 1–4 dvakrát, 5–6 dvakrát, poté 7–8."));
-    sheet.scrollTop=oldScroll;
+    const verses=el("div","vanocni-sloky");
+    song.sloky.forEach((v,i)=>verses.append(el("p","",(i+2)+". "+v)));
+    page.append(verses);rail.append(page);
   }
-  box.ukonciStudovnu=()=>{token++;lock?.release?.();lock=null;box.classList.remove("vanocni-full");fullscreen.textContent="Celá obrazovka";};
-  box.zpetZeTreninku=()=>{if(box.classList.contains("vanocni-full")){box.classList.remove("vanocni-full");fullscreen.textContent="Celá obrazovka";return true;}return false;};
-  box.obnovRozmerySkladby=()=>{if(typeof window!=="undefined"&&lastLayout!==String(window.innerWidth>window.innerHeight))paint();};
-  box.pripravZvukSkladby=()=>{const t=++token;if(typeof navigator!=="undefined"&&navigator.wakeLock?.request&&!lock)navigator.wakeLock.request("screen").then(l=>{if(t!==token)l.release();else lock=l;}).catch(()=>{});};
-  paint();return box;
+  box.ukonciStudovnu=()=>{token++;lock?.release?.();lock=null;};
+  box.zpetZeTreninku=()=>false;
+  box.obnovRozmerySkladby=()=>{rail.scrollTo({left:rail.clientWidth*index,behavior:"instant"});};
+  box.pripravZvukSkladby=()=>{jdi(0,true);const t=++token;if(typeof navigator!=="undefined"&&navigator.wakeLock?.request&&!lock)navigator.wakeLock.request("screen").then(l=>{if(t!==token)l.release();else lock=l;}).catch(()=>{});};
+  aktualizuj();return box;
 }
 function pridejVanocniKarty(cil){
-  cil.append(prvekAkademie("h3","vanocni-heading","🎄 Vánoční koledy"));
-  for(const skladba of vanocniRepertoar()){
-    const card=prvekAkademie("button","academy-chapter-toggle song-card");card.type="button";
-    const label=prvekAkademie("span","academy-chapter-label");label.append(prvekAkademie("strong","",skladba.nazev),prvekAkademie("span","","Předloha i hra · "+skladba.beats+"/4"));
-    card.append(prvekAkademie("span","academy-chapter-symbol","♫"),label,prvekAkademie("span","academy-chapter-right song-difficulty",({1:"Lehká",2:"Střední",3:"Těžší"})[skladba.obtiznost]),prvekAkademie("span","academy-chapter-chevron","›"));
-    card.addEventListener("click",()=>zobrazObrazovku("scales",skladba.id));cil.append(card);
-  }
+  const card=prvekAkademie("button","academy-chapter-toggle song-card");card.type="button";
+  const label=prvekAkademie("span","academy-chapter-label");label.append(prvekAkademie("strong","","🎄 Vánoční koledy"),prvekAkademie("span","","Zpěvník · 5 koled · listování prstem"));
+  card.append(prvekAkademie("span","academy-chapter-symbol","♫"),label,prvekAkademie("span","academy-chapter-chevron","›"));
+  card.addEventListener("click",()=>{zobrazObrazovku("scales","vanoce-zpevnik");if(typeof window!=="undefined"&&window.innerWidth>window.innerHeight&&typeof nastavOrientaci==="function")void nastavOrientaci("portrait",true);});cil.append(card);
 }
 function mobilniRepertoar(){
   return [
@@ -9333,17 +9353,17 @@ function zobrazObrazovku(obrazovka,studovna="stupnice") {
   if (obrazovka === "academy" && typeof vykresliSeznamLekci === "function") vykresliSeznamLekci();
   if (obrazovka === "stats" && typeof vykresliStatistiky==="function") vykresliStatistiky();
   if(obrazovka==="scales"&&ui.scalesPanel){
-    const panel=ui.scalesPanel,akordy=studovna==="akordy",vyraz=studovna==="vyraz",bach=studovna==="bach-prelude",moon=studovna==="moonlight",mobile=typeof mobilniRepertoar==="function"?mobilniRepertoar().some(x=>x.id===studovna):studovna==="mobile-minuet"||studovna==="mobile-minor"||studovna==="mobile-greensleeves",vanocni=typeof vanocniRepertoar==="function"?vanocniRepertoar().find(x=>x.id===studovna||x.id+"-hra"===studovna||x.id+"-hra-oktavy"===studovna):null,vanocniHra=!!vanocni&&studovna!==vanocni.id,vanocniDotyk=vanocniHra&&!(typeof midiVstup!=="undefined"&&midiVstup&&midiVstup.state!=="disconnected"),cil=vanocni?(vanocniDotyk?studovna+"-dotyk":studovna):mobile?studovna:moon?"moonlight":bach?"bach-prelude":vyraz?"vyraz":akordy?"akordy":"stupnice";
+    const panel=ui.scalesPanel,akordy=studovna==="akordy",vyraz=studovna==="vyraz",bach=studovna==="bach-prelude",moon=studovna==="moonlight",mobile=typeof mobilniRepertoar==="function"?mobilniRepertoar().some(x=>x.id===studovna):studovna==="mobile-minuet"||studovna==="mobile-minor"||studovna==="mobile-greensleeves",vanocni=studovna==="vanoce-zpevnik"||(typeof studovna==="string"&&studovna.startsWith("vanoce-")),cil=vanocni?"vanoce-zpevnik":mobile?studovna:moon?"moonlight":bach?"bach-prelude":vyraz?"vyraz":akordy?"akordy":"stupnice";
     panel.studovny??={};
-    if(!panel.studovny[cil])panel.studovny[cil]=vanocni?(vanocniHra?vytvorStudovnuBach(vanocniDotyk?vanocniMelodie(vanocni):vanocni.data(studovna.endsWith("-oktavy")),vanocniDotyk,{...vanocni,keyStart:vanocni.id==="vanoce-nesem"?48:60,keyCount:vanocni.id==="vanoce-nesem"?36:24,backToSheet:true}):vytvorVanocniPredlohu(vanocni)):mobile?(studovna==="mobile-minuet"?vytvorStudovnuBach(mobilniMenuetDveOsnovy(),true):(()=>{const skladba=mobilniRepertoar().find(x=>x.id===studovna);return vytvorStudovnuBach(skladba.data(),true,skladba);})()):moon?vytvorStudovnuBach(MOONLIGHT_DATA):bach?vytvorStudovnuBach():vyraz?vytvorVyukuVyrazu():vytvorVyukuStupnic(akordy);
+    if(!panel.studovny[cil])panel.studovny[cil]=vanocni?vytvorVanocniPredlohu():mobile?(studovna==="mobile-minuet"?vytvorStudovnuBach(mobilniMenuetDveOsnovy(),true):(()=>{const skladba=mobilniRepertoar().find(x=>x.id===studovna);return vytvorStudovnuBach(skladba.data(),true,skladba);})()):moon?vytvorStudovnuBach(MOONLIGHT_DATA):bach?vytvorStudovnuBach():vyraz?vytvorVyukuVyrazu():vytvorVyukuStupnic(akordy);
     if(panel.firstElementChild!==panel.studovny[cil]){
       panel.firstElementChild?.ukonciStudovnu?.();
       panel.replaceChildren(panel.studovny[cil]);
     }
     panel.setAttribute("aria-label",bach||moon||mobile||vanocni?"Skutečné skladby":vyraz?"Hudební značky a výraz":akordy?"Výuka akordů":"Výuka stupnic");
-    ui.pageHeading.textContent=bach||moon||mobile||vanocni?"♫ Skutečné skladby":vyraz?"♫ Hudební výraz":akordy?"♫ Akordy":NAZVY_OBRAZOVEK.scales;
+    ui.pageHeading.textContent=vanocni?"🎄 Vánoční koledy":bach||moon||mobile?"♫ Skutečné skladby":vyraz?"♫ Hudební výraz":akordy?"♫ Akordy":NAZVY_OBRAZOVEK.scales;
     if(bach||moon||mobile||vanocni){panel.firstElementChild?.pripravZvukSkladby?.();panel.firstElementChild?.obnovRozmerySkladby?.();requestAnimationFrame(()=>panel.firstElementChild?.obnovRozmerySkladby?.());}
-    if((mobile||vanocniDotyk)&&typeof otocDotykovouSkladbu==="function")otocDotykovouSkladbu();
+    if(mobile&&typeof otocDotykovouSkladbu==="function")otocDotykovouSkladbu();
   }
   if(obrazovka==="composer"&&ui.composerPanel&&typeof LubaTvorba!=="undefined"){const lib=studovna==="library",diktat=studovna==="diktat";ui.pageHeading.textContent=diktat?"♫ Hudební diktát":lib?"♫ Moje skladby":"♫ Tvorba skladeb";LubaTvorba.otevri(ui.composerPanel,diktat?"diktat":lib?"library":"new");}
   if (obrazovka === "free" || obrazovka === "lesson") aktualizujShrnutiNastaveni();

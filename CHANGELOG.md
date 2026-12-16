@@ -1,3 +1,7 @@
+## 0.1.8.225 – vánoční zpěvník bez tréninku
+
+- Jedna karta Vánoční koledy, pět čtecích stran na výšku, vodorovné listování a svislý posuv delších textů. Odstraněn vánoční trénink i generovaný doprovod; ostatní skutečné skladby beze změny. Melodie a akordové značky podle fotografií, Tichá noc v B dur, noty na bílém papíru. Další sloky jen z čitelných částí fotografií. Bez MIDI, offline; pokus o zámek orientace a udržení displeje.
+
 ## 0.1.8.224 – čitelnější vánoční předloha a oktávový doprovod
 
 - Na šířku standardně 4 takty na řádku pro 2/4, 3 pro 3/4; kompaktní předloha, vlastní svislý posuv, plná plocha tabletu, zvětšení zůstává. Volitelný oktávový doprovod jako výchozí (C3 G3 C4 G3 dvakrát za 2/4); u moll/7 zachování charakteristického tónu, při kolizi s melodií přesun o oktávu níž. Volba platí pro předlohu i MIDI trénink; původní jednodušší doprovod zůstává dostupný.
