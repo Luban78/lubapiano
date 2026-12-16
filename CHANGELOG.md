@@ -1,3 +1,7 @@
+## 0.1.8.224 – čitelnější vánoční předloha a oktávový doprovod
+
+- Na šířku standardně 4 takty na řádku pro 2/4, 3 pro 3/4; kompaktní předloha, vlastní svislý posuv, plná plocha tabletu, zvětšení zůstává. Volitelný oktávový doprovod jako výchozí (C3 G3 C4 G3 dvakrát za 2/4); u moll/7 zachování charakteristického tónu, při kolizi s melodií přesun o oktávu níž. Volba platí pro předlohu i MIDI trénink; původní jednodušší doprovod zůstává dostupný.
+
 ## 0.1.8.223 – vánoční zpěvník i bez MIDI
 
 - Pět koled dostupných v Akademii. Přidány Jak jsi krásné, neviňátko, Nesem vám noviny a Půjdem spolu do Betléma podle fotografií; melodie, vlastní rozložené basy, 2/4 nebo 3/4, předznamenání, šestnáctiny, pomlky a rozepsané repetice v tréninku. Předloha s akordovými značkami a textem po taktech (Tichá noc zatím bez textu), přepnutí obou rukou, zvětšení, celá obrazovka, pokus o udržení displeje zapnutého. Hra s MIDI oběma rukama, bez MIDI melodie na dotykové klaviatuře. Štědrý večer nastal zatím chybí.

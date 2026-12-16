@@ -3892,3 +3892,20 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 #scalesPanel .vanocni-repeat{font-size:14px;color:#b9dbe0;}
 .app-shell[data-screen="scales"]:has(.vanocni-predloha) #scalesPanel{overflow:auto;min-height:0;}
 @media (orientation:landscape){#scalesPanel .vanocni-pages svg{max-width:100%;} }
+
+/* 0.1.8.224 – zpěvník na tablet, více taktů na řádek */
+.app-shell[data-screen="scales"]:has(#scalesPanel > .vanocni-predloha){width:100%;max-width:none;min-height:0;height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:4px max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));}
+.app-shell[data-screen="scales"]:has(#scalesPanel > .vanocni-predloha) main{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;}
+.app-shell[data-screen="scales"]:has(#scalesPanel > .vanocni-predloha) .topbar{flex:0 0 auto;}
+#scalesPanel:has(> .vanocni-predloha){display:flex;flex:1 1 0;min-height:0;overflow:hidden;}
+#scalesPanel .vanocni-predloha{box-sizing:border-box;flex:1 1 0;min-height:0;overflow:hidden;gap:3px;padding:3px;}
+#scalesPanel .vanocni-toolbar{flex:0 0 auto;gap:4px;}
+#scalesPanel .vanocni-pages{flex:1 1 0;min-height:0;overflow-y:auto;gap:4px;overscroll-behavior:contain;}
+#scalesPanel .vanocni-full{height:100dvh;box-sizing:border-box;}
+@media (orientation:landscape){
+ #scalesPanel .vanocni-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
+ #scalesPanel .vanocni-toolbar h2{flex:1 0 auto;font-size:16px;white-space:nowrap;}
+ #scalesPanel .vanocni-toolbar button{flex:0 0 auto;font-size:12px;min-height:30px;padding:3px 7px;white-space:nowrap;}
+ #scalesPanel .vanocni-pages.vanocni-compact svg{max-height:calc((100dvh - 106px)/2);width:100%;height:auto;}
+ #scalesPanel .vanocni-full .vanocni-pages.vanocni-compact svg{max-height:calc((100dvh - 46px)/2);}
+}

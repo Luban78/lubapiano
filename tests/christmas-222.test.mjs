@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const js=readFileSync(new URL("../dist/app.js",import.meta.url),"utf8");
 const source=js.slice(js.indexOf("function vanocniRepertoar(){"),js.indexOf("function vytvorVanocniPredlohu("));
-const api=new Function(source+";return {vanocniRepertoar,vanocniMelodie};")();
+const api=new Function(source+";return {vanocniRepertoar,vanocniMelodie,vanocniTaktyNaRadek};")();
 test("Koledy: pět skladeb, úplné takty, obě osnovy a správné délky",()=>{
  const songs=api.vanocniRepertoar();assert.equal(songs.length,5);
  assert.deepEqual(songs.map(s=>s.data().length),[8,23,8,14,12]);
@@ -26,6 +26,26 @@ test("Koledy: melodie bez MIDI, pomlky bez zvukových událostí a předznamená
 test("Koledy: přístup k předloze bez MIDI, hra a délka taktu",()=>{
  assert.match(js,/moon\?bar\*unitsPerBar\+/);assert.match(js,/\(\(b-od\)\*unitsPerBar\+event\.t\)/);
  assert.match(js,/unitsPerBar=moon\?\(meta\.beats\?meta\.beats\*4:12\)/);
- assert.match(js,/vytvorVanocniPredlohu\(vanocni\)/);assert.match(js,/vanocniDotyk\?vanocniMelodie\(vanocni\):vanocni\.data\(\)/);
+ assert.match(js,/vytvorVanocniPredlohu\(vanocni\)/);assert.match(js,/vanocniDotyk\?vanocniMelodie\(vanocni\):vanocni\.data\(studovna\.endsWith\("-oktavy"\)\)/);
  assert.equal((js.match(/pridejVanocniKarty\(cilKaret\)/g)||[]).length,2);
+});
+test("Koledy: celý osm taktů dlouhý nápěv má na šířku dva řádky",()=>{
+ assert.equal(api.vanocniTaktyNaRadek(2,true,false),4);
+ assert.equal(api.vanocniTaktyNaRadek(3,true,false),3);
+ assert.equal(api.vanocniTaktyNaRadek(2,true,true),2);
+ assert.equal(api.vanocniTaktyNaRadek(2,false,false),2);
+ assert.match(js,/sheet\.classList\.toggle\("vanocni-compact"/);
+});
+test("Koledy: oktávový rozklad, 8 šestnáctin v 2/4 a žádný souběh držené klávesy",()=>{
+ const songs=api.vanocniRepertoar(),jak=songs.find(s=>s.id==="vanoce-jak");
+ assert.deepEqual(jak.data(true)[0].notes.filter(n=>n.s===1).map(n=>n.m),[48,55,60,55,48,55,60,55]);
+ assert.deepEqual(jak.data()[0].notes.filter(n=>n.s===1).map(n=>n.m),[48,55,52,55]);
+ for(const song of songs)for(const bar of song.data(true)){
+   const bass=bar.notes.filter(n=>n.s===1);
+   assert.equal(bass.length,song.beats*4);
+   for(const n of bass){
+     assert.equal(n.d,1);assert.equal(n.k,"16th");
+     assert.ok(!bar.notes.some(v=>!v.rest&&v.s===0&&v.m===n.m&&v.t<=n.t&&v.t+v.d>n.t));
+   }
+ }
 });
